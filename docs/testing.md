@@ -18,11 +18,15 @@ Run each check separately from the project directory in a second terminal. The b
 RECORD=.local/route EXTRAS=1 node tests/journey.mjs
 CHROME=1 node tests/controls.mjs
 CHROME=1 node tests/visibility.mjs
+CHROME=1 RECORD=.local/touch node tests/touch.mjs
+RECORD=.local/touch node tests/transfer.mjs
 node tests/resilience.mjs
 CHROME=1 node tests/site.mjs
 CHROME=1 node tests/film.mjs
 W=1920 H=1080 RECORD=.local/samples node tests/soak.mjs
 ```
+
+The touch test creates a save by playing the first puzzle, then exports it and writes its own report in `RECORD`. The transfer test reads those two files, opens a fresh German Firefox profile and imports the save through the settings menu. Use the same source revision on both sides. The second test only accepts a loopback `SITE` and refuses other HTTP origins in the page. It can also check an extracted Web release served locally at `SITE=http://127.0.0.1:4186`.
 
 The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The renderer may draw fewer pixels at lower settings. Use `Q=high` for a High journey. For the soak test, `Q` is a comma-separated list. Leave other rendering and capture jobs stopped during performance measurement.
 
@@ -32,6 +36,7 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | --- | --- |
 | [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. `EXTRAS=1` includes the side paths, fifteen discoveries and every basin. |
 | [Controls](../tests/controls.mjs) | Real key and pointer events, audio activation, resting, photo controls and download, menus, focus, history, landscape touch emulation with three fingers and interrupted gestures. |
+| [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
 | [Recovery](resilience.md) | Intentionally delayed, missing and timed-out local responses, damaged data, import, blocked storage, a full store, competing tabs, graphics changes and context loss. Faults are injected only into the test browser. |
 | [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, portrait and district viewers, metadata, film decoding, build time and commit. |
