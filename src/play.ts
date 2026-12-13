@@ -134,11 +134,12 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   if(stopped||mode as Mode==='failed')return
   if(canvas.getContext('webgl2')?.isContextLost()){fail(true);return}
   view.qualityLevel(opts.quality);view.resize()
+  view.scent.paths.clear()
   game=new Session(structuredClone(saveData),e=>{
    if(!game)return
    switch(e.kind){
     case 'sound': audio.cue(e.cue,game.state.era,e.note);break
-    case 'paw': audio.step(e.surface,e.speed);break
+    case 'paw': view?.scent.paths.step(game.state.era,game.motion.p,game.motion.angle);audio.step(e.surface,e.speed);break
     case 'save':save();break
     case 'refresh':view?.sync(game.state,game.plan);break
     case 'snap':view?.snap();break
@@ -191,7 +192,7 @@ function handle(command:Command){
 }
 function draw(s:Session,v:View,dt:number){
  v.draw({p:s.motion.p,angle:s.motion.angle,pose:s.pose,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,dt,
-  photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
+  photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,sniff:s.sniff,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
  if(mode==='play'||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
  if(shutter&&mode==='photo'){
   shutter=false

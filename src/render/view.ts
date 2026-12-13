@@ -9,12 +9,13 @@ import {Palette,vignette} from './palette'
 import {pi} from './kit'
 import {City} from './city'
 import {Pool} from './reflections'
+import {Scent} from './traces'
 import {Swallows} from './swallows'
 import {buildScene} from './scene'
 
 export type Frame={
  p:Position,angle:number,pose:CatPose, yaw:number,pitch:number,zoom:number,dt:number,
- motion:boolean,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
+ motion:boolean,sniff?:number,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
 }
 type Cat=ReturnType<typeof createCat>
 export const pose=(action:CatPose['action']='idle'):CatPose=>({grounded:true,speed:0,turn:0,vertical:0,sneak:false,balance:false,action,elapsed:0})
@@ -34,6 +35,7 @@ export class View {
  readonly world=new T.Scene()
  private lens:Lens
  private pool:Pool
+ readonly scent=new Scent()
  private birds=new Swallows()
  private dome=panorama()
  readonly camera=new T.PerspectiveCamera(54,16/9,.045,325)
@@ -55,7 +57,10 @@ export class View {
  private readonly reflections=new Map<Era,T.WebGLRenderTarget>()
  private readonly echo=new T.Mesh(new T.CircleGeometry(.7,48),new T.MeshBasicMaterial({transparent:true,opacity:.89,depthWrite:false,toneMapped:false,color:0xbbfffb}))
  private readonly halo=sprite(this.radial,0xffbb60,.42,2.4)
- private readonly glow=sprite(this.radial,0xc0fff0,.26,2.22)
+ private readonly glow=new T.Mesh(new T.RingGeometry(.768,.782,72),
+  new T.MeshBasicMaterial({color:0xc0fff0,transparent:true,opacity:.37,blending:T.AdditiveBlending,depthWrite:false}))
+ private readonly basins=new T.InstancedMesh(new T.PlaneGeometry(2.06,2.06).rotateX(-pi*.5),
+  new T.MeshBasicMaterial({map:this.radial,transparent:true,opacity:.36,blending:T.AdditiveBlending,depthWrite:false}),stations.length)
  private readonly shimmer:T.Points<T.BufferGeometry,T.PointsMaterial>
  private readonly lightPos=new T.Vector3()
  private readonly chase=new ChaseCamera(this.camera)
@@ -67,7 +72,6 @@ export class View {
  private lastQuality?:Quality
  private w=0;private h=0
  private quality:Quality='medium'
- private glare:T.Sprite[]=[]
  private section=''
  constructor(canvas:HTMLCanvasElement){
   this.gl=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
@@ -82,7 +86,7 @@ export class View {
   this.key.shadow.camera.updateProjectionMatrix()
   this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
   this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
-  this.world.add(this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
+  this.world.add(this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
   this.halo.position.copy(this.bounce.position)
   this.beacons[0].position.set(11.1,23.82,-124.39)
   this.beacons[1].position.set(7,23.4,-133.12)
@@ -99,6 +103,9 @@ export class View {
    mirror.rgb+=vec3(.07,.17,.22)*smoothstep(.2,.82,mirror.a);
    diffuseColor*=mirror;`)
   }
+  this.basins.renderOrder=3
+  stations.forEach((s,i)=>this.basins.setMatrixAt(i,new T.Matrix4().makeTranslation(s.x,s.y+.064,s.z)))
+  this.glow.renderOrder=4;this.glow.rotation.x=-pi/2
   this.echo.rotation.x=-pi/2;this.echo.renderOrder=5
   this.world.add(this.cat[1926].root,this.cat[2126].root)
   const rand=rng(1281),motes=new T.BufferGeometry(),pts=[]
@@ -165,6 +172,7 @@ export class View {
   this.indoor.color.set(future?0xc8eeee:0xffb66a)
   this.shimmer.material.color.set(future?0x8be8ff:0xffd57f)
   this.glow.material.color.set(future?0x9cffee:0xffdfa1)
+  this.basins.material.color.set(future?0x60dcbb:0xffb653)
   this.era=era
  }
  /** A small, real rendering of the other animal is caught in the water. */
@@ -200,16 +208,9 @@ export class View {
   const key=[s.era,...s.flags,...s.found,s.west,s.east,s.bells,s.vane].join('-')
   if(this.section!==key){
    this.city.done(this.quality)
-   for(const g of this.glare){g.removeFromParent();g.material.dispose()}
-   this.glare=[]
    this.props.arrange(s)
    buildScene(s,plan,this.city,this.props)
    this.city.done(this.quality)
-   for(const a of stations) {
-    const light=sprite(this.radial,living(s)?0x63efd1:0xffbb47,.45,1.32)
-    light.position.set(a.x,a.y+.08,a.z)
-    this.glare.push(light);this.world.add(light)
-   }
    this.section=key
   }
   if(carrying(s)){
@@ -310,10 +311,14 @@ export class View {
    this.echo.rotation.z=f.yaw
    this.echo.scale.set(1.11,1.15+Math.cos(t*2.7)*.019,1)
    this.echo.material.opacity=clamp((6-dist(p,a))*.48,.12,.94)*clamp((dist(p,a)-.076)/.73,.11,1)
-   this.glow.position.set(a.x,a.y+.08,a.z)
+   this.glow.position.set(a.x,a.y+.068,a.z)
+   const phase=f.motion?t*.43%1:.606
+   this.glow.scale.setScalar(.28+.756*phase)
+   this.glow.material.opacity=.356*Math.sin(pi*phase)**2
   }
   this.props.cull(this.camera.position,this.quality)
   this.city.cull(this.camera.position,this.quality)
+  this.scent.draw(s.era,p,this.plan,f.finale===undefined?f.sniff||0:0,f.motion)
   this.birds.update(t,f.motion,s,this.camera.position,this.quality)
   this.pool.update(s,this.camera.position,this.quality,t)
   this.dome.position.copy(this.camera.position)
@@ -335,11 +340,12 @@ export class View {
   this.gem.removeFromParent();this.gem.geometry.dispose();this.gem.material.dispose()
   this.city.dispose();this.palettes.dispose();this.props.dispose()
   this.cat[1926].dispose();this.cat[2126].dispose()
-  for(const g of [...this.beacons,...this.glare,this.halo,this.glow])g.material.dispose()
+  for(const g of [...this.beacons,this.halo,this.glow,this.basins])g.material.dispose()
+  this.glow.geometry.dispose();this.basins.dispose();this.basins.geometry.dispose()
   for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
   this.key.shadow.dispose()
   this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose()
-  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose()
+  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose();this.scent.dispose()
   this.world.clear();this.gl.dispose()
  }
 }

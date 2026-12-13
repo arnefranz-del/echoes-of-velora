@@ -94,7 +94,7 @@ export class Session{
   this.delay=.33;this.rest=-1;this.still=0;this.sniff=0
   if(o.sound==='shift'){
    const next=makePlan(this.state)
-   if(!safe(next,this.motion.p))this.motion.warp({x:site.x,y:site.y,z:site.z})
+   this.motion.warp(safe(next,this.motion.p)?this.motion.p:{x:site.x,y:site.y,z:site.z})
    this.lastStation={x:site.x,y:site.y,z:site.z}
   }else if(dist(this.motion.p,site)>.1){
    this.motion.angle=Math.atan2(this.motion.p.x-site.x,this.motion.p.z-site.z)
