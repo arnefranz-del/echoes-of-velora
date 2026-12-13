@@ -184,8 +184,12 @@ function bell(k: Kit, x: number, y: number, z: number, i: number, s: Save) {
   cap(k, x, y + 3.073, z, 2.08, 1.343, 0.497, future ? 2 : 1, false)
   k.rod('copper', teal, [x, y + 3.439, z], [x, y + 4.41, z], 0.044)
   k.rod('metal', ink, [x, y + 4.08, z - 0.045], [x, y + 4.08, z + 0.055], 0.492, 0.49, 24)
-  k.ring('copper', brass, x, y + 4.08, z + 0.056, 0.476, 0.048, 0)
-  symbol(k, i, x, y + 4.08, z + 0.064, 0.336, active || future)
+  // The return route looks straight down at the back of each medallion.
+  for (const face of [-1, 1]) {
+    const rim = z + 0.005 + 0.051 * face
+    k.ring('copper', brass, x, y + 4.08, rim, 0.476, 0.048, 0)
+    symbol(k, i, x, y + 4.08, rim + 0.008 * face, 0.336, active || future)
+  }
   k.shade(x, y, z, 3.55, 3.2)
   k.ring(active ? 'light' : 'copper', active ? 0xffdaa4 : brass, x, y + 0.018, z, 1.23, 0.019)
   k.lod(1)
@@ -341,9 +345,9 @@ export function rotunda(k: Kit, future: boolean) {
       k.blob('light', 0xffe6ba, X, Y - 0.073, Z, 0.087, 0.164, 0.087)
       k.ring('gold', brass, X, Y - 0.114, Z, 0.114, 0.017)
     }
+    if (i === 0) continue // Entrance above the stairs. There is no column here.
     for (const height of [0.081, 0.534, 3.343])
       k.cyl('copper', brass, ...point(a, 7.25, height), 0.329, 0.082, 0.329, 10)
-    if (i === 0) continue
     if (future && i % 3 === 0) ivy(k, ...point(a, 7.02, 3.627), 1.647 + k.random())
   }
   for (const r of [0.88, 1.57, 3.527, 6.72])
