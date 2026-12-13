@@ -32,6 +32,7 @@ const request = (url, headers = {}) =>
 const results = []
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const waitSteps = [800, 1700, 3400, 6800, 12000]
+let retries = 0
 const manifest = await readFile('dist/version.json')
 // A new Worker URL or revision can take a moment to reach the closest edge.
 for (let attempt = 0; ; attempt++) {
@@ -39,23 +40,28 @@ for (let attempt = 0; ; attempt++) {
   const published = Buffer.from(await edge.arrayBuffer())
   if (edge.ok && published.equals(manifest)) break
   assert(attempt < waitSteps.length, 'The current version manifest is not live')
+  retries++
   await sleep(waitSteps[attempt])
 }
-let retries = 0
 async function verify(path) {
   const url = route(path)
-  let result = await request(url)
-  for (const ms of waitSteps) {
-    if (result.status !== 404 || path === '404.html') break
-    await result.body?.cancel()
-    retries++
-    await sleep(ms)
+  const expected = path === '404.html' ? 404 : 200
+  const hash = digest(await readFile('dist/' + path))
+  // Adjacent requests may reach different edges while a revision propagates.
+  // Allow a stale body or a missing file to settle. Always verify the final bytes.
+  let result, live
+  for (let attempt = 0; ; attempt++) {
     result = await request(url)
+    live = Buffer.from(await result.arrayBuffer())
+    if (result.status === expected && digest(live) === hash) break
+    if (attempt === waitSteps.length || ![200, 404].includes(result.status)) {
+      assert.equal(result.status, expected, url)
+      assert.equal(digest(live), hash, 'Byte mismatch ' + url)
+      break
+    }
+    retries++
+    await sleep(waitSteps[attempt])
   }
-  assert.equal(result.status, path === '404.html' ? 404 : 200, url)
-  const live = Buffer.from(await result.arrayBuffer()),
-    local = await readFile('dist/' + path)
-  assert.equal(digest(live), digest(local), 'Byte mismatch ' + url)
   if (path.endsWith('.vtt')) assert.match(result.headers.get('content-type') || '', /^text\/vtt/, url)
   if (path.endsWith('.html')) {
     assert.match(result.headers.get('content-security-policy') || '', /script-src 'self'/)
