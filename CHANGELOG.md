@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 · Build with us
+
+- The project site invites players and developers to [get involved](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#community) in English or German.
+- [Three starter ideas](docs/Community.md) point to the source files and checks for each change. GitHub now has templates for ideas, independent builds, bug reports and pull requests.
+- The game, save format and film are unchanged. The suggested features are open invitations for future work.
+
 ## 1.0.0 · First public edition
 
 - Explore Copper Market, the Glass Gardens and Star Heights as two cats living in 1926 and 2126. Ten moon basins link the two eras.

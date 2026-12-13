@@ -4,6 +4,8 @@ The opening view is a pair of gameplay stills at the same camera angle. Choose a
 
 ## What changes on the page
 
+- **Get involved.** [The community section](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#community) links to the GitHub issue chooser, [starter projects](Community.md) and the fork page. These are plain links. Loading the page makes no GitHub request. The bell tower is a proposal for a future puzzle. It is separate from the playable bells in Star Heights.
+
 - **World pulse.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
 - **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and memory count from `velora.save.v1` on this origin. A star lights up for each memory. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
 - **Build.** [The page controller](../src/site/site.ts) reads the version, UTC build time, canonical origin and revision from the Vite build. A full revision links to the corresponding GitHub commit. A matching origin and a clean source revision identify a public build. Other hosts display a preview, and a missing revision is labelled as development. The manifest is emitted during a production build.

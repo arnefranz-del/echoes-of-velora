@@ -54,6 +54,9 @@ try {
         '.years',
         '#sow',
         '.plates',
+        '#community h2',
+        '#community li:first-child a',
+        '#community li:last-child a',
         '#build-status',
         'footer .primary',
       ]) {
@@ -72,6 +75,27 @@ try {
     await el('html[lang=' + lang + '] #constellation').waitFor({ state: 'attached' })
     await page.waitForLoadState('load')
     assert.equal(await attr('.locale [aria-current]', 'lang'), lang)
+    const join = el('nav a[href="#community"]')
+    assert.equal(await join.innerText(), en ? 'Get involved' : 'Mitmachen')
+    const repo = 'https://github.com/arnefranz-del/echoes-of-velora'
+    assert.deepEqual(await el('#community a').evaluateAll((links) => links.map((a) => a.href)), [
+      repo + '/issues/new/choose',
+      repo + '/blob/main/docs/Community.md',
+      repo + '/fork',
+    ])
+    await page.setViewportSize({ width: 390, height: 844 })
+    await el('.menu').click()
+    await join.click()
+    assert.equal(new URL(page.url()).hash, '#community')
+    assert.equal(await attr('.menu', 'aria-expanded'), 'false')
+    assert.match(await text('#community-title'), en ? /build in Velora/ : /Veloras Dächern/)
+    assert.equal(
+      await page.evaluate(() =>
+        performance.getEntriesByType('resource').some((r) => new URL(r.name).hostname === 'github.com'),
+      ),
+      false,
+      'The invitation should work without fetching data from GitHub',
+    )
     assert.match(await page.title(), en ? /Two cats/ : /Zwei Katzen/)
     assert.equal(await attr('link[rel=canonical]', 'href'), siteURL + '/')
     for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
@@ -176,7 +200,7 @@ try {
       ),
       false,
     )
-    console.log(lang, 'build, links, layout, puzzle, gallery and images passed')
+    console.log(lang, 'build, links, community, layout, puzzle, gallery and images passed')
   }
 
   assert.match((await get('/media/share.jpg')).headers()['content-type'], /^image\/jpeg/)
