@@ -1,0 +1,270 @@
+/** Run against a preview build with Playwright Firefox. All storage is disposable. */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { firefox } from 'playwright'
+
+const site = new URL('/play/', process.env.SITE || 'http://127.0.0.1:4173')
+const slot = 'velora.save.v1'
+const browser = await firefox.launch({ headless: true })
+const context = await browser.newContext({
+  viewport: { width: 720, height: 405 },
+  locale: 'de-DE',
+  reducedMotion: 'reduce',
+})
+const page = await context.newPage()
+page.setDefaultTimeout(90000)
+const read = () => page.evaluate(() => window.veloraStatus())
+async function wait(check, arg) {
+  const match = await page.waitForFunction(check, arg)
+  await match.dispose()
+}
+const mode = (name) => wait((m) => window.veloraStatus?.().mode === m, name)
+async function playing(frames = 0) {
+  await wait((n) => {
+    const s = window.veloraStatus()
+    return s.mode === 'failed' || (s.mode === 'play' && s.frames >= n + 2 && s.audio === 'running')
+  }, frames)
+  const s = await read()
+  assert.equal(s.mode, 'play')
+  assert.ok(s.metrics.calls > 0 && s.metrics.triangles > 0)
+  return s
+}
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text())
+})
+
+async function pause() {
+  await page.keyboard.press('Escape')
+  await page.locator('#panel[open][data-page=pause]').waitFor()
+  return read()
+}
+async function turn() {
+  const before = await read()
+  await page.keyboard.down('q')
+  try {
+    await wait((yaw) => window.veloraStatus().yaw > yaw + 0.12, before.yaw)
+  } finally {
+    await page.keyboard.up('q')
+  }
+  return read()
+}
+
+// Damage only the primary slot in the isolated title screen. Any backup,
+// exported file or valid progress in this test must come from real gameplay.
+async function corrupt(expected) {
+  await mode('home')
+  await page.evaluate((id) => localStorage.setItem(id, '{"v":'), slot)
+  await page.reload()
+  await mode('home')
+  const s = await read()
+  assert.equal(s.issue, expected)
+  await page.locator('#save-alert').waitFor()
+  assert.equal(await page.isVisible('#continue'), expected === 'recovered')
+}
+
+async function startWithNetworkFaults() {
+  const missing = new Map([
+    ['/art/palazzo.webp', 'facade'],
+    ['/models/regulator.glb', 'regulator'],
+  ])
+  const stalled = new Map([
+    ['/models/mantel.glb', 'mantel'],
+    ['/art/brick.webp', 'brick'],
+    ['/art/dawn.hdr', 'dawn'],
+    ['/cats/1926.webp', 'coat'],
+  ])
+  const delayed = ['/models/lamp.glb', '/art/lily.webp']
+  const routes = [...missing.keys(), ...stalled.keys(), ...delayed]
+  const hold = Promise.withResolvers()
+  const began = new Map()
+  const cancelled = new Map()
+  const failure = (request) => {
+    const key = new URL(request.url()).pathname
+    if (began.has(key)) cancelled.set(key, Date.now() - began.get(key))
+  }
+  page.on('requestfailed', failure)
+  const match = (url) => url.origin === site.origin && routes.includes(url.pathname)
+  const serve = async (route) => {
+    const key = new URL(route.request().url()).pathname
+    if (missing.has(key))
+      return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Missing test asset' })
+    if (stalled.has(key)) {
+      // The application must abandon these requests on its own. Real wall time
+      // is shared by the four pending transfers, even on a software renderer.
+      began.set(key, Date.now())
+      return
+    }
+    await hold.promise
+    await route.continue()
+  }
+  await page.route(match, serve)
+  await page.click('[data-open=settings]')
+  await page.selectOption('#pref-quality', 'low')
+  await page.click('#done')
+  await page.click('#start')
+  await page.locator('#panel[open][data-page=restart]').waitFor()
+  await page.click('#cancel')
+  assert.equal((await read()).issue, 'invalid')
+  await page.click('#start')
+  let state
+  try {
+    await Promise.all([
+      ...routes.map((path) => page.waitForRequest(new URL(path, site).href)),
+      page.click('#confirm'),
+    ])
+    const loading = await read()
+    assert.equal(loading.mode, 'loading')
+    assert.equal(loading.frames, 0)
+    await page.locator('#progress').waitFor()
+    hold.resolve()
+    state = await playing()
+    assert.deepEqual([...cancelled.keys()].sort(), [...stalled.keys()].sort())
+    console.log('Abandoned transfers (ms)', Object.fromEntries(cancelled))
+  } finally {
+    hold.resolve()
+    page.off('requestfailed', failure)
+    await page.unroute(match, serve)
+  }
+  assert.equal(state.issue, undefined)
+  assert.deepEqual(state.warnings.sort(), [...missing.values(), ...stalled.values()].sort())
+  await page
+    .locator('#system')
+    .filter({ hasText: /Details fehlen/ })
+    .waitFor()
+  console.log('Missing assets handled, late assets loaded', state.warnings)
+  return state.save
+}
+
+async function exportSave(expected) {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#export-save')])
+  assert.match(file.suggestedFilename(), /^velora-1926-\d+\.json$/)
+  const bytes = await readFile(await file.path())
+  assert.deepEqual(JSON.parse(bytes.toString()), expected)
+  return bytes
+}
+async function upload(buffer) {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-save')])
+  await chooser.setFiles({ name: 'journey.json', mimeType: 'application/json', buffer })
+}
+async function checkFiles(original) {
+  await turn()
+  const { save } = await pause()
+  assert.notDeepEqual(save, original)
+  const exported = await exportSave(save)
+  // Trailing whitespace keeps the JSON valid, so only the size check should reject it.
+  const oversized = Buffer.alloc(32769, 32)
+  exported.copy(oversized)
+  assert.deepEqual(JSON.parse(oversized.toString()), save)
+  for (const [buffer, message] of [
+    [Buffer.from('{"v":'), /unlesbar/],
+    [Buffer.from('{"v":999}'), /neuere Version/],
+    [oversized, /unlesbar/],
+  ]) {
+    await upload(buffer)
+    await page.locator('#file-status').filter({ hasText: message }).waitFor({ timeout: 10000 })
+    assert.equal((await read()).menu, 'pause')
+    assert.deepEqual((await read()).save, save)
+  }
+  await page.click('#title')
+  await corrupt('recovered')
+  await page.click('#continue')
+  assert.deepEqual((await playing()).save, original)
+  const recovered = await pause()
+  assert.equal(recovered.issue, undefined)
+  await upload(exported)
+  await page.locator('#panel[open][data-page=replace]').waitFor()
+  await page.click('#cancel')
+  assert.deepEqual((await read()).save, original)
+  await upload(exported)
+  await page.click('#confirm')
+  assert.deepEqual((await playing(recovered.frames)).save, save)
+  console.log('Corrupt primary, backup recovery, export, rejected files and confirmed import passed')
+}
+
+async function graphics() {
+  const triangles = {}
+  for (const level of ['medium', 'high', 'low']) {
+    const paused = await pause()
+    await page.click('#settings')
+    await page.selectOption('#pref-quality', level)
+    await page.click('#done')
+    await page.click('#resume')
+    const after = await playing(paused.frames)
+    assert.equal(after.options.quality, level)
+    assert.deepEqual(after.save, paused.save)
+    assert.deepEqual(after.warnings, [])
+    triangles[level] = after.metrics.triangles
+  }
+  assert.ok(triangles.high > triangles.low)
+  console.log('Rendered triangles after live quality changes', triangles)
+}
+
+async function switchTab() {
+  const other = await context.newPage()
+  let hidden
+  try {
+    await other.bringToFront()
+    hidden = await page.evaluate(() => document.hidden)
+  } finally {
+    await page.bringToFront()
+    await other.close()
+  }
+  if (hidden || (await read()).mode === 'pause') {
+    await mode('pause')
+    await wait(() => window.veloraStatus().audio === 'suspended')
+    await page.click('#resume')
+    console.log('Tab switch hid the game and suspended audio')
+  } else console.log('SKIP hidden-state assertion because Firefox kept the background tab visible')
+  await playing()
+}
+
+async function loseContext() {
+  const before = await turn()
+  const lost = await page.locator('#city').evaluate((canvas) => {
+    const loss = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
+    if (!loss) return false
+    loss.loseContext()
+    return true
+  })
+  assert.ok(lost, 'Firefox needs WEBGL_lose_context for this check')
+  await mode('failed')
+  await wait(() => window.veloraStatus().audio === 'suspended')
+  await page
+    .locator('#load-status')
+    .filter({ hasText: /Grafik unterbrochen/ })
+    .waitFor()
+  await page.locator('#reload:focus').waitFor()
+  const failed = await read()
+  assert.equal(failed.issue, undefined)
+  assert.ok(Math.abs(failed.save.yaw - Math.atan2(Math.sin(before.yaw), Math.cos(before.yaw))) < 0.000001)
+  await Promise.all([page.waitForEvent('load'), page.click('#reload')])
+  await mode('home')
+  await page.click('#continue')
+  const live = await playing()
+  assert.deepEqual(live.save, failed.save)
+  assert.deepEqual(live.position, failed.save.place)
+  assert.equal(live.issue, undefined)
+  assert.deepEqual(live.warnings, [])
+  assert.equal(live.options.quality, 'low')
+  console.log('WebGL context loss, heading saved, reload and recovery passed')
+}
+
+try {
+  console.log('Resilience', site.origin, 'Firefox', browser.version())
+  await page.goto(site.href)
+  await corrupt('invalid')
+  const original = await startWithNetworkFaults()
+  await checkFiles(original)
+  await graphics()
+  await switchTab()
+  await loseContext()
+  assert.deepEqual(errors, [])
+  console.log('PASS', (await read()).version)
+} catch (error) {
+  console.error('At failure', await read().catch(() => undefined), errors)
+  throw error
+} finally {
+  await browser.close()
+}
