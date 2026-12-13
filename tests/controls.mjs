@@ -139,6 +139,11 @@ async function switchAway(page) {
 async function desktop(page) {
   const key = page.keyboard
   const mouse = page.mouse
+  await key.press('h')
+  await page.locator('#hud').waitFor({state:'hidden'})
+  assert.equal((await read(page)).mode,'play')
+  await key.press('h')
+  await page.locator('#hud').waitFor({state:'visible'})
   // Observe short actions from the first rendered frame even on slow GPUs.
   await Promise.all([wait(page, () => window.veloraStatus().pose === 'meow'), key.press('m')])
   await key.press('f')

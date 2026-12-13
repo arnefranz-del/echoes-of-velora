@@ -35,7 +35,7 @@ let issue:Problem|undefined
 let frameToken=0,previous=0,total=0
 
 let photoAngles:{yaw:number,pitch:number,zoom:number}|undefined
-let hiddenUI=false,shutter=false,stopped=false
+let hiddenUI=false,shutter=false,stopped=false,cleanView=false
 let pauseFrom:Mode='play'
 
 function apply(key?:keyof Options){
@@ -52,7 +52,7 @@ function apply(key?:keyof Options){
   tell(by('save-alert'),warning(opts.lang,issue))
  }
  if(key==='quality')view?.qualityLevel(opts.quality)
- by('focus-label').hidden=opts.quality==='low'
+ by('focus-label').hidden=opts.quality==='low'||view?.cinematic===false
  if(key)writeOptions(opts)
 }
 function changeMode(next:Mode){
@@ -66,6 +66,7 @@ function changeMode(next:Mode){
  by('camera-tools').hidden=next!=='photo'||hiddenUI
  by('reveal').hidden=next!=='photo'||!hiddenUI
  if(next!=='play')hud.clear()
+ if(next!=='play'&&next!=='photo')cleanView=false
  if(next!=='loading')audio.pause(!on||document.hidden)
  if(on&&!document.hidden){
   canvas.focus({preventScroll:true})
@@ -157,6 +158,7 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   if(stopped||mode as Mode==='failed')return
   if(canvas.getContext('webgl2')?.isContextLost()){fail(true);return}
   view.qualityLevel(opts.quality);view.resize()
+  by('focus-label').hidden=!view.cinematic
   view.scent.paths.clear()
   view.actions.reset()
   game=new Session(structuredClone(saveData),e=>{
@@ -205,7 +207,14 @@ function handle(command:Command){
     changeMode('photo')
     break
    case 'homeView':pan.value='0';game.yaw=0;game.pitch=.302;game.zoom=2.82;view.snap();canvas.focus();break
-   case 'hide':hiddenUI=!hiddenUI;changeMode('photo');break
+   case 'hide':
+    if(mode==='play'){
+     cleanView=!cleanView
+     if(cleanView)hud.clear()
+    }else{
+     hiddenUI=!hiddenUI;changeMode('photo')
+    }
+    break
    case 'capture':shutter=true;canvas.focus();break
    default:
     if(mode==='play'){
@@ -219,7 +228,7 @@ function handle(command:Command){
 function draw(s:Session,v:View,dt:number){
  v.draw({p:s.motion.p,angle:s.motion.angle,pose:s.pose,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,dt,
   photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,sniff:s.sniff,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
- if(mode==='play'||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
+ if((mode==='play'&&!cleanView)||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
  if(shutter&&mode==='photo'){
   shutter=false
   const name=`Velora-${s.state.era}-${new Date().toISOString().replaceAll(':','-')}.png`

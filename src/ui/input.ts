@@ -26,6 +26,7 @@ const playing: Record<string, Action> = {
   KeyM: 'meow',
   KeyR: 'rest',
   KeyJ: 'journal',
+  KeyH: 'hide',
   Space: 'jump',
   Backspace: 'reset',
 }

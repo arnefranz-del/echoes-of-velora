@@ -15,6 +15,7 @@ The cat moves relative to the camera. Drag the scene to look around a corner bef
 | Look | Drag the scene, Q and C turn | Drag outside the controls | Right stick |
 | Zoom | Wheel | Pinch the scene | LT and RT in photo mode |
 | Recenter | Home | | Press the right stick |
+| Hide / show the display during play | H | | |
 | Journal | J | Journal button | View |
 | Photo mode | P | Camera button | RB |
 | Pause | Esc | Pause button | Menu |

@@ -75,7 +75,7 @@ const keys:[string,Text][]=[
  ['M · R',['Miauen · Ruhepose wechseln','Meow · Resting pose']],
  ['Q · C · Home',['Blick drehen · Zentrieren','Turn camera · Centre']],
  ['J · P · Esc',['Journal · Foto · Pause','Journal · Photo · Pause']],
- ['H · Enter',['Im Fotomodus ausblenden · Speichern','Photo mode hide · Capture']],
+ ['H · Enter',['Anzeige umschalten · Im Fotomodus speichern','Toggle interface · Save in photo mode']],
  ['Backspace',['Zum letzten Ruheplatz','Return to last resting place']]
 ]
 export function help(host:HTMLElement,lang:Language){
