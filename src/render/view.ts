@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {createCat,type CatPose} from '../cats'
-import {carrying,clamp,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
+import {carrying,clamp,deltaAngle,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
 import {detailLayer,depthLayer} from './depth'
 import {ChaseCamera} from './camera'
 import {floor,stations,type Plan} from '../world/plan'
@@ -19,7 +19,7 @@ import {buildScene} from './scene'
 
 export type Frame={
  p:Position,angle:number,pose:CatPose, yaw:number,pitch:number,zoom:number,dt:number,
- motion:boolean,sniff?:number,answer?:number,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
+ interest?:Position&{kind:string},motion:boolean,sniff?:number,answer?:number,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
 }
 type Cat=ReturnType<typeof createCat>
 export const pose=(action:CatPose['action']='idle'):CatPose=>({grounded:true,speed:0,turn:0,vertical:0,sneak:false,balance:false,action,elapsed:0})
@@ -290,19 +290,21 @@ export class View {
   const progress=f.motion?clamp((t-1.06)/2.12,0,1):1
   const travel=progress*progress*(3-2*progress)
   const speed=.835*6*progress*(1-progress)/2.12
-  const gap=.236+.553*(1-travel)
+  const gap=.236+.553*(1-travel)-.013*T.MathUtils.smoothstep(t,4.35,7.5)
   const sleeping=pose(t<.77?'sit':t<3.41?'idle':t<4.38?'sit':'curl')
   sleeping.speed=speed; sleeping.sneak=true
+  sleeping.nestle=f.motion?T.MathUtils.smoothstep(t,4.35,7.5):1
   sleeping.elapsed=Math.max(0,t-4.38)
   const facing=.725-.595*clamp((t-2.95)*1.76,0,1)
   const depth=z+.629*(1-travel)
   for(const [cat,sign,shade] of [[hero,1,this.contact],[otherCat,-1,this.companion]] as const) {
    cat.root.visible=true
-   cat.root.position.set(x+gap*sign,y,depth)
+   const zOffset=(cat===this.cat[1926]?1:-1)*.018*(sleeping.nestle||0)
+   cat.root.position.set(x+gap*sign,y,depth+zOffset)
    cat.root.scale.x=sign
    cat.root.rotation.y=sign*facing
    cat.update(f.dt,sleeping)
-   shade.visible=true;shade.position.set(x+gap*sign,y+.006,depth);shade.scale.set(.92,1.08,1)
+   shade.visible=true;shade.position.set(x+gap*sign,y+.006,depth+zOffset);shade.scale.set(.92,1.08,1)
   }
   this.camera.position.set(x-.048-(1-a)*1.092,y+.537+.693*(1-a),z-.966-1.684*(1-a))
   this.camera.lookAt(x,y+.14+.18*(1-a),depth)
@@ -362,6 +364,14 @@ export class View {
    cat.root.rotation.set(0,f.angle,0,'YXZ')
    if(deck&&body.grounded&&(deck.riseX||deck.riseZ)){
     cat.root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-deck.riseX/deck.w,1,-deck.riseZ/deck.d).normalize()))
+   }
+   const item=f.interest
+   body.indoors=inside(p)
+   if(item&&(item.kind==='relic'||item.kind==='shift')){
+    const distance=dist(p,item)
+    const direction=deltaAngle(f.angle,Math.atan2(p.x-item.x,p.z-item.z))
+    const strength=clamp((1.29-Math.abs(direction))/.53,0,1)*clamp((distance-.31)/.36,0,1)
+    body.attention={angle:clamp(direction,-.62,.62),strength,tilt:clamp(Math.atan2(.32+p.y-item.y,distance-.237),0,.486)}
    }
    cat.update(dt,body)
    const gap=p.y-y

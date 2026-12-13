@@ -38,7 +38,7 @@ let users = 0
  * Both the skin and its guard hairs receive the same pigment coordinates.
  * Blending happens in linear light before the standard Three.js BRDF, with
  * mip maps for the body when the camera recedes. A missing plate leaves the
- * generated vertex coat, eye colours and fine-grain material intact.
+ * generated vertex coat and fine-grain material intact.
  */
 export function coatPlate(era: 1926 | 2126) {
   const palette = { value: null as Texture | null }
@@ -47,14 +47,14 @@ export function coatPlate(era: 1926 | 2126) {
   const top = { value: 0 }
   let closed = false
   let pending: Promise<boolean> | undefined
-  function mount(material: MeshStandardMaterial, iris = false) {
-    material.customProgramCacheKey = () => iris ? 'velora-eye-v3' : 'velora-fur-v3'
+  function mount(material: MeshStandardMaterial) {
+    material.customProgramCacheKey = () => 'velora-fur-v4'
     material.onBeforeCompile = (shader) => {
       shader.uniforms.felinePlate = palette
       shader.uniforms.felineBack = back
       shader.uniforms.felineBlend = blend
       shader.uniforms.felineTop = top
-      shader.uniforms.felineTint = { value: iris || era === 1926 ? [1, 1, 1] : [0.678, 0.914, 1.34] }
+      shader.uniforms.felineTint = { value: era === 1926 ? [1, 1, 1] : [0.678, 0.914, 1.34] }
       shader.vertexShader =
         `
         attribute vec4 furPatch;
@@ -96,8 +96,7 @@ export function coatPlate(era: 1926 | 2126) {
         )
       // A soft fibre response at grazing angles, strongest when the
       // main light is behind the coat. Leave pads and eye glass alone.
-      if (!iris) {
-        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
         #if NUM_DIR_LIGHTS > 0
           vec3 toEye=normalize(vViewPosition);
           float angle=1.-clamp(dot(normal,toEye),0.,1.);
@@ -108,7 +107,6 @@ export function coatPlate(era: 1926 | 2126) {
           outgoingLight += vPigment.x*rim*(.23+1.33*scatter)*velvet*directionalLights[0].color*.365*(.18+.82*exposed);
         #endif
         #include <opaque_fragment>`)
-      }
     }
     return material
   }

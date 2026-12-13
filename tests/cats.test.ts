@@ -107,7 +107,7 @@ for (const era of [1926, 2126] as const) {
 
     // The two sides of the last head section should stay together even
     // when the jaw opens. A split here used to make the chin pointed.
-    const tip = skullCentre.clone().add(new Vector3(0, -0.086, -0.064))
+    const tip = skullCentre.clone().add(new Vector3(0, -0.0776, -0.064))
     const points = skin.geometry.getAttribute('position')
     const chin: number[] = []
     for (let i = 0; i < points.count; i++) {
@@ -144,6 +144,27 @@ for (const era of [1926, 2126] as const) {
         floor = Math.min(floor, point.y)
       }
       assert.ok(Math.abs(floor) < 0.002, action + ' changed sole height to ' + floor)
+    }
+
+    // The pupils are animated on the eye mesh, independently of the
+    // colour plates, and stay in the same position while taking a photo.
+    const gaze=skin.skeleton.bones.find(bone=>bone===cat.mouth.parent)!
+    const neutral={...rest,indoors:false}
+    for(let n=0;n<68;n++)cat.update(1/60,neutral)
+    const noon=cat.look.z
+    assert.ok(noon>.23&&noon<.45)
+    const study={...rest,indoors:true,attention:{angle:-.45,strength:1,tilt:.44}}
+    for(let n=0;n<68;n++)cat.update(1/60,study)
+    assert.ok(gaze.rotation.y<-.31&&gaze.rotation.x<-.33)
+    assert.ok(cat.look.z>noon+.14)
+    const held=cat.look.clone()
+    cat.update(0,neutral)
+    assert.ok(cat.look.distanceTo(held)<1e-7)
+    for(let n=0;n<60;n++)cat.update(1/60,{...rest,action:'curl',nestle:1})
+    scene.updateMatrixWorld(true)
+    for(const i of chin){
+      const bottom=skin.getVertexPosition(i,point).y
+      assert.ok(bottom>.024&&bottom<.108,'chin lost contact with resting paws at '+bottom)
     }
 
     // Test a yaw outside the default Euler decomposition range. A planted

@@ -18,6 +18,7 @@ import {
   Uint16BufferAttribute,
   Vector3,
 } from 'three'
+import { corneas } from './eyes'
 import { coatPlate, type Patch } from './coat'
 
 export const TAU = Math.PI * 2
@@ -413,15 +414,13 @@ export class Sculpt {
     const fibres = attach(this.pelt.coat(skin, this.random), tips, 'Guard hairs')
     fibres.renderOrder = 1
     fibres.receiveShadow = true
-    attach(
-      this.iris.pack(),
-      plate.mount(new MeshStandardMaterial({ vertexColors: true, roughness: 0.278 }), true),
-      'Irises',
-    )
+    const {surface,look}=corneas(era)
+    attach(this.iris.pack(),surface,'Irises')
     const materials = new Set(parts.map((p) => p.material))
     return {
       root,
       loadCoat: plate.loadCoat,
+      look,
       setDetail: (level: 'low' | 'high') => {
         fibres.visible = level === 'high'
       },

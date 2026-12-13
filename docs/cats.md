@@ -20,7 +20,7 @@ Call `createCat(1926)` or `createCat(2126)` and add its `root` to the scene. Awa
 
 Apply the player position and rotation before each `update(dt, pose)`. The rest plane is local Y = 0. Forward is local −Z. Distances are in metres, time is in seconds and turn rate is in radians per second. Feed actual ground speed so a blocked player stays planted. Attach a carried item to `mouth` and remove it before disposing of the cat.
 
-The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A distance clock drives footfalls. During the support portion of each step, the rig retains the paw's world position within the leg's reach. Inverse kinematics bends elbows and knees in opposing directions. Sitting, grooming, stretching and curling reshape the spine and limbs as a group. The tail follows a chain of tangents with a different sweep for narrow ledges. The head includes curved eyes, closing eyelids, movable ears and jaw, whiskers and a tongue.
+The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A distance clock drives footfalls. During the support portion of each step, the rig retains the paw's world position within the leg's reach. Inverse kinematics bends elbows and knees in opposing directions. Sitting, grooming, stretching and curling reshape the spine and limbs as a group. The tail follows a chain of tangents with a different sweep for narrow ledges. The head includes curved eyes, closing eyelids, movable ears and jaw, whiskers and a tongue. The cat turns to look into a basin or down at a nearby keepsake within its field of view. Each pair of [corneas](../src/cats/eyes.ts) uses a shared gaze, an iris with radial fibres, a pupil that dilates inside the workshop and a view-dependent wet highlight. The reflective sky and window in the eyes are shader approximations. The second cat at a basin uses the actual rig on a small render target. It can lift its head and answer a call through the water.
 
 ## Cost and limits
 
@@ -28,11 +28,11 @@ The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A 
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             36,748 / 4 |              65,826 / 5 |
-| 2126 |             36,748 / 4 |              70,251 / 5 |
+| 1926 |             36,748 / 4 |              65,720 / 5 |
+| 2126 |             36,748 / 4 |              70,159 / 5 |
 
-The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. The texture plates include some baked shading and eye highlights. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
+The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. Parts of the coat contain baked shading. The eye surfaces have their own lighting model. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 
 ## Validation
 
-Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, triangle budgets, chin alignment and ground contact in ten settled actions, stance locking on a level plane and two inclines, paw shadow fading, lifted feet when airborne, the mouth attachment and geometry disposal. World collisions and camera framing require the separate game walkthrough.
+Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, triangle budgets, chin alignment and ground contact in ten settled actions, stance locking on a level plane and two inclines, paw shadow fading, lifted feet when airborne, the mouth attachment, pupil dilation, the final sleeping pose and geometry disposal. World collisions and camera framing require the separate game walkthrough.

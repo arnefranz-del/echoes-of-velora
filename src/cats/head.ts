@@ -18,13 +18,13 @@ const skull = [
   [0.028, 0.078, 0.073, 0.087],
   [0.012, 0.082, 0.077, 0.089],
   [0, 0.085, 0.076, 0.087],
-  [-0.015, 0.089, 0.079, 0.084],
-  [-0.026, 0.089, 0.081, 0.079],
-  [-0.039, 0.084, 0.084, 0.071],
-  [-0.05, 0.077, 0.085, 0.058],
-  [-0.061, 0.063, 0.086, 0.042],
-  [-0.071, 0.048, 0.087, 0.018],
-  [-0.079, 0.032, 0.084, -0.024],
+  [-0.015, 0.087, 0.079, 0.084],
+  [-0.026, 0.086, 0.081, 0.079],
+  [-0.039, 0.08, 0.084, 0.071],
+  [-0.05, 0.071, 0.085, 0.058],
+  [-0.061, 0.057, 0.086, 0.042],
+  [-0.071, 0.043, 0.087, 0.018],
+  [-0.079, 0.029, 0.084, -0.024],
   [-0.083, 0.019, 0.079, -0.044],
   [-0.086, 0.00001, 0.064, -0.06396],
 ]
@@ -47,13 +47,13 @@ function profile(x: number, y: number, front: boolean) {
   const round = Math.sqrt(Math.max(0, 1 - (x / half) ** 2))
   const z = (b - a) * 0.5 + (front ? -1 : 1) * round * (b + a) * 0.5
   if (!front) return (b - a) * 0.5 + (b + a) * 0.5 * Math.max(0, 1 - (x / half) ** 2.82) ** (1 / 2.82)
-  const pad = 0.0168 * bell(x - 0.019, 0.023) * bell(y + 0.054, 0.016)
+  const pad = 0.0179 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
   const bridge = 0.013 * bell(x, 0.0165) * bell(y + 0.034, 0.026)
   const socket = 0.014 * bell(x - eyeX, 0.021) * bell(y, 0.015)
   const brow = 0.0071 * bell(x - eyeX, 0.026) * bell(y - 0.019, 0.012)
-  const cheek = 0.012 * bell(x - 0.052, 0.028) * bell(y + 0.024, 0.026)
+  const cheek = 0.0145 * bell(x - 0.052, 0.029) * bell(y + 0.027, 0.031)
   const cleft = 0.0017 * bell(x, 0.0024) * bell(y + 0.056, 0.011)
-  const jaw = 0.007 * bell(x, 0.029) * bell(y + 0.073, 0.011)
+  const jaw = 0.0045 * bell(x, 0.031) * bell(y + 0.073, 0.011)
   return z + round * (socket - pad - bridge - brow - cheek + cleft - jaw)
 }
 
@@ -61,7 +61,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
   const { pelt } = model
   const { tabby, cream, dark, base, light, wave, stripe } = col
   const width = tabby ? 1.022 : 1.167
-  const abs = (x: number, y: number, z: number) => V(x * width, y, z).add(skullCentre)
+  const abs = (x: number, y: number, z: number) => V(x * width, y<-.011?-.011+(y+.011)*.888:y, z).add(skullCentre)
   const face = (x: number, y: number, forward = 0) => abs(x, y, profile(Math.abs(x), y, true) - forward)
   const head = model.joint(skullCentre)
   const chin = model.joint(abs(0, -0.045, -0.024), head)
@@ -309,16 +309,14 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const eye = model.joint(abs(eyeX * s, 0, -0.067), head)
     eyes.push(eye)
     const eyePoint = (q: number, w: number, r: number) => {
-      const x = eyeX + (tabby ? 0.01485 : 0.01304) * q
+      const x = eyeX + (tabby ? 0.01476 : 0.01356) * q
       const corners = (q * q) / Math.max(1, r * r)
       const y =
-        0.00244 * q - 0.0011 * corners + (tabby ? 0.0116 : 0.01045) * w * (1 - 0.2 * corners - 0.041 * w)
+        0.00244 * q - 0.0011 * corners + (tabby ? 0.01128 : 0.01032) * w * (1 - 0.2 * corners - 0.041 * w)
       const z = -0.06775 + 0.0058 * q + 0.0006 * w - 0.00534 * (1 - r * r)
       return { x: s * x, y, z }
     }
-    const gold = rgb(tabby ? 0x94a778 : 0xd08b41)
-    const rim = rgb(tabby ? 0x415439 : 0x86501c)
-    const pupil = rgb(0x0b1216)
+    const cornea=rgb(0xffffff)
     model.iris.grid(
       48,
       16,
@@ -328,19 +326,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
           q = Math.cos(a) * r,
           w = Math.sin(a) * r
         const { x, y, z } = eyePoint(q, w, r)
-        const c = gold.clone().lerp(rim, 0.12 + 0.7 * smooth(0.51, 0.89, r))
-        c.multiplyScalar(0.8 - 0.31 * w + 0.14 * Math.sin(a * 37) + 0.15 * model.random())
-        c.lerp(ink, smooth(0.83, 0.977, r)).lerp(pupil, smooth(1.12, 0.92, Math.hypot(q / 0.27, w / 0.74)))
-        return {
-          p: abs(x, y, z),
-          c,
-          bone: eye,
-          patch: {
-            a: frontal(s * (eyeX + 0.0133 * q), 0.0039 * q - 0.0008 * q * q + 0.01045 * w),
-            coverage: 0.979,
-            gain: 1.23,
-          },
-        }
+        return {p:abs(x,y,z),c:cornea,bone:eye,uv:[s*q,w]}
       },
       true,
       s < 0,
@@ -483,7 +469,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
   })
   const mouth = new Object3D()
   mouth.name = 'Mouth attachment'
-  mouth.position.set(0, -0.062, -0.115)
+  mouth.position.set(0, -0.056, -0.115)
   head.add(mouth)
   const releaseWhiskers = addWhiskers(head, whiskers)
   return { head, ears, eyes, jaw: jaw.flat(), tongue, mouth, crease, lids, releaseWhiskers }
