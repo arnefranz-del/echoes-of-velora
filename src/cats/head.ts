@@ -1,0 +1,405 @@
+import { Object3D } from 'three'
+import { TAU, V, rgb, mix, smooth, sat, type Sculpt, type Joint } from './sculpt'
+import type { Palette } from './paint'
+import type { Patch } from './coat'
+import { sampleRail } from './markings'
+
+export const skullCentre = V(0, 0.438, -0.383)
+
+// Horizontal sections through the cranium in metres. The bridge and pads
+// project ahead of the eye wells, as in the profile on the coat study.
+const skull = [
+  [0.076, 0.00001, -0.004, 0.00402],
+  [0.073, 0.024, 0.021, 0.036],
+  [0.067, 0.044, 0.039, 0.056],
+  [0.056, 0.061, 0.055, 0.071],
+  [0.043, 0.072, 0.064, 0.083],
+  [0.028, 0.078, 0.073, 0.087],
+  [0.012, 0.082, 0.077, 0.089],
+  [0, 0.085, 0.076, 0.087],
+  [-0.015, 0.088, 0.079, 0.084],
+  [-0.026, 0.087, 0.082, 0.079],
+  [-0.039, 0.081, 0.087, 0.071],
+  [-0.05, 0.072, 0.088, 0.058],
+  [-0.061, 0.059, 0.084, 0.042],
+  [-0.071, 0.043, 0.081, 0.017],
+  [-0.079, 0.024, 0.073, -0.018],
+  [-0.083, 0.009, 0.061, -0.041],
+  [-0.084, 0.00001, 0.051, -0.05096],
+]
+function section(y: number, k: number) {
+  let j = 0
+  while (j < skull.length - 2 && skull[j + 1][0] > y) ++j
+  const a = skull[Math.max(0, j - 1)][k],
+    b = skull[j][k],
+    c = skull[j + 1][k],
+    d = skull[Math.min(skull.length - 1, j + 2)][k]
+  const u = sat((y - skull[j][0]) / (skull[j + 1][0] - skull[j][0]))
+  return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
+}
+const bell = (v: number, sd: number) => Math.exp(-((v / sd) ** 2))
+const eyeX = 0.0358
+function profile(x: number, y: number, front: boolean) {
+  const half = section(y, 1),
+    a = section(y, 2),
+    b = section(y, 3)
+  const round = Math.sqrt(Math.max(0, 1 - (x / half) ** 2))
+  const z = (b - a) * 0.5 + (front ? -1 : 1) * round * (b + a) * 0.5
+  if (!front) return z
+  const pad = 0.021 * bell(x - 0.018, 0.021) * bell(y + 0.054, 0.014)
+  const bridge = 0.0138 * bell(x, 0.014) * bell(y + 0.032, 0.029)
+  const socket = 0.016 * bell(x - eyeX, 0.022) * bell(y, 0.016)
+  const brow = 0.005 * bell(x - eyeX, 0.025) * bell(y - 0.021, 0.011)
+  const cheek = 0.011 * bell(x - 0.053, 0.025) * bell(y + 0.023, 0.025)
+  const cleft = 0.0017 * bell(x, 0.0024) * bell(y + 0.056, 0.011)
+  const jaw = 0.0035 * bell(x, 0.024) * bell(y + 0.073, 0.008)
+  return z + round * (socket - pad - bridge - brow - cheek + cleft - jaw)
+}
+
+export function sculptHead(model: Sculpt, col: Palette) {
+  const { pelt } = model
+  const { tabby, cream, dark, base, light, wave, stripe } = col
+  const width = tabby ? 1 : 1.167
+  const abs = (x: number, y: number, z: number) => V(x * width, y, z).add(skullCentre)
+  const face = (x: number, y: number, forward = 0) => abs(x, y, profile(Math.abs(x), y, true) - forward)
+  const head = model.joint(skullCentre)
+  const chin = model.joint(abs(0, -0.045, -0.024), head)
+  const jaw = Array.from({ length: 12 }, (_, i) => ({
+    bone: i ? model.joint(chin.rest, head) : chin,
+    weight: 1 - smooth(0.067, 0.64, Math.sin((i * TAU) / 96)),
+  }))
+  const tongue = model.joint(abs(0, -0.063, -0.075), chin)
+  const ears: Joint[] = [],
+    eyes: Joint[] = []
+  const lids: { bone: Joint; falloff: number }[][] = []
+  const crease = model.joint(skullCentre, head)
+  const ink = rgb(0x261d1a)
+  const lip = rgb(tabby ? 0x41231d : 0x211c22)
+  const leather = rgb(tabby ? 0x8e5140 : 0x50484f)
+  const whisker = rgb(tabby ? 0xe8dbc4 : 0xd9dfe1)
+  const tint = tabby ? 1.01 : 0.95
+
+  // Calibrate both face projections against the canthi, bridge and chin.
+  const frontal = (x: number, y: number): [number, number] =>
+    tabby
+      ? [322 - x * 2460, 295 - y * 2410]
+      : [325 - x * 2780, 306 - y * 2590 - 14 * smooth(-0.016, -0.038, y) + 17 * smooth(-0.051, -0.079, y)]
+  const facePatch = (x: number, y: number, z: number): Patch => {
+    const a = frontal(x, y)
+    const b: [number, number] = tabby
+      ? [716 + (z + 0.112) * 2290, 290 - y * 2350]
+      : [696 + (z + 0.112) * 2490, 296 - y * 2560]
+    const occiput = smooth(-0.015, 0.049, z)
+    const temple = smooth(0.034, 0.074, Math.abs(x)) * smooth(-0.061, -0.027, z) * smooth(0.065, 0.019, y)
+    const weight = Math.max(occiput, temple)
+    if (y > 0.013) {
+      b[0] += smooth(0.013, 0.072, y) * Math.max(0, 1078 - b[0])
+      b[1] += smooth(0.017, 0.069, y) * 74
+    }
+    const lid = Math.hypot((Math.abs(x) - eyeX) / 0.016, (y - (Math.abs(x) - eyeX) * 0.2) / 0.013)
+    const dorsal: [number, number] = [142 + 1025 * z, (tabby ? 344 : 909) + 1140 * x]
+    const top =
+      smooth(0.008, 0.051, y) * smooth(-0.079, -0.028, z) * (1 - 0.73 * smooth(0.036, 0.077, Math.abs(x)))
+    return { a, b, weight, dorsal, top, gain: tint, coverage: smooth(1.017, 1.42, lid) }
+  }
+  // The lower sections hinge under the two pads. A narrow, dark transition
+  // is revealed when the jaw opens for a call or grooming.
+  pelt.grid(96, 62, (u, _v, i, j) => {
+    const y = j < 54 ? mix(0.076, -0.0619, j / 53) : mix(-0.0628, -0.084, (j - 54) / 8)
+    const x = section(y, 1) * Math.cos(TAU * u),
+      a = Math.abs(x)
+    const front = Math.sin(TAU * u) < 0,
+      z = profile(a, y, front)
+    const noise = wave(x, y)
+    const offset = a - eyeX
+    const lid = Math.hypot(offset / 0.016, (y - offset * 0.2) / 0.013)
+    const muzzle = smooth(-0.026, -0.047, y) * smooth(0.054, 0.028, a)
+    const forehead = Math.min(Math.abs(a - 0.007 - y * 0.3), Math.abs(a - 0.042 - y * 0.22))
+    const ribs = stripe(129 * a + 46 * y + noise * 2, 0.4) * smooth(0.044, 0.075, a)
+    const tear =
+      smooth(0.005, 0, Math.abs(a - 0.02 + y * 0.53)) * smooth(-0.032, -0.017, y) * smooth(0.01, 0, y)
+    const mask = Math.max(smooth(0.007, 0.001, forehead + noise * 0.01) * smooth(0.011, 0.037, y), ribs, tear)
+    const c = base.clone()
+    if (front) {
+      c.lerp(light, 0.25)
+        .lerp(cream, Math.max(muzzle, smooth(1.65, 0.91, lid) * (tabby ? 0.75 : 0.11)))
+        .lerp(dark, mask * (tabby ? 0.85 : 0.19))
+        .lerp(ink, smooth(1.35, 0.8, lid) * 0.83)
+    } else c.lerp(dark, stripe(99 * x + noise + 3 * y, 0.43) * (tabby ? 0.79 : 0.17))
+    const patch = facePatch(x, y, z)
+    if ((j === 53 || j === 54) && front && a < 0.03) {
+      const seam = smooth(0.03, 0.017, a)
+      c.lerp(lip, seam * 0.985)
+      patch.coverage = 1 - 0.984 * seam
+    }
+    const ruff = 0.014 * smooth(0.053, 0.081, a) * smooth(-0.047, 0.008, z) * smooth(0.043, 0.008, y)
+    const hair = V(x * 0.88, y - 0.009, 0.084).setLength(
+      (0.0035 + smooth(0.034, 0.083, a) * 0.006 + ruff) * (tabby ? 1 : 1.34),
+    )
+    if (front && (lid < 1.4 || muzzle > 0.44)) hair.setLength(0.00035)
+    return {
+      p: abs(x, y, z),
+      c: c.multiplyScalar(0.94 + noise + (0.08 * y) / 0.08),
+      bone: j >= 54 && front ? jaw[Math.min(11, Math.abs(i - 72))].bone : head,
+      hair,
+      patch,
+      uv: [Math.atan2(y + 0.024, a + 0.0002) * 0.53, Math.hypot(x, y + 0.024, z + 0.105) * 6.4],
+    }
+  })
+
+  for (const s of [-1, 1]) {
+    const ear = model.joint(abs(s * 0.054, 0.037, 0.006), head)
+    ears.push(ear)
+    const pinna = (u: number, t: number) => {
+      const a = TAU * u
+      const x = 0.044 + 0.008 * smooth(0.0, 0.35, t) + 0.025 * t
+      const d = (1 - t ** 1.65) ** 0.58
+      const w = (tabby ? 0.034 : 0.032) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + 0.0001
+      const r = 0.03 * d + 0.0001
+      const y = 0.016 + (tabby ? 0.101 : 0.096) * t
+      const dish = smooth(-0.23, -0.99, Math.sin(a))
+      return { x: x + w * Math.cos(a), y, z: 0.003 + 0.012 * t + Math.sin(a) * r + 0.014 * d * dish }
+    }
+    const guides: [number, number, number][] = tabby
+      ? s > 0
+        ? [
+            [15, 120, 139],
+            [41, 114, 172],
+            [73, 108, 201],
+            [109, 104, 230],
+            [150, 105, 248],
+            [190, 107, 248],
+            [240, 113, 246],
+          ]
+        : [
+            [15, 486, 505],
+            [45, 451, 515],
+            [70, 432, 520],
+            [100, 405, 518],
+            [150, 392, 515],
+            [218, 403, 509],
+          ]
+      : s > 0
+        ? [
+            [16, 103, 124],
+            [48, 86, 152],
+            [75, 81, 175],
+            [122, 82, 196],
+            [181, 90, 211],
+            [232, 96, 228],
+          ]
+        : [
+            [13, 515, 534],
+            [24, 502, 542],
+            [61, 463, 549],
+            [96, 445, 549],
+            [130, 427, 546],
+            [183, 423, 541],
+            [230, 425, 536],
+          ]
+    pelt.grid(
+      36,
+      21,
+      (u, t) => {
+        const a = TAU * u,
+          { x, y, z } = pinna(u, t)
+        const inside = smooth(-0.37, -0.73, Math.sin(a)) * smooth(0.16, 0.38, t) * smooth(0.97, 0.82, t)
+        const edge = 1 - smooth(0.22, 0.62, Math.abs(Math.sin(a)))
+        const c = base
+          .clone()
+          .lerp(dark, 0.28 + 0.71 * smooth(0.71, 0.95, t))
+          .lerp(cream, edge * 0.62)
+          .lerp(leather, inside * 0.92)
+          .multiplyScalar(0.62 + 0.52 * smooth(0.12, 0.65, t) + wave(t, u))
+        const innerY = mix(tabby ? 247 : 253, tabby ? 18 : 19, t)
+        const inner: [number, number] = [sampleRail(guides, innerY, -s * Math.cos(a) * 0.95), innerY]
+        const back: [number, number] = [1051 + 61 * Math.cos(a), 338 - 105 * t + 17 * Math.sin(a)]
+        return {
+          p: abs(s * x, y, z),
+          c,
+          bone: ear,
+          uv: [Math.cos(a) * 0.24, t * 0.76],
+          hair: V(0.001 * s, 0.006, 0.003),
+          patch: {
+            a: inner,
+            b: back,
+            weight: smooth(-0.24, 0.43, Math.sin(a)),
+            dorsal: [
+              165 - 48 * t + 16 * Math.cos(a) * (1 - t),
+              (tabby ? 344 : 909) + s * (63 + 48 * t + 14 * Math.cos(a) * (1 - t)),
+            ],
+            top: smooth(-0.13, 0.53, Math.sin(a)),
+            gain: 1 - 0.53 * smooth(0.68, 0.982, t) * smooth(-0.1, 0.4, Math.sin(a)),
+          },
+        }
+      },
+      true,
+      s > 0,
+    )
+    for (let i = 0; i < 30; i++) {
+      const t = 0.24 + 0.57 * model.random()
+      const a = model.random() > 0.5 ? 0.56 + 0.075 * model.random() : 0.86 + 0.093 * model.random()
+      const { x, y, z } = pinna(a, t)
+      const start = abs(s * x, y, z),
+        length = 0.006 + model.random() * 0.018
+      const outward = a > 0.75 ? -s : s
+      const end = start.clone().add(V(outward * 0.012, length, -0.006))
+      const mid = start.clone().add(V(outward * 0.008, length * 0.5, -0.008))
+      pelt.filament(
+        ear,
+        start,
+        mid,
+        end,
+        0.00016,
+        cream.clone().multiplyScalar(0.27 + 0.5 * model.random()),
+        4,
+      )
+    }
+
+    // Recessed orbital bowl, curved cornea, lid and lash. The eyeball and
+    // both arcs share the same canthi. As the cornea retracts, fur from the
+    // brow replaces it and the crease becomes visible between the lids.
+    const eye = model.joint(abs(eyeX * s, 0, -0.067), head)
+    eyes.push(eye)
+    const eyePoint = (q: number, w: number, r: number) => {
+      const x = eyeX + 0.0157 * q
+      const y = 0.003 * q - 0.001 * q * q + 0.0129 * w * (1 - 0.16 * q * q)
+      const z = -0.07 + 0.00675 * q + 0.001 * w - 0.0069 * (1 - r * r)
+      return { x: s * x, y, z }
+    }
+    const gold = rgb(tabby ? 0x94a778 : 0xd08b41)
+    const rim = rgb(tabby ? 0x415439 : 0x86501c)
+    const pupil = rgb(0x0b1216)
+    model.iris.grid(
+      48,
+      16,
+      (u, v) => {
+        const a = TAU * u,
+          r = 0.001 + v * 0.999,
+          q = Math.cos(a) * r,
+          w = Math.sin(a) * r
+        const { x, y, z } = eyePoint(q, w, r)
+        const c = gold.clone().lerp(rim, 0.12 + 0.7 * smooth(0.51, 0.89, r))
+        c.multiplyScalar(0.8 - 0.31 * w + 0.14 * Math.sin(a * 37) + 0.15 * model.random())
+        c.lerp(ink, smooth(0.83, 0.977, r)).lerp(pupil, smooth(1.12, 0.92, Math.hypot(q / 0.27, w / 0.74)))
+        return {
+          p: abs(x, y, z),
+          c,
+          bone: eye,
+          patch: {
+            a: frontal(s * (eyeX + 0.01345 * q), 0.0042 * q - 0.0009 * q * q + 0.0109 * w),
+            coverage: 0.965,
+            gain: 1.24,
+          },
+        }
+      },
+      true,
+      s < 0,
+    )
+    const rings = Array.from({ length: 11 }, (_, j) => ({
+      bone: model.joint(abs(s * eyeX, 0, 0), head),
+      falloff: 1 - smooth(0.02, 0.97, j / 10),
+    }))
+    lids.push(rings)
+    pelt.grid(
+      48,
+      10,
+      (u, v, _i, j) => {
+        const a = TAU * u,
+          r = 0.97 + 0.72 * v
+        const { x, y, z } = eyePoint(Math.cos(a) * r, Math.sin(a) * r, r)
+        const zz =
+          mix(z - 0.00048, profile(Math.abs(x), y, true) - 0.00125, smooth(0.18, 0.7, v)) -
+          0.0027 * bell(v - 0.42, 0.28)
+        const c = ink.clone().lerp(base, smooth(0.1, 0.45, v))
+        const patch = frontal(
+          s * (eyeX + 0.0157 * Math.cos(a) * (1.057 + v * 0.68)),
+          0.0035 * Math.cos(a) + 0.0128 * Math.sin(a) * (1.1 + v * 0.68),
+        )
+        return {
+          p: abs(x, y, zz),
+          bone: rings[j].bone,
+          c,
+          patch: { a: patch, gain: 0.08 + 0.92 * smooth(0.0, 0.32, v) },
+        }
+      },
+      true,
+      s < 0,
+    )
+    pelt.filament(
+      crease,
+      abs(s * 0.0202, -0.0055, -0.079),
+      abs(s * 0.036, -0.003, -0.074),
+      abs(s * 0.0517, 0.001, -0.068),
+      0.00075,
+      ink,
+      13,
+    )
+
+    for (let i = 0; i < 15; i++) {
+      const row = Math.floor(i / 5),
+        col = i % 5
+      const x = 0.012 + 0.0057 * col + 0.002 * row + 0.001 * model.random()
+      const y = -0.042 - 0.0044 * row + 0.001 * col + 0.002 * model.random()
+      const start = face(s * x, y, 0.0004)
+      if (i % 5 === 0) continue
+      const span = 0.061 + 0.058 * model.random()
+      const mid = start.clone().add(V(s * 0.051, 0.01 + 0.008 * model.random() - 0.008 * row, -0.017))
+      const end = start
+        .clone()
+        .add(V(s * span, 0.017 - 0.016 * row - 0.005 * col, 0.003 + 0.028 * model.random()))
+      pelt.filament(
+        head,
+        start,
+        mid,
+        end,
+        0.00028,
+        whisker.clone().multiplyScalar(0.45 + 0.44 * model.random()),
+      )
+    }
+    for (let i = 0; i < 4; i++) {
+      pelt.filament(
+        head,
+        face(s * (0.031 + i * 0.003), 0.028),
+        abs(s * (0.039 + 0.005 * i), 0.055, -0.095),
+        abs(s * (0.031 + i * 0.01), 0.086 - i * 0.007, -0.067),
+        0.0002,
+        whisker.clone().multiplyScalar(0.31 + 0.45 * model.random()),
+      )
+    }
+  }
+
+  pelt.grid(36, 15, (u, v) => {
+    const a = TAU * u,
+      x = Math.cos(a) * (0.00015 + 0.0137 * (1 - v ** 1.28) ** 0.63)
+    const y = -0.04 - 0.0166 * v + 0.00091 * Math.cos(2 * a)
+    const z =
+      profile(Math.abs(x), y, true) - 0.00031 + Math.sin(a) * (0.0013 + 0.0019 * Math.sin(v * Math.PI))
+    return {
+      p: abs(x, y, z),
+      c: leather.clone().lerp(lip, v * 0.38 + 0.11),
+      bone: head,
+      patch: { a: frontal(x, y), gain: 0.85 },
+    }
+  })
+  pelt.filament(head, face(0, -0.054, 0.0005), face(0, -0.058, 0.0002), face(0, -0.062, 0.0005), 0.00056, lip)
+  pelt.grid(20, 14, (u, v) => {
+    const a = TAU * u,
+      t = (v - 0.5) * Math.PI,
+      d = Math.cos(t)
+    const p = V(
+      0.0127 * Math.cos(a) * d,
+      0.0037 * Math.sin(a) * d - 0.0013 * Math.cos(a) ** 2,
+      0.021 * Math.sin(t),
+    ).add(abs(0, -0.064, -0.087))
+    const c = rgb(0xe38a8c).multiplyScalar(
+      (1 - 0.36 * bell(Math.cos(a), 0.24)) * (0.55 + 0.45 * smooth(0.95, 0.11, v)),
+    )
+    return { p, c, bone: tongue }
+  })
+  const mouth = new Object3D()
+  mouth.name = 'Mouth attachment'
+  mouth.position.set(0, -0.062, -0.115)
+  head.add(mouth)
+  return { head, ears, eyes, jaw, tongue, mouth, crease, lids }
+}
