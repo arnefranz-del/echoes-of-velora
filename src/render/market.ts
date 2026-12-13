@@ -1,3 +1,4 @@
+import {clothesline} from './linen'
 import {Kit,pi,turn,type Vec} from './kit'
 import {iron,brass,ink,trim,teal,cedar,solar,pick,cap,tower,lamp} from './architecture'
 import {flower,ivy,grass,tree,spray,planter,treeBed,railingBox} from './garden'
@@ -27,7 +28,7 @@ export function festoon(k:Kit,a:Vec,b:Vec,sag:number,n:number,future:boolean,pen
   const dx=(b[0]-a[0])/(3*n),dz=(b[2]-a[2])/(3*n)
   if(pennants&&i%2){
    const col=pick(k,future?[0x73987c,0xd18e4b,0x5e9f9e,0xedd293]:[0xb65436,0x9f4b39,0xdcbf89,0x3c6560])
-   k.tri('fabric',col,[x-dx,y-.025,z-dz],[x+dx,y-.025,z+dz],[x-.048,y-.43-k.random()*.17,z+.1])
+   k.tri('pennant',col,[x-dx,y-.025,z-dz],[x+dx,y-.025,z+dz],[x-.048,y-.43-k.random()*.17,z+.1])
   }else{
    k.cyl('iron',ink,x,y-.091,z,.028,.182,.014,5)
    k.blob('light',future?0xffebb2:k.tint(0xffcf78,2.1),x,y-.204,z,.061,.084,.061,6)
@@ -115,12 +116,68 @@ export function bazaar(k:Kit,blocks:Block[],future:boolean){
  k.box('copper',0x916241,18,4.62,-34.57,3.51,.94,.33)
  for(const sign of [-1,1])k.panel('market',0xffffff,18,4.62,-34.57+sign*.172,3.42,.855,0,sign<0?pi:0)
  festoon(k,[15.11,4.78,-34.47],[20.88,4.78,-34.47],1.44,12,future)
- k.box('plank',0x623e27,20.49,2.71,-30.39,1.39,2.14,3.24)
+ k.box('plank',0x623e27,20.49,2.033,-30.39,1.39,.788,3.24)
+ k.box('plank',0x49301c,20.49,3.686,-30.39,1.446,.234,3.247)
+ k.box('plank',0x8c583d,20.49,2.426,-30.39,1.485,.094,3.21)
+ // Light passes through the side windows onto an actual booth interior.
+ for(const side of [-1,1])k.box('plank',0x513627,20.49,3.02,-30.39+side*1.516,1.42,1.158,.23)
+ k.lod(1)
  for(const i of [-1,1]){
-  k.box('window',0x487882,20.49+i*.71,3.02,-30.39,.06,1.11,2.66)
+  const m=20.49+.46*i
+  for(const z of [-29.384,-31.214]){
+   k.rod('bronze',brass,[m,3.601,z],[m,3.381,z],.014)
+   k.cyl('bronze',0xb77132,m,3.364,z,.121,.113,.034,14)
+   k.blob('light',k.tint(0xffbf6d,2.74),m,3.293,z,.061,.071,.061,10)
+  }
+  for(const j of [-1,0,1]){
+   k.box('plank',0x572d19,20.49+.22*i,2.637,-31.573+j*.16,.271,.302,.154)
+   k.box('metal',iron,20.49+.361*i,2.655,-31.573+j*.16,.021,.081,.093)
+   k.blob('gold',brass,20.49+.382*i,2.657,-31.573+j*.16,.014,.014,.016,7)
+  }
+ }
+ for(const i of [-1,1]){
+  k.box('plank',0x966441,20.49+.286*i,2.515,-30.064,.153,.102,.41)
+  k.box('iron',ink,20.49+.255*i,2.526,-30.064,.121,.114,.331)
+  k.panel('fare',0xffffff,20.49+.311*i,2.59,-30.064,.39,.116,-pi*.37,-pi*.5*i)
+ }
+ k.box('plank',0x754028,20.49,2.79,-29.322,.355,.67,.523)
+ for(const i of [-1,1]){
+  k.panel('dial',0xffe6c1,20.49+.185*i,2.949,-29.322,.304,.304,0,i*pi*.5)
+  for(const j of [0,1,2])k.panel('fare',0xffffff,20.49+.185*i,2.543+.091*j,-29.322,.38,.077,0,i*pi*.5)
+ }
+ k.lod(0)
+ for(const i of [-1,1]){
+  k.panel('glass',0x9ebfb3,20.49+i*.714,3.018,-30.39,2.724,1.111,0,i*pi/2)
+  k.box('plank',0x5b2e17,20.49+i*.71,3.019,-31.813,.077,1.143,.223)
+  k.box('plank',0x5b2e17,20.49+i*.71,3.019,-28.967,.077,1.143,.223)
   for(let j=-1;j<2;j++)k.box('plank',0x80552f,20.49+i*.745,3.04,-30.39+.74*j,.067,1.176,.068)
  }
  cap(k,20.49,3.82,-30.39,1.78,3.71,.69,future?2:1,false)
+ k.lod(1)
+ for(const i of [-1,1]){
+  const X=20.49+i*.75
+  k.box('plank',0x351e15,X,2.411,-30.39,.246,.112,3.12)
+  k.box('bronze',brass,X,2.454,-30.39,.251,.022,3.12)
+  k.box('iron',ink,X,1.687,-30.39,.11,.128,3.34)
+  for(const z of [-31.96,-28.82]){
+    k.box('plank',0x66381f,X,2.737,z,.126,2.274,.137)
+    k.box('bronze',brass,X,3.64,z,.171,.098,.161)
+  }
+  for(const y of [1.874,2.257,3.33,3.58])k.box('plank',0x844a33,X, y,-30.39,.061,.041,3.06)
+  for(let j=0;j<20;j++)k.box('plank',0x654130,X,2.076,-31.823+j*.151,.036,.386,.034)
+  k.box('bronze',brass,20.49+i*.774,2.048,-30.39,.025,.363,1.462)
+  k.panel('tickets',0xffffff,20.49+i*.79,2.048,-30.39,1.441,.348,0,i*pi/2)
+  k.rod('bronze',brass,[20.49+i*.75,3.491,-31.184],[20.49+i*.75,3.491,-31.697],.009)
+  k.panel('fare',0xffffff,20.49+i*.756,3.397,-31.443,.451,.125,0,i*pi/2)
+  const Z=-30.39+i*1.643
+  k.box('plank',0x3c241b,20.49,2.66,Z,.982,2.017,.043)
+  k.box('window',0x28484a,20.49,3.043,Z+i*.038,.871,1.011,.033)
+  for(let j=-1;j<2;j++)k.box('plank',0x80552f,20.49+j*.21,3.04,Z+i*.061,.031,1.017,.037)
+  k.box('plank',0x80552f,20.49,3.31,Z+i*.061,.899,.027,.039)
+  k.panel('tickets',0xffffff,20.49,2.19,Z+i*.052,.832,.208,0,i>0?0:pi)
+  k.blob('gold',brass,20.84,2.429,Z+i*.065,.046,.048,.044)
+ }
+ k.lod(0)
  if(future){
   for(const x of [15.41,20.21])ivy(k,x,4.97,-34.08,1.95)
   k.lod(1);planter(k,20.43,1.64,-32.44,.37)
@@ -175,16 +232,43 @@ export function swallowLoft(k:Kit,s:Save){
 export function laundry(k:Kit,future:boolean){
  k.cyl('plank',0xbb8b59,20.85,2.12,-3.11,.88,2.38,.88,18)
  for(const y of [1.24,2.89,3.31])k.cyl('iron',iron,20.85,y,-3.11,.918,.087,.918,18)
- k.cyl('copper',iron,20.85,3.72,-3.11,1.1,.77,.15,18)
+ k.cyl('bronze',future?0x55ab9e:0x9b5631,20.85,3.72,-3.11,1.1,.77,.15,28)
+ k.shade(20.85,.95,-3.11,3.4,3.4)
+ k.lod(1)
+ for(let i=0;i<32;i++){
+   const a=turn*i/32
+   const at=(d:number,h:number):Vec=>[20.85+Math.sin(a)*d,h,-3.11+Math.cos(a)*d]
+   k.box('plank',i%3===0?0x74503a:0x614128,...at(.883,2.119),.021,2.37,.024,0,a)
+   for(const h of [1.24,2.89,3.31])k.blob('iron',0x88614c,...at(.923,h),.019,.019,.019,6)
+   if(i%2===0)k.rod('bronze',0xc5854f,at(1.091,3.344),at(.133,4.114),.016,.009,5,true)
+ }
+ for(const h of [1.034,1.172,1.966,2.799,3.11,3.33])k.cyl('metal',iron,20.85,h,-3.11,.911,.031,.913,32)
+ k.cyl('metal',iron,20.85,4.194,-3.11,.131,.246,.129,12)
+ k.dome('bronze',brass,20.85,4.328,-3.11,.187,.134,14)
+ k.ring('bronze',0xac7a49,20.85,3.329,-3.11,1.081,.04,-pi/2,0,32)
+ k.box('bronze',0xa8864d,20.85,2.325,-4.075,1.16,.31,.11)
+ k.panel('waterworks',0xbbc3c2,20.85,2.325,-4.134,1.134,.277,0,pi)
+ for(const x of [20.39,21.31])k.rod('iron',iron,[x,2.325,-4.076],[x,2.325,-3.81],.024)
+ const X=20.145,Z=-3.745
+ k.cyl('gold',brass,X,2.037,Z,.044,1.88,.047,12)
+ for(let i=0;i<25;i++){
+   const x=X-.092,z=Z-.057
+   k.box('plank',0xffdca2,x,1.457+i*.053,z,.091,.012,.014,0,.85)
+ }
+ for(const h of [1.213,1.39,1.85,2.421,2.818,2.912]){
+   k.rod('copper',iron,[X,h,Z],[X+.241,h,Z+.243],.051)
+   k.cyl('bronze',0xc29161,X,h,Z,.069,.061,.066,12)
+ }
+ k.rod('bronze',0xa34529,[X,1.389,Z],[X-.152,1.389,Z-.157],.058,.061)
+ k.ring('metal',0x942514,X-.152,1.389,Z-.157,.123,.016,0,.785)
+ for(let i=0;i<4;i++){
+   const c=Math.cos(i*pi/2)*.123,s=Math.sin(i*pi/2)*.123
+   k.rod('metal',0xb53620,[X-.152,1.389,Z-.157],[X-.152+.707*c,1.389+s,Z-.157-.707*c],.011)
+ }
+ k.lod(0)
  const a:Vec=[15.74,2.86,-3.78],b:Vec=[20.85,3.12,-3.11]
  k.box('metal',ink,a[0],2.08,a[2],.062,1.63,.068)
- k.cable('iron',ink,a,b,.42,.015)
- for(let j=0;j<8;j++){
-  const f=.1+j*.109
-  const X=15.74+f*5.11,Z=-3.78+f*.67
-  const h=.63+k.random()*.47,Y=2.86+.26*f-.42*4*f*(1-f)
-  k.box('linen',pick(k,[0x97aaa6,0xeed6aa,0xefe9db,0xa26b58]),X,Y-h*.5,Z,.47,h,.029,.08,-.14,.055)
- }
+ clothesline(k,a,b,.293,false)
  k.lod(1)
  if(future){planter(k,20.56,.95,-4.36,.41);grass(k,21,.961,-3,1.32,2.51,128)}
 }

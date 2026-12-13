@@ -3,6 +3,8 @@ import {rng} from '../core/types'
 
 export const signs={
  fare:['7   LA  SERRA','13   XII   1926     •     00871','#7b4930'],
+ waterworks:['ACQUEDOTTO','VELORA   ·   1887','#214342'],
+ tickets:['BIGLIETTI','ORTO   ·   BOTANICO','#65332a'],
  groceries:['FRUTTA','CASA   •   1893','#7c3023'],
  bakery:['FORNO','VELORA   ·   1902','#2a494a'],
  glasshouse:['ORANGERIE','HORTUS   ·   VELORA','#24534a'],

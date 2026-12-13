@@ -1,5 +1,6 @@
+import {clothesline} from './linen'
 import {Kit,pi,turn,type Vec} from './kit'
-import {cap,tower,tenement,brass,trim,ink,iron,teal,pick} from './architecture'
+import {brass,ink,iron} from './architecture'
 import {tree} from './garden'
 
 export function vista(k:Kit,future:boolean){
@@ -22,12 +23,8 @@ export function vista(k:Kit,future:boolean){
  if(!future)tram(k,-3,-5.17,-17)
  k.box('water',0x366273,-10,-10.07,-28,6,.16,99)
  k.cable('iron',ink,[-12,2.91,2.45],[-4.8,2.37,-3],.66,.02)
- k.cable('iron',ink,[5.75,2.26,-4.1],[15,2,-20],1.13,.018)
  k.lod(1)
- for(let i=0;i<9;i++){
-  const t=(i+1)/11
-  k.box('fabric',pick(k,[0xddd4af,0xd59983,0x9aafab,0xebd2b7]),5.75+t*9.25,1.81-t*.26-4.52*t*(1-t),-4.1-t*15.9,.78,.9+k.random()*.4,.031,-.04,1.06,.08)
- }
+ clothesline(k,[5.75,2.26,-4.1],[15.11,4.78,-34.58],1.127,true)
  k.lod(0)
 }
 export function tram(k:Kit,x:number,y:number,z:number){
