@@ -99,9 +99,12 @@ export function parseSave(raw: string): Save {
   check((s.vane === 3) === has(s, 'vane'))
   check(s.bells === 0 || has(s, 'score'))
   check((s.bells === 3) === has(s, 'chord'))
-  check(s.era !== 2126 || s.visited.length > 0)
+  // Crossing to 2126 records a station, even if the player later returns.
+  const crossed = s.visited.length > 0
+  check(crossed || (s.era === 1926 && !has(s, 'gap') && !has(s, 'flock')))
   for (const id of s.found) {
     const item = relics.find((i) => i.id === id)!
+    check(crossed || item.era === 1926)
     check(!item.require || item.require({ ...s, era: item.era }))
   }
   const plan = makePlan(s)
@@ -115,14 +118,22 @@ export function parseSave(raw: string): Save {
   }
   unlocked(p)
   for (const id of s.visited) unlocked(stations.find((a) => a.id === id)!)
-  check(!has(s, 'gap') || s.visited.length > 0)
   check(has(s, 'water') || (s.west === 3 && s.east === 1))
   return s
 }
 const problem = (error: unknown): Problem => (error instanceof SaveFault ? error.problem : 'disabled')
+function readSlot(raw: string | null): Loaded {
+  if (raw === null) return {}
+  try {
+    return { save: parseSave(raw) }
+  } catch (e) {
+    return { issue: problem(e) }
+  }
+}
 /** A single active writer per origin. Detect a different tab before overwriting its journey. */
 export class JournalStore {
   private seen: string | null = null
+  private seenBackup: string | null | undefined = null
   private previousOK = false
   private currentOK = false
   constructor(private storage?: Data) {}
@@ -130,60 +141,54 @@ export class JournalStore {
     return this.storage ?? window.localStorage
   }
   load(): Loaded {
-    this.currentOK = false
-    this.previousOK = false
     try {
-      const db = this.data(),
-        raw = (this.seen = db.getItem(slot))
-      if (raw !== null) {
-        const save = parseSave(raw)
-        this.currentOK = true
-        return { save }
-      }
-      const prev = db.getItem(backup)
-      if (prev) {
-        const save = parseSave(prev)
-        this.previousOK = true
-        return { save, issue: 'recovered' }
-      }
-      return {}
-    } catch (e) {
-      if (problem(e) === 'future') return { issue: 'future' }
-      try {
-        const prev = this.data().getItem(backup)
-        if (prev) {
-          const save = parseSave(prev)
-          this.previousOK = true
-          return { save, issue: 'recovered' }
-        }
-      } catch {
-        /* Preserve the first failure. */
-      }
-      return { issue: problem(e) }
+      const db = this.data()
+      const raw = db.getItem(slot)
+      const primary = readSlot(raw)
+      // Only a missing or damaged primary needs a fallback. A newer format
+      // must never silently resume from an obsolete backup.
+      const prev = raw === null || primary.issue === 'invalid' ? db.getItem(backup) : undefined
+      const fallback = readSlot(prev ?? null)
+      this.seen = raw
+      this.seenBackup = prev
+      this.currentOK = !!primary.save
+      this.previousOK = !!fallback.save
+      if (fallback.save) return { save: fallback.save, issue: 'recovered' }
+      return raw === null ? fallback : primary
+    } catch {
+      // A denied read of either required slot must leave the entire previous
+      // observation intact, including the next write's conflict check.
+      return { issue: 'disabled' }
     }
   }
   write(s: Save, replace = false): Problem | undefined {
     try {
+      // Validate before touching storage. A failed transfer can still leave
+      // a safe, resumable in-memory save in the caller.
+      const value = JSON.stringify(s)
+      if (!this.currentOK || value !== this.seen) parseSave(value)
       const db = this.data(),
         latest = db.getItem(slot)
       if (this.seen !== latest) return 'changed'
-      const value = JSON.stringify(s)
+      // When the primary was unavailable, the backup may be the only copy.
+      if (this.seenBackup !== undefined && this.seenBackup !== db.getItem(backup)) return 'changed'
       if (value === latest && !replace) return
-      parseSave(value)
-      if (!replace && latest !== null && !this.currentOK && !this.previousOK) return 'invalid'
-      if (this.currentOK && latest && !replace) {
-        try {
-          db.setItem(backup, latest)
-        } catch {
-          /* A full store may still allow the primary slot. */
-        }
-      }
+      if (!replace && !this.hasCurrent() && (latest !== null || this.seenBackup != null)) return 'invalid'
+      const previous = this.currentOK && !replace ? latest : null
+      // Commit the active slot first. A quota error must leave both copies intact.
       db.setItem(slot, value)
       this.seen = value
+      this.seenBackup = undefined
       this.currentOK = true
+      this.previousOK = false
       if (replace) {
-        this.previousOK = false
         db.removeItem(backup)
+      } else if (previous) {
+        try {
+          db.setItem(backup, previous)
+        } catch {
+          /* A full store may only have room for the primary slot. */
+        }
       }
     } catch (e) {
       return problem(e)

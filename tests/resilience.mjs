@@ -137,8 +137,8 @@ async function startWithNetworkFaults() {
   return state.save
 }
 
-async function exportSave(expected) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#export-save')])
+async function exportSave(expected, selector = '#export-save') {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)])
   assert.match(file.suggestedFilename(), /^velora-1926-\d+\.json$/)
   const bytes = await readFile(await file.path())
   assert.deepEqual(JSON.parse(bytes.toString()), expected)
@@ -220,8 +220,7 @@ async function switchTab() {
   await playing()
 }
 
-async function loseContext() {
-  const before = await turn()
+async function interruptGraphics() {
   const lost = await page.locator('#city').evaluate((canvas) => {
     const loss = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
     if (!loss) return false
@@ -235,6 +234,10 @@ async function loseContext() {
     .locator('#load-status')
     .filter({ hasText: /Grafik unterbrochen/ })
     .waitFor()
+}
+async function loseContext() {
+  const before = await turn()
+  await interruptGraphics()
   await page.locator('#reload:focus').waitFor()
   const failed = await read()
   assert.equal(failed.issue, undefined)
@@ -251,6 +254,129 @@ async function loseContext() {
   console.log('WebGL context loss, heading saved, reload and recovery passed')
 }
 
+async function titleRoundTrip(paused) {
+  await page.click('#title')
+  await mode('home')
+  assert.equal((await read()).issue, paused.issue)
+  assert.ok(await page.isVisible('#continue'))
+  await page.click('[data-open=settings]')
+  await exportSave(paused.save)
+  await page.click('#done')
+  await page.click('#continue')
+  const live = await playing(paused.frames)
+  assert.equal(live.issue, paused.issue)
+  assert.deepEqual(live.save, paused.save)
+}
+
+async function blockedStorage() {
+  // Simulate browser storage failures only. Valid game data still comes from
+  // player actions, including a new heading that is absent from the old slot.
+  for (const method of ['setItem', 'getItem']) {
+    const stored = await page.evaluate((key) => localStorage.getItem(key), slot)
+    const restore = await page.evaluateHandle(
+      ({ method, slot }) => {
+        const original = Storage.prototype[method]
+        Storage.prototype[method] = function (key, ...args) {
+          if (key === slot)
+            throw new DOMException(
+              'Storage unavailable',
+              method === 'setItem' ? 'QuotaExceededError' : 'SecurityError',
+            )
+          return original.call(this, key, ...args)
+        }
+        return () => {
+          Storage.prototype[method] = original
+        }
+      },
+      { method, slot },
+    )
+    let blocked
+    try {
+      await turn()
+      blocked = await pause()
+      assert.equal(blocked.issue, 'disabled')
+      assert.notDeepEqual(blocked.save, JSON.parse(stored))
+      await titleRoundTrip(blocked)
+    } finally {
+      await restore.evaluate((fn) => fn())
+      await restore.dispose()
+    }
+    assert.equal(await page.evaluate((key) => localStorage.getItem(key), slot), stored)
+    const repaired = await pause()
+    assert.equal(repaired.issue, undefined)
+    assert.ok(Math.abs(repaired.save.yaw - blocked.save.yaw) < 1e-6)
+    assert.deepEqual(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), slot), repaired.save)
+    await page.click('#resume')
+    await playing(repaired.frames)
+  }
+  console.log('Unreadable and full local storage preserved the latest playthrough and allowed retry')
+}
+
+async function competingTab() {
+  const first = await pause()
+  const second = await context.newPage()
+  let external
+  try {
+    await second.goto(site.href)
+    await second.click('#continue')
+    await second.waitForFunction(() => window.veloraStatus()?.mode === 'play')
+    await second.keyboard.down('c')
+    await second.waitForFunction((yaw) => window.veloraStatus().yaw < yaw - 0.1, first.save.yaw)
+    await second.keyboard.up('c')
+    await second.keyboard.press('Escape')
+    await second.locator('#panel[open][data-page=pause]').waitFor()
+    external = await second.evaluate(() => window.veloraStatus().save)
+    assert.notDeepEqual(external, first.save)
+  } finally {
+    await second.close()
+  }
+  await page.bringToFront()
+  await page.click('#resume')
+  await playing(first.frames)
+  await turn()
+  const local = await pause()
+  assert.equal(local.issue, 'changed')
+  await titleRoundTrip(local)
+  assert.deepEqual(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), slot), external)
+  const camera = await read()
+  await page.keyboard.press('p')
+  await mode('photo')
+  await turn()
+  await interruptGraphics()
+  const failed = await read()
+  assert.equal(failed.issue, 'changed')
+  assert.ok(Math.abs(failed.save.yaw - camera.save.yaw) < 1e-6)
+  await exportSave(failed.save, '#rescue-save')
+  await Promise.all([page.waitForEvent('load'), page.click('#reload')])
+  await mode('home')
+  await page.click('#continue')
+  assert.deepEqual((await playing()).save, external)
+  console.log('Second tab kept its save. Local progress remained exportable after graphics loss.')
+}
+
+async function changedTitle() {
+  await pause()
+  await page.click('#title')
+  await mode('home')
+  assert.ok(await page.isVisible('#continue'))
+  await page.click('[data-open=settings]')
+  const other = await context.newPage()
+  try {
+    await other.goto(site.href)
+    await other.locator('#continue').waitFor()
+    // Both tabs belong to this test's disposable browser context.
+    await other.evaluate(() => localStorage.clear())
+  } finally {
+    await other.close()
+  }
+  await page.bringToFront()
+  assert.equal((await read()).menu, 'settings')
+  await page.click('#done')
+  await page.locator('#continue').waitFor({ state: 'hidden', timeout: 5000 })
+  assert.equal((await read()).issue, undefined)
+  console.log('Closing Settings refreshed the title after another tab cleared storage')
+}
+
 try {
   console.log('Resilience', site.origin, 'Firefox', browser.version())
   await page.goto(site.href)
@@ -260,6 +386,9 @@ try {
   await graphics()
   await switchTab()
   await loseContext()
+  await blockedStorage()
+  await competingTab()
+  await changedTitle()
   assert.deepEqual(errors, [])
   console.log('PASS', (await read()).version)
 } catch (error) {

@@ -1,11 +1,11 @@
 import {version,commit} from './build'
 import {Soundscape} from './audio'
 import {Session} from './core/session'
-import {JournalStore,readOptions,writeOptions,type Problem,type Options} from './core/storage'
+import {JournalStore,readOptions,writeOptions,slot,type Problem,type Options} from './core/storage'
 import {fresh,clamp,t,inside,dist,type Save,type Text} from './core/types'
 import {closestStation} from './world/plan'
 import {Controls,type Command} from './ui/input'
-import {by,line,tell,translate,download,warning} from './ui/dom'
+import {by,el,line,tell,translate,download,warning} from './ui/dom'
 import {Menu} from './ui/menu'
 import {HUD} from './ui/hud'
 import type {View} from './render/view'
@@ -30,6 +30,7 @@ let view:View|undefined
 let mode:Mode='home'
 let game:Session|undefined
 let saved:Save|undefined
+let pending:'save'|'replace'|undefined
 let issue:Problem|undefined
 let frameToken=0,previous=0,total=0
 
@@ -72,10 +73,15 @@ function changeMode(next:Mode){
  }
 }
 function home(){
+ // Keep the latest playable copy and the store's original conflict check
+ // together. Rereading a stale slot here would discard an unsaved journey.
  if(game)game.persist()
+ else if(!pending){
+  const latest=store.load()
+  issue=latest.issue
+  if(issue!=='disabled')saved=latest.save
+ }
  game=undefined;photoAngles=undefined;hiddenUI=false
- const latest=store.load()
- issue=latest.issue;saved=latest.save
  by('continue').hidden=!saved
  by('start').className=saved?'soft':'gold'
  apply();changeMode('home')
@@ -83,8 +89,12 @@ function home(){
 }
 function save(replace=false){
  if(!game)return
- const prev=issue
- issue=store.write(game.state,replace)
+ const prev=issue,overwrite=replace||pending==='replace'
+ issue=store.write(game.state,overwrite)
+ if(!issue||issue==='disabled'||issue==='changed'){
+  saved=structuredClone(game.state)
+  pending=issue?(overwrite?'replace':'save'):undefined
+ }
  if(issue&&prev!==issue)hud.message(warning(opts.lang,issue),10)
 }
 function paused(card:'pause'|'journal'='pause'){
@@ -105,13 +115,26 @@ function finished(){
 }
 function fail(context=false){
  if(mode==='failed'||stopped)return
- if(game)game.persist()
+ if(game&&mode!=='loading'){
+  if(mode==='photo'&&photoAngles)Object.assign(game,photoAngles)
+  game.persist()
+ }
  menu.close();changeMode('failed')
  progress.hidden=true;by('reload').hidden=by('leave-load').hidden=false
  line(by('load-status'),str(context?['Grafik unterbrochen','Graphics interrupted']:['Die Stadt konnte nicht laden','The city could not load']))
- const tip=str(context?['Lade neu und wähle unter Einstellungen die sparsame Grafik. Velora benötigt WebGL 2 mit aktiver Grafikbeschleunigung.','Reload and select Low in Settings. Velora needs WebGL 2 with graphics acceleration enabled.']:['Prüfe deine Verbindung und lade die Seite neu. Aktiviere bei Grafikproblemen WebGL 2 und wähle die sparsame Grafik.','Check your connection and reload. For graphics issues, enable WebGL 2 and select Low in Settings.'])
+ const tip=str(context?['Velora benötigt WebGL 2 mit Grafikbeschleunigung. Lade neu und wähle die sparsame Grafik. Bleibt die Meldung, probiere einen anderen Browser.','Velora needs WebGL 2 with graphics acceleration. Reload and select Low in Settings. If the problem persists, try a different browser.']:['Prüfe deine Verbindung und lade die Seite neu. Aktiviere bei Grafikproblemen WebGL 2 und wähle die sparsame Grafik.','Check your connection and reload. For graphics issues, enable WebGL 2 and select Low in Settings.'])
  line(by('load-text'),tip+(issue?' '+warning(opts.lang,issue):''))
- by('reload').focus()
+ const reload=by('reload'),copy=saved
+ if(pending&&copy){
+  // Reloading would destroy the only current copy.
+  const rescue=el('button',str(['Spielstand exportieren','Export save']),'soft')
+  rescue.id='rescue-save';rescue.type='button'
+  rescue.onclick=()=>download(new Blob([JSON.stringify(copy,null,2)],{type:'application/json'}),`velora-${copy.era}-${copy.found.length}.json`)
+  const buttons=el('div',undefined,'choices')
+  reload.before(buttons);buttons.append(rescue,reload)
+  by('loading').style.overflowY='auto'
+  rescue.focus()
+ }else reload.focus()
 }
 function resize(){if(innerWidth>0&&innerHeight>0&&view&&mode!=='loading')view.resize()}
 async function begin(saveData:Save,replace:boolean,intro:boolean){
@@ -150,14 +173,15 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   if(intro)game.wake()
   draw(game,view,.001)
   progress.value=1
-  if(replace)save(true)
+  if(replace||pending)save(replace)
   changeMode('play')
   if(view.palettes.warnings.size)hud.message(str(['Einige Details fehlen. Prüfe die Verbindung und lade die Seite neu.','Some details could not load. Check the connection and reload.']),9)
   if(issue)hud.message(warning(opts.lang,issue),9)
   if(document.hidden)paused()
  }catch(err){
   console.warn('Velora could not start',err)
-  fail(!view&&!canvas.getContext('webgl2'))
+  const context=canvas.getContext('webgl2')
+  fail(!context||context.isContextLost())
  }
 }
 function leavePhoto(){
@@ -253,8 +277,15 @@ function start(){
    stopped=true;controls.dispose();audio.dispose();view?.dispose()
   }
  })
- window.addEventListener('pageshow',e=>{if(e.persisted&&mode==='home')home()})
- window.addEventListener('storage',e=>{if(mode==='home'&&!menu.card&&e.key?.startsWith('velora.save'))home()})
+ let staleTitle=false
+ function refreshTitle(){
+  if(mode!=='home'||pending)return
+  if(menu.card)staleTitle=true
+  else home()
+ }
+ by('panel').addEventListener('close',()=>{if(staleTitle){staleTitle=false;refreshTitle()}})
+ window.addEventListener('pageshow',e=>{if(e.persisted)refreshTitle()})
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===slot||e.key===slot+'.previous')refreshTitle()})
  const unlock=()=>{if(!document.hidden&&(mode==='play'||mode==='photo')&&audio.status==='suspended')void audio.unlock()}
  window.addEventListener('pointerdown',unlock)
  window.addEventListener('keydown',unlock)
