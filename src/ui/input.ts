@@ -17,6 +17,7 @@ export type Command =
 type Action = Command | 'jump'
 type Mode = 'off' | 'play' | 'photo'
 type TouchMode = 'auto' | 'on' | 'off'
+type Device = 'desktop' | 'touch' | 'gamepad'
 type Frame = Stick & { yaw: number; pitch: number; zoom: number }
 type Point = { x: number; y: number }
 
@@ -135,12 +136,26 @@ function buttons(pad: Gamepad | null) {
   return bits
 }
 
+// A stick must return towards centre before it can claim the prompts again.
+// The two thresholds keep slight drift and a held stick from overriding keys.
+function deflected(pad: Gamepad | null, held = 0) {
+  if (!pad) return 0
+  let bits = 0
+  for (let i = 0; i < 2; i++) {
+    const magnitude = Math.hypot(pad.axes[2 * i] ?? 0, pad.axes[2 * i + 1] ?? 0)
+    if (magnitude > (held & (1 << i) ? 0.2 : 0.32)) bits |= 1 << i
+  }
+  return bits
+}
+
 export class Controls {
   sensitivity = 1
   invertY = false
   private phase: Mode = 'off'
   private touch: TouchMode = 'auto'
-  private seenTouch = false
+  private device?: Device
+  private lastLocal?: 'desktop' | 'touch'
+  private sticks = 0
   private shown = false
   private disposed = false
   private focused = true
@@ -195,7 +210,7 @@ export class Controls {
       'focus',
       () => {
         this.focused = true
-        this.previous = buttons(standardPad())
+        this.rememberPad()
       },
       { signal },
     )
@@ -221,6 +236,16 @@ export class Controls {
       () => {
         this.focused = document.hasFocus()
         this.reset()
+      },
+      { signal },
+    )
+    // On hybrid devices Start and Resume can be the first indication of a switch.
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.defaultPrevented || e.button !== 0) return
+        if (e.pointerType === 'touch') this.use('touch')
+        else if (e.pointerType === 'mouse') this.use('desktop')
       },
       { signal },
     )
@@ -256,7 +281,21 @@ export class Controls {
     return this.shown
   }
   get gamepad() {
-    return !this.disposed && !!standardPad()
+    return !this.disposed && this.device === 'gamepad'
+  }
+
+  private use(device: Device | undefined) {
+    if (this.device === device) return
+    this.device = device
+    if (device !== 'gamepad') this.lastLocal = device
+    this.sync()
+  }
+
+  private rememberPad() {
+    const pad = standardPad()
+    this.previous = buttons(pad)
+    this.sticks = deflected(pad)
+    if (!pad && this.device === 'gamepad') this.use(this.lastLocal)
   }
 
   mode(phase: Mode, touch: TouchMode) {
@@ -277,7 +316,7 @@ export class Controls {
         element.title = text
       })
     }
-    const coarse = this.media.matches || this.seenTouch
+    const coarse = this.held.size > 0 || (this.device ? this.device === 'touch' : this.media.matches)
     this.shown = this.phase === 'play' && (this.touch === 'on' || (this.touch === 'auto' && coarse))
     this.host.hidden = !this.shown
     if (!this.shown) this.center()
@@ -289,7 +328,13 @@ export class Controls {
   }
 
   private keyDown = (e: KeyboardEvent) => {
-    if (this.phase === 'off' || e.defaultPrevented || e.isComposing || e.metaKey || e.altKey) return
+    if (e.isComposing || e.metaKey || e.altKey) return
+    if (this.phase === 'off') {
+      if (!e.repeat && !e.ctrlKey && ['Enter', 'NumpadEnter', 'Space', 'Escape', 'KeyJ'].includes(e.code))
+        this.use('desktop')
+      return
+    }
+    if (e.defaultPrevented) return
     const target = e.target instanceof Element ? e.target : null
     if (target?.closest('input,textarea,select,[contenteditable="true"]') &&
       !(this.phase==='photo'&&['Escape','KeyP','KeyH','Enter'].includes(e.code))) return
@@ -302,6 +347,7 @@ export class Controls {
     if (!action && !move && e.code !== 'KeyQ' && e.code !== 'KeyC') return
     e.preventDefault()
     if (e.repeat || this.keys.has(e.code)) return
+    this.use('desktop')
     this.keys.add(e.code)
     if (action) this.press(action)
   }
@@ -310,6 +356,7 @@ export class Controls {
     if (!this.shown || e.button !== 0) return
     const button = (e.target as Element).closest<HTMLElement>('[data-control]')
     if (!button) return
+    this.use('touch')
     this.focused = true
     e.preventDefault()
     if ([...this.held.values()].includes(button)) return
@@ -328,11 +375,8 @@ export class Controls {
     if (this.phase === 'off' || (e.button !== 0 && e.button !== 2)) return
     this.focused = true
     e.preventDefault()
-    if (e.pointerType === 'touch' && !this.seenTouch) {
-      this.seenTouch = true
-      this.sync()
-    }
     if (this.look.size >= 2) return
+    this.use(e.pointerType === 'touch' ? 'touch' : 'desktop')
     this.look.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.capture(this.canvas, e.pointerId)
   }
@@ -349,6 +393,7 @@ export class Controls {
   private wheel = (e: WheelEvent) => {
     if (this.phase === 'off') return
     e.preventDefault()
+    if (e.deltaY) this.use('desktop')
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1
     this.zoom += clamp(e.deltaY * unit * (e.ctrlKey ? 0.019 : 0.0046), -1.25, 1.25)
   }
@@ -415,7 +460,7 @@ export class Controls {
     const id = e.pointerId
     this.look.delete(id)
     this.held.get(id)?.classList.remove('v-pressed')
-    this.held.delete(id)
+    if (this.held.delete(id) && this.held.size === 0) this.sync()
     if (this.finger === id) this.center()
   }
 
@@ -424,6 +469,10 @@ export class Controls {
     const pad = standardPad()
     const down = buttons(pad)
     const edge = down & ~this.previous
+    const sticks = deflected(pad, this.sticks)
+    if (edge || (sticks & ~this.sticks)) this.use('gamepad')
+    else if (!pad && this.device === 'gamepad') this.use(this.lastLocal)
+    this.sticks = sticks
     this.previous = down
     for (const [index, command] of this.phase === 'photo' ? photoButtons : playButtons) {
       if (edge & (1 << index)) {
@@ -488,7 +537,7 @@ export class Controls {
     this.keys.clear()
     this.jump = false
     this.yaw = this.pitch = this.zoom = 0
-    this.previous = buttons(standardPad())
+    this.rememberPad()
     for (const [id, button] of this.held) {
       button.classList.remove('v-pressed')
       if (button.hasPointerCapture(id)) button.releasePointerCapture(id)
@@ -499,6 +548,7 @@ export class Controls {
     this.look.clear()
     this.held.clear()
     this.center()
+    this.sync()
   }
 
   dispose() {
