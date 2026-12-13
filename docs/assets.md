@@ -4,17 +4,18 @@ The [MIT license](../LICENSE) covers original source code including procedural g
 
 ## Photographic materials
 
-Files under `public/art` come from [Poly Haven](https://polyhaven.com/license) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is voluntary. Artist names follow the respective asset records. Source downloads were checked against provider checksums. The WebP maps store base color, OpenGL normal (`-n`) and ambient occlusion, roughness and metalness (`-arm`). They are sampled and tinted in the game. No live asset service is used.
+The files listed in this table under `public/art` come from [Poly Haven](https://polyhaven.com/license) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is voluntary. Artist names follow the respective asset records. Source downloads were checked against provider checksums. The WebP maps store base color, OpenGL normal (`-n`) and ambient occlusion, roughness and metalness (`-arm`). They are sampled and tinted in the game. No live asset service is used.
 
 | Files | Asset | Artist(s) | Adaptation |
 |---|---|---|---|
 | `stone.webp`, `stone-n.webp`, `stone-arm.webp` | [Monastery Stone Floor](https://polyhaven.com/a/monastery_stone_floor) | Amal Kumar | 1K JPEG maps to WebP (1024 px, ARM 384 px) |
 | `plank.webp`, `plank-n.webp`, `plank-arm.webp` | [Old Wood Floor](https://polyhaven.com/a/old_wood_floor) | Guillaume Monsergent | 1K JPEG maps to WebP (1024 px, ARM 384 px) |
-| `wall.webp`, `wall-n.webp`, `wall-arm.webp` | [Plastered Wall 04](https://polyhaven.com/a/plastered_wall_04) | Rob Tuytel | 1K JPEG maps to WebP (768 px, ARM 384 px) |
+| `wall.webp`, `wall-n.webp`, `wall-arm.webp` | [Plaster Stone Wall 01](https://polyhaven.com/a/plaster_stone_wall_01) | Charlotte Baglioni | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `brick.webp`, `brick-n.webp`, `brick-arm.webp` | [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) | Rob Tuytel, Dimitrios Savva | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `clay.webp`, `clay-n.webp`, `clay-arm.webp` | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar | 1K JPEG maps to WebP (1024 px, ARM 384 px) |
 | `slate.webp`, `slate-n.webp`, `slate-arm.webp` | [Roof Slates 02](https://polyhaven.com/a/roof_slates_02) | Rob Tuytel | 1K JPEG maps to WebP (1024 px, ARM 384 px) |
-| `verdigris.webp`, `verdigris-n.webp`, `verdigris-arm.webp` | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | 1K JPEG maps to WebP (768 px, ARM 384 px) |
+| `verdigris.webp`, `verdigris-n.webp`, `verdigris-arm.webp` | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | 1K JPEG maps to WebP (768 px, ARM 384 px) |
+| `bronze.webp`, `bronze-n.webp`, `bronze-arm.webp` | [Rusty Metal 03](https://polyhaven.com/a/rusty_metal_03) | Amal Kumar | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `bark.webp`, `bark-n.webp`, `bark-arm.webp` | [Bark Willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `grass.webp`, `grass-n.webp`, `grass-arm.webp` | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `paving.webp`, `paving-n.webp`, `paving-arm.webp` | [Herringbone Brick 02](https://polyhaven.com/a/herringbone_brick_02) | Charlotte Baglioni | 1K JPEG maps to WebP (1024 px, ARM 384 px) |
@@ -22,7 +23,7 @@ Files under `public/art` come from [Poly Haven](https://polyhaven.com/license) u
 | `dawn.hdr` | [Kloppenheim 06 (Pure Sky)](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal, Jarod Guest | 1K HDR, unmodified |
 | `rug.webp`, `rug-n.webp`, `rug-arm.webp` | [Quatrefoil Jacquard Fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | colormass, Rico Cilliers | 1K JPEG maps to WebP (768 px, ARM 384 px) |
 | `linen.webp`, `linen-n.webp`, `linen-arm.webp` | [Fabric Pattern 07](https://polyhaven.com/a/fabric_pattern_07) | Rob Tuytel | 1K JPEG maps to WebP (768 px, ARM 384 px) |
-| `twilight.hdr` | [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset) | Greg Zaal, Jarod Guest | 2K HDR, unmodified |
+| `twilight.hdr` | [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest | 2K HDR, unmodified |
 | `alpine.hdr` | [Alps Field](https://polyhaven.com/a/alps_field) | Andreas Mischok | 2K HDR, unmodified |
 
 ## Objects
@@ -53,6 +54,10 @@ These files under `public/models` are [Poly Haven](https://polyhaven.com/license
 
 ## Original art
 
-`public/art/palazzo.webp` is an orthographic plaster and window material and `public/art/foliage.webp` a cutout linden branch. Both were commissioned for this project through the built-in OpenAI image generation tool, encoded as WebP and mapped onto 3D geometry. They are textures. Images in the gallery and film are captured in the game.
+The three original materials `public/art/palazzo.webp` (a plaster and window atlas), `public/art/foliage.webp` (a cutout linden branch) and `public/art/lily.webp` (a giant water lily) were created for Velora with OpenAI image generation. They are encoded as WebP. The renderer maps the materials onto 3D facades, foliage clusters and ribbed lily pads. The [coat studies](cats.md) under `public/cats/` were made by the same method for the two articulated cats. The gallery and film use captures from the game.
+
+The metal roofs use a green-blue tint over the plate map. The bells and the observatory use the red and green channels of Rusty Metal 03 to vary the surface alloy. The color transform is part of the GLSL shader. The sky map labelled `twilight` is a daylight HDR treated with warm light scattering at runtime.
+
+The original art and game captures are offered under [CC BY 4.0](../public/licenses/CC-BY-4.0.txt) to the extent rights are held. Credit **Echoes of Velora · Arne Franz**, link the [source project](https://github.com/arnefranz-del/echoes-of-velora) and license and indicate any changes. This grant does not change the license of the third-party inputs. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
 
 See [the website asset notes](site.md) for the self-hosted **Cormorant Garamond** and **Manrope** font credits, exact originals and separate OFL licenses. [Audio notes](audio.md) cover the synthesized score and effects.

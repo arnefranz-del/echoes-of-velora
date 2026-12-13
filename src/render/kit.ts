@@ -62,6 +62,13 @@ export class Kit {
    if(p==='palazzo'){
     u*=Math.max(1,Math.round((Math.abs(normal.getX(i))>.85?d:w)/10.5))
     v*=Math.max(1,Math.round(h/12.8))
+   }else if(scale!==1&&geo instanceof T.CylinderGeometry){
+    const end=Math.abs(normal.getY(i))>.995
+    u*=w*(end?2:tau)/scale;v*=end?2*w/scale:h/scale
+    u+=x*.13;v+=end?z*.13:(y-h*.5)/scale
+   }else if(scale!==1&&geo instanceof T.SphereGeometry){
+    u*=Math.max(1,Math.round(w*tau/scale))
+    v*=h*Math.PI*(geo.parameters.thetaLength===Math.PI?1:.5)/scale
    }else if(!isSign(p)&&p!=='ao'&&p!=='dial'&&p!=='mural'){
     u*= (geo===cube&&Math.abs(normal.getX(i))>.85?d:w)/scale
     v*= (geo===cube&&Math.abs(normal.getY(i))>.85?d:h)/scale

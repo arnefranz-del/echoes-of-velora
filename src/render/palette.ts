@@ -4,7 +4,7 @@ import {fetchArt,readTexture} from '../art'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import type {Quality,Era} from '../core/types'
 
-const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:4.7,brick:3.6,clay:2.65,slate:2.8,verdigris:1.75,bark:1.6,grass:2.3,paving:2.25}
+const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:3.72,bronze:1.524,brick:3.6,clay:2.65,slate:2.8,verdigris:3.6,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
 export type Paint=Tile|Sign|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
 export const scaleOf=(p:Paint)=>p in tiles?tiles[p as Tile]:1
@@ -79,7 +79,29 @@ export class Palette{
    ao:basic({map:local(vignette()),depthWrite:false,transparent:true,opacity:.68,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   }
   for(const [k,v] of Object.entries(entries))this.colors.set(k as Paint,v)
-  for(const k of Object.keys(tiles)) this.colors.set(k as Tile,tinted('#ffffff',k==='verdigris'?.72:.97,k==='verdigris'?.36:0))
+  for(const k of Object.keys(tiles)) this.colors.set(k as Tile,tinted('#ffffff',k==='verdigris'?.838:k==='bronze'?.61:.97,k==='verdigris'?.48:k==='bronze'?.72:0))
+  // Use the measured oxidation pattern as a mask for the bell founders'
+  // different alloys. Preserve the streak direction and modulate roughness
+  // with the material's own ARM texture, including across curved surfaces.
+  this.get('bronze').onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   #ifdef USE_MAP
+    vec3 plate=texture2D(map,vMapUv).rgb;
+    float polish=smoothstep(.03,.452,plate.r);
+    float stain=1.-smoothstep(.017,.059,plate.g);
+    diffuseColor.rgb*=mix(vec3(.415,.55,.586),vec3(1.43,1.31,1.06),polish);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.049,.109,.081),stain*.37);
+   #endif`)
+  }
+  this.get('verdigris').onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   #ifdef USE_MAP
+    vec3 plate=texture2D(map,vMapUv).rgb;
+    float worn=smoothstep(.026,.154,plate.r);
+    vec3 oxide=mix(vec3(.014,.028,.026),vec3(.127,.207,.19),worn);
+    diffuseColor.rgb*=mix(oxide,plate*.976,.26);
+   #endif`)
+  }
   this.get('leaf').onBeforeCompile=shader=>{
    shader.uniforms.uNow=this.time;shader.uniforms.uWind=this.strength
    shader.vertexShader='uniform float uNow; uniform float uWind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -157,10 +179,10 @@ export class Palette{
    if(color){
     color.anisotropy=q==='high'?8:q==='medium'?4:2;color.needsUpdate=true
     mat.map=color
-   }else mat.color.set(({rug:'#9b4635',linen:'#bd8553',wall:'#d7b798',stone:'#b5a999',plank:'#986347',brick:'#b96046',grass:'#6c8646',verdigris:'#579186',paving:'#aa7458',bark:'#654835',slate:'#52616c',clay:'#ae5132'})[tile])
+   }else mat.color.set(({rug:'#9b4635',linen:'#bd8553',wall:'#d7b798',bronze:'#d7aa83',stone:'#b5a999',plank:'#986347',brick:'#b96046',grass:'#6c8646',verdigris:'#579186',paving:'#aa7458',bark:'#654835',slate:'#52616c',clay:'#ae5132'})[tile])
    mat.normalMap=q==='low'?null:n||null
-   mat.normalScale.setScalar(tile==='wall'?.65:.92)
-   mat.roughnessMap=q==='low'||tile==='verdigris'?null:arm||null
+   mat.normalScale.setScalar(tile==='wall'?.77:tile==='bronze'?1.91:tile==='verdigris'?1.356:.92)
+   mat.roughnessMap=q==='low'?null:arm||null
    mat.aoMap=q==='low'?null:arm||null
    mat.aoMapIntensity=.8
    mat.needsUpdate=true

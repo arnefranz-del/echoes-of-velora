@@ -258,7 +258,16 @@ export function panorama(){
     float h=asin(n.y)/3.14159265;
     vec2 uv=vec2(fract(atan(n.z,n.x)/6.2831853+.5+yaw),.5+h*(1.+future*.54*(1.-smoothstep(.04,.29,h))));
     vec3 sky=texture2D(image,uv).rgb*exposure;
-    float fog=mix(.41,.90,future)*(1.-smoothstep(.003,.149,h));
+    if(future<.5){
+     // Warm scattered light below the cloud bank, blue beyond the sunward haze.
+     float nearSun=pow(max(0.,dot(n,normalize(vec3(.644,.31,-.724)))),7.);
+     float air=1.-smoothstep(.005,.235,h);
+     float light=dot(sky,vec3(.2126,.7152,.0722));
+     float cloud=smoothstep(.35,1.33,light);
+     sky*=mix(vec3(.84,.9,1.06),vec3(1.47,1.017,.687),clamp(.19*air+.61*cloud+.56*nearSun,0.,1.));
+     sky+=vec3(.68,.27,.078)*nearSun*air;
+    }
+    float fog=mix(.49,.90,future)*(1.-smoothstep(.003,.143,h));
     sky=mix(sky,mist*1.22,fog);
     float below=1.-smoothstep(-.032,.009,h);
     gl_FragColor=vec4(mix(sky,mist,below),1.);

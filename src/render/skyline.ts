@@ -60,7 +60,7 @@ export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
  for(let i=0;i<26;i++){
   const a=i*turn/26,X=x+Math.sin(a)*7.25,Z=z+Math.cos(a)*7.25
   if(i!==0){
-   k.cyl('wall',0xffe6bc,X,y+2,Z,.293,4.14,.239,9)
+   k.cyl('wall',0xffe6bc,X,y+2,Z,.293,4.14,.239,16)
    k.cyl('gold',brass,X,y+3.69,Z,.365,.185,.365,9)
    k.cyl('plain',trim,X,y+.28,Z,.4,.49,.35,9)
   }
@@ -68,7 +68,7 @@ export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
  }
  k.cyl('metal',ink,x,y+4.32,z,7.99,.85,7.99,42)
  k.ring('light',0xffdd85,x,y+4.34,z,8.01,.058,-pi*.5,0,52)
- k.dome('copper',future?0x2d8076:0x538979,x,y+4.15,z,7.43,7.43,40)
+ k.dome('bronze',future?0x3e968c:0x638d76,x,y+4.15,z,7.43,7.43,40)
  for(let i=0;i<16;i++){
   const a=i*turn/16
   let last:Vec=[x,y+11.68,z]
