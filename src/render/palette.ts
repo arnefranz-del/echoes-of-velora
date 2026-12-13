@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {inscription,isSign,type Sign} from './inscriptions'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import type {Quality,Era} from '../core/types'
 
 const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:4.7,brick:3.6,clay:2.65,slate:2.8,verdigris:1.75,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
-export type Paint=Tile|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
+export type Paint=Tile|Sign|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
 export const scaleOf=(p:Paint)=>p in tiles?tiles[p as Tile]:1
 const plane=(w:number,h:number,paint:(c:CanvasRenderingContext2D)=>void)=>{
  const el=document.createElement('canvas');el.width=w;el.height=h
@@ -93,7 +94,14 @@ export class Palette{
    normal=normalize(normal+mat3(viewMatrix)*vec3(s*.23,0.,s));`)
   }
  }
- get(k:Paint){return this.colors.get(k)!}
+ get(k:Paint){
+  if(isSign(k)&&!this.colors.has(k)){
+   const tile=inscription(k)
+   this.textures.add(tile)
+   this.colors.set(k,tinted('#ffffff',.42,.19,{map:tile}))
+  }
+  return this.colors.get(k)!
+ }
  async load(progress:(percent:number)=>void,q:Quality) {
   const jobs:Promise<void>[]=[]
   const hdr=new HDRLoader(),bitmap=new T.TextureLoader()

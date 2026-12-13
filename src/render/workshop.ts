@@ -1,6 +1,6 @@
 import type {Props} from './props'
 import {Kit,pi,turn} from './kit'
-import {iron,brass,cedar,trim,ink,teal,clock,cap,lamp} from './architecture'
+import {iron,brass,cedar,trim,ink,teal,clock,cap,lamp,workshopFront} from './architecture'
 import {planter,ivy} from './garden'
 import type {Block} from '../world/plan'
 export function gear(k:Kit,x:number,y:number,z:number,r:number,n=16,flipped=false){
@@ -27,6 +27,7 @@ export function workshop(k:Kit,blocks:Block[],future:boolean,props:Props){
    }
   }
  }
+ workshopFront(k,future)
  cap(k,0,4.87,5,8.48,10.48,2.1,future?2:1,true)
  for(const i of [-1,1]){
   const X=i*1.072

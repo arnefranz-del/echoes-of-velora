@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {isSign} from './inscriptions'
 import {rng, type Quality} from '../core/types'
 import {Palette,scaleOf,type Paint} from './palette'
 
@@ -61,7 +62,7 @@ export class Kit {
    if(p==='palazzo'){
     u*=Math.max(1,Math.round((Math.abs(normal.getX(i))>.85?d:w)/10.5))
     v*=Math.max(1,Math.round(h/12.8))
-   }else if(p!=='ao'&&p!=='dial'&&p!=='mural'){
+   }else if(!isSign(p)&&p!=='ao'&&p!=='dial'&&p!=='mural'){
     u*= (geo===cube&&Math.abs(normal.getX(i))>.85?d:w)/scale
     v*= (geo===cube&&Math.abs(normal.getY(i))>.85?d:h)/scale
     if(geo===cube&&p!=='wall'&&p!=='brick'){u+=x*.13;v+=z*.13}
@@ -134,7 +135,7 @@ export function disposeChunks(chunks:Chunk[]){
 export function cull(chunks:Chunk[],p:T.Vector3,q:Quality) {
  const range=q==='high'?[115,48,25,240]:q==='medium'?[87,35,18,190]:[58,22,10,140]
  for(const c of chunks){
-  c.distance=c.bounds.distanceToPoint(p);c.root.visible=c.distance<range[c.level]
+  c.distance=c.bounds.distanceToPoint(p);c.root.visible=c.distance<range[c.level]||c.root.name==='star/0'
  }
 }
 export const pi=Math.PI,turn=tau
