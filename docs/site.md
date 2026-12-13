@@ -1,0 +1,31 @@
+# The Velora website
+
+The opening view is a pair of gameplay stills at the same camera angle. Choose a year or focus a year and press the left or right arrow. The view and the drawing below it share that year. The German page lives at the deployment root. Add `?lang=en` for English. Both play links pass the selected language to the game.
+
+## What changes on the page
+
+- **World pulse.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
+- **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and discovery count from `velora.save.v1` on this origin. A star lights up for each discovery. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
+- **Build.** [The page controller](../src/site/site.ts) reads the version, UTC build time, canonical origin and revision from the Vite build. A full revision links to the corresponding GitHub commit. A matching origin and a clean source revision identify a public build. Other hosts display a preview, and a missing revision is labelled as development. The manifest is emitted during a production build.
+- **Media.** [The gallery](../src/site/gallery.ts) has arrow keys, touch swiping in the viewer, native dialog focus management and Escape to close. The video loads only on request, pauses when the page is hidden and releases its source when dismissed. The landing page imports no game engine. Star animation pauses offscreen and follows the operating system’s reduced-motion preference.
+
+## Assets
+
+The cat-and-moon mark in [the favicon](../public/favicon.svg), the seal and controls in [the page](../index.html), and the skyline drawing are original SVGs for this project. The drawing is an illustration, separate from the gameplay screenshots and recording. See the [asset register](assets.md) for the game materials.
+
+Both typefaces are self-hosted. On 13 December 2026 we took the upright Latin variable WOFF2 files from the [Google Fonts CSS response](https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300..700&family=Manrope:wght@200..800&display=swap). Only local filenames changed. Retain the accompanying copyright notices and [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/) texts when redistributing the fonts.
+
+| File                                                                 | Credit                               | Source binary                                                                                                                         | Bundled licence                                      | Upstream notice                                                                         |
+| -------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [cormorant-garamond.woff2](../public/fonts/cormorant-garamond.woff2) | © 2015 the Cormorant Project Authors | [Cormorant Garamond v21, 300–700](https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2) | [OFL 1.1](../public/fonts/cormorantgaramond-OFL.txt) | [Google Fonts](https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/OFL.txt) |
+| [manrope.woff2](../public/fonts/manrope.woff2)                       | © 2018 The Manrope Project Authors   | [Manrope v23, 200–800](https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2)                                     | [OFL 1.1](../public/fonts/manrope-OFL.txt)           | [Google Fonts](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt)           |
+
+## Release checks
+
+1. Open a clean browser context at the deployed root. Inspect the title, share image URL, language links, both play links and the build panel. Compare its revision and time with `/version.json`.
+2. Toggle years and try the drawing with both pointer and keyboard. Change the year partway through and return. The seed should still be there.
+3. Switch districts, open a screenshot, navigate the viewer and dismiss it. Confirm the capture plays on demand and stops on close. Check both portrait and landscape layouts.
+4. Save an actual discovery in the game and return. Check the lit star and local year. Try storage denial separately. The drawing should work in both cases.
+5. Check browser requests before starting the game. The landing page needs the two fonts and site media, and should load neither the game bundle nor its 3D assets until play.
+
+The initial layout checks ran in desktop Headless Chrome 158 through Playwright with 10 viewport sizes from 280 to 1920 pixels wide, including touch emulation and reduced motion. Plain colour test responses stood in for gameplay media to test text contrast. A separate local production-mode test used missing media and the project content security policy to check error handling, storage events and keyboard focus. These checks cover the page shell only. Authentic game media, public hosting and physical devices require separate verification.

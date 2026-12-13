@@ -1,0 +1,103 @@
+<svg viewBox="0 0 620 310" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="lumen">
+      <stop stop-color="currentColor" stop-opacity=".13"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="roof" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+      <path d="M1 0v9q4 2 10 0V0" stroke-width=".7" opacity=".65"/>
+    </pattern>
+    <pattern id="wall" width="26" height="12" patternUnits="userSpaceOnUse">
+      <path d="M2 0h22m-10 6h12M0 6h10M7 0v6m12 0v6" stroke-width=".6" opacity=".45"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path d="M0 0v4" opacity=".4"/>
+    </pattern>
+    <g id="window">
+      <path d="M0 34V8a8 8 0 0 1 16 0v26Zm8 0V0m-8 9h16M0 22h16M-3 37h22"/>
+      <path d="M2 11h4v9H2zm8 13h4v8h-4z" fill="currentColor" stroke="none" opacity=".45"/>
+    </g>
+    <g id="twig" fill="currentColor" stroke-width=".7">
+      <path d="M0 0q1-14 17-17M1-7Q-9-9-8-17 0-17 1-7M4-9q1-8 11-2-2 5-11 2M8-14q-1-12 9-12 1 7-9 12M14-16q9-8 15 0-10 7-15 0"/>
+    </g>
+    <g id="cat-shape">
+      <path d="M0 0c-4-10 1-19 6-24q-6-3-6-11l-.9-8 7 5q4-1 8 0l6-6-.1 10q-.2 6-6 10c7 10 7 20 4 24Z" fill="#09191c"/>
+      <path d="M5-1C-5 5-20-4-16-12q3-6 7 0" stroke-width="2.8"/>
+    </g>
+    <g id="glint" fill="currentColor" stroke="none"><path d="m0-7 1.4 5.7L6 0 1.4 1.3 0 7l-1.4-5.7L-6 0l4.6-1.3Z"/></g>
+  </defs>
+
+  <ellipse cx="310" cy="170" rx="280" ry="145" stroke="none" fill="url(#lumen)"/>
+  <g opacity=".54">
+    <path d="M78 246a232 232 0 0 1 464 0M87 246a223 223 0 0 1 446 0" stroke-width=".7"/>
+    <path d="M83 246a227 227 0 0 1 454 0" stroke-dasharray=".1 5" stroke-width="3"/>
+    <path d="m310 1 5 13-5 14-5-14ZM310 36V0M93 134l27 14m380 0 27-14M155 92l-20-20m330 20 20-20"/>
+    <path d="M33 140h69m19 0h34M463 112h35m12 0h90M141 118h31m232-54h62m-380 11h79M487 97h68"/>
+    <use href="#glint" x="125" y="75"/><use href="#glint" x="553" y="112"/><use href="#glint" x="474" y="165"/>
+  </g>
+  <g id="constellation"></g>
+  <g opacity=".36" stroke-width=".9">
+    <path d="M161 290v-96h91v47h26v-31h24v-15l13-10 13 10v39h36v-45h67v20h40v80"/>
+    <path d="m163 193 19-25h53l17 25Zm201-7 16-27h33l18 27Zm33-29v-8m-111 60v-13h6v13m-33 25v-23h10v23"/>
+    <path d="M174 200h74m35 18h14m-14 6h14m14-20h10m54-5h44m-27 7h27M86 287h447M240 281h27m95-5h26"/>
+    <path d="M255 248q23-19 48 0t45 0 45 0m-136 6q23-19 48 0t45 0 45 0"/>
+    <g fill="url(#hatch)"><path d="M265 284v-30h10v30m37 0v-30h10v30m38 0v-30h10v30"/><path d="M237 281q31-56 68 0 21-55 67 0"/></g>
+  </g>
+
+  <!-- Copper roofs, gutter and windows. -->
+  <g>
+    <path d="M34 224h191v63H34M33 221l20-31h56l19 31" fill="#09191c"/>
+    <path d="M34 224h190v63H34M34 220l20-30h55l19 30Z" fill="url(#wall)"/>
+    <path d="M42 220l18-29h45l17 29Z" fill="url(#roof)"/>
+    <path d="M55 190v-37h20v37m-23-37v-5h26v5Zm5 10h16m-16 5h16M77 190v-25h13v25m-15-25v-5h18v5Z" fill="#09191c"/>
+    <path d="M65 146c-8-23 23-19 18-40m2 50c-6-9 20-15 18-26" stroke-dasharray="2 4" opacity=".65"/>
+    <path id="gutter" d="M95 190v-16h97v4h10v9h-5v-4h-93v8m36-16v8m29-8v8m-71-9v-9" fill="#09191c"/>
+    <path d="M52 231h158m-151 4h146m-11 0v49m24-49v47m-26 3h29"/>
+    <path d="M28 220h205v5H28Zm20 67h162M58 292h127" fill="#09191c"/>
+    <use href="#window" x="65" y="242"/><use href="#window" x="104" y="242"/><use href="#window" x="143" y="242"/>
+    <path d="M192 202h27l-4 17h-19Zm-3-4h33v4h-33Zm8 9h18m-16 6h14" fill="#09191c"/>
+  </g>
+  <g>
+    <path d="M417 223h161v64H417Z" fill="#09191c"/>
+    <path d="M417 224h161v63H417ZM416 230h161m-152 5v46m9-46v46" fill="url(#wall)"/>
+    <path d="M458 219v-36h101v36m-106-36v-5h110v5ZM463 178a46 46 0 0 1 92 0Z" fill="#09191c"/>
+    <path d="M478 178a32 46 0 0 1 64 0m-44 0a11 46 0 0 1 22 0m-11-46v-13m-5 5h10M468 161h82m-86 11h89m-75-28h60M464 188h89m-89 27h89" />
+    <path d="M471 213v-21h13v21m6 0v-21h13v21m6 0v-21h13v21m6 0v-21h13v21" fill="url(#hatch)"/>
+    <path d="M409 219h182v5H409ZM414 287h171m-140 6h119" fill="#09191c"/>
+    <use href="#window" x="451" y="242"/><use href="#window" x="491" y="242"/><use href="#window" x="531" y="242"/>
+  </g>
+
+  <g id="tree">
+    <path d="M200 198c9-22-10-47 16-68 20-16 27-28 25-43 4 12 3 19-2 29 18-8 35-5 43-16-5 15-24 13-36 19-19 10-28 22-27 33 11-9 24-9 42-7 19 2 35-19 45-16-11 2-23 17-26 20 43 23 99 57 143 64l1 5c-59-5-99-31-144-50-19-9-42-10-55 0-9 8-11 18-15 30Z" fill="#09191c" stroke-width="2"/>
+    <path d="M206 195c-1-37 11-47 36-54m-31 13c0-16 18-19 25-35m-19 46q23-23 65-6t90 41m-112-54c-21-26-52-28-70-50 13 20 16 22 19 42m71-30 6-25m-44 32c25-26 22-41 22-41m24 13c14 8 38 14 43 6m-43 65c43 3 55 25 101 4m-59 24c32-1 42 21 64 5m-38 6q22 0 45 14"/>
+    <g stroke-width="1.2">
+      <path d="M179 117q-18-8-9-23-5-15 19-18 9-24 36-19 13-24 37-6 34-15 40 14 35-5 36 23 22 12 10 26 7 18-28 20-14 14-42-4m-50 9q-5-13-19-10-17 5-21-16M266 140q-22-18-25-10"/>
+      <path d="M183 96q3-11 17-7 0-26 30-22 8-21 26-9M299 76q21-2 24 11m6 12q14 15-1 22M218 107q15-9 9-23m48 28q25 12 23-10"/>
+    </g>
+    <g opacity=".85">
+      <use href="#twig" transform="translate(193 105) rotate(-54) scale(.8)"/>
+      <use href="#twig" transform="translate(214 119) rotate(140) scale(.7)"/>
+      <use href="#twig" transform="translate(235 91) rotate(-49) scale(.8)"/>
+      <use href="#twig" transform="translate(253 94) rotate(-18) scale(.8)"/>
+      <use href="#twig" transform="translate(275 85) rotate(-45) scale(.9)"/>
+      <use href="#twig" transform="translate(308 101) rotate(24) scale(.7)"/>
+      <use href="#twig" transform="translate(302 125) rotate(34) scale(.6)"/>
+      <use href="#twig" transform="translate(320 164) rotate(0) scale(.8)"/>
+      <use href="#twig" transform="translate(365 166) rotate(-16) scale(.8)"/>
+      <use href="#twig" transform="translate(383 194) scale(.65)"/>
+    </g>
+  </g>
+  <g id="was">
+    <use href="#cat-shape" transform="translate(139 219) scale(.87)"/>
+    <g id="seed"><ellipse cx="166" cy="216" rx="4" ry="2.3" transform="rotate(-20 166 216)" fill="currentColor"/><use href="#glint" x="166" y="203"/></g>
+    <g id="rain" stroke-width="1.7"><path d="M200 189v3m2 2v3M198 192v2"/></g>
+    <g id="bud"><path d="M206 198q0-13 9-15m-9 11q-5-7-10-6" stroke-width="1.4"/><use href="#twig" transform="translate(207 194) scale(.46)"/></g>
+  </g>
+  <g id="will">
+    <use href="#cat-shape" transform="translate(439 218) scale(-1.04 1)"/>
+    <use href="#twig" transform="translate(532 221) scale(.8)"/><use href="#twig" transform="translate(523 218) scale(-.64 .7)"/>
+    <use href="#twig" transform="translate(124 218) scale(-.6 .8)"/>
+  </g>
+  <path d="M129 300h144m74 0h144M292 300h36m-53 0 5-3 5 3-5 3Zm60 0 5-3 5 3-5 3Z" opacity=".42"/>
+  <use href="#glint" x="310" y="300"/>
+</svg>
