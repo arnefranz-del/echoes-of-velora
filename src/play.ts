@@ -158,10 +158,12 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   if(canvas.getContext('webgl2')?.isContextLost()){fail(true);return}
   view.qualityLevel(opts.quality);view.resize()
   view.scent.paths.clear()
+  view.actions.reset()
   game=new Session(structuredClone(saveData),e=>{
    if(!game)return
    switch(e.kind){
     case 'sound': audio.cue(e.cue,game.state.era,e.note);break
+    case 'gesture': view?.actions.start(e.id);break
     case 'paw': view?.scent.paths.step(game.state.era,game.motion.p,game.motion.angle);audio.step(e.surface,e.speed);break
     case 'save':save();break
     case 'refresh':view?.sync(game.state,game.plan);break

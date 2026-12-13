@@ -4,7 +4,7 @@ import {interactions,interact,nearby,ok,target,type Outcome} from './story'
 import {makePlan,safe,stations,closestStation} from '../world/plan'
 import type {Cue} from '../audio'
 export const tick=1/120
-type SessionEvent={kind:'sound',cue:Cue,note?:number}|{kind:'refresh'|'save'|'snap'|'finish'}|{kind:'paw',surface:Surface,speed:number}
+type SessionEvent={kind:'gesture',id:string}|{kind:'sound',cue:Cue,note?:number}|{kind:'refresh'|'save'|'snap'|'finish'}|{kind:'paw',surface:Surface,speed:number}
 const rests:Pose[]=['sit','curl','stretch','groom','idle']
 const idlePoses:Pose[]=['idle','sit','groom','stretch','idle','sit','curl']
 export class Session{
@@ -100,7 +100,9 @@ export class Session{
    this.motion.angle=Math.atan2(this.motion.p.x-site.x,this.motion.p.z-site.z)
   }
   this.respond(o)
-  if(JSON.stringify(this.state)!==before){
+  const changed=JSON.stringify(this.state)!==before
+  if(changed||o.sound==='bell')this.fire({kind:'gesture',id:site.id})
+  if(changed){
    this.rebuild()
    this.persist()
   }

@@ -37,6 +37,11 @@ export function flume(k:Kit,a:Vec,b:Vec,r:number,water:boolean,old=false){
   k.tri('water',0xc2eeeb,A,C,B);k.tri('water',0xc2eeeb,A,D,C)
  }
 }
+export function tipping(k:Kit,water:boolean,future:boolean){
+ const end:Vec=[-3.49,-.085,-.69]
+ flume(k,[0,0,0],end,.127,water,future)
+ k.rod('iron',iron,[-.07,-.681,.09],lerp([0,-.13,0],end,.406),.038,.029)
+}
 export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
  const paint=future?0x4c766b:0x996547
  k.cyl('water',0x71928c,5.38,1.622,-11.22,.536,.012)
@@ -53,10 +58,7 @@ export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
  // Board on the far edge. The loose catch pivots along the side of the butt.
  k.cyl('copper',paint,4.866,1.393,-11.45,.077,.32,.068)
  k.ring('gold',brass,4.866,1.56,-11.45,.076,.019)
- const end:Vec=water||grown?[1.54,1.49,-12.1]:[2.62,1.26,-13.51]
- flume(k,[5.03,1.575,-11.41],end,.127,water,future)
- // Hinged strut and lever.
- k.rod('iron',iron,[4.96,.894,-11.32],lerp([5.03,1.445,-11.41],end,.406),.038,.029)
+ // A separate rotating assembly carries the open channel and brace.
  const handle:Vec=[4.635,water||grown?1.13:.79,-10.77]
  k.rod('metal',iron,[4.97,1.472,-11.25],[4.72,1.26,-11.04],.078,.045)
  k.rod('metal',iron,[4.72,1.26,-11.04],handle,.042,.053)
@@ -66,12 +68,13 @@ export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
   const p=lerp([4.97,1.472,-11.25],[4.72,1.26,-11.04],m)
   k.cyl('gold',brass,...p,.073,.042,.073,8)
  }
- if(water){
-  k.rod('water',0x85e2ef,[1.54,1.397,-12.1],[1.51,1.054,-12.12],.051,.023,8)
-  for(let i=0;i<32;i++){
-   const h=k.random(),a=i*2.39
-   k.blob('glass',0x9ac4bb,1.51+Math.sin(a)*h*.16,1.068+(1-h)*k.random()*.15,-12.12+Math.cos(a)*h*.16,.011,.021,.011,4)
-  }
+}
+
+export function fallingWater(k:Kit){
+ k.rod('water',0x85e2ef,[0,0,0],[-.03,-.343,-.02],.051,.023,8)
+ for(let i=0;i<32;i++){
+  const h=k.random(),a=i*2.39
+  k.blob('glass',0x9ac4bb,-.03+Math.sin(a)*h*.16,-.329+(1-h)*k.random()*.15,-.02+Math.cos(a)*h*.16,.011,.021,.011,4)
  }
 }
 

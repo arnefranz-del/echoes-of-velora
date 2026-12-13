@@ -8,6 +8,8 @@ import {Props} from './props'
 import {Palette,vignette} from './palette'
 import {pi} from './kit'
 import {City} from './city'
+import {Breeze} from './breeze'
+import {Actions} from './actions'
 import {Pool} from './reflections'
 import {Scent} from './traces'
 import {Swallows} from './swallows'
@@ -36,7 +38,10 @@ export class View {
  private lens:Lens
  private pool:Pool
  readonly scent=new Scent()
+ readonly actions=new Actions()
+ private mechanics!:ReturnType<typeof buildScene>
  private birds=new Swallows()
+ private breeze=new Breeze()
  private dome=panorama()
  readonly camera=new T.PerspectiveCamera(54,16/9,.045,325)
  readonly palettes=new Palette()
@@ -86,7 +91,7 @@ export class View {
   this.key.shadow.camera.updateProjectionMatrix()
   this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
   this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
-  this.world.add(this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
+  this.world.add(this.breeze.root,this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
   this.halo.position.copy(this.bounce.position)
   this.beacons[0].position.set(11.1,23.82,-124.39)
   this.beacons[1].position.set(7,23.4,-133.12)
@@ -154,8 +159,8 @@ export class View {
   this.world.background=new T.Color(future?0x9cbfd1:0xe9c897)
   this.dome.visible=!!env
   const sky=this.dome.material.uniforms
-  sky.image.value=env||null;sky.future.value=future?1:0;sky.yaw.value=future?.46:.275
-  sky.exposure.value=future?1.18:.82
+  sky.image.value=env||null;sky.future.value=future?1:0;sky.yaw.value=future?.46:.244
+  sky.exposure.value=future?1.11:.624
   sky.mist.value.set(future?0xa9d0dc:0xf7c69e)
   this.world.environment=env??null
   this.world.environmentIntensity=future?.28:.30
@@ -198,8 +203,10 @@ export class View {
  }
  sync(s:Save,plan:Plan){
   this.state=s;this.plan=plan
+  this.breeze.sync(plan)
   if(this.era!==s.era){
    if(this.era!==undefined)this.lens.remember()
+   this.actions.reset()
    this.sky(s.era)
    this.echo.material.map=this.reflected(other(s.era)).texture
    this.echo.material.needsUpdate=true
@@ -209,7 +216,7 @@ export class View {
   if(this.section!==key){
    this.city.done(this.quality)
    this.props.arrange(s)
-   buildScene(s,plan,this.city,this.props)
+   this.mechanics=buildScene(s,plan,this.city,this.props)
    this.city.done(this.quality)
    this.section=key
   }
@@ -253,6 +260,8 @@ export class View {
   const t=f.motion?this.elapsed:0
   this.palettes.time.value=t;this.palettes.strength.value=f.motion?1:0
   this.shadows(p)
+  this.actions.advance(dt,f.motion)
+  this.actions.pose(this.mechanics,s)
   this.shimmer.position.set(Math.floor(p.x/8)*8+Math.sin(t*.3),p.y+Math.cos(t*.26)*.51,Math.floor(p.z/8)*8+Math.sin(t*.28))
   this.shimmer.visible=this.quality!=='low'
   this.shimmer.rotation.y=t*.024
@@ -319,6 +328,7 @@ export class View {
   this.props.cull(this.camera.position,this.quality)
   this.city.cull(this.camera.position,this.quality)
   this.scent.draw(s.era,p,this.plan,f.finale===undefined?f.sniff||0:0,f.motion)
+  this.breeze.draw(s,this.camera.position,t,this.quality,f.motion)
   this.birds.update(t,f.motion,s,this.camera.position,this.quality)
   this.pool.update(s,this.camera.position,this.quality,t)
   this.dome.position.copy(this.camera.position)
@@ -345,7 +355,7 @@ export class View {
   for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
   this.key.shadow.dispose()
   this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose()
-  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose();this.scent.dispose()
+  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose();this.scent.dispose();this.breeze.dispose()
   this.world.clear();this.gl.dispose()
  }
 }

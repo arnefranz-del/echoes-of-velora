@@ -1,8 +1,9 @@
 import {bazaar,swallowLoft,laundry,endOfLine} from './market'
-import {canal,intake,mill} from './canal'
+import {canal,intake,mill,spout} from './canal'
 import {glasshouse,grove,optical} from './glasshouse'
-import {bells,ridge,rotunda} from './heights'
-import {gutter} from './cistern'
+import {melody} from '../core/story'
+import {bells,ridge,rotunda,belfries,casting} from './heights'
+import {gutter,fallingWater,tipping} from './cistern'
 import type {City} from './city'
 import {link} from './paths'
 import {districtAt} from '../core/types'
@@ -49,10 +50,7 @@ function rain(k:Kit,s:Save,props:Props) {
     k.tri('leaf',0xd67024,[x,.37,z],[X,.378,Z],[X-leaf*.51,.373,Z+leaf*.31])
    }
   }
- }else if(leaf){
-  k.rod('plain',0x729747,[1.47,1.08,-12.12],[1.41,1.41,-12.17],.016,.009)
-  spray(k,1.41,1.43,-12.17,.094,8)
- }else if(!living(s)){
+ }else if(!leaf&&!living(s)){
   if(!props.has('box'))k.box('plank',0xe8c593,1.51,.683,-11.51,.83,.642,.359)
   for(let i=0;i<9;i++)k.blob('gold',0xf7a32a,1.31+k.random()*.4,.956,-11.47-k.random()*.16,.046,.039,.08)
  }
@@ -78,6 +76,34 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
  make('star',k=>{observatory(k,7,9.96,-134,future);rotunda(k,future)})
  make('ridge',k=>ridge(k,future))
  make('bells',k=>bells(k,s),[has(s,'score'),s.bells].join())
+ // Mechanisms have one local-space batch per material and rotate around
+ // their own mount. Room visibility is measured at that mount in world space.
+ const moving=(name:string,draw:(k:Kit)=>void,at:Vec,radius:number,revision='')=>{
+  const [piece]=make(name,draw,revision)
+  piece.root.position.set(...at)
+  piece.bounds.center.copy(piece.root.position)
+  piece.bounds.radius=radius
+  return piece.root
+ }
+ const resonators=belfries.map(([x,y,z],i)=>{
+  const active=melody.slice(0,s.bells).some(note=>note===i)
+  return moving('casting-'+i,k=>casting(k,i,active),[x,y+2.477,z],2.2,String(active))
+ })
+ const west=moving('west-spout',k=>spout(k,future),[10.26,1.64,-48.52],2.52)
+ const east=moving('east-spout',k=>spout(k,future),[25.74,1.64,-48.52],2.52)
+ const wet=has(s,'water')&&!future
+ const pipe=moving('rain-collector',k=>tipping(k,wet,future),[5.03,1.575,-11.41],3.85,String(wet))
+ const drip=wet?moving('falling-water',fallingWater,[1.54,1.397,-12.1],.6):undefined
+ const seed=!future&&has(s,'seed')?moving('grain',k=>{
+  k.blob('gold',0xf0af42,0,0,0,.056,.049,.091,10)
+  k.blob('bronze',0x754116,0,.011,-.053,.052,.044,.039,9)
+ },[1.47,1.083,-12.12],1):undefined
+ const bud=wet?moving('sprout',k=>{
+  k.rod('plain',0x729747,[0,0,0],[-.036,.208,-.03],.019,.012)
+  k.rod('plain',0x729747,[-.036,.208,-.03],[.022,.49,-.06],.014,.009)
+  spray(k,-.029,.243,-.03,.168,4)
+  spray(k,.022,.49,-.06,.212,7)
+ },[1.47,1.076,-12.12],.8):undefined
  for(const d of plan.decks){
   if(['roof','garden','terrace','glass'].includes(d.kind))make('house-'+d.id,k=>roof(k,d,future))
   else if(['ramp','bridge','steps','float','beam'].includes(d.kind))make('path-'+d.id,k=>link(k,d,future))
@@ -121,5 +147,6 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
   if(a.id==='watch'&&(props.has('watch')||s.found.includes('watch')))continue
   make('item-'+a.id,k=>{k.lod(1);curio(k,a)})
  }
+ return {resonators,west,east,pipe,drip,seed,bud}
 }
 

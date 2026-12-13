@@ -1,3 +1,4 @@
+import {LatheGeometry,Vector2} from 'three'
 import {has,living,type Save} from '../core/types'
 import {melody} from '../core/story'
 import {Kit,pi,turn,type Vec} from './kit'
@@ -34,12 +35,51 @@ export function symbol(k:Kit,i:number,x:number,y:number,z:number,r:number,lit:bo
   for(let j=0;j<12;j++)k.rod(mat,color,p(turn*j/12,.623),p(turn*j/12,j%2?.87:1),.065*r,.028*r,5)
  }
 }
+export const belfries=[[-12,7.3,-111.16],[7,5.54,-111.12],[26,7.3,-111.16]] as const
+
+// The bell and clapper share an axle, so the shell is modelled in axle
+// coordinates. A single UV band follows the lip around into the hollow.
+export function casting(k:Kit,i:number,active:boolean){
+ const hue=[0x749e90,0xd7a35a,0xb77854][i]
+ const r=[.713,.59,.526][i],Y=-1.357
+ const profile=[
+  [.08,.885],[.36,.837],[.457,.747],[.513,.426],[.587,.272],[.699,.164],[.848,.018],[.946,-.009],
+  [1,.002],[1.018,.046],[.978,.092],[.923,.106],[.84,.151],[.765,.227],[.654,.366],[.594,.573],
+  [.578,.781],[.522,.861],[.358,.918],[.222,.938],[.193,.985],[.171,1],[.076,1],[.08,.885]]
+ const h=1.255
+ const shape=profile.map(([width,elevation])=>new Vector2(width*r,elevation*h))
+ const mesh=new LatheGeometry(shape,40)
+ const {uv}=mesh.attributes
+ let distance=0
+ for(let j=0;j<shape.length;j++){
+  if(j>0)distance+=shape[j-1].distanceTo(shape[j])
+  for(let n=0;n<=40;n++)uv.setXY(n*shape.length+j,n/40*3.048,distance)
+ }
+ k.stamp(mesh,'bronze',hue,0,Y,0,1,1,1)
+ mesh.dispose()
+ k.rod('metal',iron,[0,Y-.53,0],[0,.068,0],.046)
+ k.blob('bronze',0x945132,0,Y-.36,0,.159,.189,.159,16)
+ k.ring('copper',brass,0,Y-.302,0,.151,.012)
+ for(const [size,elevation] of [[1,.053],[.79,.215],[.709,.296],[.591,.724],[.589,.787]])
+  k.ring('gold',brass,0,Y+elevation*h,0,r*size,.016,-pi/2,0,44)
+ // Cast sprigs under the shoulder, and an engraved lozenge on each face.
+ for(let n=0;n<28;n++){
+  const a=n*turn/28
+  k.blob('copper',brass,r*.583*Math.sin(a),Y+.755*h,r*.583*Math.cos(a),.017,.023,.017,6)
+ }
+ for(let n=0;n<40;n++){
+  const a=n*turn/40
+  const p=(angle:number,scale:number,up:number):Vec=>[Math.sin(angle)*r*scale,Y+up*h,Math.cos(angle)*r*scale]
+  k.rod('gold',brass,p(a,.789,.212),p(a+turn/80,.873,.143),.007,.009,5,true)
+  k.rod('gold',brass,p(a+turn/80,.873,.143),p(a+turn/40,.789,.212),.009,.007,5,true)
+ }
+ symbol(k,i,0,Y+.592,r*.648+.015,r*.334,active)
+}
+
 function bell(k:Kit,x:number,y:number,z:number,i:number,s:Save){
  const future=living(s)
  const active=melody.slice(0,s.bells).some(note=>note===i)
- const hue=[0x649790,0xd7a35a,0xb77854][i]
- const r=[.713,.59,.526][i]
- const Y=y+1.12
+
  k.cyl('brick',0xf3dbbb,x,y+.151,z,.877,.309,.859,16)
  k.cyl('wall',0xf4d9af,x,y+.314,z,.946,.12,.941,16)
  for(const j of [-1,1]){
@@ -53,18 +93,7 @@ function bell(k:Kit,x:number,y:number,z:number,i:number,s:Save){
  k.box('plank',0x805536,x,y+2.831,z,2.07,.272,.516)
  k.box('metal',iron,x,y+2.64,z,.64,.117,.37)
  k.ring('copper',brass,x,y+2.477,z,.148,.052,0)
- k.rod('metal',iron,[x,Y-.53,z],[x,y+2.62,z],.046)
- k.blob('iron',0x724330,x,Y-.36,z,.167,.187,.167,12)
- const profile=[[1,0],[1.018,.046],[.978,.092],[.923,.106],[.84,.151],[.765,.227],[.654,.366],[.594,.573],[.578,.781],[.522,.861],[.358,.918],[.222,.938],[.193,.985],[.171,1]]
- const h=1.255
- for(let j=1;j<profile.length;j++){
-  const [radius,bottom]=profile[j-1],[top,elevation]=profile[j]
-  k.cyl('copper',hue,x,Y+(elevation+bottom)*h*.5,z,r*radius,(elevation-bottom)*h,r*top,24)
- }
- for(const [size,elevation] of [[1,.053],[.79,.215],[.709,.296],[.591,.724],[.589,.787]])k.ring('gold',brass,x,Y+elevation*h,z,r*size,.019,-pi/2,0,24)
- k.ring('metal',ink,x,Y-.003,z,r*.958,.053)
- k.cyl('plain',0x3e2419,x,Y-.006,z,r*.895,.01,r*.895)
- symbol(k,i,x,Y+.592,z+r*.643+.013,r*.35,active)
+ k.rod('iron',iron,[x-.281,y+2.477,z],[x+.281,y+2.477,z],.036)
  cap(k,x,y+3.073,z,2.08,1.343,.497,future?2:1,false)
  k.rod('copper',teal,[x,y+3.439,z],[x,y+4.41,z],.044)
  k.rod('metal',ink,[x,y+4.08,z-.045],[x,y+4.08,z+.055],.492,.49,24)
@@ -82,9 +111,7 @@ function bell(k:Kit,x:number,y:number,z:number,i:number,s:Save){
 }
 
 export function bells(k:Kit,s:Save){
- bell(k,-12,7.3,-111.16,0,s)
- bell(k,7,5.54,-111.12,1,s)
- bell(k,26,7.3,-111.16,2,s)
+ belfries.forEach(([x,y,z],i)=>bell(k,x,y,z,i,s))
  const x=4.13,y=5.54,z=-104.13
  // The stamp leaves three high-contrast shapes. Completed notes light up on the same dial.
  k.cyl('brick',0xb7926c,x,y+.264,z,.687,.527,.673,18)

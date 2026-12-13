@@ -37,6 +37,7 @@ export class City{
   }
   piece.used=true
   this.visible.push(...piece.chunks)
+  return piece.chunks
  }
  done(quality:Quality){
   for(const [key,p] of this.parts){

@@ -37,15 +37,9 @@ function fountain(k:Kit,x:number,y:number,z:number,filled:boolean,future:boolean
  }
  k.shade(x,y,z,4.28,5.1)
 }
-/** A pair of spillways. Each nozzle visibly turns to one of the four inlaid bearings. */
-function spillway(k:Kit,x:number,z:number,way:number,flow:boolean,future:boolean){
- const y=1.64,a=way*pi/2
- const dx=Math.sin(a),dz=-Math.cos(a)
- const pos=(u:number,h:number,lift=0):Vec=>[x+u*dx+lift*dz,y+h,z+u*dz-lift*dx]
- k.cyl('stone',0xe8c392,x,y+.18,z,.738,.35,.645,14)
- k.cyl('verdigris',0xe3c89d,x,y+.593,z,.527,.57,.45,16)
- k.cyl('metal',ink,x,y+.91,z,.558,.101,.551,18)
- k.cyl('gold',brass,x,y+.994,z,.456,.082,.48)
+export function spout(k:Kit,future:boolean){
+ const x=0,y=0,z=0,dx=0,dz=-1
+ const pos=(u:number,h:number,lift=0):Vec=>[-lift,h,-u]
  k.cyl('copper',teal,x,y+1.197,z,.39,.362,.39)
  k.cyl('water',0x7ab5a5,x,y+1.387,z,.34,.028,.34)
  k.ring('gold',brass,x,y+1.38,z,.389,.038)
@@ -60,6 +54,14 @@ function spillway(k:Kit,x:number,z:number,way:number,flow:boolean,future:boolean
   const side=(i-2)*.028
   k.rod('water',0xa3dbe8,[head[0]+side*dz,head[1],head[2]-side*dx],pos(1.48,.027,side*.44),.023,.013,6)
  }
+}
+/** A pair of spillways. Each nozzle visibly turns to one of the four inlaid bearings. */
+function spillway(k:Kit,x:number,z:number,way:number,flow:boolean){
+ const y=1.64
+ k.cyl('stone',0xe8c392,x,y+.18,z,.738,.35,.645,14)
+ k.cyl('verdigris',0xe3c89d,x,y+.593,z,.527,.57,.45,16)
+ k.cyl('metal',ink,x,y+.91,z,.558,.101,.551,18)
+ k.cyl('gold',brass,x,y+.994,z,.456,.082,.48)
  k.ring('copper',brass,x,y+.019,z,1.048,.019)
  for(let i=0;i<4;i++){
   const a=i*pi/2
@@ -75,12 +77,12 @@ function spillway(k:Kit,x:number,z:number,way:number,flow:boolean,future:boolean
  k.lod(0)
 }
 export function intake(k:Kit,s:Save){
- const future=living(s),full=has(s,'sluice')
+ const full=has(s,'sluice')
  const y=1.64,z=-48.52
  for(const sign of [-1,1]){
   const X=18+sign*7.74,way=sign<0?s.west:s.east
   const aligned=sign<0?way===1:way===3
-  spillway(k,X,z,way,aligned,future)
+  spillway(k,X,z,way,aligned)
   const p=18+3.41*sign
   k.box('iron',ink,p,y+.008,z,6.16,.031,.298)
   k.box(aligned?'water':'wall',aligned?0x78cad8:0x7e7763,p,y+.037,z,6.16,.042,.192)
