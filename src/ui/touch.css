@@ -1,0 +1,218 @@
+/* A pocket-watch dial under the left thumb and a five-key arc under the right. */
+.v-touch {
+  --v-brass: #efc079;
+  --v-ivory: #fff3da;
+  --v-ink: #09191c;
+  --v-unit: clamp(44px, 6.7vmin, 58px);
+  --v-wheel: clamp(114px, 23vmin, 156px);
+  --v-base: calc(env(safe-area-inset-bottom, 0px) + clamp(16px, 4.7vmin, 38px));
+  --v-gap: clamp(16px, 4.8vmin, 46px);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--v-ivory);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.v-touch[hidden] {
+  display: none !important;
+}
+.v-touch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  pointer-events: none;
+}
+
+.v-touch .v-stick,
+.v-touch .v-paw {
+  box-sizing: border-box;
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border: 1px solid rgb(255 235 194 / 55%);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px rgb(9 25 28 / 22%),
+    0 2px 8px rgb(3 14 17 / 25%);
+  color: var(--v-ivory);
+  background: linear-gradient(155deg, rgb(29 44 45 / 68%), rgb(9 25 28 / 83%));
+}
+
+.v-touch .v-stick {
+  width: var(--v-wheel);
+  height: var(--v-wheel);
+  left: calc(env(safe-area-inset-left, 0px) + var(--v-gap));
+  bottom: var(--v-base);
+  background: radial-gradient(circle, rgb(9 25 28 / 20%) 20%, rgb(9 25 28 / 49%) 68%);
+  border-color: rgb(255 235 194 / 45%);
+  cursor: grab;
+}
+
+.v-touch .v-dial {
+  stroke-width: 1.8;
+  color: var(--v-ivory);
+  filter: drop-shadow(0 1px 2px var(--v-ink));
+}
+.v-touch .v-dial circle:first-child {
+  opacity: 0.8;
+}
+.v-touch .v-dial circle:nth-child(2) {
+  opacity: 0.42;
+  stroke-width: 0.8;
+}
+
+.v-touch .v-grip {
+  position: absolute;
+  top: 29%;
+  left: 29%;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  border: 1px solid var(--v-brass);
+  box-sizing: border-box;
+  color: var(--v-brass);
+  background: radial-gradient(circle at 45% 25%, rgb(44 62 61 / 89%), rgb(9 25 28 / 92%));
+  box-shadow:
+    0 3px 7px rgb(0 0 0 / 20%),
+    inset 0 0 0 3px rgb(9 25 28 / 51%);
+  pointer-events: none;
+  transition: transform 0.14s cubic-bezier(0.15, 0.83, 0.4, 1);
+}
+.v-touch .v-grip svg {
+  width: 54%;
+  height: 54%;
+  margin: 23%;
+  stroke-width: 1.45;
+}
+.v-touch .v-pressed .v-grip {
+  transition: none;
+}
+.v-touch .v-stick.v-pressed {
+  cursor: grabbing;
+}
+.v-touch .v-stick[data-gait='run'] .v-grip {
+  color: var(--v-ink);
+  background: var(--v-brass);
+  box-shadow: 0 2px 12px rgb(9 25 28 / 25%);
+}
+.v-touch .v-stick[data-gait='sneak'] .v-grip {
+  color: var(--v-ivory);
+  border-style: dotted;
+}
+.v-touch .v-pace {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: var(--v-ivory);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow:
+    0 1px 3px var(--v-ink),
+    0 0 5px var(--v-ink),
+    0 0 12px var(--v-ink);
+}
+
+.v-touch .v-paws {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + var(--v-gap));
+  bottom: var(--v-base);
+  width: calc(3.65 * var(--v-unit));
+  height: calc(3.1 * var(--v-unit));
+  pointer-events: none;
+}
+
+.v-touch .v-paw {
+  --v-diameter: var(--v-unit);
+  appearance: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: var(--v-diameter);
+  height: var(--v-diameter);
+  transition:
+    transform 0.1s,
+    background-color 0.12s;
+}
+.v-touch .v-paw svg {
+  width: 60%;
+  height: 60%;
+}
+.v-touch [data-control='sniff'] {
+  left: 0;
+  top: calc(1.37 * var(--v-unit));
+}
+.v-touch [data-control='meow'] {
+  left: calc(0.57 * var(--v-unit));
+  top: calc(0.24 * var(--v-unit));
+}
+.v-touch [data-control='rest'] {
+  left: calc(1.72 * var(--v-unit));
+  top: 0;
+}
+.v-touch [data-control='interact'] {
+  --v-diameter: calc(1.29 * var(--v-unit));
+  right: 0;
+  top: calc(0.89 * var(--v-unit));
+  color: var(--v-brass);
+  border-color: var(--v-brass);
+}
+.v-touch [data-control='jump'] {
+  --v-diameter: calc(1.44 * var(--v-unit));
+  bottom: 0;
+  left: calc(1.1 * var(--v-unit));
+  border-color: var(--v-brass);
+  box-shadow:
+    inset 0 0 0 3px rgb(9 25 28 / 41%),
+    inset 0 0 0 4px rgb(239 192 121 / 38%),
+    0 2px 8px rgb(3 14 17 / 26%);
+}
+.v-touch [data-control='jump'] svg {
+  width: 56%;
+  height: 56%;
+}
+.v-touch .v-paw.v-pressed,
+.v-touch .v-paw:active {
+  transform: scale(0.93);
+  background: var(--v-brass);
+  color: var(--v-ink);
+}
+.v-touch .v-paw:focus-visible {
+  outline: 2px solid var(--v-ivory);
+  outline-offset: 3px;
+}
+
+@media (max-width: 365px) {
+  .v-touch {
+    --v-gap: 11px;
+    --v-wheel: 104px;
+  }
+}
+@media (max-height: 370px) {
+  .v-touch {
+    --v-base: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-touch .v-grip,
+  .v-touch .v-paw {
+    transition: none;
+  }
+}
