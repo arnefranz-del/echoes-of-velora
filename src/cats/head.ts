@@ -47,11 +47,11 @@ function profile(x: number, y: number, front: boolean) {
   const round = Math.sqrt(Math.max(0, 1 - (x / half) ** 2))
   const z = (b - a) * 0.5 + (front ? -1 : 1) * round * (b + a) * 0.5
   if (!front) return (b - a) * 0.5 + (b + a) * 0.5 * Math.max(0, 1 - (x / half) ** 2.82) ** (1 / 2.82)
-  const pad = 0.0179 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
+  const pad = 0.0193 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
   const bridge = 0.013 * bell(x, 0.0165) * bell(y + 0.034, 0.026)
   const socket = 0.014 * bell(x - eyeX, 0.021) * bell(y, 0.015)
   const brow = 0.0071 * bell(x - eyeX, 0.026) * bell(y - 0.019, 0.012)
-  const cheek = 0.0145 * bell(x - 0.052, 0.029) * bell(y + 0.027, 0.031)
+  const cheek = 0.0164 * bell(x - 0.052, 0.029) * bell(y + 0.027, 0.031)
   const cleft = 0.0017 * bell(x, 0.0024) * bell(y + 0.056, 0.011)
   const jaw = 0.0045 * bell(x, 0.031) * bell(y + 0.073, 0.011)
   return z + round * (socket - pad - bridge - brow - cheek + cleft - jaw)
@@ -171,7 +171,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
       bone = jaw[Math.min(3, j - 54)][Math.min(11, hinge)].bone
     }
     const arc = front
-      ? (0.0025 * bell(a, 0.011) - 0.0019 * bell(a - 0.021, 0.013)) * bell(y + 0.062, 0.0048)
+      ? (0.0022 * bell(a, 0.011) - 0.00155 * bell(a - 0.018, 0.0106)) * bell(y + 0.062, 0.0048)
       : 0
     const nape = smooth(0.009, 0.051, z) * smooth(0.017, 0.046, a) * smooth(0.066, 0.028, y)
     return {
@@ -200,12 +200,12 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const pinna = (u: number, t: number) => {
       const a = TAU * u
       const x = 0.043 + 0.009 * smooth(0.0, 0.35, t) + 0.024 * t
-      const d = (1 - t ** 1.65) ** 0.58
+      const d = (1 - t ** 1.44) ** 0.672
       // Taper the rim into a common tip so the ear is closed from above.
       const rim = 0.0001 * sat((1 - t) * 7)
-      const w = (tabby ? 0.035 : 0.034) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + rim
+      const w = (tabby ? 0.036 : 0.0347) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + rim
       const r = 0.03 * d + rim
-      const y = 0.015 + (tabby ? 0.104 : 0.102) * t
+      const y = 0.015 + (tabby ? 0.1135 : 0.1114) * t
       const dish = smooth(-0.23, -0.99, Math.sin(a))
       return { x: x + w * Math.cos(a), y, z: 0.002 + 0.008 * t + Math.sin(a) * r + 0.012 * d * dish }
     }
@@ -309,8 +309,8 @@ export function sculptHead(model: Sculpt, col: Palette) {
       const x = eyeX + (tabby ? 0.01476 : 0.01356) * q
       const corners = (q * q) / Math.max(1, r * r)
       const y =
-        0.00244 * q - 0.0011 * corners + (tabby ? 0.01128 : 0.01032) * w * (1 - 0.2 * corners - 0.041 * w)
-      const z = -0.06775 + 0.0058 * q + 0.0006 * w - 0.00534 * (1 - r * r)
+        0.00204 * q - 0.00072 * corners + (tabby ? 0.0108 : 0.01083) * w * (1 - 0.157 * corners - 0.038 * w)
+      const z = -0.06724 + 0.0058 * q + 0.0006 * w - 0.00419 * (1 - r * r)
       return { x: s * x, y, z }
     }
     const cornea=rgb(0xffffff)

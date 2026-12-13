@@ -54,7 +54,7 @@ export function coatPlate(era: 1926 | 2126) {
       shader.uniforms.felineBack = back
       shader.uniforms.felineBlend = blend
       shader.uniforms.felineTop = top
-      shader.uniforms.felineTint = { value: era === 1926 ? [1, 1, 1] : [0.678, 0.914, 1.34] }
+      shader.uniforms.felineTint = { value: era === 1926 ? [1, 1, 1] : [0.748, 0.926, 1.197] }
       shader.vertexShader =
         `
         attribute vec4 furPatch;
@@ -63,6 +63,7 @@ export function coatPlate(era: 1926 | 2126) {
         varying vec4 vPatch;
         varying vec4 vPigment;
         varying vec2 vBack;
+        varying float vEar;
       ` +
         shader.vertexShader.replace(
           '#include <color_vertex>',
@@ -71,6 +72,7 @@ export function coatPlate(era: 1926 | 2126) {
         vPatch=furPatch;
         vPigment=furMix;
         vBack=furBack;
+        vEar=smoothstep(.494,.551,position.y)*smoothstep(.049,.064,abs(position.x));
       `,
         )
       shader.fragmentShader =
@@ -83,6 +85,7 @@ export function coatPlate(era: 1926 | 2126) {
         varying vec4 vPatch;
         varying vec4 vPigment;
         varying vec2 vBack;
+        varying float vEar;
       ` +
         shader.fragmentShader.replace(
           '#include <color_fragment>',
@@ -102,6 +105,8 @@ export function coatPlate(era: 1926 | 2126) {
           float angle=1.-clamp(dot(normal,toEye),0.,1.);
           float rim=angle*angle*(.38+.62*angle);
           float scatter=smoothstep(.03,.94,dot(-toEye,directionalLights[0].direction));
+          float warmth=clamp(dot(-normal,directionalLights[0].direction)*.5+.5,0.,1.);
+          outgoingLight += vEar*vec3(.236,.052,.025)*(.098+1.42*scatter*warmth)*(1.-.49*angle);
           vec3 velvet=vec3(.039,.031,.023)+.193*sqrt(max(vec3(.0),diffuseColor.rgb));
           float exposed=smoothstep(-.73,.14,inverseTransformDirection(normal,viewMatrix).y);
           outgoingLight += vPigment.x*rim*(.23+1.33*scatter)*velvet*directionalLights[0].color*.365*(.18+.82*exposed);

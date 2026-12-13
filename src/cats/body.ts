@@ -74,7 +74,7 @@ export function sculptBody(model: Sculpt, col: Palette) {
       bone,
       hair,
       patch: bodyPatch(col.tabby, z, y, x, p.y, p.x),
-      uv: [Math.acos(y) * 0.59 - z * 1.04 + 0.044 * Math.sin(z * 26 + 1.3 * y), z * 3.86],
+      uv: [mix(Math.acos(y) * .59 - z * 1.04 + .044 * Math.sin(z * 26 + 1.3 * y),.566+p.x*4.86,smooth(.282,.35,z)), z*3.86+smooth(.284,.35,z)*(.342-p.y)*3.94],
     }
   })
   // Shorter intervals at the end round off the tip while preserving
@@ -126,7 +126,7 @@ const foreleg = [
   [1.87, 0.024, 0.027],
   [2, 0.021, 0.025],
   [2.5, 0.022, 0.024],
-  [3, 0.02, 0.02],
+  [3, 0.022, 0.022],
 ]
 const hindleg = [
   [-0.59, 0.004, 0.012],
@@ -137,14 +137,14 @@ const hindleg = [
   [0.51, 0.052, 0.091],
   [0.77, 0.047, 0.08],
   [1, 0.041, 0.067],
-  [1.2, 0.036, 0.055],
-  [1.45, 0.032, 0.05],
-  [1.7, 0.028, 0.038],
+  [1.2, 0.038, 0.055],
+  [1.45, 0.034, 0.05],
+  [1.7, 0.0301, 0.04],
   [1.87, 0.025, 0.032],
-  [2, 0.024, 0.03],
-  [2.38, 0.023, 0.026],
-  [2.73, 0.022, 0.025],
-  [3, 0.021, 0.023],
+  [2, 0.0248, 0.031],
+  [2.38, 0.0229, 0.027],
+  [2.73, 0.0216, 0.025],
+  [3, 0.0246, 0.024],
 ]
 
 export function along(
@@ -209,7 +209,7 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
       c,
       bone,
       patch: legPatch(col.tabby, front, p.y, p.z, dz, dx * side),
-      uv: [Math.acos(dz) * 0.22, p.y * 4.3],
+      uv: [Math.acos(dz) * 0.162+.093*dx+.036*Math.sin(p.y*32), p.y * 4.3],
       hair: V(0.002 * dx, -0.01, 0.003 * dz),
     }
   })

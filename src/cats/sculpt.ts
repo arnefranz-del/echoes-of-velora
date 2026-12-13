@@ -209,7 +209,9 @@ export class Surface {
       a.fromArray(this.pos, 3 * i)
       b.fromArray(this.pos, 3 * j).sub(a)
       c.fromArray(this.pos, 3 * k).sub(a)
-      const count = Math.floor(tmp.crossVectors(b, c).length() * 12300 + random())
+      // Spend more of the strand budget along the ears and ruff.
+      const density = a.z < -.316 && a.y>.35 ? 24500:12700
+      const count = Math.floor(tmp.crossVectors(b, c).length() * density + random())
       vertices += count * 3
       counts[f / 3] = count
     }
@@ -265,7 +267,7 @@ export class Surface {
         side.crossVectors(n, dir)
         dir
           .addScaledVector(side, wave * 0.152 + 0.151 * (random() - 0.5))
-          .addScaledVector(n, 0.152 + 0.205 * random())
+          .addScaledVector(n, 0.173 + 0.246 * random())
           .setLength(length)
         const width = Math.min(0.075 * length, 0.00041 + 0.00044 * random())
         side.crossVectors(n, dir).setLength(width)

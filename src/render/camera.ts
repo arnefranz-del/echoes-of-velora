@@ -32,7 +32,12 @@ export class ChaseCamera {
   const back=clamp((side*Math.sign(-bench)-.88)*10,0,1)
   const tunnel=f.photo?0:clamp((2.1+back*.9-Math.abs(bench))/.98,0,1)*underpass
   const pitch=mix(clamp(f.pitch+shoulder*.37,-.43,1.34),.043,tunnel)
-  const zoom=f.zoom*(this.camera.aspect<1?1.15:1)
+  // Inside a portrait distance, narrow the lens instead of pushing a
+  // wide-angle camera a few centimetres from the nose. Keep collision
+  // handling on the physical orbit and leave the normal chase unchanged.
+  const orbit=f.photo?Math.max(f.zoom,1.56):f.zoom
+  const portrait=f.photo?clamp((1.56-f.zoom)/.79,0,1):0
+  const zoom=orbit*(this.camera.aspect<1?1.15:1)
   if(cut||Math.abs(this.y-p.y)>2.1)this.y=p.y
   this.y=mix(this.y,p.y,1-Math.exp(-dt*(f.pose.grounded?21:8)))
   this.aim.set(p.x,this.y+.41-.168*tunnel,p.z)
@@ -101,8 +106,13 @@ export class ChaseCamera {
   this.center.y+=((f.photo?0:.28*(1-tunnel)-.31*shoulder)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
   // Scale framing with the collision-resolved boom so a wall cannot
   // move the animal completely out of a wide photo.
-  this.center.x-=side*(f.offset||0)*this.free
-  this.center.z-=front*(f.offset||0)*this.free
+  const magnification=1+1.94*Math.pow(portrait,1.397)*this.free
+  if(this.camera.zoom!==magnification){
+   this.camera.zoom=magnification;this.camera.updateProjectionMatrix()
+  }
+  const framing=(f.offset||0)*this.free*orbit/(f.zoom*magnification)
+  this.center.x-=side*framing
+  this.center.z-=front*framing
   this.camera.lookAt(this.center)
  }
 }

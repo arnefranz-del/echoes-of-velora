@@ -105,7 +105,7 @@ export function cottonShader(
    #include <color_fragment>
    ${
      pennant
-       ? ''
+       ? 'diffuseColor.rgb*=1.-.19*smoothstep(.70,1.,vHem.y);'
        : `
    float v=vHem.y;
    float band=1.-smoothstep(.007,.017,abs(.913-v));

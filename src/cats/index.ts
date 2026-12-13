@@ -244,7 +244,7 @@ export function createCat(era: 1926 | 2126) {
     const shade = state.indoors
     view.look.x=damp(view.look.x,-.219*orient-.146*glance,29)
     view.look.y=damp(view.look.y,.043*Math.tanh(Math.sin(time*.96-2.41)*11)-.086*search+.087*speak-.22*lookDown,23)
-    view.look.z=damp(view.look.z,Math.min(.616,(shade?.556:.347)+.117*speak+.051*search+.045*motion),4.6)
+    view.look.z=damp(view.look.z,Math.min(.616,(shade?.566:.394)+.117*speak+.051*search+.045*motion),4.6)
     head.rotation.order = 'YXZ'
     head.rotation.y = mix(gaze*(1-.846*interest) + glance + turn * 0.42 + groom * 0.34 + search * 0.09 * Math.sin(time * 8), -0.43+(colors.tabby?.772:.912)*restClose, curl)
     head.rotation.x = mix(
@@ -385,6 +385,12 @@ export function createCat(era: 1926 | 2126) {
         along(t, origin, bend, end, p, bone.position)
         if (t < 0) bone.position.y += t * 0.129 * curl
         if (!front && t > 0 && t < 1) bone.position.z += 0.011 * Math.sin(Math.PI * t)
+        // The tibia angles towards the body at the hock. Above it the
+        // thigh rounds away from the torso instead of drawing a straight bar.
+        if(!front && t>0 && t<3){
+          const shape=(.016*Math.sin(t*1.94)-.005*Math.sin(t*3.25))*Math.sin(Math.PI*t/3)
+          bone.position.x+=side*shape*(1-sit)*(1-curl)*(1-.26*motion)
+        }
         const fold = front ? curl : Math.max(curl, sit * 0.28)
         const tucked = curl * smooth(1.81, 0.58, t)
         bone.scale.z =

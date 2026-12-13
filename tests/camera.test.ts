@@ -66,3 +66,18 @@ test('A photo facing away from the sun bell clears the casting and keeps the cat
  assert.ok(Math.abs(centre.x)<.88&&Math.abs(centre.y)<.9)
 })
 
+test('The portrait lens changes focal length before entering the muzzle and resets on leaving photo mode',()=>{
+ const rig=chase(),p=at(0,.36,-3.22)
+ let last=0
+ for(let z=2.3;z>=.766;z-=.01){
+  rig.follow({p,angle:0,yaw:Math.PI,pitch:.038,dt:0,zoom:z,motion:true,photo:true,
+    pose:{speed:0,turn:0,vertical:0,grounded:true,balance:false,sneak:false,action:'idle',elapsed:0}
+  },world)
+  assert.ok(rig.aim.distanceTo(rig.camera.position)>=1.55)
+  assert.ok(rig.camera.zoom>=last&&rig.camera.zoom<=3)
+  last=rig.camera.zoom
+ }
+ assert.ok(last>2.86)
+ draw(rig,p)
+ assert.equal(rig.camera.zoom,1)
+})
