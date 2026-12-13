@@ -69,9 +69,11 @@ async function travel(axis, to) {
     if (Math.abs(delta) < 0.25) return
     const b = await control('move').boundingBox()
     assert.ok(b, 'Touch dial is missing')
-    // Run, walk, then use the inner ring for a correction. Slow
-    // graphics backends may receive the release a few frames after the target.
-    const speed = Math.abs(delta) > 5 ? 0.9 : Math.abs(delta) > 1.65 ? 0.6 : 0.31
+    // Reduce deflection for sub-metre adjustments. On slow software renderers
+    // the release can arrive several frames late, causing repeated overshoots.
+    const distance = Math.abs(delta)
+    const speed =
+      distance > 5 ? 0.9 : distance > 1.65 ? 0.6 : distance > 0.75 ? 0.31 : trial < 4 ? 0.18 : 0.15
     const radius = b.width * 0.485 * sign * speed
     const p = {
       id: 1,
