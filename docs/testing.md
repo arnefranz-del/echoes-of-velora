@@ -20,6 +20,7 @@ CHROME=1 node tests/controls.mjs
 CHROME=1 node tests/visibility.mjs
 node tests/resilience.mjs
 CHROME=1 node tests/site.mjs
+CHROME=1 node tests/film.mjs
 W=1920 H=1080 RECORD=.local/samples node tests/soak.mjs
 ```
 
@@ -34,6 +35,7 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
 | [Recovery](resilience.md) | Intentionally delayed, missing and timed-out local responses, damaged data, import, blocked storage, a full store, competing tabs, graphics changes and context loss. Faults are injected only into the test browser. |
 | [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, portrait and district viewers, metadata, film decoding, build time and commit. |
+| [Film](../tests/film.mjs) | Simulates a broken native stream and checks recovery, seeking, release of local media, cancellation and an unavailable clip. |
 | [Soak](../tests/soak.mjs) | Counts frames over elapsed browser time after warm-up, records frame interval percentiles and resolution, tests a fall, then confirms recovery. For each era, the last four samples in a twelve-switch series must stay within two units per counter for geometries, textures and programs. |
 
 The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots and [film](showcase/README.md) serve a different purpose.

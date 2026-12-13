@@ -36,17 +36,61 @@ export function setupGallery(t: (de: string, en: string) => string) {
     if (viewer.open && !poster.hidden && portrait < 0) display(photos[frame])
   }
 
+  const filmTitle = t('Aufnahme aus dem Spiel', 'Gameplay recording')
+  let transfer: AbortController | undefined
+  let localClip: string | undefined
+
+  function playClip(url: string) {
+    title.textContent = filmTitle
+    video.src = url
+    if (document.hidden) return
+    video.play().catch(() => {
+      // A user may still press the native Play control after an autoplay denial.
+    })
+  }
+
+  function cannotPlay() {
+    title.textContent = t('Die Aufnahme konnte nicht geladen werden.', 'The recording could not be loaded.')
+    fallback.hidden = false
+  }
+
+  // Some media clients require byte ranges. Workers Static Assets sends a
+  // complete file. Only fetch a local, seekable copy if native playback fails.
+  async function recoverClip() {
+    if (!viewer.open || video.hidden || !video.hasAttribute('src') || transfer) return
+    if (localClip || !video.canPlayType('video/mp4') || video.error?.code === 1) {
+      cannotPlay()
+      return
+    }
+    const task = new AbortController()
+    transfer = task
+    const timeout = window.setTimeout(() => task.abort(), 60000)
+    title.textContent = t('Film wird vollständig geladen …', 'Loading the full film…')
+    try {
+      const response = await fetch(film.href, { signal: task.signal })
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
+        throw Error('Unavailable recording')
+      }
+      const blob = await response.blob()
+      if (transfer !== task || !viewer.open || video.hidden) return
+      localClip = URL.createObjectURL(blob)
+      playClip(localClip)
+    } catch {
+      if (transfer === task && viewer.open && !video.hidden) cannotPlay()
+    } finally {
+      clearTimeout(timeout)
+      if (transfer === task) transfer = undefined
+    }
+  }
+
   function show(clip: boolean, face = -1) {
     portrait = face
     poster.hidden = controls.hidden = clip
     video.hidden = !clip
     viewer.showModal()
     if (clip) {
-      title.textContent = t('Aufnahme aus dem Spiel', 'Gameplay recording')
-      video.src = fallback.href = film.href
-      video.play().catch(() => {
-        /* Keep native controls if autoplay is denied. */
-      })
+      fallback.href = film.href
+      playClip(film.href)
     } else browse(0)
   }
 
@@ -106,13 +150,11 @@ export function setupGallery(t: (de: string, en: string) => string) {
   viewer.addEventListener('click', (e) => {
     if (e.target === viewer) viewer.close()
   })
-  video.addEventListener('error', () => {
-    if (viewer.open && !video.hidden && video.hasAttribute('src')) {
-      title.textContent = t('Die Aufnahme konnte nicht geladen werden.', 'The recording could not be loaded.')
-      fallback.hidden = false
-    }
-  })
+  video.addEventListener('error', recoverClip)
   viewer.addEventListener('close', () => {
+    if (viewer.open) return
+    transfer?.abort()
+    transfer = undefined
     portrait = -1
     fallback.hidden = true
     if (video.hasAttribute('src')) {
@@ -120,6 +162,8 @@ export function setupGallery(t: (de: string, en: string) => string) {
       video.removeAttribute('src')
       video.load()
     }
+    if (localClip) URL.revokeObjectURL(localClip)
+    localClip = undefined
     poster.removeAttribute('src')
     xStart = null
   })

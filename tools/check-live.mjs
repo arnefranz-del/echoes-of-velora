@@ -30,9 +30,28 @@ const request = (url, headers = {}) =>
     signal: AbortSignal.timeout(60000),
   })
 const results = []
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const waitSteps = [800, 1700, 3400, 6800, 12000]
+const manifest = await readFile('dist/version.json')
+// A new Worker URL or revision can take a moment to reach the closest edge.
+for (let attempt = 0; ; attempt++) {
+  const edge = await request('/version.json')
+  const published = Buffer.from(await edge.arrayBuffer())
+  if (edge.ok && published.equals(manifest)) break
+  assert(attempt < waitSteps.length, 'The current version manifest is not live')
+  await sleep(waitSteps[attempt])
+}
+let retries = 0
 async function verify(path) {
   const url = route(path)
-  const result = await request(url)
+  let result = await request(url)
+  for (const ms of waitSteps) {
+    if (result.status !== 404 || path === '404.html') break
+    await result.body?.cancel()
+    retries++
+    await sleep(ms)
+    result = await request(url)
+  }
   assert.equal(result.status, path === '404.html' ? 404 : 200, url)
   const live = Buffer.from(await result.arrayBuffer()),
     local = await readFile('dist/' + path)
@@ -60,8 +79,19 @@ for (const url of ['/play', '/play?lang=en', '/play/index.html', '/index.html'])
   await r.body?.cancel()
 }
 const clip = await request('/media/velora.mp4', { Range: 'bytes=0-127' })
-assert.equal(clip.status, 206)
-assert.equal((await clip.arrayBuffer()).byteLength, 128)
+// Cloudflare Workers Static Assets returns a full HTTP 200 here. A host that
+// adds byte-range handling must also return the correct length and bytes.
+const localClip = await readFile('dist/media/velora.mp4')
+const response = Buffer.from(await clip.arrayBuffer())
+assert.match(clip.headers.get('content-type') || '', /^video\/mp4/)
+if (clip.status === 206) {
+  assert.equal(clip.headers.get('content-range'), 'bytes 0-127/' + localClip.length)
+  assert(response.equals(localClip.subarray(0, 128)))
+} else {
+  assert.equal(clip.status, 200)
+  assert.equal(clip.headers.get('content-range'), null)
+  assert(response.equals(localClip), 'Incorrect complete video')
+}
 console.log(
   JSON.stringify(
     {
@@ -70,7 +100,9 @@ console.log(
       anonymousPaths: results.length,
       matchedBytes: results.reduce((n, r) => n + r.bytes, 0),
       redirects: 4,
-      range: clip.status,
+      rangeRequestStatus: clip.status,
+      videoResponseBytes: response.length,
+      retries,
     },
     null,
     2,
