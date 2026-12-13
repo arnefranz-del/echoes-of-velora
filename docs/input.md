@@ -1,6 +1,6 @@
 # Moving through Velora
 
-The cat moves relative to the camera. Drag the scene to look around a corner before jumping. A tap of Jump is enough, even if the key stays down for several frames.
+Open **Controls** to see a guide for keyboard and mouse, touch or gamepad. Selecting a guide leaves your input settings unchanged. The cat moves relative to the camera. Drag the scene to look around a corner before jumping. A tap of Jump is enough, even if the key stays down for several frames.
 
 | Action | Keyboard and mouse | Touch | Standard gamepad |
 | --- | --- | --- | --- |
@@ -8,24 +8,24 @@ The cat moves relative to the camera. Drag the scene to look around a corner bef
 | Sneak | Hold X or Ctrl | Inner ring | Hold LT |
 | Run | Hold Shift | Outer ring | Hold RT |
 | Jump | Space | Up arrow | A |
-| Interact or change era | E | Paw | X |
-| Sniff | F | Whiskers | Y |
+| Interact or switch cats at a moon basin | E | Paw | X |
+| Sniff | F | Nose | Y |
 | Meow or call the other cat at a basin | M | Calling cat | B |
 | Change resting pose | R | Moon | LB |
 | Look | Drag the scene, Q and C turn | Drag outside the controls | Right stick |
 | Zoom | Wheel | Pinch the scene | LT and RT in photo mode |
-| Recenter | Home | | Press the right stick |
-| Hide / show the display during play | H | | |
-| Journal | J | Journal button | View |
+| Reset view | Home | | Press the right stick |
+| Hide or show the interface | H | | |
+| Map and journal | J | Book icon | View |
 | Photo mode | P | Camera button | RB |
 | Pause | Esc | Pause button | Menu |
 | Return to safety | Backspace | | |
-| Ask for eye contact while standing still or sitting | Look at lens button | Same button | |
+| Ask for eye contact while standing still or sitting | Look at camera button | Same button | |
 | Capture a photo | Enter | Shutter button | A |
 | Hide photo controls | H | On-screen control | View |
-| Leave photo mode | P or Esc | Back button | B or RB |
+| Leave photo mode | P or Esc | Close button | B or RB |
 
-For a portrait, sit down, wait for the movement to settle and enter Photo mode. Choose **Look at lens**. Swing the camera to the front and zoom in. The cat turns its head within a natural range and relaxes its gaze if the camera moves behind it. The toggle resets when Photo mode closes. Time and the simulation stay still while you frame a picture.
+For a portrait, sit down, wait for the movement to settle and enter Photo mode. Choose **Look at camera**. Swing the camera to the front and zoom in. The cat turns its head within a natural range and relaxes its gaze if the camera moves behind it. The toggle resets when Photo mode closes. Time and the simulation stay still while you frame a picture.
 
 After the ending, stop on a broad, flat roof or inside the workshop. Sit or stand still, open Photo mode and select **Both cats**. The second cat sits down beside you and the camera turns towards both faces. You can still orbit, frame, zoom and change the gaze. Select the same button again to restore the single portrait, or exit to return to the original view. Try another spot if you are near an edge, a basin or a piece of furniture.
 

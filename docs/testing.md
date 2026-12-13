@@ -1,6 +1,6 @@
 # Verifying the game and site
 
-From a clean checkout, follow the [README](../README.md#run-locally) to install dependencies. `npm test` runs Node's test runner through tsx. The checks cover physics, camera clearance, both rigs, causal prerequisites, navigation, malformed saves, import races, gesture handling, ground and water effects, lighting and scent traces. `npm run build` runs the type checker, builds all three HTML entries and audits the output. The [CI workflow](../.github/workflows/check.yml) also matches the build revision to the checkout.
+From a clean checkout, follow the [README](../README.md#run-locally) to install dependencies. `npm test` runs Node's test runner through tsx. The checks cover physics, camera clearance, both rigs, causal prerequisites, navigation, malformed saves, import races, gesture handling, ground and water effects, lighting, scent traces and both languages of the timed film text. `npm run build` runs the type checker, builds all three HTML entries and audits the output. The [CI workflow](../.github/workflows/check.yml) also matches the build revision to the checkout.
 
 ## Test a built copy
 
@@ -39,8 +39,8 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
 | [Recovery](resilience.md) | Intentionally delayed, missing and timed-out local responses, damaged data, import, blocked storage, a full store, competing tabs, graphics changes and context loss. Faults are injected only into the test browser. |
-| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, portrait and district viewers, metadata, film decoding, build time and commit. |
-| [Film](../tests/film.mjs) | Simulates a broken native stream and checks recovery, seeking, release of local media, cancellation and an unavailable clip. |
+| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, portrait and district viewers, metadata, film decoding, silent opening of shared links, track switching, build time and commit. |
+| [Film](../tests/film.mjs) | Simulates a broken native stream and checks recovery, seeking, release of local media, cancellation, a missing letter and an unavailable clip. |
 | [Soak](../tests/soak.mjs) | Counts frames over elapsed browser time after warm-up, records frame interval percentiles and resolution, tests a fall, then confirms recovery. For each era, the last four samples in a twelve-switch series must stay within two units per counter for geometries, textures and programs. |
 
 The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots and [film](showcase/README.md) serve a different purpose.

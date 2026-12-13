@@ -2,35 +2,53 @@
 
 **Zwei Katzen. Eine Stadt. Zweihundert Jahre.**
 
-[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Spielszenen ansehen](https://echoes-of-velora.kitchen-build.workers.dev/media/velora.mp4) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
+[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Film ansehen](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
-Eine getigerte Katze erwacht 1926 in einer Uhrmacherwerkstatt. Draußen spiegelt sich ein blaugrauer Kater im Wasser. Er lebt in Velora im Jahr 2126. Was unter den Pfoten der einen Katze klein anfängt, kann für die andere zweihundert Jahre später ein ganzer Weg sein.
+1926 wacht eine getigerte Katze in einer Uhrmacherwerkstatt auf. Sie schlüpft durchs offene Fenster, schaut in eine Schale mit Wasser und miaut. Aus dem Jahr 2126 antwortet ein blaugrauer Kater.
 
-![Blick über die Dächer von 2126](../public/media/future.webp)
+Du steuerst beide Katzen. Was die Getigerte heute anstößt, kann dem Kater zweihundert Jahre später einen Weg öffnen. Dein Ziel ist das Licht auf der Kuppel der Sternwarte.
 
-## Die erste Reise
+![Der blaugraue Kater vor der Marktuhr im Jahr 2126](../public/media/future.webp)
 
-Wähle **Neue Reise**. Lauf durchs offene Fenster und such das erste Wasserbecken. Miau einmal am Rand. Die Sternwarte in der Ferne bleibt dein Ziel. Der Weg führt über den Kupfermarkt, durch die Glasgärten und zur Sternenhöhe. Du kannst nach dem Ende weiter erkunden.
+## Der erste Wechsel
 
-- Mit **W A S D** oder den Pfeiltasten läufst du, mit **X** schleichst du und mit **Umschalt** rennst du. **Leertaste** lässt dich springen.
-- Zieh die Maus zum Umsehen. **Q** und **C** drehen die Kamera, das Mausrad zoomt. **Pos 1** richtet den Blick neu aus.
-- **E** bewegt Gegenstände, nimmt besondere Dinge auf oder wechselt am Becken die Zeit. **F** hilft beim Schnuppern, **M** beim Miauen. Mit **R** wechselst du die Ruhehaltung.
-- **J** öffnet das Journal mit Karte und Hinweisen. **Esc** pausiert. Die **Rücktaste** bringt dich zum letzten sicheren Ruheplatz.
-- Für ein Porträt setzt du dich mit **R** hin und öffnest mit **P** den Fotomodus. Dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert ein PNG.
-- Nach dem Ende gibt es im Fotomodus **Zu zweit**. Bleib dafür auf einer ebenen, freien Fläche stehen oder sitzen. Beim zweiten Klick kehrt die Kamera zum Einzelporträt zurück.
-- Auf dem Touchscreen steuerst du links, siehst dich durch Ziehen um und zoomst mit zwei Fingern. Im Querformat hast du mehr Platz. [Alle Eingaben einschließlich Gamepad](input.md)
+Wähle **Neue Reise** und lauf durchs offene Fenster. Drück an der Mondschale **M**, um zu miauen. Warte auf die Antwort. Mit **E** wechselst du zum Kater ins Jahr 2126.
 
-Unter **Einstellungen** findest du drei Grafikstufen, Sprunghilfe, Orientierung, reduzierte Bewegung, Empfindlichkeit, vertikale Blickrichtung, Touch-Bedienung sowie Gesamtlautstärke, Musik, Umgebung, Effekte und Stummschaltung. Deutsch ist voreingestellt. Auf Wunsch kannst du auf Englisch spielen.
+Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Sternenhöhe. In den drei Vierteln liegen vier Haupträtsel, zwei optionale Rätsel, zehn Mondschalen und 15 Erinnerungen. Du kannst dir Zeit lassen und nach dem Ende weiter über die Dächer streifen. Alle Rätsel lassen sich auch ohne Ton lösen.
+
+## Steuerung
+
+| Aktion | Tastatur und Maus |
+| --- | --- |
+| Bewegen | **W A S D** oder Pfeiltasten. Halte **X** zum Schleichen oder **Umschalt** zum Rennen. |
+| Umsehen | Zieh mit gedrückter Maustaste oder dreh die Kamera mit **Q** und **C**. Mit dem Mausrad zoomst du. **Pos1** richtet den Blick neu aus. |
+| Springen | **Leertaste** |
+| Gegenstände untersuchen oder bewegen, an der Mondschale die Katze wechseln | **E** |
+| Schnuppern, miauen, Ruhepose wechseln | **F**, **M**, **R** |
+| Karte und Journal öffnen, pausieren, zurück in Sicherheit | **J**, **Esc**, **Rücktaste** |
+
+Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
+
+## Ein Foto von beiden
+
+Setz dich mit **R** hin. Sobald die Katze stillsitzt, öffne mit **P** den Fotomodus. Dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert dein Foto als PNG.
+
+Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen des Fotomodus auf einer freien, ebenen Fläche stehen oder sitzen. Wähle **Zu zweit**. Falls die Schaltfläche fehlt, probiere es mit etwas mehr Abstand zur nächsten Dachkante, Mondschale oder Wand.
+
+## Bild, Ton und Bedienung
+
+Unter **Einstellungen** wählst du zwischen **Sparsam**, **Ausgewogen** und **Hoch**. Dort kannst du auch die Bewegung reduzieren, die **Sprung- und Balancehilfe** und die **Zielhinweise** umschalten, die Kamera anpassen und die Touch-Tasten einblenden. Neben der Gesamtlautstärke regelst du Musik, Umgebung und Geräusche einzeln. Deutsch ist voreingestellt. Du kannst jederzeit auf Englisch wechseln.
 
 ## Dein Spielstand
 
-Das Spiel merkt sich den Fortschritt im Browser und führt nach Möglichkeit eine vorherige Fassung mit. Nutze im Pausenmenü den Export, wenn du den Browser wechselst oder die lokalen Daten löschen willst. Bei blockiertem Speicher kannst du während der Sitzung weiterspielen und eine Kopie sichern. Die Website liest die Epoche und die Zahl der Funde für das Sternbild. Das kleine Rätsel auf der Website hat einen eigenen Zustand.
+Das Spiel speichert deinen Fortschritt im Browser und behält nach Möglichkeit eine Sicherungskopie. Wähle im Pausenmenü **Exportieren**, bevor du den Browser wechselst oder die lokalen Daten löschst. Die Datei kannst du im Hauptmenü unter **Einstellungen** wieder importieren. Auch bei gesperrtem Browserspeicher kannst du in der laufenden Sitzung weiterspielen und deinen Spielstand exportieren.
 
-## Für die Entwicklung
+Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das kleine Rätsel dort verändert deinen Spielstand nicht.
 
-Mit Git, Node.js 24 und npm kannst du die [Schritte in der README](../README.md#run-locally) übernehmen. Spiel und Website laufen ohne eigene Installation beim Spieler. Du brauchst einen Browser mit WebGL 2. Die Spielwelt besteht aus miteinander verbundenen Dachwegen mit gestalteten Grenzen. Es gibt vier Haupträtsel, zwei optionale Aufgaben, zehn Becken und 15 Funde.
+## Hinter den Kulissen
 
-[Aufbau](architecture.md) · [Prüfungen](testing.md) · [Grenzen](limitations.md) · [Veröffentlichung](deployment.md) · [Showcase-Paket](showcase/README.md) · [Quellen und Rechte](assets.md)
+Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Spiel und Website laufen ohne KI-Dienst.
 
-Konzept und Projektleitung von Arne Franz. Entwicklung mit OpenAI Codex. Die KI-Unterstützung fand während der Entwicklung statt. Beim Spielen ist kein Modellaufruf nötig. Für eigenen Quellcode und Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriftarten und fremden Bibliotheken getrennt auf.
+Zum Spielen genügt ein Browser mit WebGL 2 und Grafikbeschleunigung. Die [Anleitung im Repository](../README.md#run-locally) erklärt, wie du das Projekt mit Git, Node.js und npm selbst startest. Für den eigenen Quellcode und die Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriften und Bibliotheken getrennt auf.
 
+[Film zum Nachlesen](film.md) · [Aufbau](architecture.md) · [Prüfungen](testing.md) · [Grenzen](limitations.md) · [Veröffentlichung](deployment.md) · [Showcase-Paket](showcase/README.md) · [Quellen und Rechte](assets.md)

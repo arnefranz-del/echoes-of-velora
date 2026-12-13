@@ -57,5 +57,5 @@ The renderer also caps device pixel ratio at 1.35 or 2 on High. Changing quality
 1. Extend district types, labels and boundaries, then place safe platforms and stations for both years in the plan. Keep existing station and discovery IDs stable.
 2. Add each distinct transformation to the story rules and save validation. Include prerequisites, a way back after an early crossing and a bilingual hint. Migrate the save version if existing states would change meaning.
 3. Build the district with the city kit. Check the route from cat height in both directions. Verify that every decorated path and its walkable surface agree before adding distant detail.
-4. Extend the journal map, sound mix, discovery counts, both languages, asset register and tests. Run a fresh-input journey and resume an old save. Review the new view on Low as well as High.
+4. Extend the journal map, sound mix, memory counts, both languages, asset register and tests. Run a fresh-input journey and resume an old save. Review the new view on Low as well as High.
 

@@ -2,40 +2,43 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/) · [Explore the two years](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Gameplay film](https://echoes-of-velora.kitchen-build.workers.dev/media/velora.mp4) · [Deutsche Übersicht](docs/Deutsch.md)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Deutsche Übersicht](docs/Deutsch.md)
 
-[![A tabby on the watchmaker’s roof in 1926](public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
+[![A tabby sitting on the clockmaker’s roof in 1926](public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
-A tabby wakes among the ticking clocks of a workshop. Out on the roof, a blue-grey tom looks back from a pool of water. He lives in 2126, in a city that still remembers where a seed fell in 1926.
+A tabby wakes in a clockmaker’s workshop in 1926. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers from 2126.
 
-Echoes of Velora is a nonviolent, single-player 3D exploration game. Step through reflections, leave traces and find a route to the observatory. A small change in one year can change what supports your paws in the other.
+Play as both cats in a quiet, single-player 3D adventure. The light on the observatory dome is your destination. To get there, you’ll have to find out what one paw can change in two hundred years.
 
-| 1926 · Copper Market | 2126 · Above the old tracks |
+| 1926 · The tabby | 2126 · The blue-grey tom |
 | --- | --- |
-| ![The tabby, with a white chin and green eyes](public/media/tabby.webp) | ![The blue-grey tom, with copper eyes](public/media/blue.webp) |
+| ![The tabby’s green eyes and pale chin at the open window](public/media/tabby.webp) | ![The tom’s round cheeks and amber eyes against the rooftops](public/media/blue.webp) |
 
-## Start on the roof
+## Your first crossing
 
-Choose **New journey**. Walk towards the open window, head for the first pool and try a meow. Look up for the light on the observatory dome. If you feel lost, sniff or open the journal. You can play with the sound off.
+Choose **New journey** and walk through the open window. At the moon basin, press **M** to call out. Listen for a reply, then press **E** to switch cats. If you lose your bearings, press **F** to sniff or **J** for the map. All puzzles can be solved with the sound off.
 
-| What to do | Desktop controls |
+| Action | Keyboard and mouse |
 | --- | --- |
-| Move, sneak, run | W A S D or arrows, hold X, hold Shift |
-| Turn, change distance, recenter | Drag, wheel, Home. Q and C also turn |
-| Jump, interact or cross time | Space, E |
-| Sniff, meow, try the next resting pose | F, M, R |
-| Open journal, pause, return to safety | J, Esc, Backspace |
-| Take a picture | P, frame the scene, Enter. H hides the controls |
+| Move | W A S D or the arrow keys. Hold X to sneak or Shift to run. |
+| Look around | Drag or turn with Q and C. Scroll to zoom. Home resets the view. |
+| Jump | Space |
+| Interact or switch cats at a moon basin | E |
+| Sniff, meow, change resting pose | F, M, R |
+| Map and journal, pause, return to safety | J, Esc, Backspace |
+| Take a picture | P opens photo mode. H hides the controls. Enter saves a PNG. |
 
-On touchscreens use the left pad, drag to look and pinch to zoom. Landscape leaves more room for the scene. The game also accepts standard gamepads. See [all controls and photo mode](docs/input.md).
+On touchscreens, turn the device sideways. Drag on the left to move, drag on the right to look around and pinch to zoom. Tap the paw to interact. Standard gamepads also work during play. See [all controls and photo mode](docs/input.md).
 
-There are **three linked districts**, **four main puzzles**, **two side puzzles**, **ten pools** and **fifteen optional discoveries**. You can return to the city after the final scene. A versioned save stays in the current browser profile. Export a JSON copy from the pause menu before clearing site data or moving to a different device.
+Across **three districts**, you’ll find **four main puzzles**, **two optional ones**, **ten moon basins** and **fifteen memories**. There’s no combat or time limit. After the final scene you can keep exploring and photograph the cats together.
 
-![The canals and floating leaves of the Glass Gardens](public/media/glass.webp)
+Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
+
+![The tom stands on a giant lily pad across from a glasshouse](public/media/glass.webp)
 
 ## Run locally
 
-Use Git, Node.js 24 and npm. The engine constraint also allows Node 22.13+ in the 22.x line and later versions from 24 on. Play requires JavaScript, WebGL 2 and a browser with graphics acceleration. No account, external art download, API key or AI service is needed to play or build from source.
+You’ll need Git and npm. Use Node.js 24 or later, or Node.js 22 from 22.13.0 onwards. Play requires JavaScript, WebGL 2 and a browser with graphics acceleration. No account, external art download, API key or AI service is needed to play or build from source.
 
 ```sh
 git clone https://github.com/arnefranz-del/echoes-of-velora.git
@@ -54,7 +57,7 @@ npm run build
 npm run preview -- --port 4173 --strictPort
 ```
 
-Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different ports have separate saves. The project is marked private in package.json to avoid accidental publication to npm. The source repository is public.
+Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different ports have separate saves. The `private` flag in `package.json` prevents accidental publication to npm. The source repository is public.
 
 ## Explore the project
 
@@ -66,7 +69,6 @@ Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different
 
 ## People and rights
 
-Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. The runtime uses TypeScript, Three.js and Web Audio. Original textures include work made with OpenAI image generation during production.
+Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. We wrote the game in TypeScript with Three.js and Web Audio. We used OpenAI image generation for texture maps on the cats, façades and plants. The game and website make no AI requests.
 
-The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, recordings, CC0 models and materials, fonts and software separately. The images here were exported from the running game.
-
+The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, film, [timed text](docs/film.md), CC0 models and materials, fonts and software separately. The images here were exported from the running game.
