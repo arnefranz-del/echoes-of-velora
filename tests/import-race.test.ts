@@ -8,7 +8,9 @@ import { fresh, type Save } from '../src/core/types'
 // Only the dialog tree, Vite constants and CSS loader need browser substitutes.
 class ElementStub {
   children: ElementStub[] = []
-  dataset = {}
+  dataset: Record<string, string> = {}
+  attributes = new Map<string, string>()
+  constructor(readonly tag = 'div') {}
   open = false
   hidden = false
   id = ''
@@ -19,8 +21,8 @@ class ElementStub {
   get childElementCount() {
     return this.children.length
   }
-  append(...nodes: ElementStub[]) {
-    this.children.push(...nodes)
+  append(...nodes: (ElementStub | string)[]) {
+    this.children.push(...nodes.filter((node) => typeof node !== 'string'))
   }
   replaceChildren(...nodes: ElementStub[]) {
     this.children = nodes
@@ -41,7 +43,14 @@ class ElementStub {
   close() {
     this.open = false
   }
-  setAttribute() {}
+  setAttribute(key: string, value: string) {
+    this.attributes.set(key, value)
+  }
+  querySelectorAll(tag: string): ElementStub[] {
+    return this.children.flatMap((child) =>
+      child.tag === tag ? [child, ...child.querySelectorAll(tag)] : child.querySelectorAll(tag),
+    )
+  }
   querySelector() {
     return null
   }
@@ -64,7 +73,7 @@ test('Only the most recent file selected in the same open menu may replace a jou
   Object.assign(globalThis, {
     __VELORA__: { version: 'test' },
     document: {
-      createElement: () => new ElementStub(),
+      createElement: (tag: string) => new ElementStub(tag),
       getElementById: (id: string) => nodes.get(id) ?? content.find(id),
     },
   })
@@ -115,8 +124,13 @@ test('Only the most recent file selected in the same open menu may replace a jou
   click('resume')
   menu.open('pause', s)
   click('help')
+  const touch = content.querySelectorAll('button').find((button) => button.dataset.guide === 'touch')
+  assert.ok(touch?.onclick)
+  touch.onclick()
   await abandoned()
   assert.equal(menu.card, 'help')
+  assert.ok(content.contains(touch))
+  assert.equal(touch.attributes.get('aria-pressed'), 'true')
   click('done')
 
   const staleError = select(0.1, true)
