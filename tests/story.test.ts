@@ -277,3 +277,12 @@ test('The carrier waits on the other side of the nearest basin after an early sw
  assert.equal(has(s,'light'),false)
 })
 
+test('The chimes reveal the vane clue without gating the mechanism',()=>{
+ const s=fresh(),roof=at(-19.1,1.36,-7.41)
+ assert.equal(target(s,roof)[0],'chimes')
+ use(s,'chimes')
+ assert.equal(target(s,roof)[0],'vane')
+ const independent=series(fresh(),'vane vane vane')
+ assert.equal(has(independent,'vane'),true)
+})
+

@@ -149,6 +149,7 @@ export function interact(s:Save,id:string,p:Position):Outcome|undefined{
 export function target(s:Save,p:Position):[string,Text]{
 
  if(p.x< -10&&p.z> -14&&!has(s,'flock')){
+  if(!living(s)&&!has(s,'vane')&&!s.found.includes('chimes'))return ['chimes',['Woher weht der Wind? Lausche am Windspiel.','Which way is the wind blowing? Listen to the chimes.']]
   if(living(s)&&!has(s,'vane'))return ['roost',['Woher wehte 1926 der Wind?','Which way did the wind blow in 1926?']]
   return living(s)?['flock',['Rufe die Schwalben am Wetterhahn.','Call the swallows at the vane.']]:has(s,'vane')?['roost',['Lausche dem Wind im Jahr 2126.','Listen to the wind in 2126.']]:['vane',['Dreh den Hahn in den Westwind.','Turn the vane into the west wind.']]
  }
