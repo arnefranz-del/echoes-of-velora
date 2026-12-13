@@ -221,7 +221,7 @@ export function readOptions(): Options {
         ? stored.quality
         : touch
           ? 'low'
-          : 'medium',
+          : navigator.hardwareConcurrency >= 6 ? 'high' : 'medium',
     touch: stored.touch === 'on' || stored.touch === 'off' ? stored.touch : 'auto',
     sensitivity: level('sensitivity', 1, 0.3, 2),
     invertY: bit('invertY', false),

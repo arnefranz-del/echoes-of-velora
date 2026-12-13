@@ -114,9 +114,9 @@ const finish=`
   vec3 sum=c;
   float weight=1.;
   vec2 d=vec2(0.,1.);
-  for(int i=0;i<12;i++){
-   vec2 uv=vUv+d*px*coc*sqrt((float(i)+.7)/12.);
-   float w=step(min(focus,z)*.82,distanceAt(uv));
+  for(int i=0;i<34;i++){
+   vec2 uv=vUv+d*px*coc*sqrt((float(i)+.7)/34.);
+   float w=smoothstep(min(focus,z)*.89,min(focus,z)*1.01,distanceAt(uv));
    sum+=w*texture2D(image,uv).rgb;weight+=w;
    d=mat2(-.73737,-.67549,.67549,-.73737)*d;
   }

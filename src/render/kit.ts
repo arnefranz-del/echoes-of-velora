@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {combineDepth,detailLayer} from './depth'
 import {isSign} from './inscriptions'
 import {rng, type Quality} from '../core/types'
 import {Palette,scaleOf,type Paint} from './palette'
@@ -27,6 +28,7 @@ class Batch {
   mesh.name=this.paint
   mesh.castShadow=this.level<2&&!['glass','glow','water','light','ao','chalk','wet','far','black'].includes(this.paint)
   mesh.receiveShadow=this.level<2
+  if((this.level===1&&!['leaf','foliage','glass'].includes(this.paint))||this.level===2||this.paint==='ao')mesh.layers.set(detailLayer)
   if(this.paint==='ao')mesh.renderOrder=2
   if(this.paint==='glass')mesh.renderOrder=3
   mesh.matrixAutoUpdate=false
@@ -131,6 +133,7 @@ export class Kit {
    root.name=name+'/'+level
    for(const b of this.groups.values())if(b.level===level&&b.pos.length)root.add(b.finish(palette))
    if(!root.children.length)continue
+   if(level<2)combineDepth(root,palette.get('plain'))
    const bounds=new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere())
    parent.add(root)
    store.push({root,bounds,level,distance:Infinity})

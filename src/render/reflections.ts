@@ -49,7 +49,20 @@ const waterShader={
 export class Pool{
  private plane=new Reflector(new T.PlaneGeometry(19.72,11.98),{shader:waterShader,textureWidth:576,textureHeight:352,clipBias:.0016,multisample:0})
  private ready:boolean
- constructor(gl:T.WebGLRenderer,scene:T.Scene){
+ constructor(gl:T.WebGLRenderer,scene:T.Scene,eye:T.Camera){
+  this.plane.getReflectionCamera(eye).layers.set(0)
+  // Ripples and Fresnel shading still run every frame. Reuse the reflected
+  // image for up to 60 ms while the eye and the projection are identical.
+  const transform=new T.Matrix4(),projection=new T.Matrix4()
+  const render=this.plane.onBeforeRender.bind(this.plane)
+  let last=-Infinity
+  this.plane.onBeforeRender=(renderer,scene,view,geometry,material,group)=>{
+   const now=(this.plane.material as T.ShaderMaterial).uniforms.clock.value
+   if(now>=last&&now-last<.06&&transform.equals(view.matrixWorld)&&projection.equals(view.projectionMatrix))return
+   render(renderer,scene,view,geometry,material,group)
+   transform.copy(view.matrixWorld);projection.copy(view.projectionMatrix)
+   last=now
+  }
   this.ready=gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float')
   this.plane.position.set(18,waterline+.003,-58)
   this.plane.rotation.x=-Math.PI*.5

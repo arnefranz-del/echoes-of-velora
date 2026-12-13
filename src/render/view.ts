@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {createCat,type CatPose} from '../cats'
 import {carrying,clamp,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
+import {detailLayer,depthLayer} from './depth'
 import {ChaseCamera} from './camera'
 import {floor,stations,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
@@ -73,6 +74,8 @@ export class View {
  private plan!:Plan
  private state!:Save
  private elapsed=0
+ private shadowTime=-1
+ private forward=new T.Vector3()
  private era?:Era
  private lastQuality?:Quality
  private w=0;private h=0
@@ -81,12 +84,16 @@ export class View {
  constructor(canvas:HTMLCanvasElement){
   this.gl=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
   this.lens=new Lens(this.gl)
-  this.pool=new Pool(this.gl,this.world)
+  this.pool=new Pool(this.gl,this.world,this.camera)
   this.gl.info.autoReset=false
   this.gl.toneMapping=T.ACESFilmicToneMapping
   this.gl.outputColorSpace=T.SRGBColorSpace
   this.gl.shadowMap.type=T.PCFShadowMap
+  this.key.shadow.autoUpdate=false
   this.key.castShadow=true
+  this.camera.layers.enable(detailLayer)
+  this.key.shadow.camera.layers.enable(detailLayer)
+  this.key.shadow.camera.layers.enable(depthLayer)
   Object.assign(this.key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.1,far:90})
   this.key.shadow.camera.updateProjectionMatrix()
   this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
@@ -133,6 +140,7 @@ export class View {
   this.city.done(q)
   this.palettes.setQuality(q)
   this.gl.shadowMap.enabled=q!=='low'
+  this.shadowTime=-1
   const scale=q==='high'?2048:1024
   const shadow=this.key.shadow
   if(shadow.mapSize.width!==scale){
@@ -202,7 +210,7 @@ export class View {
   return rt
  }
  sync(s:Save,plan:Plan){
-  this.state=s;this.plan=plan
+  this.state=s;this.plan=plan;this.shadowTime=-1
   this.breeze.sync(plan)
   if(this.era!==s.era){
    if(this.era!==undefined)this.lens.remember()
@@ -225,7 +233,7 @@ export class View {
    this.gem.position.set(0,-.045,-.06)
   }
  }
- snap(){this.chase.snap()}
+ snap(){this.chase.snap();this.shadowTime=-1}
  private shadows(p:Position){
   this.key.target.position.set(Math.round(p.x/3)*3,Math.round(p.y),Math.round(p.z/3)*3)
   this.key.position.copy(this.key.target.position).add(this.lightPos)
@@ -259,7 +267,13 @@ export class View {
   this.elapsed+=dt
   const t=f.motion?this.elapsed:0
   this.palettes.time.value=t;this.palettes.strength.value=f.motion?1:0
-  this.shadows(p)
+  // Refresh moving shadows every frame. A stationary pose still changes
+  // (breathing, ears and tail) but can share a map for two 60 Hz frames.
+  if(this.quality!=='low'&&(body.speed>.012||!body.grounded||f.finale!==undefined||this.elapsed-this.shadowTime>=.030)){
+   this.shadows(p)
+   this.key.shadow.needsUpdate=true
+   this.shadowTime=this.elapsed
+  }
   this.actions.advance(dt,f.motion)
   this.actions.pose(this.mechanics,s)
   this.shimmer.position.set(Math.floor(p.x/8)*8+Math.sin(t*.3),p.y+Math.cos(t*.26)*.51,Math.floor(p.z/8)*8+Math.sin(t*.28))
@@ -334,8 +348,9 @@ export class View {
   this.dome.position.copy(this.camera.position)
   this.gl.info.reset()
   const focused=f.finale!==undefined?this.coord.set(7,10.085,-134.068):
-   f.photo?cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position,.119):cat.root.position
-  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(focused),f.finale!==undefined?3.5+meet*1.35:f.photo?f.aperture||0:0,meet,f.motion?f.crossing||0:0)
+   f.photo?cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position,.119):this.coord.copy(cat.root.position)
+  const focus=focused.sub(this.camera.position).dot(this.forward.set(0,0,-1).applyQuaternion(this.camera.quaternion))
+  this.lens.render(this.world,this.camera,s.era,inside(p),Math.max(.09,focus),f.finale!==undefined?3.5+meet*1.35:f.photo?f.aperture||0:0,meet,f.motion?f.crossing||0:0)
  }
  get cinematic(){return this.lens.active}
  project(p:Position){
