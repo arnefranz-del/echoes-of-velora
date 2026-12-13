@@ -201,8 +201,10 @@ export function sculptHead(model: Sculpt, col: Palette) {
       const a = TAU * u
       const x = 0.043 + 0.009 * smooth(0.0, 0.35, t) + 0.024 * t
       const d = (1 - t ** 1.65) ** 0.58
-      const w = (tabby ? 0.035 : 0.034) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + 0.0001
-      const r = 0.03 * d + 0.0001
+      // Taper the rim into a common tip so the ear is closed from above.
+      const rim = 0.0001 * sat((1 - t) * 7)
+      const w = (tabby ? 0.035 : 0.034) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + rim
+      const r = 0.03 * d + rim
       const y = 0.015 + (tabby ? 0.104 : 0.102) * t
       const dish = smooth(-0.23, -0.99, Math.sin(a))
       return { x: x + w * Math.cos(a), y, z: 0.002 + 0.008 * t + Math.sin(a) * r + 0.012 * d * dish }
@@ -244,12 +246,26 @@ export function sculptHead(model: Sculpt, col: Palette) {
             [183, 423, 541],
             [230, 425, 536],
           ]
+    // Comb the inner tufts into the translucent guard hairs. Opaque
+    // subpixel tubes catch the sun as isolated points in backlight.
+    const tufts = Array.from({ length: 30 }, () => ({
+      t: 0.24 + 0.57 * model.random(),
+      u: model.random() > 0.5 ? 0.56 + 0.075 * model.random() : 0.86 + 0.093 * model.random(),
+      length: 0.006 + 0.013 * model.random(),
+      spread: 0.064 + 0.05 * model.random(),
+    }))
     pelt.grid(
       36,
       21,
       (u, t) => {
         const a = TAU * u,
           { x, y, z } = pinna(u, t)
+        let tuft = 0
+        for (const root of tufts) {
+          if (Math.abs(u - root.u) > 0.12) continue
+          const falloff = bell(u - root.u, 0.039) * bell(t - root.t, root.spread)
+          tuft = Math.max(tuft, root.length * falloff)
+        }
         const inside = smooth(-0.37, -0.73, Math.sin(a)) * smooth(0.16, 0.38, t) * smooth(0.97, 0.82, t)
         const edge = 1 - smooth(0.22, 0.62, Math.abs(Math.sin(a)))
         const c = base
@@ -266,7 +282,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
           c,
           bone: ear,
           uv: [Math.cos(a) * 0.24, t * 0.76],
-          hair: V(0.001 * s, 0.006, 0.003),
+          hair: V(s * (0.001 - Math.cos(a) * tuft), 0.006 + tuft, 0.003 - 0.62 * tuft),
           patch: {
             a: inner,
             b: back,
@@ -283,25 +299,6 @@ export function sculptHead(model: Sculpt, col: Palette) {
       true,
       s > 0,
     )
-    for (let i = 0; i < 30; i++) {
-      const t = 0.24 + 0.57 * model.random()
-      const a = model.random() > 0.5 ? 0.56 + 0.075 * model.random() : 0.86 + 0.093 * model.random()
-      const { x, y, z } = pinna(a, t)
-      const start = abs(s * x, y, z),
-        length = 0.006 + model.random() * 0.018
-      const outward = a > 0.75 ? -s : s
-      const end = start.clone().add(V(outward * 0.012, length, -0.006))
-      const mid = start.clone().add(V(outward * 0.008, length * 0.5, -0.008))
-      pelt.filament(
-        ear,
-        start,
-        mid,
-        end,
-        0.00016,
-        cream.clone().multiplyScalar(0.27 + 0.5 * model.random()),
-        4,
-      )
-    }
 
     // Recessed orbital bowl, curved cornea, lid and lash. The eyeball and
     // both arcs share the same canthi. As the cornea retracts, fur from the
