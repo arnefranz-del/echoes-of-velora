@@ -7,10 +7,10 @@ Arne Franz
 
 Entwicklung mit / Developed with
 OpenAI Codex · TypeScript · Three.js · Web Audio · Vite
-Für Velora entstanden zwei 3D-Katzen, eine Stadt in zwei Epochen,
-Animationen und Musik. Texturen für Fell, Fassaden und Pflanzen
-entstanden mit der Bildgenerierung von OpenAI. Spiel und Website
-laufen ohne KI-Dienst.
+Beide Katzen, die Stadt in zwei Epochen, die Animationen und die
+Musik entstanden eigens für Velora. Für das Fell, die Fassaden
+und die Pflanzen haben wir Texturen mit der Bildgenerierung von
+OpenAI erstellt. Spiel und Website laufen ohne KI-Dienst.
 
 We created the two 3D cats, both eras of the city, the animations
 and the music for Velora. We used OpenAI image generation for
@@ -18,9 +18,9 @@ textures on the cats, façades and plants. The game and website
 make no AI requests.
 
 Der längste Sprung / The Longest Leap
-Spielszenen mit Musik und Geräuschen aus Velora. Im Filmmenü
-kannst du den Brief der Getigerten lesen, die Geräuschhinweise
-einblenden oder den Text ausschalten.
+Bilder, Musik und Geräusche stammen aus dem Spiel. Im Filmmenü
+hast du die Wahl zwischen „Brief der Getigerten“, „Geräusche
+und Musik“ und „Ohne Text“.
 The film uses footage, music and sound from the game. Choose the
 tabby’s letter, sound captions or no text in the film menu.
 https://echoes-of-velora.kitchen-build.workers.dev/#film

@@ -1,7 +1,7 @@
 import type { Options } from '../core/storage'
 import { t, type Text, type Language } from '../core/types'
 import { el } from './dom'
-import { touchIcon } from './input'
+import { controlLabels, touchIcon } from './input'
 type Switch = 'assist' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
 export function preferences(host: HTMLElement, s: Options, change: (key: keyof Options) => void) {
@@ -116,11 +116,8 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
 type Guide = 'keyboard' | 'touch' | 'gamepad'
 type Binding = [string | Text, Text]
 const move: Text = ['Bewegen', 'Move']
-const interact: Text = ['Interagieren oder die Katze wechseln', 'Interact or switch cats']
+const { interact, rest, jump, meow } = controlLabels
 const sniff: Text = ['Schnuppern und Spuren sehen', 'Sniff to see trails']
-const rest: Text = ['Ruhepose wechseln', 'Change resting pose']
-const jump: Text = ['Springen', 'Jump']
-const meow: Text = ['Miauen', 'Meow']
 const speed: Text = ['Schleichen · Rennen', 'Sneak · Run']
 const keyboard: Binding[] = [
   ['W A S D · ↑ ↓ ← →', move],

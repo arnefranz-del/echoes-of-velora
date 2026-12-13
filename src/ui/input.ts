@@ -69,12 +69,12 @@ const photoButtons: [number, Action][] = [
 ]
 const neutral = (): Frame => ({ ...still(), yaw: 0, pitch: 0, zoom: 0 })
 
-const labels = {
+export const controlLabels = {
   jump: ['Springen', 'Jump'],
-  interact: ['Interagieren oder Zeit wechseln', 'Interact or change time'],
+  interact: ['Interagieren oder die Katze wechseln', 'Interact or switch cats'],
   sniff: ['Schnuppern', 'Sniff'],
   meow: ['Miauen', 'Meow'],
-  rest: ['Ruhepose wechseln', 'Cycle resting poses'],
+  rest: ['Ruhepose wechseln', 'Change resting pose'],
   move: [
     'Bewegen. Weiter nach außen ziehen, um schneller zu laufen.',
     'Move. Drag farther out to run faster.',
@@ -82,7 +82,7 @@ const labels = {
   sneak: ['Schleichen', 'Sneak'],
   walk: ['Gehen', 'Walk'],
   run: ['Rennen', 'Run'],
-}
+} as const
 const icons = {
   // A springing arrow, paw, muzzle, calling cat and moon.
   jump: '<path d="M4 23h7m6 0h7M14 18V4M7.5 10.5 14 4l6.5 6.5M9 15v2.5m10-2.5v2.5"/>',
@@ -312,7 +312,7 @@ export class Controls {
     if (lang !== this.lang) {
       this.lang = lang
       this.host.querySelectorAll<HTMLElement>('[data-control]').forEach((element) => {
-        const text = labels[element.dataset.control as keyof typeof labels][lang]
+        const text = controlLabels[element.dataset.control as keyof typeof controlLabels][lang]
         element.setAttribute('aria-label', text)
         element.title = text
       })
@@ -451,7 +451,7 @@ export class Controls {
     const gait = n ? (run ? 'run' : sneak ? 'sneak' : 'walk') : ''
     if (this.dial.dataset.gait !== gait) {
       this.dial.dataset.gait = gait
-      this.speed.textContent = gait ? labels[gait][this.lang] : ''
+      this.speed.textContent = gait ? controlLabels[gait][this.lang] : ''
     }
   }
 
