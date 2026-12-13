@@ -1,0 +1,318 @@
+import * as T from 'three'
+import {createCat,type CatPose} from '../cats'
+import {carrying,clamp,dist,inside,living,mix,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
+import {boom,floor,stations,type Plan} from '../world/plan'
+import {Lens,panorama} from './lens'
+import {Props} from './props'
+import {Palette,vignette} from './palette'
+import {cull,disposeChunks,pi,type Chunk} from './kit'
+import {buildScene} from './scene'
+
+export type Frame={
+ p:Position,angle:number,pose:CatPose, yaw:number,pitch:number,zoom:number,dt:number,
+ motion:boolean,aperture?:number,photo?:boolean,finale?:number,offset?:number
+}
+type Cat=ReturnType<typeof createCat>
+export const pose=(action:CatPose['action']='idle'):CatPose=>({grounded:true,speed:0,turn:0,vertical:0,sneak:false,balance:false,action,elapsed:0})
+
+function sprite(texture:T.Texture,color:number,opacity:number,width:number){
+ const m=new T.SpriteMaterial({map:texture,color,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})
+ const s=new T.Sprite(m);s.scale.setScalar(width)
+ return s
+}
+const blob=(map:T.Texture)=>{
+ const obj=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.91,polygonOffset:true,polygonOffsetUnits:-2,polygonOffsetFactor:-2}))
+ obj.rotation.x=-pi/2;obj.scale.set(.73,1.35,1);obj.renderOrder=4;return obj
+}
+const resting=(action:CatPose['action'])=>['sit','curl','groom'].includes(action)
+export class View {
+ readonly gl:T.WebGLRenderer
+ readonly world=new T.Scene()
+ private lens:Lens
+ private dome=panorama()
+ readonly camera=new T.PerspectiveCamera(54,16/9,.045,325)
+ readonly palettes=new Palette()
+ private props=new Props()
+ readonly cat={1926:createCat(1926),2126:createCat(2126)}
+ private readonly root=new T.Group()
+ private readonly key=new T.DirectionalLight()
+ private readonly fill=new T.HemisphereLight()
+ private readonly bounce=new T.PointLight(0xffb35d,7,5,2)
+ private readonly indoor=new T.PointLight(0xffbd72,22,10,2)
+ private readonly chunks:Chunk[]=[]
+ private readonly radial=vignette(true)
+ private readonly ground=vignette(false)
+ private readonly contact=blob(this.ground)
+ private readonly companion=blob(this.ground)
+ private readonly gem=new T.Mesh(new T.OctahedronGeometry(.098),new T.MeshStandardMaterial({color:0x84ebfa,roughness:.08,metalness:.62,emissive:0x18819b}))
+ private readonly beacons=[sprite(this.radial,0xffd26b,.87,20),sprite(this.radial,0xffddaa,.64,9)]
+ private readonly reflections=new Map<Era,T.WebGLRenderTarget>()
+ private readonly echo=new T.Mesh(new T.CircleGeometry(.7,48),new T.MeshBasicMaterial({transparent:true,opacity:.89,depthWrite:false,toneMapped:false,color:0xbbfffb}))
+ private readonly halo=sprite(this.radial,0xffbb60,.42,2.4)
+ private readonly glow=sprite(this.radial,0xc0fff0,.26,2.22)
+ private readonly shimmer:T.Points<T.BufferGeometry,T.PointsMaterial>
+ private readonly lightPos=new T.Vector3()
+ private readonly aim=new T.Vector3()
+ private readonly eye=new T.Vector3()
+ private readonly center=new T.Vector3()
+ private readonly forward=new T.Vector3()
+ private readonly coord=new T.Vector3()
+ private plan!:Plan
+ private state!:Save
+ private elapsed=0
+ private free=1
+ private y=NaN
+ private era?:Era
+ private lastQuality?:Quality
+ private w=0;private h=0
+ private quality:Quality='medium'
+ private glare:T.Sprite[]=[]
+ private section=''
+ constructor(canvas:HTMLCanvasElement){
+  this.gl=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
+  this.lens=new Lens(this.gl)
+  this.gl.info.autoReset=false
+  this.gl.toneMapping=T.ACESFilmicToneMapping
+  this.gl.outputColorSpace=T.SRGBColorSpace
+  this.gl.shadowMap.type=T.PCFShadowMap
+  this.key.castShadow=true
+  Object.assign(this.key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.1,far:90})
+  this.key.shadow.camera.updateProjectionMatrix()
+  this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
+  this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
+  this.world.add(this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
+  this.halo.position.copy(this.bounce.position)
+  this.beacons[0].position.set(10.47,23.35,-125.84)
+  this.beacons[1].position.set(7,23.4,-134)
+  this.echo.rotation.x=-pi/2;this.echo.renderOrder=5
+  this.world.add(this.cat[1926].root,this.cat[2126].root)
+  const rand=rng(1281),motes=new T.BufferGeometry(),pts=[]
+  for(let i=0;i<580;i++)pts.push(rand()*24-12,rand()*8-.6,rand()*24-12)
+  motes.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+  this.shimmer=new T.Points(motes,new T.PointsMaterial({color:0xffe491,size:.056,map:this.radial,opacity:.86,depthWrite:false,transparent:true,blending:T.AdditiveBlending}))
+  this.world.add(this.shimmer)
+ }
+ async load(q:Quality,report:(progress:number)=>void){
+  let tile=0,model=0
+  const update=()=>report(.55*tile+.45*model)
+  const coats=Promise.all(Object.values(this.cat).map(async c=>{if(!await c.loadCoat())this.palettes.warnings.add('coat')}))
+  await Promise.all([this.palettes.load(p=>{tile=p;update()},q),this.props.load(p=>{model=p;update()}),coats])
+  for(const key of this.props.warnings)this.palettes.warnings.add(key)
+  this.qualityLevel(q)
+ }
+ qualityLevel(q:Quality){
+  if(this.lastQuality===q)return
+  this.quality=q
+  this.palettes.setQuality(q)
+  this.gl.shadowMap.enabled=q!=='low'
+  const scale=q==='high'?2048:1024
+  const shadow=this.key.shadow
+  if(shadow.mapSize.width!==scale){
+   shadow.mapSize.setScalar(scale)
+   if(shadow.map){shadow.map.dispose();shadow.map=null}
+  }
+  for(const cat of Object.values(this.cat))cat.setDetail(q==='low'?'low':'high')
+  if(this.lastQuality)this.resize(this.w,this.h)
+  this.lastQuality=q
+ }
+ resize(w=innerWidth,h=innerHeight){
+  this.w=w;this.h=h
+  const px=this.quality==='low'?750000:this.quality==='medium'?1728000:3840000
+  const ratio=Math.min(devicePixelRatio||1,this.quality==='high'?2:1.35,Math.sqrt(px/(w*h)))
+  this.gl.setPixelRatio(ratio)
+  this.gl.setSize(w,h,false)
+  this.lens.resize(this.quality)
+  this.camera.aspect=w/h
+  this.camera.updateProjectionMatrix()
+ }
+ private sky(era:Era){
+  const future=era===2126
+  const env=this.palettes.sky(era)
+  this.world.background=new T.Color(future?0x9cbfd1:0xe9c897)
+  this.dome.visible=!!env
+  const sky=this.dome.material.uniforms
+  sky.image.value=env||null;sky.future.value=future?1:0;sky.yaw.value=future?.46:.275
+  sky.exposure.value=future?1.18:.82
+  sky.mist.value.set(future?0xa9d0dc:0xf7c69e)
+  this.world.environment=env??null
+  this.world.environmentIntensity=future?.28:.30
+  this.world.backgroundIntensity=future?1.09:.56
+  this.world.backgroundRotation.y=future?-1.75:-2.79
+  this.world.environmentRotation.y=this.world.backgroundRotation.y
+  this.world.fog=new T.FogExp2(future?0xa9d0dc:0xf7c69e,future?.0078:.0080)
+  this.gl.toneMappingExposure=future?1.05:1.01
+  this.key.color.set(future?0xffecdf:0xffcd83)
+  this.key.intensity=future?3.9:4.7
+  this.fill.color.set(future?0xb9e8ff:0xf0f0ff);this.fill.groundColor.set(future?0x95b6a3:0xf1bc91)
+  this.fill.intensity=(future?.84:.68)+(env?0:.65)
+  this.lightPos.set(future?-22:25,future?27:14,-29)
+  this.indoor.color.set(future?0xc8eeee:0xffb66a)
+  this.shimmer.material.color.set(future?0x8be8ff:0xffd57f)
+  this.glow.material.color.set(future?0x9cffee:0xffdfa1)
+  this.era=era
+ }
+ /** A small, real rendering of the other animal is caught in the water. */
+ private reflected(era:Era){
+  const cached=this.reflections.get(era)
+  if(cached)return cached
+  const rt=new T.WebGLRenderTarget(384,384,{depthBuffer:true})
+  const scene=new T.Scene()
+  const cam=new T.OrthographicCamera(-.459,.459,.492,-.426,.05,12)
+  cam.position.set(-.42,.96,-1.67);cam.lookAt(0,.27,-.1)
+  const cat=this.cat[era]
+  scene.add(cat.root);cat.root.visible=true;cat.root.position.set(0,0,0);cat.root.rotation.set(0,0,0)
+  for(let i=0;i<22;i++)cat.update(.05,pose('sit'))
+  const key=new T.DirectionalLight(0xffe8be,3.2);key.position.set(-2,3,-3)
+  scene.add(key,new T.HemisphereLight(0xe4f6ff,0xdac6af,2.34))
+  const old=this.gl.getClearAlpha()
+  this.gl.setClearAlpha(0);this.gl.setRenderTarget(rt);this.gl.clear()
+  this.gl.render(scene,cam)
+  this.gl.setRenderTarget(null);this.gl.setClearAlpha(old)
+  this.world.add(cat.root);cat.root.visible=false
+  this.reflections.set(era,rt)
+  return rt
+ }
+ sync(s:Save,plan:Plan){
+  this.state=s;this.plan=plan
+  if(this.era!==s.era){
+   this.sky(s.era)
+   this.echo.material.map=this.reflected(other(s.era)).texture
+   this.echo.material.needsUpdate=true
+  }
+  this.gem.removeFromParent()
+  const key=[s.era,...s.flags,...s.found,s.west,s.east,s.bells,s.vane].join('-')
+  if(this.section!==key){
+   disposeChunks(this.chunks)
+   for(const g of this.glare){g.removeFromParent();g.material.dispose()}
+   this.glare=[]
+   this.props.arrange(s)
+   buildScene(s,plan,this.root,this.palettes,this.chunks,this.props)
+   for(const a of stations) {
+    const light=sprite(this.radial,living(s)?0x63efd1:0xffbb47,.45,1.32)
+    light.position.set(a.x,a.y+.08,a.z)
+    this.glare.push(light);this.world.add(light)
+   }
+   this.section=key
+  }
+  if(carrying(s)){
+   this.cat[s.era].mouth.add(this.gem)
+   this.gem.position.set(0,-.045,-.06)
+  }
+ }
+ snap(){this.free=1;this.y=NaN}
+ private shadows(p:Position){
+  this.key.target.position.set(Math.round(p.x/3)*3,Math.round(p.y),Math.round(p.z/3)*3)
+  this.key.position.copy(this.key.target.position).add(this.lightPos)
+ }
+ private follow(f:Frame){
+  const {p,dt,yaw}=f
+  const pitch=f.pitch
+  const zoom=f.zoom*(this.camera.aspect<1?1.15:1)
+  const radius=zoom*Math.cos(pitch)
+  if(Number.isNaN(this.y)||Math.abs(this.y-p.y)>2.1)this.y=p.y
+  this.y=mix(this.y,p.y,1-Math.exp(-dt*(f.pose.grounded?21:8)))
+  this.aim.set(p.x,this.y+.41,p.z)
+  this.eye.set(Math.sin(yaw)*radius,Math.sin(pitch)*zoom,Math.cos(yaw)*radius).add(this.aim)
+  const under=floor(this.plan,this.eye.x,this.eye.z,p.y+.15)
+  if(under.deck)this.eye.y=Math.max(this.eye.y,under.y+.18)
+  const amount=boom(this.plan,this.aim,this.eye)
+  this.free=amount<this.free?amount:mix(this.free,amount,1-Math.exp(-dt*11))
+  this.camera.position.lerpVectors(this.aim,this.eye,Math.max(.093,this.free))
+  this.center.copy(this.aim)
+  this.center.y+=((f.photo?0:.28)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
+  this.center.x-=Math.cos(yaw)*(f.offset||0)
+  this.center.z+=Math.sin(yaw)*(f.offset||0)
+  this.camera.lookAt(this.center)
+ }
+ private reunion(f:Frame,hero:Cat,otherCat:Cat){
+  const t=f.finale||0,a=f.motion?Math.min(1,t/11):1
+  const x=7,y=10,z=-134
+  const gap=.28+.64*(1-Math.min(1,t/3))
+  const sleeping=pose(t<2.8?'sit':'curl')
+  for(const [cat,sign,shade] of [[hero,1,this.contact],[otherCat,-1,this.companion]] as const) {
+   cat.root.visible=true
+   cat.root.position.set(x+gap*sign,y,z)
+   cat.root.rotation.y=sign*.23
+   cat.update(f.dt,sleeping)
+   shade.visible=true;shade.position.set(x+gap*sign,y+.006,z);shade.scale.set(.92,1.08,1)
+  }
+  this.camera.position.set(x-1.42+a*1.17,y+1.23-a*.62,z-2.65+a*1.17)
+  this.camera.lookAt(x,y+.22,z)
+ }
+ draw(f:Frame){
+  const {dt,p,pose:body}=f
+  const s=this.state,cat=this.cat[s.era],partner=this.cat[other(s.era)]
+  this.elapsed+=dt
+  const t=f.motion?this.elapsed:0
+  this.palettes.time.value=t;this.palettes.strength.value=f.motion?1:0
+  this.shadows(p)
+  this.shimmer.position.set(Math.floor(p.x/8)*8+Math.sin(t*.3),p.y+Math.cos(t*.26)*.51,Math.floor(p.z/8)*8+Math.sin(t*.28))
+  this.shimmer.visible=this.quality!=='low'
+  this.shimmer.rotation.y=t*.024
+  this.beacons[0].material.opacity=.77+.14*Math.sin(t*1.74)
+  this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
+  if(f.finale!==undefined)this.reunion(f,cat,partner)
+  else {
+   this.follow(f)
+   partner.root.visible=false
+   this.companion.visible=false
+   cat.root.visible=true
+   const {y,deck}=floor(this.plan,p.x,p.z,p.y+.1)
+   const rug=Math.abs(p.x)<1.86&&Math.abs(p.z-5.96)<1.59
+   const basin=stations.some(a=>dist(a,p)<.96)
+   const rise=rug?.019:basin?.053:0
+   cat.root.position.set(p.x,p.y+.002+rise,p.z)
+   cat.root.rotation.set(0,f.angle,0,'YXZ')
+   if(deck&&body.grounded&&(deck.riseX||deck.riseZ)){
+    cat.root.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-deck.riseX/deck.w,1,-deck.riseZ/deck.d).normalize()))
+   }
+   cat.update(dt,body)
+   const gap=p.y-y
+   this.contact.visible=!!deck&&gap<1.6
+   if(deck){
+    this.contact.position.set(p.x,y+.008+rise,p.z)
+    this.contact.rotation.set(-pi/2,f.angle,0,'YXZ')
+    if(deck.riseX||deck.riseZ){
+     this.contact.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(-deck.riseX/deck.w,1,-deck.riseZ/deck.d).normalize())
+    }
+    this.contact.scale.set(resting(body.action)?.84:.64,body.action==='curl'?.82:1.26,1)
+    this.contact.material.opacity=.88*Math.exp(-gap*1.59)
+   }
+  }
+  const station=stations.find(a=>dist(a,p)<6)
+  this.echo.visible=this.glow.visible=!!station&&f.finale===undefined
+  if(station){
+   const a=station
+   this.echo.position.set(a.x,a.y+.081,a.z-.13)
+   this.echo.rotation.z=f.yaw
+   this.echo.scale.set(.88,1.006+Math.cos(t*2.7)*.024,1)
+   this.echo.material.opacity=clamp((6-dist(p,a))*.34,.12,.87)*clamp((dist(p,a)-.12)/.98,.08,1)
+   this.glow.position.set(a.x,a.y+.08,a.z)
+  }
+  this.props.cull(this.camera.position,this.quality)
+  cull(this.chunks,this.camera.position,this.quality)
+  this.dome.position.copy(this.camera.position)
+  this.gl.info.reset()
+  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(cat.root.position),f.finale!==undefined?5.4:f.photo?f.aperture||0:0)
+ }
+ project(p:Position){
+  this.coord.set(p.x,p.y,p.z).project(this.camera)
+  return {x:(this.coord.x+1)*.5*this.w,y:(1-this.coord.y)*.5*this.h,shown:this.coord.z>=-1&&this.coord.z<1}
+ }
+ metrics(){
+  const {memory,render}=this.gl.info
+  return {calls:render.calls,triangles:render.triangles,textures:memory.textures,geometries:memory.geometries,programs:this.gl.info.programs?.length,resolution:[this.gl.domElement.width,this.gl.domElement.height]}
+ }
+ dispose(){
+  this.gem.removeFromParent();this.gem.geometry.dispose();this.gem.material.dispose()
+  disposeChunks(this.chunks);this.palettes.dispose();this.props.dispose()
+  this.cat[1926].dispose();this.cat[2126].dispose()
+  for(const g of [...this.beacons,...this.glare,this.halo,this.glow])g.material.dispose()
+  for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
+  this.key.shadow.dispose()
+  this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose()
+  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose()
+  this.world.clear();this.gl.dispose()
+ }
+}
+

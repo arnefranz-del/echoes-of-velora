@@ -1,0 +1,392 @@
+.va-atlas {
+  --va-gold: #efc079;
+  --va-light: #fff3da;
+  --va-ink: #09191c;
+  --va-mint: #8addcf;
+  --va-copy: #c0d0c8;
+  --va-rule: rgb(164 192 179 / 26%);
+  --va-display: 'Cormorant Garamond', Georgia, serif;
+  container-type: inline-size;
+  color: var(--va-light);
+  font:
+    520 14px/1.5 Manrope,
+    sans-serif;
+  text-align: left;
+}
+
+.va-atlas *,
+.va-atlas *::after,
+.va-atlas *::before {
+  box-sizing: border-box;
+}
+.va-atlas :is(figure, h3, p, ol, li) {
+  margin: 0;
+  padding: 0;
+}
+.va-atlas :is(button, summary) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  border-radius: 0;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.va-atlas :is(button, summary):focus-visible {
+  outline: 2px solid var(--va-mint);
+  outline-offset: 2px;
+}
+.va-atlas :is(button, summary):hover {
+  color: var(--va-mint);
+}
+.va-atlas .va-symbol {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.va-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(20px, 4cqw, 42px);
+  align-items: start;
+}
+.va-atlas .va-controls {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid var(--va-rule);
+}
+.va-atlas .va-controls button {
+  width: auto;
+  font-size: 13px;
+  gap: 7px;
+  color: var(--va-copy);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.va-atlas .va-controls button[aria-pressed='true'],
+.va-atlas .va-controls button:hover {
+  color: var(--va-gold);
+  border-bottom-color: currentColor;
+}
+.va-chart {
+  position: relative;
+  height: clamp(295px, 46vh, 495px);
+  height: clamp(295px, 46dvh, 495px);
+  isolation: isolate;
+  scroll-margin-block: 14px;
+  background-color: #10282b;
+  background-image:
+    linear-gradient(rgb(156 185 167 / 6%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(156 185 167 / 6%) 1px, transparent 1px),
+    radial-gradient(ellipse at 42% 52%, rgb(40 79 76 / 46%), transparent 72%);
+  background-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
+  background-position: center;
+  box-shadow: inset 0 0 44px rgb(3 15 18 / 51%);
+  border: 1px solid rgb(239 192 121 / 47%);
+}
+.va-chart::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(239 192 121 / 21%);
+  pointer-events: none;
+}
+.va-atlas .va-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: none;
+  fill: none;
+}
+.va-atlas .va-drawing text {
+  font:
+    620 10.5px Manrope,
+    sans-serif;
+  fill: var(--va-light);
+  stroke: var(--va-ink);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+.va-atlas .va-drawing .va-district-label {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  fill: var(--va-copy);
+  font-weight: 690;
+  font-size: 10px;
+}
+.va-atlas .va-drawing .va-north {
+  font: bold 13px var(--va-display);
+  fill: var(--va-gold);
+}
+.va-atlas .va-pin {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  justify-content: center;
+  transform: translateY(-50%);
+  color: var(--va-light);
+  font: 560 16px var(--va-display);
+  font-variant-numeric: lining-nums;
+  border-radius: 50%;
+  background: radial-gradient(circle, #112a2d 49%, rgb(239 192 121 / 76%) 50%, #112a2d 56%, transparent 57%);
+}
+.va-atlas .va-pin:is(:hover, [aria-pressed='true']) {
+  color: var(--va-ink);
+  background: radial-gradient(circle, var(--va-mint) 53%, rgb(9 25 28 / 80%) 54%, transparent 57%);
+}
+.va-key {
+  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 17px;
+  color: var(--va-copy);
+  font-size: 12px;
+}
+.va-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.va-key span:first-child {
+  color: var(--va-light);
+}
+.va-key i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--va-gold);
+  border-radius: 50%;
+}
+.va-key i.va-used {
+  background: var(--va-mint);
+  border-color: var(--va-mint);
+  box-shadow: inset 0 0 0 2px var(--va-ink);
+}
+.va-atlas .va-caption {
+  border-top: 1px solid var(--va-rule);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  align-items: center;
+  column-gap: 12px;
+}
+.va-caption span {
+  grid-column: 1/-1;
+  color: var(--va-copy);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+}
+.va-caption strong {
+  font: 600 22px/1.25 var(--va-display);
+  font-variant-numeric: lining-nums;
+}
+.va-atlas .va-caption small {
+  color: var(--va-mint);
+  white-space: nowrap;
+}
+.va-atlas .va-era {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--va-gold);
+  text-transform: uppercase;
+  font:
+    680 11px/1.5 Manrope,
+    sans-serif;
+  letter-spacing: 0.18em;
+  margin: 11px 0 7px;
+}
+.va-era span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.va-era span::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 4px 2px 12px;
+  background: var(--va-gold);
+  transform: rotate(45deg);
+}
+.va-atlas h3 {
+  color: var(--va-light);
+  font: 520 clamp(36px, 5.4cqw, 51px)/1.08 var(--va-display);
+  letter-spacing: -0.028em;
+}
+.va-atlas .va-local {
+  margin: 7px 0 21px;
+  font-size: 13px;
+  color: var(--va-copy);
+}
+.va-atlas .va-hint {
+  padding: 10px 0;
+  margin-bottom: 15px;
+  border-block: 1px solid rgb(239 192 121 / 52%);
+  color: var(--va-gold);
+  font-weight: 650;
+}
+.va-hint .va-symbol:last-child {
+  margin-left: auto;
+}
+.va-hint[aria-expanded='true'] .va-symbol:last-child {
+  transform: rotate(-90deg);
+}
+.va-atlas .va-answer,
+.va-atlas .va-epilogue {
+  margin: 12px 0 18px;
+  color: var(--va-mint);
+  font: 560 22px/1.16 var(--va-display);
+}
+.va-atlas details {
+  border-bottom: 1px solid var(--va-rule);
+}
+.va-atlas summary {
+  list-style: none;
+  min-height: 54px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.va-atlas summary::-webkit-details-marker {
+  display: none;
+}
+.va-atlas summary .va-symbol {
+  color: var(--va-gold);
+}
+.va-atlas summary small {
+  margin-left: auto;
+  color: var(--va-copy);
+}
+.va-atlas summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 3px 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.va-atlas details[open] summary::after {
+  transform: rotate(-135deg);
+  margin-bottom: -3px;
+}
+.va-atlas small {
+  color: var(--va-copy);
+  font:
+    570 12px/1.45 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.va-atlas .va-pages {
+  padding: 0 0 11px;
+  font-size: 13px;
+  list-style: none;
+}
+.va-atlas .va-foot {
+  color: var(--va-copy);
+  font-size: 12px;
+  margin: 5px 0;
+}
+.va-atlas .va-station {
+  gap: 8px;
+}
+.va-atlas .va-station small:first-child {
+  color: var(--va-gold);
+}
+.va-atlas .va-station small:last-child {
+  white-space: nowrap;
+  margin-left: auto;
+}
+.va-atlas .va-crossed,
+.va-atlas :is(.va-station, .va-memory)[aria-pressed='true'] {
+  color: var(--va-mint);
+}
+.va-atlas .va-puzzles li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 39px;
+}
+.va-result {
+  color: var(--va-copy);
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.va-complete .va-result {
+  color: var(--va-mint);
+}
+.va-atlas .va-memory {
+  flex-direction: column;
+  align-items: start;
+  gap: 3px;
+  padding: 12px 0;
+}
+.va-atlas .va-memory small {
+  color: var(--va-gold);
+  font-size: 11px;
+}
+.va-atlas .va-memory strong {
+  font: 600 22px/1.15 var(--va-display);
+}
+.va-atlas .va-memory span {
+  color: var(--va-copy);
+}
+
+@container (max-width: 679px) {
+  .va-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 23px;
+  }
+  .va-atlas .va-era {
+    margin-top: 0;
+  }
+  .va-chart {
+    height: clamp(260px, 89cqw, 420px);
+  }
+  .va-atlas .va-controls {
+    gap: 15px;
+  }
+}
+@media (max-height: 480px) {
+  .va-chart {
+    height: clamp(238px, 65dvh, 305px);
+  }
+  .va-atlas .va-era {
+    margin-top: 5px;
+  }
+  .va-atlas .va-local {
+    margin-bottom: 12px;
+  }
+  .va-atlas summary {
+    min-height: 45px;
+  }
+}

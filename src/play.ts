@@ -1,0 +1,270 @@
+import {version,commit} from './build'
+import {Soundscape} from './audio'
+import {Session} from './core/session'
+import {JournalStore,readOptions,writeOptions,type Problem,type Options} from './core/storage'
+import {fresh,clamp,t,inside,dist,type Save,type Text} from './core/types'
+import {closestStation} from './world/plan'
+import {Controls,type Command} from './ui/input'
+import {by,line,tell,translate,download,warning} from './ui/dom'
+import {Menu} from './ui/menu'
+import {HUD} from './ui/hud'
+import type {View} from './render/view'
+
+type Mode='home'|'loading'|'play'|'photo'|'pause'|'end'|'failed'
+const opts=readOptions()
+const str=(text:Text)=>t(opts.lang,text)
+const store=new JournalStore()
+const hud=new HUD()
+const audio=new Soundscape()
+const canvas=by<HTMLCanvasElement>('city')
+const controls=new Controls(canvas,by('touch'),handle)
+const progress=by<HTMLProgressElement>('progress')
+const lens=by<HTMLInputElement>('focus')
+const menu=new Menu(opts,{
+ changed:apply,returnHome:home,resume,
+ play:save=>void begin(save??fresh(),true,!save),
+ notice:()=>issue,save:()=>game?.state??saved,
+})
+let view:View|undefined
+let mode:Mode='home'
+let game:Session|undefined
+let saved:Save|undefined
+let issue:Problem|undefined
+let frameToken=0,previous=0,total=0
+
+let photoAngles:{yaw:number,pitch:number,zoom:number}|undefined
+let hiddenUI=false,shutter=false,stopped=false
+let pauseFrom:Mode='play'
+
+function apply(key?:keyof Options){
+ controls.sensitivity=opts.sensitivity;controls.invertY=opts.invertY
+ if(mode==='play'||mode==='photo')controls.mode(mode,opts.touch)
+ audio.settings(opts)
+ if(!key||key==='lang'){
+  translate(opts.lang)
+  if(key){
+   const url=new URL(location.href)
+   url.searchParams.set('lang',opts.lang)
+   history.replaceState(null,'',url)
+  }
+  tell(by('save-alert'),warning(opts.lang,issue))
+ }
+ if(key==='quality')view?.qualityLevel(opts.quality)
+ by('focus-label').hidden=opts.quality==='low'
+ if(key)writeOptions(opts)
+}
+function changeMode(next:Mode){
+ mode=next
+ const on=next==='play'||next==='photo'||next==='end'
+ controls.mode(next==='play'||next==='photo'?next:'off',opts.touch)
+ if(!on){cancelAnimationFrame(frameToken);frameToken=0}
+ previous=0
+ by('titles').hidden=next!=='home'
+ by('loading').hidden=next!=='loading'&&next!=='failed'
+ by('camera-tools').hidden=next!=='photo'||hiddenUI
+ by('reveal').hidden=next!=='photo'||!hiddenUI
+ if(next!=='play')hud.clear()
+ if(next!=='loading')audio.pause(!on||document.hidden)
+ if(on&&!document.hidden){
+  canvas.focus({preventScroll:true})
+  request()
+ }
+}
+function home(){
+ if(game)game.persist()
+ game=undefined;photoAngles=undefined;hiddenUI=false
+ const latest=store.load()
+ issue=latest.issue;saved=latest.save
+ by('continue').hidden=!saved
+ by('start').className=saved?'soft':'gold'
+ apply();changeMode('home')
+ if(document.activeElement!==document.body)by(saved?'continue':'start').focus()
+}
+function save(replace=false){
+ if(!game)return
+ const prev=issue
+ issue=store.write(game.state,replace)
+ if(issue&&prev!==issue)hud.message(warning(opts.lang,issue),10)
+}
+function paused(card:'pause'|'journal'='pause'){
+ if(!game||mode==='pause'||mode==='failed')return
+ if(mode==='photo')leavePhoto()
+ pauseFrom=mode
+ changeMode('pause');game.persist();menu.open(card,game)
+}
+function resume(){
+ if(!game)return
+ changeMode(pauseFrom==='end'&&game.finale!==undefined?'end':'play')
+ if(!document.hidden)void audio.unlock()
+}
+function finished(){
+ if(!game||game.finale===undefined)return
+ game.endScene();pauseFrom='play';changeMode('pause')
+ menu.open('finish',game)
+}
+function fail(context=false){
+ if(mode==='failed'||stopped)return
+ if(game)game.persist()
+ menu.close();changeMode('failed')
+ progress.hidden=true;by('reload').hidden=by('leave-load').hidden=false
+ line(by('load-status'),str(context?['Grafik unterbrochen','Graphics interrupted']:['Die Stadt konnte nicht laden','The city could not load']))
+ const tip=str(context?['Lade neu und wähle unter Einstellungen die sparsame Grafik. Velora benötigt WebGL 2 mit aktiver Grafikbeschleunigung.','Reload and select Low in Settings. Velora needs WebGL 2 with graphics acceleration enabled.']:['Prüfe deine Verbindung und lade die Seite neu. Aktiviere bei Grafikproblemen WebGL 2 und wähle die sparsame Grafik.','Check your connection and reload. For graphics issues, enable WebGL 2 and select Low in Settings.'])
+ line(by('load-text'),tip+(issue?' '+warning(opts.lang,issue):''))
+ by('reload').focus()
+}
+function resize(){if(innerWidth>0&&innerHeight>0&&view&&mode!=='loading')view.resize()}
+async function begin(saveData:Save,replace:boolean,intro:boolean){
+ if(mode==='loading'||mode==='failed')return
+ audio.pause(false);void audio.unlock()
+ changeMode('loading')
+ hiddenUI=false;photoAngles=undefined
+ line(by('load-status'),str(['Die Stadt erwacht','The city wakes']))
+ line(by('load-text'),str(['Himmel, Dächer und Fell werden geladen …','Loading skies, rooftops and fur…']))
+ progress.value=.025
+ try{
+  if(!view){
+   const {View}=await import('./render/view')
+   view=new View(canvas)
+   await view.load(opts.quality,n=>{
+    progress.value=.03+.9*n
+    if(n>=.9)line(by('load-text'),str(['Das erste Licht fällt in die Stadt …','First light falls on the city…']))
+   })
+  }
+  if(stopped||canvas.getContext('webgl2')?.isContextLost())return
+  view.qualityLevel(opts.quality);view.resize()
+  game=new Session(structuredClone(saveData),e=>{
+   if(!game)return
+   switch(e.kind){
+    case 'sound': audio.cue(e.cue,game.state.era,e.note);break
+    case 'paw': audio.step(e.surface,e.speed);break
+    case 'save':save();break
+    case 'refresh':view?.sync(game.state,game.plan);break
+    case 'snap':view?.snap();break
+    case 'finish':finished();break
+   }
+  })
+  view.sync(game.state,game.plan);view.snap()
+  if(intro)game.wake()
+  draw(game,view,.001)
+  progress.value=1
+  if(replace)save(true)
+  changeMode('play')
+  if(view.palettes.warnings.size)hud.message(str(['Einige Details fehlen. Prüfe die Verbindung und lade die Seite neu.','Some details could not load. Check the connection and reload.']),9)
+  if(issue)hud.message(warning(opts.lang,issue),9)
+  if(document.hidden)paused()
+ }catch(err){
+  console.warn('Velora could not start',err)
+  fail(!view&&!canvas.getContext('webgl2'))
+ }
+}
+function leavePhoto(){
+ if(photoAngles&&game)Object.assign(game,photoAngles)
+ photoAngles=undefined;hiddenUI=false;shutter=false
+ view?.snap();changeMode('play')
+}
+function handle(command:Command){
+ if(!game||!view||mode==='failed'||mode==='pause'||mode==='loading')return
+ if(mode==='end')return
+ try{
+  switch(command){
+   case 'pause':if(mode==='photo')leavePhoto();else paused();break
+   case 'journal':paused('journal');break
+   case 'photo':
+    if(mode==='photo'){leavePhoto();break}
+    if(game.shift||game.fall)break
+    photoAngles={yaw:game.yaw,pitch:game.pitch,zoom:game.zoom}
+    changeMode('photo')
+    break
+   case 'homeView':game.yaw=0;game.pitch=.302;game.zoom=2.82;view.snap();canvas.focus();break
+   case 'hide':hiddenUI=!hiddenUI;changeMode('photo');break
+   case 'capture':shutter=true;canvas.focus();break
+   default:
+    if(mode==='play'){
+     game.do(command)
+     if(game.finale!==undefined)changeMode('end')
+     canvas.focus({preventScroll:true})
+    }
+  }
+ }catch(err){console.warn('Velora interaction failed',err);fail()}
+}
+function draw(s:Session,v:View,dt:number){
+ v.draw({p:s.motion.p,angle:s.motion.angle,pose:s.pose,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,dt,
+  photo:mode==='photo',motion:!opts.reduced,aperture:lens.valueAsNumber,finale:s.finale})
+ if(mode==='play'||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
+ if(shutter&&mode==='photo'){
+  shutter=false
+  const name=`Velora-${s.state.era}-${new Date().toISOString().replaceAll(':','-')}.png`
+  canvas.toBlob(data=>{if(data)download(data,name)},'image/png')
+ }
+ total++
+}
+function request(){
+ if(!frameToken&&!document.hidden&&(mode==='play'||mode==='photo'||mode==='end'))frameToken=requestAnimationFrame(loop)
+}
+function loop(now:number){
+ frameToken=0
+ const s=game,v=view
+ if(!s||!v||document.hidden||stopped)return
+ try{
+  const dt=previous?clamp((now-previous)/1000,0,.2):1/60
+  previous=now
+  const phase=mode,input=controls.sample(dt)
+  if(phase!==mode)return
+  if(!s.shift){
+   s.yaw+=input.yaw
+   s.pitch=clamp(s.pitch+input.pitch,mode==='photo'?-.43:-.12,1.31)
+   s.zoom=clamp(s.zoom+input.zoom,mode==='photo'?.77:1.55,mode==='photo'?9:5.74)
+  }
+  if(mode!=='photo')s.advance(dt,input,opts.assist)
+  if(phase!==mode)return
+  const p=s.motion.p
+  const water=clamp(1-Math.abs(p.z+58)/13,0,1)
+  audio.update(dt,{era:s.state.era,district:s.district,indoor:inside(p),water:Math.max(water,.56*clamp(1-dist(p,closestStation(p))/5,0,1)),leaves:s.state.era===2126?.84:s.district===1?.56:.13})
+  draw(s,v,mode==='photo'?0:dt)
+  request()
+ }catch(err){console.warn('Velora rendering failed',err);fail(true)}
+}
+function suspend(){
+ if(mode==='play'||mode==='photo'||mode==='end')paused()
+ else audio.pause(true)
+}
+function start(){
+ by('language').onclick=()=>{opts.lang=opts.lang==='de'?'en':'de';apply('lang')}
+ by('start').onclick=()=>{
+  if(saved||issue==='invalid'||issue==='future')menu.open('restart')
+  else void begin(fresh(),true,true)
+ }
+ by('continue').onclick=()=>{if(saved)void begin(saved,false,false)}
+ for(const node of document.querySelectorAll<HTMLElement>('[data-open]'))node.onclick=()=>menu.open(node.dataset.open==='settings'?'settings':'help')
+ by('reload').onclick=()=>location.reload()
+ by('skip').onclick=finished
+ for(const [id,command] of Object.entries({journal:'journal',near:'interact',pause:'pause',photo:'photo','leave-camera':'photo',hide:'hide',reveal:'hide',shutter:'capture'} as const)){
+  by(id).onclick=()=>handle(command)
+ }
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fail(true)})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
+ window.addEventListener('resize',resize)
+ window.addEventListener('pagehide',e=>{
+  suspend()
+  if(!e.persisted){
+   stopped=true;controls.dispose();audio.dispose();view?.dispose()
+  }
+ })
+ window.addEventListener('pageshow',e=>{if(e.persisted&&mode==='home')home()})
+ window.addEventListener('storage',e=>{if(mode==='home'&&!menu.card&&e.key?.startsWith('velora.save'))home()})
+ const unlock=()=>{if(!document.hidden&&(mode==='play'||mode==='photo')&&audio.status==='suspended')void audio.unlock()}
+ window.addEventListener('pointerdown',unlock)
+ window.addEventListener('keydown',unlock)
+ home()
+}
+// The browser walkthrough reads snapshots, never live references or setters.
+Object.defineProperty(window,'veloraStatus',{value:()=>{
+ const s=game,m=s?.motion
+ return structuredClone({version,commit,mode,menu:menu.card,frames:total,options:opts,issue,
+   time:s?.time,position:m?.p,angle:m?.angle,velocity:m?[m.vx,m.vy,m.vz]:undefined,
+   onGround:m?.ground,balance:m?.balance,pose:s?.action,yaw:s?.yaw,pitch:s?.pitch,zoom:s?.zoom,selected:s?.selected?.id,goal:s?.guide[0],
+   shift:s?.shift,fall:s?.fall,sniff:s?.sniff,finale:s?.finale,district:s?.district,save:s?.state,
+   audio:audio.status,metrics:view?.metrics(),warnings:view?[...view.palettes.warnings]:[],touch:controls.touched})
+}})
+start()
+

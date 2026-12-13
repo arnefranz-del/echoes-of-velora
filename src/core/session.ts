@@ -1,0 +1,157 @@
+import {Motion,type Stick} from './motion'
+import {carrying,dist,has,labels,districtAt,inside,clamp,type Text,type Save,type Pose,type Position,type Surface} from './types'
+import {interactions,interact,nearby,ok,target,type Outcome} from './story'
+import {makePlan,safe,stations,closestStation} from '../world/plan'
+import type {Cue} from '../audio'
+export const tick=1/120
+type SessionEvent={kind:'sound',cue:Cue,note?:number}|{kind:'refresh'|'save'|'snap'|'finish'}|{kind:'paw',surface:Surface,speed:number}
+const rests:Pose[]=['sit','curl','stretch','groom','idle']
+const idlePoses:Pose[]=['idle','sit','groom','stretch','idle','sit','curl']
+export class Session{
+ readonly motion:Motion
+ plan:ReturnType<typeof makePlan>
+ items:ReturnType<typeof interactions>
+ time=0
+ yaw=0;pitch=.302;zoom=2.82
+ action:Pose='idle';actionTime=0
+ sniff=0;shift=0;fall=0
+ message?:Text
+ messageTime=0
+ areaTime=0
+ finale?:number
+ private rest=-1;private still=0;private forced?:Pose;private until=0
+ private delay=0;private lastSave=0
+ private queued=false
+ private bank=0
+ private lastStation?:Position
+ private changed=false
+ constructor(readonly state:Save,private fire:(e:SessionEvent)=>void){
+  this.plan=makePlan(state);this.items=interactions(state)
+  this.motion=new Motion(state.place)
+  this.yaw=this.motion.angle=state.yaw
+  this.lastStation=stations.find(a=>a.id===state.visited.at(-1))
+ }
+ get district(){return districtAt(this.motion.p)}
+ get selected(){return this.motion.ground?nearby(this.items,this.motion.p):undefined}
+ get guide(){return target(this.state,this.motion.p)}
+ private sound(cue:Cue,note?:number){this.fire({kind:'sound',cue,note})}
+ toast(line:Text,duration=4){this.message=line;this.messageTime=duration}
+ private animate(p:Pose,duration:number){
+  this.action=p;this.actionTime=0;this.forced=p;this.until=this.time+duration
+ }
+ wake(){
+  this.animate('stretch',2.24)
+  this.motion.angle=-1.27
+  this.sound('wake')
+ }
+ persist(){
+  this.lastSave=this.time
+  this.state.place={...this.motion.safeSpot}
+  this.state.yaw=Math.atan2(Math.sin(this.yaw),Math.cos(this.yaw))
+  this.fire({kind:'save'})
+ }
+ private rebuild(){
+  this.items=interactions(this.state);this.plan=makePlan(this.state)
+  this.fire({kind:'refresh'})
+ }
+ recover(){
+  const place=(this.lastStation&&safe(this.plan,this.lastStation))?this.lastStation:this.motion.safeSpot
+  this.motion.warp({x:place.x,y:place.y,z:place.z})
+  this.motion.angle=this.yaw=0;this.pitch=.31;this.zoom=2.82
+  this.fire({kind:'snap'});this.sound('reset');this.persist()
+ }
+ private respond(o:Outcome){
+  this.sound(o.sound,o.note);this.toast(o.line)
+  if(o.sound==='shift'){
+   this.shift=.91;this.messageTime=0;this.delay=.91;this.animate('sit',.65)
+  }else if(o.sound==='finale'){
+   this.finale=0;this.messageTime=0;this.delay=1
+  }else if(o.sound==='discovery')this.animate('sniff',.93)
+  else this.animate(o.sound==='purr'?'sniff':'nudge',.54)
+ }
+ do(which:'meow'|'sniff'|'interact'|'rest'|'reset'){
+  if(this.finale!==undefined||this.shift>0)return
+  if(which==='reset'){this.recover();return}
+  if(which==='sniff'){this.sniff=5.8;this.sound('sniff');this.animate('sniff',1.04);return}
+  if(which==='meow'){this.sound('meow');this.animate('meow',.74);return}
+  if(!this.motion.ground)return
+  if(which==='rest'){
+   this.rest=(this.rest+1)%rests.length;this.forced=undefined;this.still=0
+   if(this.rest===0)this.sound('purr')
+   return
+  }
+  if(this.delay>0)return
+  const site=this.selected
+  if(!site){this.sniff=3.6;this.sound('sniff');return}
+  const before=JSON.stringify(this.state)
+  const o=interact(this.state,site.id,this.motion.p)
+  if(!o)return
+  this.delay=.33;this.rest=-1;this.still=0;this.sniff=0
+  if(o.sound==='shift'){
+   const next=makePlan(this.state)
+   if(!safe(next,this.motion.p))this.motion.warp({x:site.x,y:site.y,z:site.z})
+   this.lastStation={x:site.x,y:site.y,z:site.z}
+  }else if(dist(this.motion.p,site)>.1){
+   this.motion.angle=Math.atan2(this.motion.p.x-site.x,this.motion.p.z-site.z)
+  }
+  this.respond(o)
+  if(JSON.stringify(this.state)!==before){
+   this.rebuild()
+   this.persist()
+  }
+ }
+ get pose(){
+  const m=this.motion
+  return {speed:m.speed,grounded:m.ground,vertical:m.vy,turn:m.turn,balance:m.balance,sneak:m.sneak,action:this.action,elapsed:this.actionTime}
+ }
+ advance(dt:number,input:Stick,assist:boolean){
+  if(this.finale!==undefined){
+   this.finale+=dt
+   if(this.finale>13.2)this.fire({kind:'finish'})
+   return
+  }
+  this.bank+=Math.min(.2,dt)
+  if(input.jump)this.queued=true
+  while(this.bank>=tick){
+   this.bank-=tick;this.time+=tick;this.actionTime+=tick
+   this.sniff=Math.max(0,this.sniff-tick);this.areaTime=Math.max(0,this.areaTime-tick)
+   this.messageTime=Math.max(0,this.messageTime-tick);this.delay=Math.max(0,this.delay-tick)
+   this.fall=Math.max(0,this.fall-tick)
+   if(this.shift>0){this.shift=Math.max(0,this.shift-tick);this.queued=false;continue}
+   const area=this.district
+   const m=this.motion
+   m.tick(tick,{...input,jump:this.queued},this.yaw,this.plan,assist);this.queued=false
+   if(m.fell){
+    this.fall=.6;this.sound('reset');this.fire({kind:'snap'})
+    this.toast(['Wieder festen Boden unter den Pfoten.','All four paws on solid ground.'],2.3)
+   }else if(m.jumped)this.sound('jump')
+   else if(m.landed)this.sound('land')
+   else if(m.paw)this.fire({kind:'paw',surface:m.surface,speed:m.speed})
+   if(area!==this.district)this.areaTime=3.2
+   if(m.speed>.07||!m.ground){
+    this.still=0;this.rest=-1
+    if(this.forced!=='meow')this.forced=undefined
+   }else this.still+=tick
+   if(this.time>=this.until)this.forced=undefined
+   let pose:Pose='idle'
+   if(this.forced)pose=this.forced
+   else if(Math.abs(m.p.x)<1.02&&Math.abs(m.p.z)<.83)pose='slip'
+   else if(this.rest>=0)pose=rests[this.rest]
+   else if(carrying(this.state))pose='carry'
+   else if(!m.balance)pose=idlePoses[Math.floor(this.still/9)%idlePoses.length]
+   if(pose!==this.action){this.action=pose;this.actionTime=0}
+   const st=closestStation(m.p)
+   if(m.ground&&dist(st,m.p)<1.32&&Math.abs(st.y-m.p.y)<.2&&safe(this.plan,st)){
+    this.lastStation=st
+    if(!this.state.visited.includes(st.id)){this.state.visited.push(st.id);this.persist()}
+   }
+   if(this.time-this.lastSave>2.65&&dist(this.state.place,m.safeSpot)>.06)this.persist()
+  }
+ }
+ endScene(){
+  this.finale=undefined;this.motion.warp({x:7,y:9.96,z:-131.77})
+  this.motion.angle=this.yaw=0;this.pitch=.32;this.zoom=2.7
+  this.fire({kind:'snap'});this.persist()
+ }
+}
+
