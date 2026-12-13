@@ -42,6 +42,37 @@ export function tram(k:Kit,x:number,y:number,z:number){
  k.box('metal',0x53645a,x,y+2.63,z,6.81,.27,2.37)
  k.rod('iron',iron,[x-1.6,y+2.69,z],[x+.34,y+4.99,z],.044)
 }
+function refractor(k:Kit,x:number,y:number,z:number,future:boolean){
+ // A brass objective cell, field rings, draw tube and offset finder telescope.
+ // Local right and up lie in the plane of the lens.
+ const at=(f:number,right=0,up=0):Vec=>[
+  x+3.4*f+.9171*right-.2231*up,
+  y+7.44+5.75*f+.8291*up,
+  z+7.82*f-.3988*right-.5129*up]
+ const body=future?0x2d594f:0x684733
+ k.rod('bronze',body,at(.306),at(.98),1.121,1.42,32)
+ for(const [a,b,r,t] of [[.364,.493,1.419,1.353],[.628,.762,1.376,1.417],[.887,.976,1.564,1.56]])
+  k.rod('metal',iron,at(a),at(b),r,t,32)
+ for(const [f,r,w] of [[.396,1.452,.029],[.486,1.4,.046],[.564,1.283,.017],[.627,1.431,.023],[.762,1.456,.022],[.872,1.482,.023],[.889,1.621,.018],[.974,1.685,.038]])
+  k.rod('bronze',brass,at(f-w*.5),at(f+w*.5),r,r,32)
+ k.rod('metal',ink,at(.99),at(1.007),1.616,1.618,36)
+ k.rod('gold',brass,at(1),at(1.016),1.52,1.519,36)
+ k.rod('light',k.tint(0xffe6a3,3.8),at(1.015),at(1.02),1.362,1.362,36)
+ k.lod(1)
+ for(let i=0;i<20;i++){
+  const a=i/20*turn,c=Math.cos(a),s=Math.sin(a)
+  const p=(u:number,r:number)=>at(u,c*r,s*r)
+  if(i%2===0)k.rod('copper',brass,p(.487,1.241),p(.889,1.413),.021,.028,5,true)
+  k.blob('gold',brass,...p(.947,1.558),.054,.058,.052,6)
+  k.blob('metal',ink,...p(1.015,1.468),.037,.039,.037,5)
+ }
+ for(const f of [.517,.733])k.rod('gold',brass,at(f,0,1.216),at(f,0,1.838),.097,.105)
+ k.rod('bronze',body,at(.439,0,1.834),at(.879,0,1.834),.127,.211,12)
+ for(const f of [.439,.551,.813,.878])k.rod('gold',brass,at(f-.01,0,1.834),at(f+.01,0,1.834),.231,.231,12)
+ k.rod('window',0x1d6267,at(.888,0,1.834),at(.89,0,1.834),.203,.201,12)
+ k.lod(0)
+}
+
 export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
  const radius=7.6
  k.cyl('wall',0xffdeb4,x,(y-12)*.5-.07,z,radius,y+12-.14,radius,38)
@@ -62,11 +93,40 @@ export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
   if(i!==0){
    k.cyl('wall',0xffe6bc,X,y+2,Z,.293,4.14,.239,16)
    k.cyl('gold',brass,X,y+3.69,Z,.365,.185,.365,9)
-   k.cyl('plain',trim,X,y+.28,Z,.4,.49,.35,9)
+   k.cyl('wall',0xf3ddad,X,y+.28,Z,.396,.49,.35,12)
+   k.lod(1)
+   k.cyl('bronze',0x866144,X,y+.144,Z,.408,.211,.403,14)
+   for(const [h,r] of [[.053,.427],[.239,.407],[.417,.384],[.544,.366],[.621,.322],[3.295,.29],[3.478,.326],[3.532,.347],[3.731,.403]]){
+    k.cyl(h===3.478?'wall':'copper',h===3.478?0xffeac3:0xc79559,X,y+h,Z,r,h===3.478?.194:.043,r,14)
+   }
+   for(let j=0;j<12;j++){
+    const u=j*turn/12
+    const p=(r:number,h:number):Vec=>[X+Math.cos(u)*r,y+h,Z+Math.sin(u)*r]
+    k.rod('wall',0xdbc69e,p(.28,.65),p(.24,3.295),.027,.023,4,true)
+   }
+   // The bays are open to the city. Leave a double-width opening over the steps.
+   if(i!==25){
+    const c=(i+.5)*turn/26
+    const pt=(t:number):Vec=>[x+Math.sin(c+.115*Math.cos(t))*7.25,y+2.748+.898*Math.sin(t),z+Math.cos(c+.115*Math.cos(t))*7.25]
+    for(let n=0;n<10;n++){
+     const a=pt(n*pi/10),b=pt((n+1)*pi/10)
+     k.rod('bronze',n===4||n===5?0xc38d50:0x6a4930,a,b,.073,.073,6,true)
+    }
+   }
+   k.shade(X,y,Z,1.68,1.68)
+   k.lod(0)
   }
   if(i%2===0)k.box('window',0x183744,X,y-1.885,Z,1.09,2.22,1.07,0,a)
  }
- k.cyl('metal',ink,x,y+4.32,z,7.99,.85,7.99,42)
+ for(const [rise,r] of [[-.681,7.851],[-.356,7.906],[-.108,7.856],[3.836,8.107],[4.093,8.06],[4.653,8.089],[4.797,7.982]])k.cyl('bronze',rise>0?0xcf9350:0x7d654b,x,y+rise,z,r,.092,r,56)
+ k.cyl('metal',ink,x,y+4.32,z,7.99,.85,7.99,54)
+ k.lod(1)
+ for(let i=0;i<104;i++){
+  const a=i*turn/104,X=x+Math.sin(a)*8,Z=z+Math.cos(a)*8
+  k.box('copper',brass,X,y+4.446,Z,i%4?.041:.145,i%4?.126:.437,.12,0,a)
+  if(i%2===1)k.box('wall',0xe8c490,x+Math.sin(a)*7.835,y-.328,z+Math.cos(a)*7.835,.188,.266,.266,0,a)
+ }
+ k.lod(0)
  k.ring('light',0xffdd85,x,y+4.34,z,8.01,.058,-pi*.5,0,52)
  k.dome('bronze',future?0x3e968c:0x638d76,x,y+4.15,z,7.43,7.43,40)
  for(let i=0;i<16;i++){
@@ -77,9 +137,7 @@ export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
    k.rod('gold',0xe6b167,last,p,.062,.062,5);last=p
   }
  }
- k.rod('metal',0x43362d,[x,y+7.44,z],[x+3.27,y+12.96,z+7.56],1.23,1.54,24)
- k.rod('gold',brass,[x+3.11,y+12.68,z+7.27],[x+3.4,y+13.19,z+7.82],1.64,1.67,24)
- k.blob('light',0xffea95,x+3.4,y+13.18,z+7.82,1.44,1.44,1.44,18)
+ refractor(k,x,y,z,future)
  k.cyl('metal',iron,x,y+12.09,z,.58,2,.4)
  k.ring('gold',brass,x,y+13.43,z,1.48,.085,0,.16)
  k.ring('gold',brass,x,y+13.43,z,1.55,.085,.52,1.05)

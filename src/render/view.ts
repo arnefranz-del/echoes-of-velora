@@ -279,7 +279,11 @@ export class View {
   this.shimmer.position.set(Math.floor(p.x/8)*8+Math.sin(t*.3),p.y+Math.cos(t*.26)*.51,Math.floor(p.z/8)*8+Math.sin(t*.28))
   this.shimmer.visible=this.quality!=='low'
   this.shimmer.rotation.y=t*.024
-  this.beacons[0].material.opacity=.77+.14*Math.sin(t*1.74)
+  const haze=clamp(dist(p,{x:7,z:-134})/99,.148,1)
+  this.beacons[0].scale.setScalar(5.1+14.9*haze)
+  this.beacons[1].scale.setScalar(2.4+6.6*haze)
+  this.beacons[0].material.opacity=(.71+.14*Math.sin(t*1.74))*(.68+haze*.32)
+  this.beacons[1].material.opacity=.41+.217*haze
   this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
   const high=p.z< -117
   const meet=f.finale!==undefined?clamp((f.finale-1.6)/5.7,0,1):0
