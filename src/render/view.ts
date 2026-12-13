@@ -204,6 +204,7 @@ export class View {
  private sky(era:Era){
   const future=era===2126
   const env=this.palettes.sky(era)
+  this.palettes.years.value=Number(future)
   this.world.background=new T.Color(future?0x9cbfd1:0xe9c897)
   this.dome.visible=!!env
   const sky=this.dome.material.uniforms

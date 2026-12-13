@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {inscription,isSign,type Sign} from './inscriptions'
 import {fetchArt,readTexture} from '../art'
+import {weather} from './weathering'
 import {rainUniforms} from './rain'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {rng,type Quality,type Era} from '../core/types'
 
 const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:3.72,bronze:1.524,brick:3.6,clay:2.65,slate:2.8,verdigris:3.6,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
-export type Paint=Tile|Sign|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'dew'|'chalk'
+export type Paint=Tile|Sign|'scree'|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'dew'|'chalk'
 export const scaleOf=(p:Paint)=>p in tiles?tiles[p as Tile]:1
 const plane=(w:number,h:number,paint:(c:CanvasRenderingContext2D)=>void)=>{
  const el=document.createElement('canvas');el.width=w;el.height=h
@@ -87,12 +88,15 @@ export class Palette{
  private quality:Quality='high'
  readonly warnings=new Set<string>()
  readonly rain=rainUniforms()
+ readonly years={value:0}
+ readonly detail={value:1}
  readonly time={value:0}
  readonly strength={value:1}
  private disposed=false
  constructor(){
   const local=(map:T.Texture)=>{this.textures.add(map);return map}
   const entries:Partial<Record<Paint,T.Material>>={
+   scree:tinted('#ffffff',.92,0,{side:T.DoubleSide}),
    palazzo:tinted('#ffffff',.86),plain:tinted('#ffffff',.81),fabric:tinted('#ffffff',.97,0,{side:T.DoubleSide}),
    metal:tinted('#ffffff',.44,.55),copper:tinted('#ffffff',.43,.58),
    iron:tinted('#ffffff',.59,.48),gold:tinted('#ffedc5',.26,.66),
@@ -135,6 +139,18 @@ export class Palette{
    #endif`)
   }
   const grain=local(rainGrain()),wet=this.get('wet')
+  for(const name of ['wall','brick','palazzo','clay','slate','stone','paving'] as const) weather(this.get(name),grain,this.years,this.detail)
+  this.get('scree').onBeforeCompile=shader=>{
+   shader.uniforms.uPatina={value:grain}
+   shader.vertexShader='varying vec2 vRib; varying vec2 vGrit;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    vRib=uv; vGrit=position.xz;`)
+   shader.fragmentShader='varying vec2 vRib; varying vec2 vGrit;uniform sampler2D uPatina;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    float mid=.5-vRib.y;
+    float rib=1.-smoothstep(.0,.034,mid);
+    float sides=1.-smoothstep(0.,.132,abs(fract(vRib.x*6.-mid*2.)-.5));
+    float speck=texture2D(uPatina,vGrit*3.48).g;
+    diffuseColor.rgb*=.661+.38*speck+.38*vRib.y+rib*.429+sides*.136;`)
+  }
   const normalMap=()=>this.quality==='low'?undefined:this.pool.get('stone-n')
   wet.customProgramCacheKey=()=>'rain-'+this.pool.has('stone-arm')+'-'+!!normalMap()
   wet.onBeforeCompile=shader=>{
@@ -320,6 +336,7 @@ export class Palette{
  }
  setQuality(q:Quality) {
   this.quality=q
+  this.detail.value=q==='low'?0:1
   this.get('wet').needsUpdate=true
   for(const tile of Object.keys(tiles) as Tile[]){
    const mat=this.get(tile) as T.MeshStandardMaterial

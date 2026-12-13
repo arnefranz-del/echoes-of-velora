@@ -28,7 +28,7 @@ class Batch {
   const mesh=new T.Mesh(g,p.get(this.paint))
   mesh.name=this.paint
   mesh.castShadow=this.level<2&&!['glass','glow','water','light','ao','chalk','wet','dew','far','black'].includes(this.paint)
-  mesh.receiveShadow=this.level<2
+  mesh.receiveShadow=this.level<2||this.paint==='scree'
   if((this.level===1&&!['leaf','foliage','glass'].includes(this.paint))||this.level===2||this.paint==='ao')mesh.layers.set(detailLayer)
   if(this.paint==='ao')mesh.renderOrder=2
   if(this.paint==='glass')mesh.renderOrder=3

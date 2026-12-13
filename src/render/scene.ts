@@ -17,6 +17,7 @@ import {brass,cap,chimney,clock,iron,ink,lamp,roof,skylight,solar,teal,tower,tri
 import {ivy,planter,spray,tree} from './garden'
 import {gear,workshop} from './workshop'
 import {observatory,vista} from './skyline'
+import {leavings} from './weathering'
 import {horizon} from './horizon'
 
 function rain(k:Kit,s:Save,props:Props) {
@@ -143,7 +144,10 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
   spray(k,.022,.49,-.06,.212,7)
  },[1.47,1.076,-12.12],.8):undefined
  for(const d of plan.decks){
-  if(['roof','garden','terrace','glass'].includes(d.kind))make('house-'+d.id,k=>roof(k,d,future))
+  if(['roof','garden','terrace','glass'].includes(d.kind))make('house-'+d.id,k=>{
+   roof(k,d,future)
+   leavings(k,d,plan.blocks,future)
+  })
   else if(['ramp','bridge','steps','float','beam'].includes(d.kind))make('path-'+d.id,k=>link(k,d,future))
   else if(d.kind==='room'||d.kind==='sill')make(d.id,k=>k.box('plank',d.id==='studio'?0xeac09b:0xdeaa7b,d.x,d.y-.12,d.z,d.w,.24,d.d),'',true)
  }
