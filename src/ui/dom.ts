@@ -17,21 +17,24 @@ export function tell(node: HTMLElement, text?: string) {
 }
 const issues: Record<Problem, Text> = {
   invalid: [
-    'Spielstand unlesbar. Du kannst eine Datei laden oder neu anfangen.',
-    'Unreadable save. Import a file or begin a new journey.',
+    'Der Spielstand ist unlesbar. Importiere eine Datei oder fang neu an.',
+    'Velora couldn’t read your saved game. Import a file or start a new journey.',
   ],
   recovered: [
-    'Der letzte Speicherpunkt war unlesbar. Die Sicherung ist bereit.',
-    'The last save was unreadable. A backup is ready.',
+    'Der letzte Spielstand fehlt oder ist unlesbar. Du kannst mit der Sicherung weiterspielen.',
+    'Your last save is missing or unreadable. You can continue from a backup.',
   ],
-  future: ['Dieser Spielstand braucht eine neuere Version.', 'This journey needs a newer game version.'],
+  future: [
+    'Dieser Spielstand braucht eine neuere Version.',
+    'This saved game requires a newer version of Velora.',
+  ],
   disabled: [
-    'Lokales Speichern nicht möglich. Sichere die Reise als Datei.',
-    'Local saving unavailable. Export your journey to keep it.',
+    'Der Browser kann nicht speichern. Exportiere deinen Spielstand als Datei.',
+    'This browser can’t save your game. Export a file to keep your progress.',
   ],
   changed: [
-    'Eine andere Seite hat gespeichert. Exportiere deine Reise und lade die Seite neu.',
-    'Another tab has saved. Export your journey, then reload this page.',
+    'Der Spielstand hat sich in einem anderen Tab geändert. Exportiere deinen Stand und lade die Seite neu.',
+    'Your saved game changed in another tab. Export your progress, then reload this page.',
   ],
 }
 export const warning = (lang: Language, issue?: Problem) => (issue ? t(lang, issues[issue]) : '')
@@ -57,7 +60,7 @@ export function translate(lang: Language) {
     'leave-camera': ['Fotomodus beenden (P)', 'Exit photo mode (P)'],
     'close-panel': ['Zurück', 'Back'],
     reveal: ['Fotomenü (H)', 'Photo controls (H)'],
-    language: ['Switch to English', 'Zu Deutsch wechseln'],
+    language: ['Switch to English', 'Auf Deutsch wechseln'],
   } as const)) {
     const node = by(id)
     node.title = t(lang, title)

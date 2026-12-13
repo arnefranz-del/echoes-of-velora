@@ -41,7 +41,7 @@ export const stations: Station[] = [
   { id: 'cistern', ...at(18, 1.64, -44.5), title: ['Zisterne', 'Cistern'] },
   { id: 'glasshouse', ...at(18, 1.64, -70), title: ['Glashaus', 'Glasshouse'] },
   { id: 'nest', ...at(-1.32, 1.64, -69.8), title: ['Taubenhaus', 'Dovecote'] },
-  { id: 'focus', ...at(7, 3.54, -82.75), title: ['Lichtgarten', 'Garden of light'] },
+  { id: 'focus', ...at(7, 3.54, -82.75), title: ['Lichtgarten', 'Garden of Light'] },
   { id: 'summit', ...at(7, 5.54, -103.45), title: ['Drei Monde', 'Three moons'] },
   { id: 'oriel', ...at(7, 9.96, -129.32), title: ['Himmelsfenster', 'Sky window'] },
 ]

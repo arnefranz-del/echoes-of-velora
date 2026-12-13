@@ -31,7 +31,7 @@ export const relics: Relic[] = [
     era: 1926,
     ...at(-1.65, 0, 4.2),
     title: ['Die Taschenuhr', 'The pocket watch'],
-    detail: ['Ein winziges Haar hält den Zeiger fest.', 'A tiny hair has caught the hand.'],
+    detail: ['Ein Katzenhaar hält den Minutenzeiger fest.', 'A cat hair has caught the minute hand.'],
   },
   {
     id: 'nests',
@@ -55,21 +55,15 @@ export const relics: Relic[] = [
     era: 2126,
     ...at(-29.52, 1.89, -7.19),
     require: (s) => has(s, 'flock'),
-    title: ['Die erste Feder', 'First feather'],
-    detail: [
-      'Hinter der Feder schneidet ein ganzer Schwarm durch die Luft.',
-      'Beyond the feather a flock cuts through the sky.',
-    ],
+    title: ['Die erste Feder', 'The first feather'],
+    detail: ['Am Federkiel klebt noch feuchter Lehm.', 'Damp clay still clings to the quill.'],
   },
   {
     id: 'lace',
     era: 1926,
     ...at(20.3, 0.95, -8.92),
     title: ['Blauer Faden', 'Blue thread'],
-    detail: [
-      'Eine halbe Socke. Auf dem anderen Dach fehlt die zweite.',
-      'Half a sock. Somewhere across the rooftops its twin is missing.',
-    ],
+    detail: ['Ein loser Faden kitzelt dich an der Nase.', 'A loose thread tickles your nose.'],
   },
   {
     id: 'fig',
@@ -84,7 +78,7 @@ export const relics: Relic[] = [
     era: 2126,
     ...at(-20.67, 2.92, -56.18),
     require: (s) => has(s, 'tram'),
-    title: ['Einzelfahrt', 'Single fare'],
+    title: ['Einzelfahrt', 'Single ticket'],
     detail: [
       'Linie 7. Gültig bis zur letzten Fahrt am 13. Dezember 1926.',
       'Line 7. Valid until the last tram on 13 December 1926.',
@@ -95,7 +89,7 @@ export const relics: Relic[] = [
     era: 1926,
     ...at(39.15, 2.87, -48.12),
     require: (s) => has(s, 'water'),
-    title: ['Ein gefaltetes Boot', 'A folded boat'],
+    title: ['Das Papierboot', 'The paper boat'],
     detail: [
       'Auf der Innenseite der Fahrkarte ist eine Katze gezeichnet.',
       'Inside the folded ticket is a drawing of a cat.',
@@ -115,10 +109,7 @@ export const relics: Relic[] = [
     ...at(38.88, 3.24, -80.27),
     require: (s) => has(s, 'sluice'),
     title: ['Die Nachtblüte', 'Night orchid'],
-    detail: [
-      'Nur die Spitzen der Schnurrhaare tragen jetzt etwas Gold.',
-      'Only the tips of your whiskers carry a dusting of gold.',
-    ],
+    detail: ['Goldener Blütenstaub an den Schnurrhaaren.', 'Gold dust on the tips of your whiskers.'],
   },
   {
     id: 'letter',
@@ -126,10 +117,7 @@ export const relics: Relic[] = [
     ...at(-18.38, 3.28, -78.82),
     require: (s) => has(s, 'sluice'),
     title: ['Ohne Anschrift', 'No address'],
-    detail: [
-      '„Wenn du mich hören kannst, antworte mit einem Ton.“',
-      '“If you can hear me, answer with a single note.”',
-    ],
+    detail: ['„Gestern hat die Mondschale zurückgemiaut.“', '“Last night the moon basin meowed back.”'],
   },
   {
     id: 'moth',
@@ -171,8 +159,8 @@ export const relics: Relic[] = [
     require: (s) => has(s, 'chord'),
     title: ['Zwillinge', 'Twins'],
     detail: [
-      'Neben jedem Stern auf der Karte liegt eine zweite kleine Nadel.',
-      'Beside each star on the chart there is a second little pin.',
+      'Dasselbe Sternbild zweimal. Einmal in Gold, einmal in Blau.',
+      'The same constellation twice. Once in gold, once in blue.',
     ],
   },
 ]
@@ -190,10 +178,24 @@ export function interactions(s: Save): Interaction[] {
       'shift',
     )
   if (living(s)) {
-    if (!has(s, 'gap')) put('gap', at(0.8, 0.36, -11.55), ['Kübel beschnuppern', 'Sniff the planter'], 1.72)
+    if (!has(s, 'gap')) put('gap', at(0.8, 0.36, -11.55), ['Kübel untersuchen', 'Inspect the planter'], 1.72)
   } else {
-    if (!has(s, 'seed')) put('seed', at(1.42, 0.36, -11.33), ['Samen anstupsen', 'Nudge the seeds'], 1.6)
-    if (!has(s, 'water')) put('water', at(4.62, 0.36, -11.05), ['Regenrinne kippen', 'Tip the gutter'], 1.65)
+    if (!has(s, 'seed'))
+      put(
+        'seed',
+        at(1.42, 0.36, -11.33),
+        has(s, 'gap') ? ['Samenkorn anstupsen', 'Nudge the seed'] : ['Samenkorn ansehen', 'Inspect the seed'],
+        1.6,
+      )
+    if (!has(s, 'water'))
+      put(
+        'water',
+        at(4.62, 0.36, -11.05),
+        has(s, 'seed')
+          ? ['Regenrinne kippen', 'Tip the gutter']
+          : ['Regenrinne ansehen', 'Inspect the gutter'],
+        1.65,
+      )
   }
 
   if (!has(s, 'vane') && !living(s))
@@ -204,9 +206,14 @@ export function interactions(s: Save): Interaction[] {
     if (!living(s) && !has(s, 'brake'))
       put('brake', at(-19.1, 1.8, -30.37), ['Bremskeil anstupsen', 'Nudge the wheel chock'], 1.78)
     if (living(s) && !has(s, 'tram'))
-      put('tram', at(-19.1, 1.8, -30.37), ['Fahrtglocke läuten', 'Ring the tram bell'], 1.78)
+      put(
+        'tram',
+        at(-19.1, 1.8, -30.37),
+        has(s, 'brake') ? ['Glocke läuten', 'Ring the tram bell'] : ['Glocke prüfen', 'Inspect the bell'],
+        1.78,
+      )
     if (!has(s, 'sluice')) {
-      put('mark', at(18, 1.64, -49.46), ['Fließspuren lesen', 'Read the flow marks'], 2.26)
+      put('mark', at(18, 1.64, -49.46), ['Wasserspuren prüfen', 'Inspect the water marks'], 2.26)
       if (!living(s)) {
         put('west', at(10.26, 1.64, -48.52), ['Westliche Rinne drehen', 'Turn the west spout'], 1.91)
         put('east', at(25.74, 1.64, -48.52), ['Östliche Rinne drehen', 'Turn the east spout'], 1.91)
@@ -217,14 +224,21 @@ export function interactions(s: Save): Interaction[] {
     if (!living(s) && !has(s, 'prism'))
       put('prism', at(36, 3.24, -78.02), ['Glasprisma aufnehmen', 'Pick up the prism'], 1.78)
     if (!living(s) && !has(s, 'cached'))
-      put('cached', at(-4.32, 1.64, -74.7), ['Im Taubenhaus verbergen', 'Hide in the dovecote'], 1.87)
+      put(
+        'cached',
+        at(-4.32, 1.64, -74.7),
+        has(s, 'prism') ? ['Prisma verstecken', 'Hide the prism'] : ['Nest untersuchen', 'Inspect the nest'],
+        1.87,
+      )
     if (living(s) && !has(s, 'retrieved'))
       put('retrieved', at(-4.32, 1.64, -74.7), ['Taubenhaus durchsuchen', 'Search the dovecote'], 1.87)
     if (!has(s, 'light'))
       put(
         'light',
         at(4.61, 3.54, -86.34),
-        living(s) ? ['Prisma einsetzen', 'Fit the prism'] : ['Linse prüfen', 'Inspect the lens'],
+        living(s) && has(s, 'retrieved')
+          ? ['Prisma einsetzen', 'Fit the prism']
+          : ['Linse prüfen', 'Inspect the lens'],
         1.81,
       )
   }
@@ -244,7 +258,7 @@ export function interactions(s: Save): Interaction[] {
       at(7, 9.96, -134),
       has(s, 'together')
         ? ['Noch einmal zusammen träumen', 'Dream together again']
-        : ['Ins Licht legen', 'Lie down in the light'],
+        : ['Im Licht hinlegen', 'Lie down in the light'],
       1.77,
     )
   for (const a of relics)
@@ -282,23 +296,28 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     s.found.push(r.id)
     return { line: r.detail, sound: 'discovery' }
   }
+  if ((id === 'seed' || id === 'water') && !has(s, 'gap'))
+    return ok('Was sieht der Kater im Jahr 2126 am Kübel?', 'What can the tom see by the planter in 2126?')
   switch (id) {
     case 'gap':
       add(s, 'gap')
       return ok(
-        'Eine Wurzelspur. Hier hätte ein Baum stehen können.',
-        'A root mark. A tree could have grown here.',
+        'Zu weit für einen Sprung. Aber für einen Ast?',
+        'Too far to jump. Could a branch reach across?',
         'purr',
       )
     case 'seed':
-      if (!has(s, 'gap'))
-        return ok('Im Wasser bewegt sich ein fremdes Gesicht.', 'Another face stirs in the water.')
       add(s, 'seed')
-      return ok('Ein Samenkorn landet in der Erde.', 'One seed tumbles into the soil.')
+      return ok('Das Korn fällt in die trockene Erde.', 'The seed falls into the dry soil.')
     case 'water':
-      if (!has(s, 'seed')) return ok('Erst die Samen.', 'Seeds first.')
+      if (!has(s, 'seed'))
+        return ok('Erst muss das Samenkorn in den Kübel.', 'The seed needs to go in the planter first.')
       add(s, 'water')
-      return ok('Das erste Blatt. Wie groß wird es wohl?', 'The first leaf. How tall will it grow?', 'water')
+      return ok(
+        'Schon ein Blatt. Wie hoch wird der Baum wohl?',
+        'The first leaf. How tall will the tree grow?',
+        'water',
+      )
 
     case 'vane':
       s.vane = (s.vane + 1) % 4
@@ -312,13 +331,13 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       }
       return ok(
         headings[s.vane][0] + '. Woher kommt der Wind?',
-        'Facing ' + headings[s.vane][1] + '. Where does the wind come from?',
+        'Facing ' + headings[s.vane][1].toLowerCase() + '. Where’s the wind coming from?',
       )
     case 'flock':
       if (!has(s, 'vane'))
         return ok(
           'Kein Flügelschlag. Der Wetterhahn steckt fest.',
-          'No wings. The weather vane is stuck.',
+          'Not a wingbeat. The weather vane is stuck.',
           'purr',
         )
       add(s, 'flock')
@@ -330,8 +349,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'brake':
       add(s, 'brake')
       return ok(
-        'Der Keil sitzt fest. Die letzte Bahn bleibt.',
-        'The chock holds. The last tram stays.',
+        'Der Keil sitzt. Die letzte Bahn kann nicht mehr wegrollen.',
+        'The chock keeps the last tram from rolling away.',
         'nudge',
       )
     case 'tram':
@@ -342,15 +361,15 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
         )
       add(s, 'tram')
       return ok(
-        'Die alte Bahn öffnet den Steg zum hängenden Garten.',
-        'The old tram unfolds a walkway to the hanging garden.',
+        'Hinter der Bahn führt ein Steg zum hängenden Garten.',
+        'A walkway behind the tram leads to the hanging garden.',
         'solve',
       )
     case 'mark':
       add(s, 'mark')
       return ok(
-        'Zwei Rinnen, ein Becken. Beide Ströme müssen zur Mitte.',
-        'Two spouts, one pool. Both streams must meet in the middle.',
+        'Beide Rinnen führten einmal ins selbe Becken.',
+        'Both spouts once fed the same pool.',
         'purr',
       )
     case 'west':
@@ -359,15 +378,15 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       if (s.west === 1 && s.east === 3) {
         add(s, 'sluice')
         return ok(
-          'Wasser füllt die Rinnen. Was wächst im Kanal?',
-          'Water fills the channels. What will grow in the canal?',
+          'Der Kanal füllt sich. Was wird hier wachsen?',
+          'The canal is filling up. What will grow here?',
           'water',
         )
       }
       const way = headings[s[id]]
       const aligned = id === 'west' ? s.west === 1 : s.east === 3
       return ok(
-        way[0] + (aligned ? ' · Das Wasser erreicht die Mitte.' : ' · Der Strom fließt vorbei.'),
+        way[0] + (aligned ? ' · Das Wasser erreicht die Mitte.' : ' · Das Wasser fließt am Becken vorbei.'),
         way[1] + (aligned ? ' · Water reaches the centre.' : ' · The stream misses the pool.'),
         aligned ? 'water' : 'nudge',
       )
@@ -376,51 +395,53 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       add(s, 'prism')
       return ok(
         'Kühles Glas. Wo überdauert es die Jahre?',
-        'Cool glass. Where could it survive the years?',
+        'Cool glass. Where could it last two hundred years?',
         'take',
       )
     case 'cached':
-      if (!has(s, 'prism'))
-        return ok('Eine trockene Nische. Etwas fehlt.', 'A dry niche. Something is missing.')
+      if (!has(s, 'prism')) return ok('Hier bliebe das Prisma trocken.', 'The prism would stay dry here.')
       add(s, 'cached')
       return ok('Unter den Federn kann das Licht warten.', 'Light can wait beneath the feathers.', 'solve')
     case 'retrieved':
       if (!has(s, 'cached'))
         return ok(
-          'Das Nest ist leer. Ein gutes Versteck für die andere Katze.',
-          'An empty nest. A good hiding place for the other cat.',
+          'Ein leeres Nest. Was könnte die Getigerte hier verstecken?',
+          'An empty nest. What could the tabby hide here?',
           'purr',
         )
       add(s, 'retrieved')
-      return ok('Zwischen zwei Federn glitzert das Prisma.', 'A prism gleams between two feathers.', 'take')
+      return ok(
+        'Das Prisma liegt noch unter den Federn.',
+        'The prism is still there, tucked under the feathers.',
+        'take',
+      )
     case 'light':
       if (!living(s) && has(s, 'retrieved'))
         return ok(
-          'Der graue Kater trägt das Prisma. Er wartet im Jahr 2126.',
-          'The blue cat has the prism. He is waiting in 2126.',
+          'Der Kater hat das Prisma. Wechsle ins Jahr 2126.',
+          'The tom has the prism. Return to 2126.',
           'purr',
         )
-      if (!living(s) || !has(s, 'retrieved'))
-        return ok('Für diese Linse fehlt ein kleines Prisma.', 'A small prism is missing from the lens.')
+      if (!living(s) && has(s, 'prism') && !has(s, 'cached'))
+        return ok('Das Prisma muss zweihundert Jahre überdauern.', 'The prism has to last two hundred years.')
+      if (has(s, 'cached') && !has(s, 'retrieved'))
+        return ok('Im Jahr 2126 liegt das Prisma im Taubenhaus.', 'In 2126 the prism is in the dovecote.')
+      if (!has(s, 'retrieved')) return ok('Der Linse fehlt ein Prisma.', 'The lens needs a prism.')
       add(s, 'light')
-      return ok(
-        'Das Licht lenkt die Glasplatten in eine Linie.',
-        'The light turns the glass panels into a line.',
-        'solve',
-      )
+      return ok('Die Glasplatten bilden eine Brücke.', 'The glass panels line up to form a bridge.', 'solve')
     case 'score':
       add(s, 'score')
       return ok(
-        'Unter dem Staub liegt die Melodie. Stern · Mond · Sonne.',
-        'Dust lifts from the melody. Star · Moon · Sun.',
+        'Drei Zeichen unter dem Staub. Stern · Mond · Sonne',
+        'Three symbols beneath the dust. Star · Moon · Sun',
         'solve',
       )
     case 'record':
       return has(s, 'score')
-        ? ok('Stern · Mond · Sonne.', 'Star · Moon · Sun.', 'purr')
+        ? ok('Stern · Mond · Sonne', 'Star · Moon · Sun', 'purr')
         : ok(
-            'Eine dicke Schicht aus Staub. Wer könnte sie fortwischen?',
-            'Centuries of dust. Who could brush it away?',
+            'Zweihundert Jahre Staub. Was stand hier 1926?',
+            'Two centuries of dust. What did it say in 1926?',
             'purr',
           )
     case 'moonbell':
@@ -429,8 +450,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       const i = ['moonbell', 'sunbell', 'starbell'].indexOf(id)
       if (!has(s, 'score'))
         return ok(
-          'Die Glocken warten auf die Sterntafel von 1926.',
-          'The bells await the star chart of 1926.',
+          'Die Sterntafel von 1926 verrät die Reihenfolge.',
+          'The star chart in 1926 shows the order of the bells.',
           'bell',
           i,
         )
@@ -462,36 +483,36 @@ export function target(s: Save, p: Position): [string, Text] {
       return [
         'chimes',
         [
-          'Woher weht der Wind? Lausche am Windspiel.',
-          'Which way is the wind blowing? Listen to the chimes.',
+          'Woher weht der Wind? Untersuche das Windspiel.',
+          'Which way is the wind blowing? Inspect the chimes.',
         ],
       ]
     if (living(s) && !has(s, 'vane'))
-      return ['roost', ['Woher wehte 1926 der Wind?', 'Which way did the wind blow in 1926?']]
+      return ['roost', ['Woher wehte der Wind im Jahr 1926?', 'Which way did the wind blow in 1926?']]
     return living(s)
       ? ['flock', ['Rufe die Schwalben am Wetterhahn.', 'Call the swallows at the vane.']]
       : has(s, 'vane')
-        ? ['roost', ['Lausche dem Wind im Jahr 2126.', 'Listen to the wind in 2126.']]
+        ? ['roost', ['Kehren die Schwalben im Jahr 2126 zurück?', 'Will the swallows return in 2126?']]
         : ['vane', ['Dreh den Hahn in den Westwind.', 'Turn the vane into the west wind.']]
   }
   if (p.x < -10 && p.z > -14 && living(s) && has(s, 'flock') && !s.found.includes('feather'))
     return [
       'feather',
-      ['Folge den Schwalben über den Sprung zum Westbalkon.', 'Leap to the west balcony after the swallows.'],
+      ['Spring zu den Schwalben auf den Westbalkon.', 'Jump across to the swallows on the west balcony.'],
     ]
   if (p.x < -11 && p.z < -21 && p.z > -35 && !has(s, 'tram')) {
     if (living(s) && !has(s, 'brake'))
       return ['depot', ['Die letzte Bahn fuhr 1926.', 'The last tram ran in 1926.']]
     return living(s)
-      ? ['tram', ['Folge dem Klang der alten Bahn.', 'Follow the sound of the old tram.']]
+      ? ['tram', ['Läute die Glocke an der alten Bahn.', 'Ring the bell on the old tram.']]
       : has(s, 'brake')
-        ? ['depot', ['Was bleibt vom alten Gleis?', 'What remains of the tracks?']]
-        : ['brake', ['Wie bleibt die letzte Bahn hier?', 'How can the last tram stay here?']]
+        ? ['depot', ['Steht die Bahn im Jahr 2126 noch hier?', 'Will the tram still be here in 2126?']]
+        : ['brake', ['Was hält die letzte Bahn an der Haltestelle?', 'How can you keep the last tram here?']]
   }
   if (p.x < -11 && p.z < -21 && p.z > -63 && living(s) && has(s, 'tram') && !s.found.includes('ticket'))
     return [
       'ticket',
-      ['Folge dem alten Gleis in den hängenden Garten.', 'Follow the old track to the hanging garden.'],
+      ['Nimm den Steg hinter der Bahn zum Garten.', 'Cross the walkway behind the tram to the garden.'],
     ]
   if (has(s, 'together')) {
     if (p.z <= -126)
@@ -499,11 +520,11 @@ export function target(s: Save, p: Position): [string, Text] {
     return [
       '',
       s.found.length === relics.length
-        ? ['Alle Spuren gefunden. Die Dächer gehören dir.', 'All traces found. The rooftops are yours.']
-        : [
-            'Erkunde beide Zeiten. Finde die übrigen Spuren.',
-            'Explore both eras. Find the remaining traces.',
-          ],
+        ? [
+            'Alle Erinnerungen gefunden. Die Dächer gehören dir.',
+            'All memories found. The rooftops are yours.',
+          ]
+        : ['In Velora warten noch Erinnerungen auf dich.', 'There are still memories to find in Velora.'],
     ]
   }
 
@@ -519,9 +540,10 @@ export function target(s: Save, p: Position): [string, Text] {
     return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
   }
   if (!grown(s)) {
-    if (living(s)) return ['well', ['Kehre zur Mondschale zurück.', 'Return to the moon basin.']]
+    if (living(s))
+      return ['well', ['Wechsle an der Mondschale ins Jahr 1926.', 'Return to 1926 at the moon basin.']]
     if (!has(s, 'seed'))
-      return ['seed', ['Stupse die Samen in den Kübel.', 'Nudge the seeds into the planter.']]
+      return ['seed', ['Stups das Samenkorn in den Kübel.', 'Nudge the seed into the planter.']]
     return ['water', ['Wo fließt der Regen hin?', 'Where does the rain go?']]
   }
   if (s.era === 1926 && p.z > -17)
@@ -530,7 +552,7 @@ export function target(s: Save, p: Position): [string, Text] {
 
   if (p.x < -11 && p.z > -63) {
     if (p.z < -35)
-      return ['depot', ['Über das Gleis zurück zur Haltestelle.', 'Follow the track back to the tram stop.']]
+      return ['depot', ['Über den Steg zurück zur Haltestelle.', 'Cross the walkway back to the tram stop.']]
     return ['market', ['Zur Zisterne über die Marktuhr.', 'Reach the cistern via the market clock.']]
   }
   if (p.z > -36)
@@ -538,10 +560,13 @@ export function target(s: Save, p: Position): [string, Text] {
   if (!has(s, 'sluice')) {
     if (living(s)) {
       if (!has(s, 'mark'))
-        return ['mark', ['Lies die Spur am trockenen Kanal.', 'Read the marks at the dry canal.']]
+        return [
+          'mark',
+          ['Prüfe die Wasserspuren am trockenen Kanal.', 'Inspect the water marks by the dry canal.'],
+        ]
       return [
         'cistern',
-        ['Lenke beide Wasserläufe in der Vergangenheit um.', 'Redirect both streams in the past.'],
+        ['Lenke im Jahr 1926 beide Rinnen zur Mitte.', 'In 1926, turn both spouts towards the middle.'],
       ]
     }
     return [
@@ -551,8 +576,11 @@ export function target(s: Save, p: Position): [string, Text] {
   }
   if (p.z > -63.98) {
     if (!living(s))
-      return ['cistern', ['Sieh nach, was im Kanal gewachsen ist.', 'See what grew in the canal.']]
-    return ['glasshouse', ['Springe vom Ufer über die Seerosen.', 'Jump across the lilies from the bank.']]
+      return ['cistern', ['Was wächst im Jahr 2126 im Kanal?', 'What grows in the canal in 2126?']]
+    return [
+      'glasshouse',
+      ['Spring über die Seerosen ans andere Ufer.', 'Jump across the lily pads to the far bank.'],
+    ]
   }
   if (!has(s, 'light')) {
     // A carried object stays with its own cat. An early shift is reversible
@@ -565,45 +593,48 @@ export function target(s: Save, p: Position): [string, Text] {
     if (!living(s) && has(s, 'retrieved'))
       return [
         closestStation(p).id,
-        ['Der Kater trägt das Prisma. Zurück nach 2126.', 'The blue cat has the prism. Return to 2126.'],
+        ['Der Kater trägt das Prisma. Zurück nach 2126.', 'The tom has the prism. Return to 2126.'],
       ]
     if (!has(s, 'cached')) {
       if (living(s))
         return [
           'glasshouse',
-          ['Suche das Prisma im Glashaus von 1926.', 'Find the prism in the 1926 glasshouse.'],
+          ['Such das Prisma im Glashaus von 1926.', 'Go back to 1926 and search the glasshouse.'],
         ]
       if (!has(s, 'prism'))
         return [
           'prism',
-          ['Durch die Beete im östlichen Glashaus.', 'Slip through the eastern glasshouse beds.'],
+          ['Such das Prisma in den Beeten im Osten.', 'Look for the prism in the beds to the east.'],
         ]
       return [
         'cached',
-        ['Trage das Prisma ins Taubenhaus im Westen.', 'Carry the prism to the western dovecote.'],
+        ['Trag das Prisma ins Taubenhaus im Westen.', 'Carry the prism to the western dovecote.'],
       ]
     }
-    if (!living(s)) return ['nest', ['Wechsle die Zeit beim Taubenhaus.', 'Cross time at the dovecote.']]
-    if (!has(s, 'retrieved'))
-      return ['retrieved', ['Suche unter den Federn.', 'Search beneath the feathers.']]
-    return ['light', ['Trage das Prisma zur Linse im Lichtgarten.', 'Take the prism to the garden lens.']]
+    if (!living(s))
+      return ['nest', ['Wechsle am Taubenhaus ins Jahr 2126.', 'Cross to 2126 at the dovecote.']]
+    if (!has(s, 'retrieved')) return ['retrieved', ['Such unter den Federn.', 'Search beneath the feathers.']]
+    return [
+      'light',
+      ['Trag das Prisma zur Linse im Lichtgarten.', 'Take the prism to the lens in the Garden of Light.'],
+    ]
   }
   if (p.z > -97) {
     if (!living(s))
-      return ['focus', ['Im Lichtgarten wartet das Jahr 2126.', 'Cross to 2126 in the garden of light.']]
+      return ['focus', ['Wechsle im Lichtgarten ins Jahr 2126.', 'Cross to 2126 in the Garden of Light.']]
     return ['summit', ['Über das Glas zur Sternenhöhe.', 'Cross the glass to Star Heights.']]
   }
   if (!has(s, 'score')) {
-    if (living(s)) return ['summit', ['Suche die Sterntafel von 1926.', 'Seek the star chart of 1926.']]
-    return ['score', ['Wische den Staub von der Sterntafel.', 'Brush the dust off the star chart.']]
+    if (living(s)) return ['summit', ['Such die Sterntafel im Jahr 1926.', 'Find the star chart in 1926.']]
+    return ['score', ['Wisch den Staub von der Sterntafel.', 'Brush the dust off the star chart.']]
   }
   if (!has(s, 'chord')) {
     if (!living(s))
-      return ['summit', ['Wecke die drei Glocken im Jahr 2126.', 'Wake the three bells in 2126.']]
+      return ['summit', ['Läute die drei Glocken im Jahr 2126.', 'Ring the three bells in 2126.']]
     return [
       ['starbell', 'moonbell', 'sunbell'][s.bells],
       ['Stern · Mond · Sonne  /  ' + s.bells + ' von 3', 'Star · Moon · Sun  /  ' + s.bells + ' of 3'],
     ]
   }
-  return ['together', ['Steige zum Licht der Sternwarte hinauf.', 'Climb to the light of the observatory.']]
+  return ['together', ['Steig zum Licht der Sternwarte hinauf.', 'Climb to the light of the observatory.']]
 }

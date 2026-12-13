@@ -57,17 +57,7 @@ export class HUD {
     if (this.hud.dataset.touch !== input) this.hud.dataset.touch = input
     line(this.location, str(labels[s.district]))
     const item = s.shift > 0 ? undefined : s.selected
-    const prompt =
-      item?.id === 'well' && !has(s.state, 'gap')
-        ? touch
-          ? str([' · Ruf mit dem Katzensymbol', ' · Tap the cat to call'])
-          : ' · ' +
-            str([
-              'Mit ' + (controller ? 'B' : 'M') + ' miauen',
-              'Press ' + (controller ? 'B' : 'M') + ' to meow',
-            ])
-        : ''
-    line(this.objective, show ? str(objective) + prompt : '')
+    line(this.objective, show ? str(objective) : '')
     tell(this.area, s.areaTime > 0 ? str(labels[s.district]) : '')
     if (s.areaTime > 0) this.area.style.opacity = String(Math.min(s.areaTime, (3.2 - s.areaTime) * 2, 1))
     this.near.hidden = !item
@@ -79,19 +69,24 @@ export class HUD {
     const message = s.messageTime > 0 && s.message
     tell(this.toast, message ? str(message) : '')
     let intro = ''
-    if (show && !message && !item && !s.shift && !has(s.state, 'gap')) {
+    if (show && !message && item?.id === 'well' && era === 1926 && !has(s.state, 'gap')) {
+      // The reply is an optional discovery. Keep it separate from the route.
+      intro = touch
+        ? str(['Katzensymbol zum Miauen antippen', 'Tap the cat icon to meow'])
+        : str(controller ? ['B miauen', 'B to meow'] : ['M miauen', 'M to meow'])
+    } else if (show && !message && !item && !s.shift && !has(s.state, 'gap')) {
       if (p.z > 0 && s.time < 23) {
         intro = touch
-          ? str(['Links laufen · rechts umsehen', 'Move on left · look on right'])
+          ? str(['Links bewegen · rechts umsehen', 'Move on the left · look on the right'])
           : controller
             ? str([
                 'Linker Stick zum Laufen · rechter Stick zum Umsehen',
                 'Left stick to move · right stick to look',
               ])
-            : str(['W A S D laufen  ·  Maus ziehen zum Umsehen', 'W A S D to move  ·  drag to look around'])
+            : str(['W A S D bewegen  ·  Maus ziehen zum Umsehen', 'W A S D to move  ·  drag to look around'])
       } else if (!s.sniff && s.time < 40)
         intro = touch
-          ? str(['Nase zum Suchen · Pfote zum Handeln', 'Nose to search · paw to interact'])
+          ? str(['Nase zum Schnuppern · Pfote für Aktionen', 'Nose to sniff · paw to interact'])
           : str(
               controller
                 ? ['Y schnuppern  ·  X interagieren', 'Y to sniff  ·  X to interact']

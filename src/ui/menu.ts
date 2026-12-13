@@ -21,7 +21,7 @@ const headings: Record<Card, Text> = {
   help: ['Steuerung', 'Controls'],
   finish: ['Im selben Licht', 'In the same light'],
   restart: ['Neue Reise?', 'New journey?'],
-  replace: ['Spielstand laden?', 'Load saved journey?'],
+  replace: ['Spielstand laden?', 'Import saved game?'],
 }
 export class Menu {
   private dialog = by<HTMLDialogElement>('panel')
@@ -66,7 +66,13 @@ export class Menu {
         const node = by('file-status')
         if (node) {
           node.hidden = false
-          node.textContent = warning(this.opts.lang, e instanceof SaveFault ? e.problem : 'invalid')
+          node.textContent =
+            e instanceof SaveFault && e.problem === 'future'
+              ? warning(this.opts.lang, 'future')
+              : t(this.opts.lang, [
+                  'Die Datei ist unlesbar. Dein Spielstand bleibt unverändert.',
+                  'We couldn’t read this file. Your saved game is unchanged.',
+                ])
         }
       }
     }
@@ -100,13 +106,16 @@ export class Menu {
     const str = (v: Text) => t(this.opts.lang, v)
     const save = this.a.save()
     const wrap = el('section', undefined, 'files')
-    wrap.append(el('h3', str(['Spielstand', 'Saved journey'])))
+    wrap.append(el('h3', str(['Spielstand', 'Saved game'])))
     const issue = this.a.notice()
     wrap.append(
       el(
         'p',
         warning(this.opts.lang, issue) ||
-          str(['Automatisch in diesem Browser gespeichert.', 'Saves automatically in this browser.']),
+          str([
+            'Velora speichert automatisch in diesem Browser.',
+            'Velora saves automatically in this browser.',
+          ]),
         issue ? 'alert' : 'fine',
       ),
     )
@@ -161,7 +170,7 @@ export class Menu {
       host.append(
         el(
           'p',
-          `${str(labels[s.district])} · ${s.state.era}  /  ${s.state.found.length} ${str(['von', 'of'])} ${relics.length} ${str(['Spuren', 'traces'])}`,
+          `${str(labels[s.district])} · ${s.state.era}  /  ${s.state.found.length} ${str(['von', 'of'])} ${relics.length} ${str(['Erinnerungen', 'memories'])}`,
           'summary',
         ),
       )
@@ -170,7 +179,7 @@ export class Menu {
         this.button('paused-journal', headings.journal, () => this.open('journal', s, which)),
         this.button('settings', headings.settings, () => this.open('settings', s, which)),
         this.button('help', headings.help, () => this.open('help', s, which)),
-        this.button('return', ['Zum Ruheplatz', 'Return to safety'], () => {
+        this.button('return', ['Zurück in Sicherheit', 'Return to safety'], () => {
           s.recover()
           this.back()
         }),
@@ -186,23 +195,23 @@ export class Menu {
         el(
           'p',
           str([
-            'Zweihundert Jahre haben sie getrennt. Jetzt hebt und senkt sich ihr Fell im selben Takt.',
-            'Two hundred years kept them apart. Now their fur rises and falls in time.',
+            'Sie blinzelt. Er blinzelt zurück. Diesmal liegt er neben ihr.',
+            'She blinks. He blinks back. This time he’s beside her.',
           ]),
           'closing',
         ),
         el(
           'p',
           str([
-            'Die Stadt bleibt dir offen. Auf freien Flächen kannst du die beiden jetzt zusammen fotografieren. Wähle im Fotomodus „Zu zweit“.',
-            'The city is yours to explore. Find an open space and choose “Both cats” in photo mode for a portrait together.',
+            'Die Stadt bleibt dir offen. Für ein gemeinsames Foto bleib auf einer freien, ebenen Fläche stehen. Öffne den Fotomodus und wähle „Zu zweit“.',
+            'The city is yours to explore. For a portrait together, stand still on a clear, level spot. Open photo mode and choose “Both cats”.',
           ]),
         ),
       )
       host.append(
         el(
           'p',
-          `${s.state.found.length} / ${relics.length} ${str(['Spuren gefunden', 'traces found'])}`,
+          `${s.state.found.length} / ${relics.length} ${str(['Erinnerungen gefunden', 'memories found'])}`,
           'summary',
         ),
       )
@@ -219,7 +228,7 @@ export class Menu {
         host.append(
           el(
             'p',
-            `${str(labels[districtAt(data.place)])} · ${data.era} · ${data.found.length} / ${relics.length}`,
+            `${str(labels[districtAt(data.place)])} · ${data.era} · ${data.found.length} / ${relics.length} ${str(['Erinnerungen', 'memories'])}`,
             'summary',
           ),
         )
@@ -227,8 +236,8 @@ export class Menu {
         el(
           'p',
           str([
-            'Hiermit ersetzt du deinen bisherigen Spielstand in diesem Browser.',
-            'This replaces your current journey in this browser.',
+            'Du ersetzt damit den Spielstand in diesem Browser.',
+            'This will replace the saved game in this browser.',
           ]),
         ),
       )
@@ -236,7 +245,7 @@ export class Menu {
         this.button('cancel', ['Abbrechen', 'Cancel'], () => this.back()),
         this.button(
           'confirm',
-          data ? ['Spielstand laden', 'Load journey'] : ['Neu anfangen', 'Start over'],
+          data ? ['Spielstand laden', 'Load game'] : ['Neu anfangen', 'Start over'],
           () => {
             this.close()
             this.a.play(data)

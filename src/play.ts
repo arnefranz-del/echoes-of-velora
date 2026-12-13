@@ -148,17 +148,17 @@ function fail(context = false) {
     str(
       context
         ? ['Grafik unterbrochen', 'Graphics interrupted']
-        : ['Die Stadt konnte nicht laden', 'The city could not load'],
+        : ['Velora konnte nicht geladen werden', 'Velora couldn’t load'],
     ),
   )
   const tip = str(
     context
       ? [
-          'Velora benötigt WebGL 2 mit Grafikbeschleunigung. Lade neu und wähle die sparsame Grafik. Bleibt die Meldung, probiere einen anderen Browser.',
+          'Velora braucht WebGL 2 mit Grafikbeschleunigung. Lade die Seite neu und wähle unter „Einstellungen“ die Grafikstufe „Sparsam“. Falls das nicht hilft, versuch es in einem anderen Browser.',
           'Velora needs WebGL 2 with graphics acceleration. Reload and select Low in Settings. If the problem persists, try a different browser.',
         ]
       : [
-          'Prüfe deine Verbindung und lade die Seite neu. Aktiviere bei Grafikproblemen WebGL 2 und wähle die sparsame Grafik.',
+          'Prüfe deine Verbindung und lade die Seite neu. Aktiviere bei Grafikproblemen WebGL 2 und wähle unter „Einstellungen“ die Grafikstufe „Sparsam“.',
           'Check your connection and reload. For graphics issues, enable WebGL 2 and select Low in Settings.',
         ],
   )
@@ -167,7 +167,7 @@ function fail(context = false) {
     copy = saved
   if (pending && copy) {
     // Reloading would destroy the only current copy.
-    const rescue = el('button', str(['Spielstand exportieren', 'Export save']), 'soft')
+    const rescue = el('button', str(['Spielstand exportieren', 'Export saved game']), 'soft')
     rescue.id = 'rescue-save'
     rescue.type = 'button'
     rescue.onclick = () =>
@@ -258,7 +258,7 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
       hud.message(
         str([
           'Einige Details fehlen. Prüfe die Verbindung und lade die Seite neu.',
-          'Some details could not load. Check the connection and reload.',
+          'Some details are missing. Check your connection and reload the page.',
         ]),
         9,
       )

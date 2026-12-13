@@ -86,7 +86,7 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
         : s.quality === 'medium'
           ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
           : [
-              'Kleinere Auflösung und einfache Kontaktschatten für schwächere Geräte.',
+              'Niedrigere Auflösung und einfache Kontaktschatten für schwächere Geräte.',
               'Lower resolution and simple contact shadows for slower devices.',
             ],
     )
@@ -103,11 +103,11 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
     ['off', ['Aus', 'Off']],
   ])
   toggle(input, ['Sprung- und Balancehilfe', 'Jump and balance assist'], 'assist')
-  toggle(input, ['Blickhöhe umkehren', 'Invert vertical look'], 'invertY')
-  range(input, ['Kamera', 'Look speed'], 'sensitivity')
+  toggle(input, ['Vertikale Kamerasteuerung umkehren', 'Invert vertical look'], 'invertY')
+  range(input, ['Kameraempfindlichkeit', 'Camera sensitivity'], 'sensitivity')
   const sound = section(['Klang', 'Sound'])
   toggle(sound, ['Stumm', 'Mute'], 'muted')
-  range(sound, ['Gesamt', 'Master'], 'master')
+  range(sound, ['Gesamtlautstärke', 'Master volume'], 'master')
   range(sound, ['Geräusche', 'Effects'], 'effects')
   range(sound, ['Umgebung', 'Ambience'], 'ambience')
   range(sound, ['Musik', 'Music'], 'music')
@@ -118,11 +118,11 @@ const keys: [string, Text][] = [
   ['Space', ['Springen', 'Jump']],
   ['E', ['Interagieren oder Zeit wechseln', 'Interact or change time']],
   ['F', ['Schnuppern und Spuren sehen', 'Sniff and see trails']],
-  ['M · R', ['Miauen · Ruhepose wechseln', 'Meow · Resting pose']],
-  ['Q · C · Home', ['Blick drehen · Zentrieren', 'Turn camera · Centre']],
-  ['J · P · Esc', ['Journal · Foto · Pause', 'Journal · Photo · Pause']],
+  ['M · R', ['Miauen · Ruhepose wechseln', 'Meow · Change resting pose']],
+  ['Q · C · Home', ['Kamera drehen · Zurücksetzen', 'Rotate camera · Reset view']],
+  ['J · P · Esc', ['Karte und Journal · Fotomodus · Pause', 'Map and journal · Photo mode · Pause']],
   ['H · Enter', ['Anzeige umschalten · Im Fotomodus speichern', 'Toggle interface · Save in photo mode']],
-  ['Backspace', ['Zum letzten Ruheplatz', 'Return to last resting place']],
+  ['Backspace', ['Zurück in Sicherheit', 'Return to safety']],
 ]
 export function help(host: HTMLElement, lang: Language) {
   const str = (v: Text) => t(lang, v)
@@ -130,7 +130,7 @@ export function help(host: HTMLElement, lang: Language) {
     el(
       'p',
       str([
-        'Ziehe mit der Maus zum Umsehen. Zoome mit dem Mausrad. Zum Springen bewege dich auf die Kante zu und drücke die Leertaste.',
+        'Zieh mit gedrückter Maustaste, um dich umzusehen. Mit dem Mausrad zoomst du. Lauf für einen Sprung auf die Kante zu und drück die Leertaste.',
         'Drag to look around. Scroll to zoom. Move towards a ledge and tap Space to jump.',
       ]),
     ),
@@ -138,7 +138,18 @@ export function help(host: HTMLElement, lang: Language) {
   const list = el('dl', undefined, 'bindings')
   for (const [key, name] of keys) {
     const title = el('dt')
-    title.append(el('kbd', key === 'Space' && lang === 'de' ? 'Leertaste' : key))
+    title.append(
+      el(
+        'kbd',
+        lang === 'de'
+          ? key
+              .replace('Space', 'Leertaste')
+              .replace('Home', 'Pos1')
+              .replace('Shift', 'Umschalt')
+              .replace('Backspace', 'Rücktaste')
+          : key,
+      ),
+    )
     list.append(title, el('dd', str(name)))
   }
   host.append(list)
@@ -146,8 +157,8 @@ export function help(host: HTMLElement, lang: Language) {
     el(
       'p',
       str([
-        'Miaue an einer Mondschale und lausche auf die Antwort.',
-        'Meow by a moon basin and listen for a reply.',
+        'An jedem Ruheplatz findest du eine Mondschale. Dort wechselst du zwischen den Katzen. Miaue einmal und warte auf die Antwort.',
+        'Each resting place has a moon basin where you can switch cats. Meow once and listen for a reply.',
       ]),
     ),
   )
@@ -156,8 +167,8 @@ export function help(host: HTMLElement, lang: Language) {
     el(
       'p',
       str([
-        'Links steuern, für Tempo weiter nach außen ziehen. Rechts den Blick ziehen, mit zwei Fingern zoomen. Pfeil zum Springen, Pfote zum Handeln, Nase zum Suchen, Katze zum Rufen und Mond zum Ausruhen.',
-        'Use the left dial, dragging farther to run. Drag to look and pinch to zoom. Arrow jumps, paw interacts, nose sniffs, cat calls and moon rests.',
+        'Zieh links zum Laufen und rechts zum Umsehen. Je weiter du links nach außen ziehst, desto schneller läufst du. Mit zwei Fingern zoomst du. Tippe auf den Pfeil zum Springen und auf die Pfote für Aktionen. Mit der Nase schnupperst du, mit der Katze miaust du. Der Mond wechselt die Ruhepose.',
+        'Drag on the left to move, farther out to run. Drag on the right to look around. Pinch to zoom. Tap the arrow to jump, the paw to interact, the nose to sniff, the cat to meow and the moon to change resting pose.',
       ]),
     ),
   )
@@ -166,8 +177,8 @@ export function help(host: HTMLElement, lang: Language) {
     el(
       'p',
       str([
-        'Beide Sticks für Bewegung und Blick. A springt, X handelt, Y schnuppert und B miaut. LT schleicht, RT rennt. LB zum Ruhen, RB für Fotos.',
-        'Use both sticks to move and look. A jumps, X interacts, Y sniffs and B meows. LT sneaks, RT runs. LB to rest, RB for photos.',
+        'Linker Stick zum Laufen, rechter Stick zum Umsehen. A zum Springen, X für Aktionen, Y zum Schnuppern und B zum Miauen. Halte LT zum Schleichen oder RT zum Rennen. Mit LB wechselst du die Ruhepose, mit RB öffnest du den Fotomodus.',
+        'Move with the left stick and look around with the right. Press A to jump, X to interact, Y to sniff and B to meow. Hold LT to sneak or RT to run. Press LB to change resting pose or RB to open photo mode.',
       ]),
     ),
   )

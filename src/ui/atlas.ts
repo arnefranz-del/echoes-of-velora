@@ -231,14 +231,14 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
         <div class="va-key">
           <span>${icon('cat')}${l('Du', 'You')}</span>
           <span><i></i>${l('Ruheplatz', 'Resting place')}</span>
-          <span><i class="va-used"></i>${l('Genutzt', 'Used')}</span>
+          <span><i class="va-used"></i>${l('Besucht', 'Visited')}</span>
         </div>
         <figcaption class="va-caption" aria-live="polite"></figcaption>
       </figure>
       <div class="va-folio">
         <p class="va-era"><span>${s.era === 1926 ? '1926' : '2126'}</span>${l('Viertel', 'District')} ${numerals[district]}</p>
         <h3>${t(lang, labels[district])}</h3>
-        <p class="va-local">${local.filter((item) => s.found.includes(item.id)).length} ${l('von', 'of')} ${local.length} ${l('Erinnerungen hier gefunden', 'memories found here')}</p>
+        <p class="va-local">${local.filter((item) => s.found.includes(item.id)).length} ${l('von', 'of')} ${local.length} ${l('Erinnerungen im Viertel', 'memories in this district')}</p>
         ${
           has(s, 'together')
             ? `<p class="va-epilogue">${l('Die Stadt bleibt dir offen.', 'The city is yours to explore.')}</p>`
@@ -252,11 +252,11 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
               .map(
                 (a, i) => `<button type="button" data-station="${i}" class="va-station" aria-pressed="false">
               <small>${index(i)}</small><span>${t(lang, a.title)}</span>
-              ${s.visited.includes(a.id) ? `<span class="va-crossed" aria-label="${l('Genutzt', 'Used')}">${icon('mark')}</span>` : ''}
+              ${s.visited.includes(a.id) ? `<span class="va-crossed" aria-label="${l('Besucht', 'Visited')}">${icon('mark')}</span>` : ''}
               <small>${bearing(p, a, lang)}</small></button>`,
               )
               .join('')}
-            <p class="va-foot">${l('Entfernungen in Luftlinie. Wähle eine Nummer zum Markieren.', 'Distances are straight lines. Select a number to mark it.')}</p>
+            <p class="va-foot">${l('Wähle eine Nummer für die Markierung auf der Karte. Entfernungen in Luftlinie.', 'Select a number to mark it on the map. Distances are as the crow flies.')}</p>
           </div>
         </details>
         <details name="${serial}">
@@ -266,7 +266,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
               .map(
                 ([key, title], i) => `<li class="${has(s, key) ? 'va-complete' : ''}">
                 <span>${t(lang, title)}${i >= 4 ? ` <small> · ${l('optional', 'optional')}</small>` : ''}</span>
-                <span class="va-result">${has(s, key) ? l('Gelöst', 'Solved') : l('Offen', 'Open')}</span>
+                <span class="va-result">${has(s, key) ? l('Gelöst', 'Solved') : l('Offen', 'Unsolved')}</span>
               </li>`,
               )
               .join('')}
@@ -288,7 +288,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
                 <span>${t(lang, item.detail)}</span></button>`,
                     )
                     .join('')
-                : `<p class="va-foot">${l('Schnuppere nach Spuren. Deine Funde bleiben hier erhalten.', 'Sniff out a trace. Your finds will stay here.')}</p>`
+                : `<p class="va-foot">${l('Schnuppere, um Spuren zu sehen. Untersuche Fundstücke für dein Journal.', 'Sniff to see trails. Inspect the objects you find to add memories to your journal.')}</p>`
             }
           </div>
         </details>
@@ -363,7 +363,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
     const point =
       station ?? interactions(s).find((a) => a.id === id) ?? page.plan.decks.find((a) => a.id === id)
     view.mark = point
-      ? { point, label: station ? t(lang, station.title) : l('Nächste Spur', 'Next trace'), kind: 'clue' }
+      ? { point, label: station ? t(lang, station.title) : l('Nächstes Ziel', 'Next goal'), kind: 'clue' }
       : undefined
   }
   root.addEventListener('click', (event) => {
