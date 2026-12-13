@@ -436,13 +436,14 @@ export class Sculpt {
     const fibres = attach(this.pelt.coat(skin, this.random), tips, 'Guard hairs')
     fibres.renderOrder = 1
     fibres.receiveShadow = true
-    const { surface, look } = corneas(era)
+    const { surface, look, closure } = corneas(era)
     attach(this.iris.pack(), surface, 'Irises')
     const materials = new Set(parts.map((p) => p.material))
     return {
       root,
       loadCoat: plate.loadCoat,
       look,
+      closure,
       setDetail: (level: 'low' | 'high') => {
         fibres.visible = level === 'high'
       },

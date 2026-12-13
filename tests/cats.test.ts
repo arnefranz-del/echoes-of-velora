@@ -16,6 +16,60 @@ const rest: CatPose = {
 }
 
 for (const era of [1926, 2126] as const) {
+  test(era + ' slow blink closes both eyes and pauses for the portrait camera', () => {
+    const cat = createCat(era)
+    try {
+      const eyes = cat.root.getObjectByName('Irises')
+      assert.ok(eyes instanceof SkinnedMesh)
+      const uv = eyes.geometry.getAttribute('uv')
+      const skin = eyes.geometry.getAttribute('skinIndex')
+      const sides = new Set<number>()
+      for (let i = 0; i < uv.count; ++i) sides.add(skin.getX(i))
+      assert.equal(sides.size, 2)
+      const joints = [...sides].map((i) => eyes.skeleton.bones[i])
+      const height = () => {
+        assert.equal(joints[0].scale.y, joints[1].scale.y)
+        assert.ok(Math.abs(joints[0].scale.y - (1 - 0.976 * cat.closure.value)) < 1e-6)
+        return joints[0].scale.y
+      }
+      const seated: CatPose = { ...rest, action: 'sit' }
+      const photo = { ...seated, portrait: new Vector3(0, 0.49, -1.32) }
+      let closing = 0,
+        opening = 0,
+        closed = 0
+      let previous = 1
+      for (let frame = 0; frame < 135; ++frame) {
+        cat.update(1 / 60, seated)
+        const now = height()
+        if (now < 0.1) {
+          closed++
+          // Entering and leaving photo mode must preserve the live blink.
+          cat.update(0, photo)
+          const still = height()
+          assert.ok(still > 0.8 && still < 1)
+          assert.ok(cat.look.z > 0.45 && cat.look.z < 0.63)
+          cat.update(0, photo)
+          assert.equal(height(), still)
+          cat.update(0, seated)
+          assert.equal(height(), now)
+        } else if (now < 0.83) {
+          if (now < previous) closing++
+          else opening++
+        }
+        previous = now
+      }
+      assert.ok(closed > 1 && closing > 5 && opening > closing)
+      assert.ok(previous > 0.86)
+      // The scripted exchange near the end can override either animal.
+      cat.update(0, { ...seated, slowBlink: 1 })
+      assert.ok(height() < 0.04)
+      cat.update(0, { ...seated, slowBlink: 0 })
+      assert.equal(height(), 1)
+    } finally {
+      cat.dispose()
+    }
+  })
+
   test(era + ' cat rests on its paws, locks planted steps and releases its resources', async () => {
     const cat = createCat(era)
     // A renderer or network connection is optional for the procedural coat.

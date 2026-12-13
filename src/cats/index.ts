@@ -342,25 +342,33 @@ export function createCat(era: 1926 | 2126) {
       const pitch = Math.atan2(delta.y, Math.hypot(delta.x, delta.z))
       eyeContact = (1 - smooth(1.05, 1.9, Math.abs(yaw))) * (1 - smooth(0.62, 1.13, Math.abs(pitch)))
       const aimY = Math.max(-0.849, Math.min(0.849, yaw * 0.899))
-      const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + 0.049))
+      const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + 0.054))
       head.rotation.y = mix(head.rotation.y, aimY, eyeContact)
       head.rotation.x = mix(head.rotation.x, aimX, eyeContact)
       const cant = state.portraitSide
-        ? state.portraitSide * (colors.tabby ? 0.089 : 0.047)
+        ? state.portraitSide * (colors.tabby ? 0.114 : 0.054)
         : colors.tabby
           ? -0.014
           : 0.034
       head.rotation.z = mix(head.rotation.z, cant, eyeContact)
       view.look.x = mix(regard.x, -0.42 * (yaw - aimY), eyeContact)
       view.look.y = mix(regard.y, 0.38 * (pitch - aimX), eyeContact)
-      view.look.z = mix(regard.z, shade ? 0.624 : colors.tabby ? 0.479 : 0.503, eyeContact)
+      view.look.z = mix(regard.z, shade ? 0.631 : colors.tabby ? 0.567 : 0.557, eyeContact)
     }
+    // Ease the lids down on a quiet perch. Once settled, the closing
+    // stroke is quicker than the return. The two animals blink separately.
+    // The reunion supplies its own timing. Lens contact holds a calm gaze.
+    const calm = sit * (1 - speak) * (1 - interest)
+    const blinkPhase = ((time + (colors.tabby ? 1.38 : 0.98)) % 4.6) - 2.3
+    const blinkTime = blinkPhase < 0 ? 0.126 + 0.164 * calm : 0.166 + 0.326 * calm
+    const resting = calm * (shade ? 0.041 : 0.112) * (0.75 + 0.25 * Math.cos(time * 1.37))
+    const spontaneous = Math.max(resting, smooth(blinkTime, 0.024, Math.abs(blinkPhase)))
     const blink = Math.max(
       curl,
-      state.slowBlink ?? 0,
       groom * 0.85,
-      (1 - eyeContact) * smooth(0.135, 0.021, Math.abs(((time + 1.6) % 4.4) - 2.2)),
+      state.slowBlink ?? mix(spontaneous, colors.tabby ? 0.085 : 0.079, eyeContact),
     )
+    view.closure.value = blink
     for (let i = 0; i < 2; ++i) {
       const s = i ? 1 : -1
       const flick = smooth(0.24, 0.02, Math.abs(((time + 0.69 * i) % 4.86) - 1.6))
@@ -375,13 +383,13 @@ export function createCat(era: 1926 | 2126) {
       eyes[i].scale.y = 1 - 0.976 * blink
       eyes[i].position.z = eyes[i].rest.z - skullCentre.z + 0.011 * blink
       eyes[i].position.y = -0.0021 * blink
-      eyes[i].rotation.z = s * 0.17 * blink
+      eyes[i].rotation.z = s * 0.077 * blink
       for (const { bone, falloff } of lids[i]) {
         const w = blink * falloff
         bone.position.y = -0.0021 * w
         bone.position.z = -0.004 * w
         bone.scale.y = 1 - 0.993 * w
-        bone.rotation.z = s * 0.17 * w
+        bone.rotation.z = s * 0.077 * w
       }
     }
     crease.position.z = 0.021 * (1 - blink)

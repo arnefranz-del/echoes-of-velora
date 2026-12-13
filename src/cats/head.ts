@@ -39,7 +39,7 @@ function section(y: number, k: number) {
   return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
 }
 const bell = (v: number, sd: number) => Math.exp(-((v / sd) ** 2))
-const eyeX = 0.03435
+const eyeX = 0.03318
 function profile(x: number, y: number, front: boolean) {
   const half = section(y, 1),
     a = section(y, 2),
@@ -47,11 +47,11 @@ function profile(x: number, y: number, front: boolean) {
   const round = Math.sqrt(Math.max(0, 1 - (x / half) ** 2))
   const z = (b - a) * 0.5 + (front ? -1 : 1) * round * (b + a) * 0.5
   if (!front) return (b - a) * 0.5 + (b + a) * 0.5 * Math.max(0, 1 - (x / half) ** 2.82) ** (1 / 2.82)
-  const pad = 0.0193 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
+  const pad = 0.0206 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
   const bridge = 0.013 * bell(x, 0.0165) * bell(y + 0.034, 0.026)
-  const socket = 0.0217 * bell(x - eyeX, 0.022) * bell(y + 0.0059, 0.0195)
-  const brow = 0.0071 * bell(x - eyeX, 0.026) * bell(y - 0.019, 0.012)
-  const cheek = 0.0133 * bell(x - 0.049, 0.031) * bell(y + 0.034, 0.031)
+  const socket = 0.0172 * bell(x - eyeX, 0.022) * bell(y + 0.0059, 0.0195)
+  const brow = 0.0054 * bell(x - eyeX, 0.026) * bell(y - 0.019, 0.012)
+  const cheek = 0.0144 * bell(x - 0.049, 0.031) * bell(y + 0.034, 0.031)
   const cleft = 0.0017 * bell(x, 0.0024) * bell(y + 0.056, 0.011)
   const jaw = 0.0045 * bell(x, 0.031) * bell(y + 0.073, 0.011)
   return z + round * (socket - pad - bridge - brow - cheek + cleft - jaw)
@@ -186,7 +186,10 @@ export function sculptHead(model: Sculpt, col: Palette) {
       bone = jaw[Math.min(3, j - 54)][Math.min(11, hinge)].bone
     }
     const arc = front
-      ? (0.00211 * bell(a, 0.0084) - 0.00135 * bell(a - 0.012, 0.0073)) * bell(y + 0.062, 0.0048)
+      ? (0.00143 * bell(a, 0.0084) -
+          0.00102 * bell(a - 0.0095, 0.0086) +
+          0.00259 * bell(a - 0.0221, 0.0071)) *
+        bell(y + 0.062, 0.0058)
       : 0
     const nape = smooth(0.009, 0.051, z) * smooth(0.017, 0.046, a) * smooth(0.066, 0.028, y)
     return {
@@ -321,17 +324,17 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const eye = model.joint(abs(eyeX * s, 0, -0.067), head)
     eyes.push(eye)
     const eyePoint = (q: number, w: number, r: number) => {
-      const x = eyeX + (tabby ? 0.01467 : 0.01437) * q
+      const x = eyeX + (tabby ? 0.01412 : 0.01336) * q
       const corners = (q * q) / Math.max(1, r * r)
       // The temporal corner rises towards the ear. The upper lid flattens
       // towards the nose, leaving a small tear well at the inner corner.
       const duct = bell(q + 0.941, 0.193) * bell(w + 0.127, 0.47)
       const y =
-        (tabby ? 0.00244 : 0.00213) * q -
-        0.00123 * duct -
-        0.00027 * corners +
-        (tabby ? 0.0124 : 0.01338) * w * (1 - (tabby ? 0.289 : 0.202) * corners - 0.085 * w - 0.065 * q * w)
-      const z = -0.07029 + 0.00551 * q + 0.0007 * w - 0.00495 * (1 - r * r)
+        (tabby ? 0.00082 : 0.00064) * q -
+        0.00109 * duct -
+        0.00043 * corners +
+        (tabby ? 0.01127 : 0.01188) * w * (1 - (tabby ? 0.228 : 0.158) * corners - 0.09 * w - 0.037 * q * w)
+      const z = -0.07029 + 0.00484 * q + 0.0007 * w - 0.00414 * (1 - r * r)
       return { x: s * x, y, z }
     }
     const cornea = rgb(0xffffff)
@@ -366,23 +369,41 @@ export function sculptHead(model: Sculpt, col: Palette) {
           mix(
             z - 0.00069,
             profile(Math.abs(x), y, true) - 0.00114 + 0.00131 * smooth(0.62, 1, v),
-            smooth(0.09, 0.53, v),
+            smooth(0.113, 0.583, v),
           ) -
-          (0.00172 + 0.00096 * Math.sin(a)) * bell(v - 0.29, 0.198)
-        const c = ink.clone().lerp(base, smooth(0.1, 0.45, v))
+          (0.00076 + 0.00029 * Math.sin(a)) * bell(v - 0.29, 0.198)
+        const c = ink.clone().lerp(base, smooth(-0.02, 0.34, v))
         // At the outer edge, match both the projection and normal of
         // the surrounding fur to hide the seam when the lid opens.
-        const outer = smooth(0.33, 0.93, v)
+        const outer = smooth(0.08, 0.97, v)
         const patch = facePatch(x, y, zz)
+        const rimPoint = eyePoint(Math.cos(a) * 0.966, Math.sin(a) * 0.966, 0.966)
+        const rimUV = frontal(rimPoint.x, rimPoint.y)
         const inner = frontal(
-          s * (0.0358 + 0.0157 * Math.cos(a) * (1.057 + v * 0.68)),
-          0.0016 * Math.cos(a) + 0.0139 * Math.sin(a) * (1.122 + v * 0.76),
+          s * (0.03545 + 0.01636 * Math.cos(a)),
+          0.00157 * Math.cos(a) + 0.0142 * Math.sin(a),
         )
-        patch.a = [mix(inner[0], patch.a[0], outer), mix(inner[1], patch.a[1], outer)]
-        const upperLid = smooth(-0.15, 0.54, Math.sin(a))
-        const rim = 0.103 + 0.116 * (1 - upperLid)
+        patch.a = [
+          patch.a[0] + (inner[0] - rimUV[0]) * (1 - outer),
+          patch.a[1] + (inner[1] - rimUV[1]) * (1 - outer),
+        ]
+        // The mobile lid unfolds further than the brow when closing. Use
+        // a second, wider strip of hair above and below the rim for detail.
+        const band = Math.sin(a)
+        if (v <= 0.6) {
+          patch.b = frontal(
+            s * (0.043 + 0.014 * Math.cos(a) + 0.004 * v),
+            0.028 * band + (0.012 * band + 0.004) * v,
+          )
+          patch.weight = smooth(0.32, 0.86, Math.abs(band)) * (1 - smooth(0.31, 0.6, v)) * 0.41
+        } else {
+          // Both projections have zero influence at their common seam.
+          patch.weight = (patch.weight ?? 0) * smooth(0.7, 0.85, v)
+        }
+        const upperLid = smooth(-0.15, 0.54, band)
+        const rim = 0.359 + 0.132 * (1 - upperLid)
         patch.gain =
-          mix(rim, tint, smooth(0.038, 0.296, v)) * (1 - (0.212 + 0.292 * upperLid) * bell(v - 0.325, 0.171))
+          mix(rim, tint, smooth(0.015, 0.184, v)) * (1 - (0.09 + 0.092 * upperLid) * bell(v - 0.325, 0.171))
         patch.coverage = 1
         const u0 = Math.abs(x),
           h = 0.00055
@@ -394,9 +415,12 @@ export function sculptHead(model: Sculpt, col: Palette) {
         return {
           p: abs(x, y, zz),
           bone: rings[j].bone,
+          hair: V(s * (0.6 + Math.cos(a)), Math.sin(a) * 0.83, 0.24).setLength(
+            0.00247 * smooth(0.08, 0.44, v),
+          ),
           c,
           patch,
-          shade: { direction: slope, weight: outer },
+          shade: { direction: slope, weight: 0.376 + 0.624 * outer },
         }
       },
       true,
