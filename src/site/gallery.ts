@@ -9,21 +9,35 @@ export function setupGallery(t: (de: string, en: string) => string) {
   const plates = document.querySelector<HTMLButtonElement>('.plates')!
   const photos = [...plates.querySelectorAll('img')]
   const districts = [...document.querySelectorAll<HTMLButtonElement>('.districts button')]
+  const portraits = [...document.querySelectorAll<HTMLAnchorElement>('.portrait')]
+  const faces = portraits.map((a) => a.querySelector('img')!)
   let frame = 0
+  let portrait = -1
+
+  function display(photo: HTMLImageElement) {
+    poster.src = photo.src
+    poster.alt = photo.alt
+    title.textContent = poster.alt
+  }
+
+  function browse(step: number) {
+    if (portrait < 0) select(frame + step)
+    else {
+      portrait = (portrait + step + faces.length) % faces.length
+      display(faces[portrait])
+    }
+  }
 
   function select(index: number) {
     frame = (index + photos.length) % photos.length
     districts.forEach((b, i) => b.setAttribute('aria-pressed', String(frame === i)))
     photos.forEach((photo, i) => photo.setAttribute('aria-hidden', String(frame !== i)))
     plates.ariaLabel = t('Vergrößern', 'Enlarge') + ' · ' + photos[frame].alt
-    if (viewer.open && !poster.hidden) {
-      poster.src = photos[frame].src
-      poster.alt = photos[frame].alt
-      title.textContent = poster.alt
-    }
+    if (viewer.open && !poster.hidden && portrait < 0) display(photos[frame])
   }
 
-  function show(clip: boolean) {
+  function show(clip: boolean, face = -1) {
+    portrait = face
     poster.hidden = controls.hidden = clip
     video.hidden = !clip
     viewer.showModal()
@@ -33,7 +47,7 @@ export function setupGallery(t: (de: string, en: string) => string) {
       video.play().catch(() => {
         /* Keep native controls if autoplay is denied. */
       })
-    } else select(frame)
+    } else browse(0)
   }
 
   const direction = (event: KeyboardEvent) =>
@@ -49,6 +63,13 @@ export function setupGallery(t: (de: string, en: string) => string) {
     })
   })
   select(0)
+  portraits.forEach((a, i) => {
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof viewer.showModal !== 'function') return
+      e.preventDefault()
+      show(false, i)
+    })
+  })
   film.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || typeof viewer.showModal !== 'function') return
     e.preventDefault()
@@ -59,13 +80,13 @@ export function setupGallery(t: (de: string, en: string) => string) {
     else location.href = photos[frame].src
   })
   controls.querySelectorAll('button').forEach((b, i) => {
-    b.addEventListener('click', () => select(frame + (i ? 1 : -1)))
+    b.addEventListener('click', () => browse(i ? 1 : -1))
   })
   viewer.addEventListener('keydown', (e) => {
     const step = direction(e)
     if (step && !poster.hidden) {
       e.preventDefault()
-      select(frame + step)
+      browse(step)
     }
   })
   let xStart: number | null = null
@@ -78,7 +99,7 @@ export function setupGallery(t: (de: string, en: string) => string) {
   poster.addEventListener('touchend', (e) => {
     if (xStart === null) return
     const diff = xStart - e.changedTouches[0].clientX
-    if (Math.abs(diff) >= 48) select(frame + Math.sign(diff))
+    if (Math.abs(diff) >= 48) browse(Math.sign(diff))
     xStart = null
   })
   viewer.querySelector('button')!.addEventListener('click', () => viewer.close())
@@ -92,6 +113,7 @@ export function setupGallery(t: (de: string, en: string) => string) {
     }
   })
   viewer.addEventListener('close', () => {
+    portrait = -1
     fallback.hidden = true
     if (video.hasAttribute('src')) {
       video.pause()
