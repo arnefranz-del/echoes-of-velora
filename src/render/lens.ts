@@ -33,6 +33,48 @@ const finish=`
  uniform float micro;
  uniform float future;
  uniform float indoors;
+ uniform mat4 pose;
+ uniform float dome;
+ uniform float meet;
+ uniform sampler2D past;
+ uniform float crossing;
+ // Clip each view ray to the lit portion of the room in light space.
+ // Depth caps the path through the beam at the first visible surface.
+ vec2 span(vec3 origin,vec3 dir,vec3 bound,float t){
+  vec3 inv=1./(dir+step(abs(dir),vec3(.00001))*.00002);
+  vec3 a=(-bound-origin)*inv,b=(bound-origin)*inv;
+  vec3 lo=min(a,b),hi=max(a,b);
+  return vec2(max(0.,max(lo.x,max(lo.y,lo.z))),min(t,min(hi.x,min(hi.y,hi.z))));
+ }
+ vec3 shafts(vec3 view){
+  if(indoors+dome<.5)return vec3(0.);
+  vec3 ray=mat3(pose)*normalize(view);
+  vec3 cam=pose[3].xyz;
+  float t=min(length(view),25.);
+  if(indoors>.5){
+   vec3 incline=mix(vec3(-.861,-.483,0.),vec3(.759,-.931,0.),future);
+   vec3 d=ray-incline*ray.z;
+   vec3 o=cam-incline*cam.z-vec3(0.,1.42,3.54);
+   vec2 ends=span(o,d,vec3(1.026,1.05,3.53),t);
+   float path=max(0.,ends.y-ends.x);
+   float z=cam.z+ray.z*(ends.y+ends.x)*.5;
+   vec3 tint=mix(vec3(.149,.079,.024),vec3(.041,.068,.074),future);
+   return tint*path*(1.-smoothstep(.0,6.1,z))*.53;
+  }
+  vec3 o=cam-vec3(7.,11.84,-134.);
+  vec2 ends=span(o,ray,vec3(1.42,1.871,1.42),t);
+  if(ends.x>=ends.y)return vec3(0.);
+  float sum=0.;
+  float segment=(ends.y-ends.x)/12.;
+  for(int i=0;i<12;i++){
+   vec3 q=o+ray*(ends.x+(float(i)+.5)*segment);
+   float radius=1.114-.138*q.y;
+   float r=length(q.xz)/radius;
+   float streak=.72+.22*sin(q.x*13.4+q.z*7.2+.49*q.y)+.062*cos(q.z*18.7);
+   sum+= (1.-smoothstep(.71,1.,r))*streak*segment/(radius*radius);
+  }
+  return vec3(1.,.702,.345)*sum*mix(.117,.056,meet);
+ }
  uniform float aperture;
  uniform float focus;
  uniform vec2 focal;
@@ -86,6 +128,7 @@ const finish=`
   c=focusSample(-p.z,c);
   float occlusion=shadows(p);
   c*=occlusion;
+  c+=shafts(p);
   vec3 diffused=texture2D(veil,vUv).rgb;
   c+=diffused*mix(.124,.092,future);
   vec2 xy=(vUv-.5)*vec2(1.05,.95);
@@ -97,6 +140,21 @@ const finish=`
   vec3 warm=mix(vec3(1.08,1.01,.935),vec3(1.014,1.039,1.),future);
   c*=mix(cold,warm,smoothstep(.012,.67,y));
   c*=mix(1.,.98,indoors);
+  c*=mix(vec3(1.),vec3(1.192,1.035,.909),meet);
+  if(crossing>.0001){
+   vec2 axis=vUv-vec2(.5,.455);
+   vec2 scale=vec2(px.y/px.x,1.);
+   float radius=length(axis*scale);
+   float edgeDistance=length(scale*vec2(.5,.545));
+   float waveFront=mix(-.198,edgeDistance+.177,1.-pow(crossing,1.52));
+   float phase=radius-waveFront;
+   float envelope=1.-smoothstep(.0,.235,abs(phase));
+   vec2 warp=axis/max(.03,radius)*(.007*sin(phase*46.)+.0032*sin(phase*91.))*envelope;
+   vec3 then=texture2D(past,vUv+warp).rgb;
+   c=mix(c,then,smoothstep(-.097,.157,phase));
+   vec3 gleam=mix(vec3(1.,.634,.256),vec3(.385,.91,.899),future);
+   c+=gleam*envelope*envelope*(.102+.048*sin(phase*46.));
+  }
   gl_FragColor=vec4(max(c,vec3(0.)),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -108,13 +166,16 @@ function half(depth=false){
 }
 export class Lens{
  private main=half(true)
+ private history=half()
+ private hasImage=false
+ private captured=false
  private a=half()
  private b=half()
  private screen=new T.Scene()
  private ortho=new T.OrthographicCamera(-1,1,1,-1,.1,2)
  private pass=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:downsample,depthTest:false,depthWrite:false,uniforms:{image:{value:null},spread:{value:new T.Vector2()},extract:{value:1}}})
  private finish=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:finish,depthTest:false,depthWrite:false,uniforms:{
-  image:{value:this.main.texture},veil:{value:this.a.texture},depthTex:{value:this.main.depthTexture},px:{value:new T.Vector2()},micro:{value:1},future:{value:0},indoors:{value:0},aperture:{value:0},focus:{value:1},planes:{value:new T.Vector2()},focal:{value:new T.Vector2()}
+  image:{value:this.main.texture},past:{value:this.history.texture},crossing:{value:0},veil:{value:this.a.texture},depthTex:{value:this.main.depthTexture},px:{value:new T.Vector2()},micro:{value:1},dome:{value:0},meet:{value:0},pose:{value:new T.Matrix4()},future:{value:0},indoors:{value:0},aperture:{value:0},focus:{value:1},planes:{value:new T.Vector2()},focal:{value:new T.Vector2()}
  }})
  private quad=new T.Mesh(new T.PlaneGeometry(2,2),this.finish)
  private enabled=false
@@ -125,8 +186,9 @@ export class Lens{
  }
  resize(q:Quality){
   const w=this.gl.domElement.width,h=this.gl.domElement.height
+  this.hasImage=this.captured=false
   this.enabled=q!=='low'&&this.capable
-  if(!this.enabled){this.main.setSize(1,1);this.a.setSize(1,1);this.b.setSize(1,1);return}
+  if(!this.enabled){this.history.setSize(1,1);this.main.setSize(1,1);this.a.setSize(1,1);this.b.setSize(1,1);return}
   const samples=q==='high'?Math.min(this.gl.capabilities.maxSamples,4):0
   if(this.main.samples!==samples){this.main.dispose();this.main.samples=samples}
   this.main.setSize(w,h)
@@ -135,7 +197,22 @@ export class Lens{
   this.finish.uniforms.micro.value=q==='high'?1:0
  }
  get active(){return this.enabled}
- render(world:T.Scene,camera:T.PerspectiveCamera,era:Era,indoors:boolean,focus:number,aperture:number){
+ // Keep just one bounded copy of the previous view. Transitioning never
+ // requires a second city render or a readback from the GPU.
+ remember(){
+  if(!this.enabled||!this.hasImage)return
+  const factor=Math.min(1,1280/this.main.width,960/this.main.height)
+  this.history.setSize(Math.ceil(this.main.width*factor),Math.ceil(this.main.height*factor))
+  this.quad.material=this.pass
+  this.pass.uniforms.image.value=this.main.texture
+  this.pass.uniforms.spread.value.set(.31/this.history.width,.31/this.history.height)
+  this.pass.uniforms.extract.value=0
+  this.gl.setRenderTarget(this.history)
+  this.gl.render(this.screen,this.ortho)
+  this.gl.setRenderTarget(null)
+  this.captured=true
+ }
+ render(world:T.Scene,camera:T.PerspectiveCamera,era:Era,indoors:boolean,focus:number,aperture:number,meet=0,crossing=0){
   const renderer=this.gl
   if(!this.enabled){renderer.render(world,camera);return}
   renderer.setRenderTarget(this.main)
@@ -152,6 +229,12 @@ export class Lens{
   this.quad.material=this.finish
   const u=this.finish.uniforms
   u.indoors.value=Number(indoors);u.future.value=Number(era===2126)
+  u.pose.value.copy(camera.matrixWorld)
+  u.dome.value=Number(camera.position.z< -116&&Math.abs(camera.position.x-7)<17)
+  u.meet.value=meet
+  u.crossing.value=this.captured?crossing:0
+  if(!crossing)this.captured=false
+  this.hasImage=true
   u.aperture.value=aperture;u.focus.value=focus
   u.planes.value.set(camera.near,camera.far)
   u.focal.value.set(camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5])
@@ -159,7 +242,7 @@ export class Lens{
   renderer.render(this.screen,this.ortho)
  }
  dispose(){
-  this.main.dispose();this.a.dispose();this.b.dispose()
+  this.history.dispose();this.main.dispose();this.a.dispose();this.b.dispose()
   this.quad.geometry.dispose();this.finish.dispose();this.pass.dispose()
  }
 }

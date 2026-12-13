@@ -290,7 +290,8 @@ export class Controls {
   private keyDown = (e: KeyboardEvent) => {
     if (this.phase === 'off' || e.defaultPrevented || e.isComposing || e.metaKey || e.altKey) return
     const target = e.target instanceof Element ? e.target : null
-    if (target?.closest('input,textarea,select,[contenteditable="true"]')) return
+    if (target?.closest('input,textarea,select,[contenteditable="true"]') &&
+      !(this.phase==='photo'&&['Escape','KeyP','KeyH','Enter'].includes(e.code))) return
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && target?.closest('button,a[href],summary'))
       return
     const move = this.phase === 'play' && moving.has(e.code)

@@ -182,3 +182,16 @@ input[type=checkbox]{width:23px;height:23px;cursor:pointer;accent-color:var(--ho
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+#date.crossing{font-size:clamp(34px,6.1vw,88px);text-shadow:0 2px 6px #041e24,0 2px 33px #041e24;align-items:start;padding-top:22vh}
+.camera-row input[type=range]{width:clamp(78px,11vw,134px)}
+@media(max-width:890px){
+ .camera-row{gap:4px 16px;flex-wrap:wrap;width:max-content;justify-content:center}
+ .camera-row label{order:3;gap:6px}
+}
+@media(max-width:690px){
+ .camera-row{width:min(434px,92vw);gap:7px 14px}
+ .camera-row label{flex-direction:column;align-items:center;font-size:12px;gap:1px}
+ .camera-row input[type=range]{width:32vw;max-width:158px}
+ .camera-row #shutter,.camera-row #hide{padding:7px 9px;min-height:44px}
+}
+

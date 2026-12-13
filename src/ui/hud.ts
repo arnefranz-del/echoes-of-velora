@@ -76,9 +76,11 @@ export class HUD{
   this.date.hidden=!s.shift
   if(s.shift||s.fall){
    const f=s.shift?s.shift/.91:s.fall/.6
-   this.wash.style.opacity=String(f**1.25)
-   this.date.style.color=opts.reduced?'var(--accent)':'#152b30'
-   this.date.style.opacity=String(clamp(f*1.52-.47,0,1))
+   const ripple=view.cinematic&&!!s.shift
+   this.wash.style.opacity=String(f**1.25*(ripple?.075:1))
+   this.date.classList.toggle('crossing',ripple)
+   this.date.style.color=opts.reduced||ripple?'var(--accent)':'#152b30'
+   this.date.style.opacity=String(ripple?clamp(Math.sin(f*Math.PI)*1.51-.22,0,1):clamp(f*1.52-.47,0,1))
    this.date.style.transform=opts.reduced?'none':`scale(${1.1-.18*f})`
   }
   const visible=new Set<string>()

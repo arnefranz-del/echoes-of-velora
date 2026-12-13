@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {createCat,type CatPose} from '../cats'
-import {carrying,clamp,dist,inside,living,mix,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
-import {boom,floor,stations,closestStation,type Plan} from '../world/plan'
+import {carrying,clamp,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
+import {ChaseCamera} from './camera'
+import {floor,stations,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
 import {Props} from './props'
 import {Palette,vignette} from './palette'
@@ -13,7 +14,7 @@ import {buildScene} from './scene'
 
 export type Frame={
  p:Position,angle:number,pose:CatPose, yaw:number,pitch:number,zoom:number,dt:number,
- motion:boolean,aperture?:number,photo?:boolean,finale?:number,offset?:number
+ motion:boolean,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
 }
 type Cat=ReturnType<typeof createCat>
 export const pose=(action:CatPose['action']='idle'):CatPose=>({grounded:true,speed:0,turn:0,vertical:0,sneak:false,balance:false,action,elapsed:0})
@@ -57,18 +58,11 @@ export class View {
  private readonly glow=sprite(this.radial,0xc0fff0,.26,2.22)
  private readonly shimmer:T.Points<T.BufferGeometry,T.PointsMaterial>
  private readonly lightPos=new T.Vector3()
- private readonly aim=new T.Vector3()
- private readonly eye=new T.Vector3()
- private readonly center=new T.Vector3()
- private readonly forward=new T.Vector3()
+ private readonly chase=new ChaseCamera(this.camera)
  private readonly coord=new T.Vector3()
  private plan!:Plan
  private state!:Save
  private elapsed=0
- private free=1
- private shoulder=0
- private lift=0
- private y=NaN
  private era?:Era
  private lastQuality?:Quality
  private w=0;private h=0
@@ -197,6 +191,7 @@ export class View {
  sync(s:Save,plan:Plan){
   this.state=s;this.plan=plan
   if(this.era!==s.era){
+   if(this.era!==undefined)this.lens.remember()
    this.sky(s.era)
    this.echo.material.map=this.reflected(other(s.era)).texture
    this.echo.material.needsUpdate=true
@@ -222,53 +217,10 @@ export class View {
    this.gem.position.set(0,-.045,-.06)
   }
  }
- snap(){this.free=1;this.lift=0;this.y=NaN}
+ snap(){this.chase.snap()}
  private shadows(p:Position){
   this.key.target.position.set(Math.round(p.x/3)*3,Math.round(p.y),Math.round(p.z/3)*3)
   this.key.position.copy(this.key.target.position).add(this.lightPos)
- }
- private follow(f:Frame){
-  const {p,dt,yaw}=f
-  const distance=dist(p,closestStation(p))
-  const approach=f.photo||!f.motion?0:clamp((3.45-distance)*.54,0,1)*clamp((distance-.2)*1.5,0,1)
-  this.shoulder=f.photo?0:Number.isNaN(this.y)?approach:mix(this.shoulder,approach,1-Math.exp(-dt*5.2))
-  const shoulder=this.shoulder
-  const side=Math.cos(yaw),front=-Math.sin(yaw)
-  const tunnel=f.photo?0:clamp((2.1-Math.abs(p.z+75.31))/.98,0,1)*clamp((.69-Math.abs(p.x-36))/.37,0,1)
-  const pitch=mix(clamp(f.pitch+shoulder*.37,-.43,1.34),.043,tunnel)
-  const zoom=f.zoom*(this.camera.aspect<1?1.15:1)
-  const desiredPitch=pitch
-  if(Number.isNaN(this.y)||Math.abs(this.y-p.y)>2.1)this.y=p.y
-  this.y=mix(this.y,p.y,1-Math.exp(-dt*(f.pose.grounded?21:8)))
-  this.aim.set(p.x,this.y+.41-.168*tunnel,p.z)
-  const test=(elevation:number)=>{
-   const radius=zoom*Math.cos(elevation)
-   this.eye.set(Math.sin(yaw)*radius+side*shoulder*1.32,Math.sin(elevation)*zoom,Math.cos(yaw)*radius+front*shoulder*1.32).add(this.aim)
-   const under=floor(this.plan,this.eye.x,this.eye.z,p.y+.15)
-   if(under.deck)this.eye.y=Math.max(this.eye.y,under.y+.18)
-   return boom(this.plan,this.aim,this.eye)
-  }
-  // Prefer a clear elevated view to a camera pushed into the fur. Release elevation
-  // gradually, and preserve the horizontal angle the player uses for steering.
-  const clearance=test(desiredPitch)
-  let rise=0,best=clearance
-  if(!f.photo&&tunnel<.35&&clearance*zoom<1.82){
-   for(let v=desiredPitch+.128;v<=1.36;v+=.128){
-    const sample=test(v)
-    if(sample>best+.035){rise=v-desiredPitch;best=sample}
-    if(sample*zoom>2.33||sample>=.97)break
-   }
-  }
-  this.lift=f.photo||tunnel>.35?0:Math.min(1.36-desiredPitch,Math.max(rise,this.lift*Math.exp(-dt*5.7)))
-  const amount=test(desiredPitch+this.lift)
-  this.free=amount<this.free?amount:mix(this.free,amount,1-Math.exp(-dt*11))
-  this.camera.position.lerpVectors(this.aim,this.eye,Math.max(.003,this.free))
-  this.center.copy(this.aim)
-  this.center.x+=side*shoulder*.29;this.center.z+=front*shoulder*.29
-  this.center.y+=((f.photo?0:.28*(1-tunnel)-.31*shoulder)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
-  this.center.x-=Math.cos(yaw)*(f.offset||0)
-  this.center.z+=Math.sin(yaw)*(f.offset||0)
-  this.camera.lookAt(this.center)
  }
  private reunion(f:Frame,hero:Cat,otherCat:Cat){
   const t=f.finale||0,a=f.motion?Math.min(1,t/11):1
@@ -306,13 +258,24 @@ export class View {
   this.beacons[0].material.opacity=.77+.14*Math.sin(t*1.74)
   this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
   const high=p.z< -117
-  this.bounce.intensity=high?1.54:7
+  const meet=f.finale!==undefined?clamp((f.finale-1.6)/5.7,0,1):0
+  this.bounce.intensity=high?1.39:7
+  if(high){
+   this.indoor.position.set(6.96,12.58,-133.847)
+   this.indoor.color.set(0xffdc99)
+   this.indoor.intensity=11.6+meet*6.86
+   this.indoor.distance=5.1
+  }else{
+   this.indoor.position.set(.03,3.3,5.3)
+   this.indoor.color.set(living(s)?0xc8eeee:0xffb66a)
+   this.indoor.intensity=22;this.indoor.distance=10
+  }
   this.bounce.color.set(high?0xffdfb1:0xffb35d)
   if(high)this.bounce.position.set(7.11,10.702,-134.71)
   else this.bounce.position.set(-2.32,1.68,1.75)
   if(f.finale!==undefined)this.reunion(f,cat,partner)
   else {
-   this.follow(f)
+   this.chase.follow(f,this.plan)
    cat.root.scale.x=partner.root.scale.x=1
    partner.root.visible=false
    this.companion.visible=false
@@ -355,8 +318,11 @@ export class View {
   this.pool.update(s,this.camera.position,this.quality,t)
   this.dome.position.copy(this.camera.position)
   this.gl.info.reset()
-  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(f.finale!==undefined?this.coord.set(7,10.085,-134.068):cat.root.position),f.finale!==undefined?2.76:f.photo?f.aperture||0:0)
+  const focused=f.finale!==undefined?this.coord.set(7,10.085,-134.068):
+   f.photo?cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position,.119):cat.root.position
+  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(focused),f.finale!==undefined?3.5+meet*1.35:f.photo?f.aperture||0:0,meet,f.motion?f.crossing||0:0)
  }
+ get cinematic(){return this.lens.active}
  project(p:Position){
   this.coord.set(p.x,p.y,p.z).project(this.camera)
   return {x:(this.coord.x+1)*.5*this.w,y:(1-this.coord.y)*.5*this.h,shown:this.coord.z>=-1&&this.coord.z<1}

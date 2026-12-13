@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {PerspectiveCamera, Vector3} from 'three'
+import {fresh,flags,at, type Position} from '../src/core/types'
+import {makePlan,on,floor,stations} from '../src/world/plan'
+import { ChaseCamera } from '../src/render/camera'
+import { still } from '../src/core/motion'
+import { Session } from '../src/core/session'
+
+const s=fresh()
+s.flags=[...flags];s.era=2126
+const world=makePlan(s)
+const chase=()=>new ChaseCamera(new PerspectiveCamera(54,16/9,.045,325))
+const draw=(rig:ChaseCamera,p:Position,yaw=0,pitch=.302,speed=0)=>{
+ rig.follow({p,angle:0,yaw,pitch,dt:1/60,zoom:2.82,motion:true,
+  pose:{speed,turn:0,vertical:0,grounded:true,balance:false,sneak:false,action:'idle',elapsed:0}
+ },world)
+ const eye=rig.camera.position
+ assert.ok([eye.x,eye.y,eye.z].every(Number.isFinite))
+ return rig.aim.distanceTo(eye)
+}
+
+test('Basin orbits in both directions keep the camera outside the animal and the room',()=>{
+ for(const a of stations)for(const yaw of Array.from({length:24},(_,i)=>i*Math.PI/12)){
+  const rig=chase()
+  const gap=draw(rig,a,yaw)
+  const eye=rig.camera.position
+  assert.ok(gap>.85,'near plane at '+a.id+': '+gap)
+  assert.ok(!world.blocks.some(b=>on(b,eye.x,eye.z)&&eye.y>b.y&&eye.y<b.y+b.h),a.id)
+ }
+})
+test('Pitched glass, lamp and low flower bench do not contain the orbit',()=>{
+ const p={x:4.14,z:-3.707}
+ const glass=at(p.x,floor(world,p.x,p.z).y,p.z)
+ for(const pitch of [.302,.82,1.31]){
+  assert.ok(draw(chase(),at(36,3.24,-75.31),0,pitch)>2.6)
+  assert.ok(draw(chase(),glass,0,pitch)>2.4)
+ }
+ const near=at(-1.04,.36,-7.8)
+ const gap=draw(chase(),near,195*Math.PI/180)
+ assert.ok(gap>.84,'shortened path '+gap)
+})
+test('Camera clears both door jambs without snapping on a continuous traverse',()=>{
+ const game=new Session({...s,place:at(36,3.24,-72.6)},()=>{})
+ const rig=chase(),last=new Vector3()
+ for(let i=0;i<232;i++){
+  game.advance(1/60,{...still(),x:-1},true)
+  const d=draw(rig,game.motion.p,0,.302,game.motion.speed)
+  assert.ok(d>1.3,'camera too close at '+game.motion.p.x)
+  if(i)assert.ok(last.distanceTo(rig.camera.position)<.53,'camera snap at '+game.motion.p.x)
+  last.copy(rig.camera.position)
+ }
+ assert.ok(game.motion.p.x<29)
+})
+

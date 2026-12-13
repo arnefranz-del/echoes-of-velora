@@ -69,7 +69,8 @@
 <section id="camera-tools" hidden>
  <div class="hudline"><span id="photo-title" class="caps" data-de="Fotomodus" data-en="Photo mode">Fotomodus</span>
  <button class="orb" id="leave-camera" aria-label="Zurück"><svg><use href="#close"/></svg></button></div>
- <div class="camera-row"><button type="button" id="hide" data-de="Ausblenden" data-en="Hide UI">Ausblenden</button><label id="focus-label"><span data-de="Unschärfe" data-en="Lens blur">Unschärfe</span><input id="focus" type="range" min="0" max="13" step=".1" value="2"></label>
+ <div class="camera-row"><button type="button" id="hide" data-de="Ausblenden" data-en="Hide UI">Ausblenden</button><label class="framing"><span data-de="Ausschnitt" data-en="Frame">Ausschnitt</span><input id="pan" type="range" min="-32" max="32" step="1" value="0"></label>
+ <label id="focus-label"><span data-de="Unschärfe" data-en="Lens blur">Unschärfe</span><input id="focus" type="range" min="0" max="13" step=".1" value="2"></label>
  <button class="gold" id="shutter" type="button"><svg><use href="#lens"/></svg><span data-de="Foto speichern" data-en="Save photo">Foto speichern</span></button></div>
 </section>
 <button type="button" id="reveal" class="orb" hidden aria-label="Fotomenü"><svg><use href="#lens"/></svg></button>

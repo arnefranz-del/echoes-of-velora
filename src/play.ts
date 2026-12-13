@@ -20,6 +20,7 @@ const canvas=by<HTMLCanvasElement>('city')
 const controls=new Controls(canvas,by('touch'),handle)
 const progress=by<HTMLProgressElement>('progress')
 const lens=by<HTMLInputElement>('focus')
+const pan=by<HTMLInputElement>('pan')
 const menu=new Menu(opts,{
  changed:apply,returnHome:home,resume,
  play:save=>void begin(save??fresh(),true,!save),
@@ -176,7 +177,7 @@ function handle(command:Command){
     photoAngles={yaw:game.yaw,pitch:game.pitch,zoom:game.zoom}
     changeMode('photo')
     break
-   case 'homeView':game.yaw=0;game.pitch=.302;game.zoom=2.82;view.snap();canvas.focus();break
+   case 'homeView':pan.value='0';game.yaw=0;game.pitch=.302;game.zoom=2.82;view.snap();canvas.focus();break
    case 'hide':hiddenUI=!hiddenUI;changeMode('photo');break
    case 'capture':shutter=true;canvas.focus();break
    default:
@@ -190,7 +191,7 @@ function handle(command:Command){
 }
 function draw(s:Session,v:View,dt:number){
  v.draw({p:s.motion.p,angle:s.motion.angle,pose:s.pose,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,dt,
-  photo:mode==='photo',motion:!opts.reduced,aperture:lens.valueAsNumber,finale:s.finale})
+  photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
  if(mode==='play'||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
  if(shutter&&mode==='photo'){
   shutter=false
