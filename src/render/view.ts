@@ -7,7 +7,7 @@ import {floor,stations,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
 import {sunlight} from './sun'
 import {Props} from './props'
-import {Palette,vignette} from './palette'
+import {Palette,vignette,beacon} from './palette'
 import {pi} from './kit'
 import {City} from './city'
 import {Breeze} from './breeze'
@@ -60,7 +60,8 @@ export class View {
  private readonly contact=blob(this.ground)
  private readonly companion=blob(this.ground)
  private readonly gem=new T.Mesh(new T.OctahedronGeometry(.098),new T.MeshStandardMaterial({color:0x84ebfa,roughness:.08,metalness:.62,emissive:0x18819b}))
- private readonly beacons=[sprite(this.radial,0xffd26b,.87,20),sprite(this.radial,0xffddaa,.64,9)]
+ private readonly diffraction=beacon()
+ private readonly beacons=[sprite(this.diffraction,0xffd26b,.87,20),sprite(this.diffraction,0xffddaa,.64,9)]
  private readonly reflections=new Map<Era,T.WebGLRenderTarget>()
  private readonly echo=new T.Mesh(new T.CircleGeometry(.7,48),new T.MeshBasicMaterial({transparent:true,opacity:.89,depthWrite:false,toneMapped:false,color:0xbbfffb}))
  private readonly halo=sprite(this.radial,0xffbb60,.42,2.4)
@@ -286,8 +287,8 @@ export class View {
   this.shimmer.visible=this.quality!=='low'
   this.shimmer.rotation.y=t*.024
   const haze=clamp(dist(p,{x:7,z:-134})/99,.148,1)
-  this.beacons[0].scale.setScalar(3.43+16.3*haze)
-  this.beacons[1].scale.setScalar(2.04+6.82*haze)
+  this.beacons[0].scale.setScalar(4.83+22.1*haze)
+  this.beacons[1].scale.setScalar(2.34+8.77*haze)
   this.beacons[0].material.opacity=(.66+.116*Math.sin(t*1.74))*(.24+haze*.76)
   this.beacons[1].material.opacity=.41+.217*haze
   this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
@@ -379,7 +380,7 @@ export class View {
   this.glow.geometry.dispose();this.basins.dispose();this.basins.geometry.dispose()
   for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
   this.key.shadow.dispose()
-  this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose()
+  this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose();this.diffraction.dispose()
   this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose();this.scent.dispose();this.breeze.dispose()
   this.world.clear();this.gl.dispose()
  }

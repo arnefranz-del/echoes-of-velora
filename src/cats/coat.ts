@@ -48,7 +48,7 @@ export function coatPlate(era: 1926 | 2126) {
   let closed = false
   let pending: Promise<boolean> | undefined
   function mount(material: MeshStandardMaterial, iris = false) {
-    material.customProgramCacheKey = () => 'velora-pigment-v2'
+    material.customProgramCacheKey = () => iris ? 'velora-eye-v3' : 'velora-fur-v3'
     material.onBeforeCompile = (shader) => {
       shader.uniforms.felinePlate = palette
       shader.uniforms.felineBack = back
@@ -94,6 +94,21 @@ export function coatPlate(era: 1926 | 2126) {
         diffuseColor.rgb *= mix(vColor.rgb,pigment*(2.0*vPigment.z),felineBlend*vPigment.x);
       `,
         )
+      // A soft fibre response at grazing angles, strongest when the
+      // main light is behind the coat. Leave pads and eye glass alone.
+      if (!iris) {
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
+        #if NUM_DIR_LIGHTS > 0
+          vec3 toEye=normalize(vViewPosition);
+          float angle=1.-clamp(dot(normal,toEye),0.,1.);
+          float rim=angle*angle*(.38+.62*angle);
+          float scatter=smoothstep(.03,.94,dot(-toEye,directionalLights[0].direction));
+          vec3 velvet=vec3(.039,.031,.023)+.193*sqrt(max(vec3(.0),diffuseColor.rgb));
+          float exposed=smoothstep(-.73,.14,inverseTransformDirection(normal,viewMatrix).y);
+          outgoingLight += vPigment.x*rim*(.23+1.33*scatter)*velvet*directionalLights[0].color*.365*(.18+.82*exposed);
+        #endif
+        #include <opaque_fragment>`)
+      }
     }
     return material
   }

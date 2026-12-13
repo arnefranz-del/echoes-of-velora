@@ -171,8 +171,8 @@ export function createCat(era: 1926 | 2126) {
       // Sitting folds the loin down, leaving the forelegs straight.
       target.set(
         x,
-        y + 0.037 * shoulder - 0.229 * smooth(0.26, 0.86, t) + (colors.tabby ? 0 : 0.042) * hip,
-        z * (0.8 - 0.18 * shoulder),
+        y + 0.029 * shoulder + 0.024 * nape - 0.229 * smooth(0.29, 0.86, t) + (colors.tabby ? 0 : 0.042) * hip,
+        z * (0.8 - 0.245 * shoulder),
       )
       joint.position.lerp(target, sit)
       joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
@@ -211,10 +211,10 @@ export function createCat(era: 1926 | 2126) {
       search * ((colors.tabby ? 0.301 : 0.269) + 0.007 * Math.sin(time * 22)) -
       0.27 * stretch -
       0.186 * push +
-      sit * 0.032 -
+      sit * 0.048 -
       groom * (0.132 + 0.011 * lick) +
       air * 0.05 * (lift - fall)
-    head.position.z -= 0.002 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.132 * sit + 0.017 * carry
+    head.position.z -= 0.002 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
     head.position.lerp(target.set(-0.081, colors.tabby ? 0.124 : 0.135, -0.132), curl)
     const gaze = (0.21 * Math.sin(time * 1.07) + 0.13 * Math.sin(time * 0.49)) * (1 - motion) * (1 - search)
     head.rotation.order = 'YXZ'
@@ -314,7 +314,7 @@ export function createCat(era: 1926 | 2126) {
         p.z -= 0.148 * push
         p.y += 0.046 * push
       }
-      p.lerp(target.set(paw.rest.x, 0.024, front ? -0.143 : -0.005), sit)
+      p.lerp(target.set(paw.rest.x * (front ? 0.89 : 1.07), 0.024, front ? -0.162+side*.007 : -0.012), sit)
       if (front && side < 0) p.lerp(target.set(-0.085, 0.191 + 0.009 * lick, -0.31), groom)
       p.lerp(
         target.set(front ? -0.05 + side * 0.033 : -0.064, 0.024, front ? -0.173 + side * 0.007 : 0.099),
@@ -404,8 +404,11 @@ export function createCat(era: 1926 | 2126) {
         0.31 * Math.sin(time * 0.83 - t * 4) -
         turn * (0.4 + t) +
         tilt * 0.92 * Math.sin(time * 3 - t * 4)
-      pitch = mix(pitch, -1.26 + 1.26 * smooth(0.115, 0.36, t), sit)
-      yaw = mix(yaw, 0.57 + 2.74 * smooth(0.08, 0.72, t), sit)
+      // Fold the tail around the outer haunch and rest the tip near the
+      // forepaws. The last third gives a small twitch during a long sit.
+      pitch = mix(pitch, -1.084 * (1-smooth(0.149, 0.39, t)), sit)
+      const twitch=.12*Math.sin(time*1.65-4*t)*smooth(.69,.98,t)
+      yaw = mix(yaw, -(1.27+1.701*smooth(.0,.53,t)+1.39*smooth(.69,1,t))+twitch, sit)
       pitch = mix(pitch, -1.16 + 1.16 * smooth(0.168, 0.36, t), curl)
       yaw = mix(yaw, -1.82 - t * 3.21, curl)
       bone.rotation.set(-pitch, yaw, 0, 'YXZ')

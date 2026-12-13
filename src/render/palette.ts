@@ -22,6 +22,22 @@ export function vignette(white=false) {
   c.fillStyle=g;c.fillRect(0,0,128,128)
  })
 }
+/** Light through the telescope's six vanes. A sharp core remains legible
+ * across town, with a much fainter skirt close to the glass. */
+export function beacon(){
+ return plane(256,256,c=>{
+  const cap=c.createImageData(256,256)
+  for(let i=0;i<256*256;i++){
+   const x=(i%256-127.5)/127.5,y=(Math.floor(i/256)-127.5)/127.5
+   const radius=Math.hypot(x,y)
+   const vanes=Math.pow(Math.abs(Math.cos(3*Math.atan2(y,x)+.36)),89)
+   const intensity=1.44*Math.exp(-radius*7.7)+.346*Math.exp(-radius*3.1)+vanes*.54*Math.exp(-radius*3.16)
+   const a=Math.round(255*Math.min(1,intensity)*Math.max(0,1-radius*radius))
+   cap.data.set([255,255,255,a],4*i)
+  }
+  c.putImageData(cap,0,0)
+ })
+}
 function dial(){
  return plane(512,512,c=>{
   c.translate(256,256);c.beginPath();c.arc(0,0,254,0,2*Math.PI);c.clip();c.fillStyle='#ffecb7';c.fillRect(-256,-256,512,512)
