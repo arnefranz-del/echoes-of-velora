@@ -1,4 +1,4 @@
-import { BoxGeometry, LatheGeometry, Vector2 } from 'three'
+import { BoxGeometry, Color, LatheGeometry, Vector2 } from 'three'
 import { Kit, pi, turn, type Vec, type Tint } from './kit'
 import { grass, groundCover, ivy, spray, tree } from './garden'
 import type { Deck, Block } from '../world/plan'
@@ -949,51 +949,37 @@ export function tower(k: Kit, x: number, y: number, z: number, r: number, h: num
   k.cyl('gold', brass, x, top + 3.559 * r, z, 0.057 * r, 0.32 * r, 0, 7)
 }
 
-function puddle(k: Kit, x: number, y: number, z: number, r: number) {
-  const n = 31,
-    phase = k.random() * turn,
+// A loose fan bounds the fragments that can hold water. Its UVs give a
+// continuous radial distance. The actual outline is cut by the wet shader
+// across the mortar, without a raised rim or individual polygons for drops.
+function puddle(k: Kit, x: number, y: number, z: number, r: number, chart: Color) {
+  const phase = k.random() * turn,
     a = k.random() * turn,
     c = Math.cos(a),
     s = Math.sin(a)
   const width = r * (0.36 + k.random() * 0.314)
-  const at = (t: number): Vec => {
+  const center: Vec = [x, y + 0.0024, z]
+  const lobes = Array.from({ length: 6 }, () => (k.random() - 0.5) * 0.26)
+  const rim = Array.from({ length: 31 }, (_, i) => {
+    const t = (turn * i) / 31
+    const lobe = (i * lobes.length) / 31
+    const j = Math.floor(lobe)
     const radius =
-      0.831 +
-      0.126 * Math.sin(t * 5 + phase) +
-      0.076 * Math.cos(t * 7) +
-      0.096 * Math.sin(3 * t - phase) +
-      0.116 * k.random()
-    const u = Math.cos(t) * r * radius,
-      v = Math.sin(t) * width * radius
-    return [x + c * u - s * v, y + 0.0052, z + s * u + c * v]
-  }
-  // Round the contact line at the edges of the mortar, with a narrow
-  // darker meniscus between standing water and dry stone.
-  const points = Array.from({ length: n }, (_, i) => at((turn * i) / n))
-  const center: Vec = [x, y + 0.006, z]
-  const shoreline = points.flatMap((p, i) => {
-    const q = points[(i + 1) % n]
-    return [0.24, 0.76].map((t): Vec => [p[0] + t * (q[0] - p[0]), y + 0.004, p[2] + t * (q[2] - p[2])])
+      0.91 +
+      0.096 * Math.sin(t * 5 + phase) +
+      0.098 * Math.sin(3 * t - phase) +
+      lobes[j] * (1 - lobe + j) +
+      lobes[(j + 1) % lobes.length] * (lobe - j) +
+      0.066 * k.random()
+    const radial = [1.32 * Math.cos(t), 1.32 * Math.sin(t)]
+    const u = radial[0] * r * radius,
+      v = radial[1] * width * radius
+    const p: Vec = [x + c * u - s * v, center[1], z + s * u + c * v]
+    return { p, radial }
   })
-  const inner = shoreline.map(([X, , Z], i): Vec => {
-    const f = 0.944 + 0.031 * Math.sin(i * 1.83)
-    return [x + f * (X - x), y + 0.006, z + f * (Z - z)]
-  })
-  for (let i = 0; i < shoreline.length; i++) {
-    const j = (i + 1) % shoreline.length
-    k.tri('wet', 0x667b77, center, inner[j], inner[i])
-    k.tri('wet', 0x2d3536, inner[i], inner[j], shoreline[i])
-    k.tri('wet', 0x2d3536, shoreline[i], inner[j], shoreline[j])
-  }
-  for (let i = 1; i < n; i += 5) {
-    const p = points[i]
-    const X = x + (p[0] - x) * 1.242,
-      Z = z + (p[2] - z) * 1.242
-    const D = 0.023 + r * k.random() * 0.053
-    const edge = (t: number): Vec => [X + Math.cos(t) * D, y + 0.005, Z + Math.sin(t) * D * 0.769]
-    for (let j = 0; j < 7; j++) {
-      k.tri('wet', 0x657675, [X, y + 0.005, Z], edge(((j + 1) * turn) / 7), edge((j * turn) / 7))
-    }
+  for (let i = 0; i < rim.length; i++) {
+    const next = rim[(i + 1) % rim.length]
+    k.tri('wet', chart, center, next.p, rim[i].p, [0, 0, ...next.radial, ...rim[i].radial])
   }
 }
 
@@ -1040,7 +1026,8 @@ export function roof(k: Kit, r: Deck, future: boolean) {
           : 'stone'
   const market = r.id === 'market'
   const tint = market ? k.tint(0xd0dce1, 1.34) : mat === 'grass' ? 0x94c77d : 0xf8eade
-  masonry(k, mat, tint, x, y - 0.112, z, w, 0.224, d, market ? 3.29 : scaleOf(mat))
+  const tile = market ? 3.29 : scaleOf(mat)
+  masonry(k, mat, tint, x, y - 0.112, z, w, 0.224, d, tile)
   for (const [a, b] of normals) {
     const f = elevation(k, x + a * w * 0.5, z + b * d * 0.5, a, b)
     const span = b ? w : d - 0.493
@@ -1055,13 +1042,20 @@ export function roof(k: Kit, r: Deck, future: boolean) {
   const margin = market ? 1.15 : 0.43
   const room = Math.min(w, d) * 0.5 - margin
   if (room > 0.41 && mat !== 'grass') {
+    // Match masonry()'s +Y face. Store its UV offset and signed tile size
+    // in the otherwise unused tint. Only stone has a positive relief map.
+    const chart = new Color(
+      (w * 0.5 - x + x * 0.127 + z * 0.051) / tile,
+      (d * 0.5 + z + (y - 0.112) * 0.109) / tile,
+      mat === 'stone' ? tile : -tile,
+    )
     const count = Math.max(1, Math.min(5, Math.round((w * d) / 36)))
     for (let i = 0; i < count; i++) {
       const radius = Math.min(0.58 + k.random() * 0.595, room * 0.416)
       const pad = margin + radius * 1.52
       const X = x + (k.random() - 0.5) * (w - 2 * pad),
         Z = z + (k.random() - 0.5) * (d - 2 * pad)
-      puddle(k, X, y, Z, radius)
+      puddle(k, X, y, Z, radius, chart)
     }
   }
   if (mat === 'grass') groundCover(k, x, y, z, w, d)

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {inscription,isSign,type Sign} from './inscriptions'
 import {fetchArt,readTexture} from '../art'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import type {Quality,Era} from '../core/types'
+import {rng,type Quality,type Era} from '../core/types'
 
 const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:3.72,bronze:1.524,brick:3.6,clay:2.65,slate:2.8,verdigris:3.6,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
@@ -65,6 +65,19 @@ function mural(){
 }
 const tinted=(color:string,roughness:number,metalness=0,extra:T.MeshStandardMaterialParameters={})=>new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,...extra})
 const basic=(extra:T.MeshBasicMaterialParameters={})=>new T.MeshBasicMaterial({vertexColors:true,...extra})
+// Four independent channels of repeatable, mipmapped variation. One 16 KiB
+// tile gives us coarse hollows, capillary stains and very fine surface slopes.
+function rainGrain(){
+ const random=rng(65213)
+ const pixels=Uint8Array.from({length:64*64*4},()=>random()*256)
+ const map=new T.DataTexture(pixels,64,64)
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.generateMipmaps=true
+ map.magFilter=T.LinearFilter
+ map.minFilter=T.LinearMipmapLinearFilter
+ map.needsUpdate=true
+ return map
+}
 export class Palette{
  private readonly colors=new Map<Paint,T.Material>()
  private readonly textures=new Set<T.Texture>()
@@ -118,6 +131,85 @@ export class Palette{
     vec3 oxide=mix(vec3(.014,.028,.026),vec3(.127,.207,.19),worn);
     diffuseColor.rgb*=mix(oxide,plate*.976,.26);
    #endif`)
+  }
+  const grain=local(rainGrain()),wet=this.get('wet')
+  const normalMap=()=>this.quality==='low'?undefined:this.pool.get('stone-n')
+  wet.customProgramCacheKey=()=>'rain-'+this.pool.has('stone-arm')+'-'+!!normalMap()
+  wet.onBeforeCompile=shader=>{
+   const arm=this.pool.get('stone-arm'),normal=normalMap()
+   shader.uniforms.uGrain={value:grain}
+   if(arm)shader.uniforms.uStoneARM={value:arm}
+   if(normal)shader.uniforms.uStoneNormal={value:normal}
+   shader.vertexShader='varying vec4 vRain;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    vRain=vec4(uv,color.rg+vec2(position.x,-position.z)/max(1.,abs(color.b)));
+   `)
+   // The rain-catcher's droplet and ripples have ordinary vertex colours.
+   // Only the rooftop fans carry a signed, metre-scale tile in the blue channel.
+   shader.fragmentShader=`
+    varying vec4 vRain;
+    uniform sampler2D uGrain;
+    ${arm?'#define RAIN_CAVITIES':''}
+    ${normal?'#define RAIN_RELIEF':''}
+    #ifdef RAIN_CAVITIES
+     uniform sampler2D uStoneARM;
+    #endif
+    #ifdef RAIN_RELIEF
+     uniform sampler2D uStoneNormal;
+    #endif
+   `+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    bool onRoof=abs(vColor.b)>1.5;
+    float film=0.,pool=0.,spread=0.;
+    vec2 slope=vec2(0.);
+    if(onRoof){
+     vec2 st=vRain.zw;
+     vec4 coarse=texture2D(uGrain,st*.198)-.5;
+     vec4 grit=texture2D(uGrain,st*.853)-.5;
+     float radial=length(vRain.xy);
+     float level=.863-radial+.531*coarse.r+.239*grit.b;
+     slope=.052*coarse.gb+.018*grit.rg;
+     vec2 relief=vec2(0.);
+     #ifdef RAIN_RELIEF
+      vec4 pores=texture2D(uGrain,st*3.23)-.5;
+      level+=.129*pores.a;
+      slope+=.005*pores.gb;
+      if(vColor.b>1.5)relief=texture2D(uStoneNormal,st).rg*2.-1.;
+     #endif
+     #ifdef RAIN_CAVITIES
+      if(vColor.b>1.5){
+       // Water follows sunken seams first. Leave exposed crowns dry.
+       vec2 stone=texture2D(uStoneARM,st).rg;
+       level+=.323*(1.-smoothstep(.54,.955,stone.r))+.54*(stone.g-.847);
+      }
+     #endif
+     float aa=clamp(.65*fwidth(radial),.008,.046);
+     spread=smoothstep(-.224-aa,-.017+aa,level)*(1.-smoothstep(1.12,1.30,radial));
+     if(spread<.007)discard;
+     film=smoothstep(-.022-aa,.076+aa,level);
+     pool=smoothstep(.03,.394,level);
+     slope+=relief*mix(.151,.042,pool);
+     diffuseColor.rgb=vec3(.076,.111,.125)*(.664+.33*pool);
+    }
+   `).replace('#include <metalnessmap_fragment>',`
+    #include <metalnessmap_fragment>
+    if(onRoof){
+     roughnessFactor=mix(.812,mix(.244,.075,pool),film);
+     metalnessFactor=.094;
+    }
+   `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    if(onRoof)normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,-slope.y));
+   `).replace('#include <opaque_fragment>',`
+    if(onRoof){
+     float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+     vec3 reflected=reflectedLight.indirectSpecular*vec3(2.73,2.96,3.1)+reflectedLight.directSpecular*.54;
+     float peak=max(reflected.r,max(reflected.g,reflected.b));
+     outgoingLight=mix(totalDiffuse*.08,totalDiffuse*.76+reflected/(1.+1.5*peak),film);
+     diffuseColor.a=spread*mix(.403,.478+.201*grazing*grazing,film);
+    }
+    #include <opaque_fragment>
+   `)
   }
   this.get('dew').onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -197,6 +289,7 @@ export class Palette{
  }
  setQuality(q:Quality) {
   this.quality=q
+  this.get('wet').needsUpdate=true
   for(const tile of Object.keys(tiles) as Tile[]){
    const mat=this.get(tile) as T.MeshStandardMaterial
    const color=this.pool.get(tile),arm=this.pool.get(tile+'-arm'),n=this.pool.get(tile+'-n')
