@@ -1,4 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, Vector2, Vector3, LatheGeometry } from 'three'
+import { fresh, flags } from '../core/types'
+import { makePlan } from '../world/plan'
 import { Kit, turn, type Vec, type Tint } from './kit'
 import { scaleOf } from './palette'
 
@@ -194,8 +196,15 @@ function blade(k: Kit, p: Vec, a: number, length: number, rise: number, width: n
   k.tri('leaf', bright, crease, tip, r)
 }
 
-function roots(k: Kit, p: Vec, h: number, amber: boolean, trunk: (t: number) => Vec) {
-  if (amber) {
+// A raised pot, a built-in bed, and a tree growing through the boards have
+// different root flares, irrespective of autumn colour. Fit hard edging
+// entirely inside the occupied area of each trunk on the unlocked plan.
+const treeSites = makePlan({ ...fresh(), era: 2126, flags: [...flags] }).blocks.filter((b) =>
+  ['arbor', 'vine', 'trunk', 'bough', 'planter'].includes(b.tag),
+)
+
+function roots(k: Kit, p: Vec, h: number, potted: boolean, trunk: (t: number) => Vec, bed: number) {
+  if (potted) {
     // The amber tree begins 58 cm above the terrace. Old roots clasp the
     // 53.5 cm planter, cross its rolled rim and flatten out on the paving.
     k.shade(p[0], p[1] - 0.58, p[2], 1.61, 1.64)
@@ -286,15 +295,16 @@ function roots(k: Kit, p: Vec, h: number, amber: boolean, trunk: (t: number) => 
     const a0 = k.random() * turn
     for (let i = 0; i < 7; i++) {
       const a = a0 + i * gold,
-        reach = h * (0.098 + k.random() * 0.08)
+        reach = Math.min(h * (0.098 + k.random() * 0.08), bed ? bed * 0.85 : Infinity)
       const turnTo = a + (k.random() - 0.5) * 0.8
+      const soil = bed > 0.5 ? 0.12 : 0
       const path = [
         offset(p, a - 0.35, 0.015 * h, 0.138 * h),
         offset(p, a - 0.21, 0.025 * h, 0.074 * h),
-        offset(p, a, 0.049 * h, 0.032 * h),
-        offset(p, a, 0.076 * h, 0.014 * h),
-        offset(p, turnTo, reach * 0.88, 0.003 * h),
-        offset(p, turnTo + 0.12, reach, -0.007 * h),
+        offset(p, a, Math.min(0.049 * h, reach * 0.6), 0.032 * h + soil * 0.65),
+        offset(p, a, Math.min(0.076 * h, reach * 0.78), 0.014 * h + soil),
+        offset(p, turnTo, reach * 0.88, 0.003 * h + soil * 0.92),
+        offset(p, turnTo + 0.12, reach, soil * 0.65 - 0.007 * h),
       ]
       bole(
         k,
@@ -317,7 +327,10 @@ export function tree(k: Kit, x: number, y: number, z: number, h: number, amber =
   const r = h * (amber ? 0.033 : 0.031)
   const trunk = (t: number) =>
     offset(p, azimuth + Math.sin(7 * t) * 0.79, h * (0.05 * t + 0.016 * Math.sin(t * 13)), h * t)
-  if (!far) roots(k, p, h, amber, trunk)
+  const site = treeSites.find((b) => Math.hypot(b.x - x, b.z - z) < 0.05)
+  const potted = site?.tag === 'planter' && y - site.y > 0.5
+  const bed = site && !potted ? Math.max(0.47, Math.min(site.w, site.d) * 0.486) : 0
+  if (!far) roots(k, p, h, potted, trunk, bed)
   const sections = far
     ? [0, 0.22, 0.48, 0.72, 0.95]
     : [0, 0.045, 0.099, 0.176, 0.242, 0.31, 0.392, 0.485, 0.56, 0.67, 0.769, 0.861, 0.929, 0.985]
@@ -443,6 +456,7 @@ export function tree(k: Kit, x: number, y: number, z: number, h: number, amber =
       k.lod(level)
     }
   }
+  if (bed && site) treeBed(k, [x, site.y, z], bed)
 }
 
 /** Window boxes, small branch shoots, and the newly watered seed. */
@@ -687,4 +701,163 @@ export function grass(k: Kit, x: number, y: number, z: number, w: number, d: num
     }
     if (!edge && j === 0 && rand() < 0.22) flower(k, cx, y, cz, h * 1.32, rand() > 0.5 ? 0xfef1bd : 0xf9b52c)
   }
+}
+
+// A small, tilted spray of five-petalled flowers for the drifts of colour
+// along the terrace. Keep the more intricate single flowers for the pots.
+const blossom = [0xffc356, 0xff7946, 0xff9958, 0xffdb77, 0xfff6d4, 0xffb6b1, 0xf995b3, 0xb9a0ff]
+function borderPlant(k: Kit, p: Vec, h: number, colour: number, flowers: number) {
+  const phase = turn * k.random()
+  for (let j = 0; j < 5; j++) {
+    const a = phase + gold * j
+    const len = h * (0.66 + 0.39 * k.random())
+    const tint = k.tint(pick(k, canopy), 1.23 + j * 0.19)
+    bough(k, p, a, 0.43 + j * 0.211, len, tint, k.random() * 2.42 - 1.2)
+    if (j % 2 === 0) blade(k, p, a + 0.4, len * 0.71, len * 0.43, len * 0.16, pick(k, herbs))
+    if (j >= flowers) continue
+    const top = offset(p, a, h * (0.28 + 0.27 * k.random()), h * (0.78 + k.random() * 0.47))
+    k.rod('leaf', 0x628143, p, top, 0.0045, 0.003, 3, true)
+    const r = (0.146 + 0.064 * k.random()) * h
+    // Each corolla faces out at a slightly different angle.
+    const tilt = 0.34 + 0.73 * k.random()
+    const petal = k.tint(colour, 0.97 + k.random() * 0.72)
+    const heart = offset(top, a, r * 0.09, r * 0.26)
+    const point = (angle: number, d: number, lift: number) =>
+      offset(top, angle, r * d, r * (lift - d * Math.cos(angle - a) * tilt))
+    for (let i = 0; i < 5; i++) {
+      const t = a + (turn * i) / 5
+      const end = point(t, 1, 0.26)
+      k.tri('leaf', petal, top, point(t + 0.588, 0.72, 0.29), end)
+      k.tri('leaf', petal, top, end, point(t - 0.588, 0.72, 0.21))
+      k.tri('leaf', 0xffb932, heart, point(t + turn / 5, 0.31, 0.08), point(t, 0.31, 0.08))
+    }
+  }
+}
+
+export function treeBed(k: Kit, p: Vec, radius: number) {
+  const level = k.lodLevel
+  const raised = radius > 0.5
+  const [x, y, z] = p
+  const n = 15
+  const centre: Vec = [x, y + (raised ? 0.356 : 0.089), z]
+  const angle = k.random() * turn
+  k.lod(Math.max(1, level))
+  k.shade(x, y, z, radius * 3.18, radius * 3.18)
+  const rim: Vec[] = []
+  for (let i = 0; i < n; i++) {
+    const a = angle + (i * turn) / n
+    const d = radius * (raised ? 0.886 : 0.91 + k.random() * 0.16)
+    rim.push(offset(p, a, d, raised ? 0.123 + k.random() * 0.017 : 0.004))
+    if (raised) {
+      const height = 0.162 + 0.014 * k.random()
+      const block = offset(p, a, 0.895 * radius, height * 0.5)
+      const colour = k.tint(0xf6d8b8, 1.08 + 0.39 * k.random())
+      k.box('stone', colour, ...block, radius * 0.183, height, 1.76 * radius * Math.tan(Math.PI / n), 0, -a)
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const a = rim[(i + 1) % n],
+      b = rim[i]
+    k.tri('grass', 0x654130, centre, a, b, [x, z, a[0], a[2], b[0], b[2]])
+  }
+  k.lod(Math.max(2, level))
+  for (let i = 0; i < (raised ? 10 : 5); i++) {
+    const a = angle + gold * i
+    const root = offset(p, a, radius * (0.62 + 0.161 * k.random()), raised ? 0.149 : 0.006)
+    borderPlant(k, root, raised ? 0.201 + 0.181 * k.random() : 0.167, pick(k, blossom), i % 2 === 0 ? 2 : 0)
+  }
+  // A few windblown leaves caught against the kerb.
+  if (raised)
+    for (let i = 0; i < 13; i++) {
+      const a = angle + i * gold
+      const base = offset(p, a, radius + 0.051 + k.random() ** 2 * 0.49, 0.008)
+      const length = 0.059 + 0.082 * k.random()
+      blade(
+        k,
+        base,
+        a + k.random() * turn,
+        length,
+        0.006,
+        length * 0.284,
+        pick(k, [0x9d993a, 0xd18e32, 0xddb048, 0xa0ae58]),
+      )
+    }
+  k.lod(level)
+}
+
+// Short, mown sedum and taller tussocks at the margins. Only the two turf
+// roofs get this layer. Leave the walked centre and stone path bare.
+export function groundCover(k: Kit, x: number, y: number, z: number, w: number, d: number) {
+  const level = k.lodLevel
+  k.lod(Math.max(2, level))
+  const rand = k.random
+  for (let i = 0; i < 61; i++) {
+    const side = i % 2 ? 1 : -1
+    const u = 1.36 + (w * 0.5 - 1.942) * rand()
+    const v = (rand() - 0.5) * (d - 1.22)
+    const edge = u > w * 0.5 - 1.17 || Math.abs(v) > d * 0.5 - 1.095
+    const p: Vec = [x + u * side, y - 0.003, z + v]
+    const h = (edge ? 0.127 : 0.052) * (0.78 + rand() * 0.95)
+    for (let j = 0; j < 7; j++) {
+      const base = offset(p, turn * rand(), 0.454 * rand(), 0)
+      const len = h * (0.47 + rand() * 0.72)
+      const a = turn * rand()
+      if (j === 0 && edge) borderPlant(k, base, h * 0.89, blossom[4], 1)
+      else if (j % 4 === 0) bough(k, base, a, 0.64, len * 1.48, k.tint(pick(k, canopy), 1.615), 0.32)
+      for (let f = 0; f < 5; f++) {
+        const t = a + gold * f
+        const stem = offset(base, t, 0.031 * rand(), 0)
+        const tip = offset(stem, t, len * (0.22 + 0.91 * rand()), len * (0.55 + 0.682 * rand()))
+        const left = offset(stem, t + Math.PI * 0.5, 0.0067, 0)
+        const right = offset(stem, t - Math.PI * 0.5, 0.0067, 0)
+        k.tri('leaf', k.tint(pick(k, herbs), 0.76 + rand() * 0.65), left, right, tip)
+      }
+    }
+  }
+  k.lod(level)
+}
+
+// The troughs project out over the cornice. Only foliage reaches back over
+// the deck. Wrought braces and brass straps support the timber at each end.
+export function railingBox(k: Kit, p: Vec, a: number, length: number, colour: number) {
+  const level = k.lodLevel
+  const along = a + Math.PI * 0.5
+  const at = (u: number, h: number, v: number) => offset(offset(p, along, u, h), a, v, 0)
+  k.lod(Math.max(1, level))
+  k.box('plank', 0xc58a5a, ...at(0, 0.033, 0.218), 0.456, 0.129, length, 0, -a)
+  k.box('grass', 0x644832, ...at(0, 0.118, 0.218), 0.39, 0.109, length - 0.034, 0, -a)
+  const post = length * 0.5 - 0.169
+  for (const s of [-1, 1]) {
+    k.box('plank', 0xd1a07e, ...at(0, 0.135, 0.218 + s * 0.213), 0.046, 0.146, length, 0, -a)
+    k.box('copper', 0xbf985b, ...at(0, 0.205, 0.218 + s * 0.213), 0.06, 0.027, length + 0.013, 0, -a)
+    k.box('plank', 0xc49470, ...at(s * (length / 2 - 0.022), 0.117, 0.218), 0.396, 0.159, 0.041, 0, -a)
+    const u = s * post
+    k.box('metal', 0x675e51, ...at(u, 0.095, 0.218), 0.477, 0.251, 0.06, 0, -a)
+    k.rod('metal', 0x645c4e, at(u, -0.461, 0), at(u, -0.018, 0.398), 0.026, 0.026, 5, true)
+    k.rod('copper', 0xc9884f, at(u, 0.131, -0.017), at(u, 0.131, -0.032), 0.021, 0.018, 6)
+    k.rod('metal', 0x374542, at(u, 0.196, 0.416), at(u, 0.596, 0.416), 0.018, 0.016, 5, true)
+    k.rod('copper', 0xd09d56, at(u, 0.567, 0.416), at(u, 0.622, 0.416), 0.026, 0.018, 6)
+  }
+  k.rod('metal', 0x435b51, at(-post - 0.037, 0.534, 0.416), at(post + 0.037, 0.534, 0.416), 0.017, 0.017, 6)
+  k.cable('metal', 0x435b51, at(-post, 0.51, 0.416), at(post, 0.51, 0.416), 0.182, 0.009, 8)
+  const n = Math.ceil(length / 0.213)
+  for (let j = 0; j < n; j++) {
+    k.lod(Math.max(j % 2 ? 2 : 1, level))
+    const u = ((j + 0.5) / n - 0.5) * length
+    const pos = at(u, 0.158, 0.125 + k.random() * 0.171)
+    const height = 0.242 + k.random() * 0.225
+    borderPlant(k, pos, height, j % 4 ? blossom[colour] : blossom[4], j % 3 ? 2 : 1)
+    if (j % 2 === 0) {
+      const lip = at(u, 0.221, 0.446)
+      bough(k, lip, a, -0.83, 0.49, k.tint(pick(k, canopy), 1.69), 0.39)
+    }
+  }
+  k.lod(Math.max(1, level))
+  ivy(
+    k,
+    ...at(length * (k.random() - 0.5) * 0.84, 0.217, 0.459),
+    1.61 + 1.26 * k.random(),
+    Math.abs(Math.cos(a)) > 0.5 ? 1 : 0,
+  )
+  k.lod(level)
 }

@@ -1,6 +1,6 @@
 import {Kit,pi,turn,type Vec} from './kit'
 import {iron,brass,ink,trim,teal,cedar,solar,pick,cap,tower,lamp} from './architecture'
-import {flower,ivy,grass,tree,spray,planter} from './garden'
+import {flower,ivy,grass,tree,spray,planter,treeBed,railingBox} from './garden'
 import type {Block} from '../world/plan'
 import {living,has,type Save} from '../core/types'
 
@@ -100,7 +100,7 @@ export function bazaar(k:Kit,blocks:Block[],future:boolean){
  festoon(k,[-5.6,4.4,-27.42],[-4.8,5.08,-30.83],.41,6,future)
  festoon(k,[5.6,4.38,-27.42],[15.11,4.85,-34.58],1.26,16,future)
  if(future){
-  tree(k,-3.34,.4,-33,5.26,false,true)
+  tree(k,-3.34,.36,-33,5.26,false,true)
   k.lod(1);spray(k,2.91,.54,-34.3,1.4,64)
   for(let i=0;i<3;i++)ivy(k,-4.59+.42*i,3.98,-29.86,2.45+i*.41)
   k.lod(0)
@@ -152,7 +152,8 @@ export function swallowLoft(k:Kit,s:Save){
  k.ring('gold',brass,x,y+.094,z,.64,.035)
  if(has(s,'vane'))k.ring('light',0xffcf79,x,y+.101,z,.62,.015)
  if(future){
-  tree(k,-20.61,1.44,-2.36,5.65,false,true)
+  tree(k,-20.61,1.36,-2.36,5.65,false,true)
+  treeBed(k,[-20.61,1.36,-2.36],.47)
   for(let j=0;j<5;j++)ivy(k,-21.54+k.random()*2,4.7,-5.27,2+k.random())
  }
  // A number of roosts tucked into the eaves.
@@ -186,6 +187,56 @@ export function laundry(k:Kit,future:boolean){
  }
  k.lod(1)
  if(future){planter(k,20.56,.95,-4.36,.41);grass(k,21,.961,-3,1.32,2.51,128)}
+}
+
+// Irregular, flush pieces of old paving, worn back to the moss in places.
+function steppingStone(k:Kit,x:number,y:number,z:number,w:number,d:number){
+ const outline:Vec[]=[]
+ for(const [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+  const cut=.075+k.random()*.104
+  const a:Vec=[x+u*(w*.5-cut),y,z+v*d*.5],b:Vec=[x+u*w*.5,y,z+v*(d*.5-cut*.74)]
+  outline.push(...(u*v>0?[a,b]:[b,a]))
+ }
+ const tint=k.tint(pick(k,[0xdbe0cb,0xe5d0b1,0xcacaba,0xeddfc1]),1.03+k.random()*.425)
+ const [a]=outline
+ for(let i=1;i<outline.length-1;i++){
+  const b=outline[i],c=outline[i+1]
+  k.tri('stone',tint,a,b,c,[a[0]/2,a[2]/2,b[0]/2,b[2]/2,c[0]/2,c[2]/2])
+ }
+}
+
+function hangingGarden(k:Kit){
+ const level=k.lodLevel,y=2.92
+ for(const X of [-22.25,-15.86])tree(k,X,y,-52.44,6.14,X< -20)
+ // Set the large clay pot off-axis so it doesn't cover the cat when
+ // looking back from the end of the walk.
+ planter(k,-17.32,y,-57.407,.401)
+ k.lod(1)
+ for(const side of [-1,1]){
+  const x=-19+side*5.5,a=side===1?0:pi
+  railingBox(k,[x,y,-55.97],a,2.833,side===1?1:6)
+  railingBox(k,[x,y,-49.94],a,2.58,side===1?7:2)
+  railingBox(k,[-19+side*3.642,y,-58],-pi/2,2.88,side===1?6:1)
+ }
+ // Leave the ticket's corner and the viaduct landing clear.
+ for(let i=0;i<14;i++){
+  const z=-48.519-i*.622,x=-19+.272*Math.sin(i*.394)+.11*(k.random()-.5)
+  const w=(i>=11?1.683:1.168)+k.random()*.23,d=.501+k.random()*.066
+  const cut=w*(.437+.134*k.random())
+  if(i%3===0)steppingStone(k,x,y+.005,z,w,d)
+  else{
+   steppingStone(k,x+(cut-w)*.5,y+.005,z,cut-.028,d)
+   steppingStone(k,x+cut*.5,y+.005,z,w-cut-.027,d-.021)
+  }
+  if(i<11&&k.random()>.34){
+   k.lod(2)
+   const side=k.random()>.5?1:-1
+   grass(k,x+side*(w*.5+.21),y,z,.38,.53,5)
+   k.lod(1)
+  }
+ }
+ festoon(k,[-22.25,6.13,-52.44],[-15.86,6.21,-52.44],1.09,12,true)
+ k.lod(level)
 }
 
 export function endOfLine(k:Kit,s:Save){
@@ -265,16 +316,6 @@ export function endOfLine(k:Kit,s:Save){
   k.box('plank',0xd9a75b,x,1.941,z,.424,.252,.248,0,0,-.418)
   k.ring('gold',brass,x-.258,1.965,z,.115,.019,0)
  }
- if(out){
-  for(const X of [-22.25,-15.86])tree(k,X,2.92,-52.44,6.14,X< -20)
-  planter(k,-19,2.92,-57.42,.451)
-  k.lod(1)
-  for(let i=0;i<12;i++){
-   const j=i*.82
-   ivy(k,-23.53+j,2.99,-57.971,1.85+k.random()*3)
-   grass(k,-23.53+j,2.94,-57.42,.88,.57,19)
-  }
-  festoon(k,[-22.25,6.13,-52.44],[-15.86,6.21,-52.44],1.09,12,true)
- }
+ if(out)hangingGarden(k)
 }
 

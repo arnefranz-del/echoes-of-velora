@@ -1,6 +1,6 @@
 import { BoxGeometry, LatheGeometry, Vector2 } from 'three'
 import { Kit, pi, turn, type Vec, type Tint } from './kit'
-import { grass, ivy, spray, tree } from './garden'
+import { grass, groundCover, ivy, spray, tree } from './garden'
 import type { Deck, Block } from '../world/plan'
 import { scaleOf, type Paint } from './palette'
 
@@ -1039,7 +1039,7 @@ export function roof(k: Kit, r: Deck, future: boolean) {
           ? 'verdigris'
           : 'stone'
   const market = r.id === 'market'
-  const tint = market ? k.tint(0xd0dce1, 1.34) : 0xf8eade
+  const tint = market ? k.tint(0xd0dce1, 1.34) : mat === 'grass' ? 0x94c77d : 0xf8eade
   masonry(k, mat, tint, x, y - 0.112, z, w, 0.224, d, market ? 3.29 : scaleOf(mat))
   for (const [a, b] of normals) {
     const f = elevation(k, x + a * w * 0.5, z + b * d * 0.5, a, b)
@@ -1064,11 +1064,12 @@ export function roof(k: Kit, r: Deck, future: boolean) {
       puddle(k, X, y, Z, radius)
     }
   }
-  if (future)
+  if (mat === 'grass') groundCover(k, x, y, z, w, d)
+  else if (future)
     for (let i = 0; i < 11; i++) {
       const edge = i % 4,
         sign = edge < 2 ? 1 : -1
-      const position = i % (mat === 'stone' || mat === 'grass' ? 3 : 2)
+      const position = i % (mat === 'stone' ? 3 : 2)
       const X = x + (position === 0 ? sign * (w * 0.5 - 0.41) : (k.random() - 0.5) * (w - 0.65))
       const Z = z + (position === 1 ? sign * (d * 0.5 - 0.43) : (k.random() - 0.5) * (d - 0.65))
       grass(k, X, y, Z, 0.481, 0.376, 13)
