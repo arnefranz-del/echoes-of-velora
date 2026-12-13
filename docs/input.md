@@ -33,8 +33,30 @@ Use **X** with W A S D if your browser reserves Ctrl+W to close a tab. Gamepad l
 - `sample(dt)` consumes the pending jump and camera deltas. Supply seconds. Positive yaw looks left, positive pitch looks down and positive zoom moves away. Apply those deltas once. Hold the jump request until the next physics tick if a rendered frame has no simulation step.
 - `reset()` drops held input. `dispose()` also unregisters the listeners.
 
-## Development checks
+## Browser checks for a release build
+
+The [controls walkthrough](../tests/controls.mjs) opens `/play/` in two temporary browser contexts. It needs Node.js 22.13 or newer in the 22.x line, or Node.js 24 or newer, the locked development dependencies and a Chromium browser with WebGL 2. Run the following in the project directory.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build
+npm run preview -- --port 4173 --strictPort
+```
+
+In another terminal, run `node tests/controls.mjs`. With a local installation of stable Google Chrome, skip the browser installation and run `CHROME=1 node tests/controls.mjs`. Set `SITE` to an alternative preview origin if needed. The default is `http://127.0.0.1:4173`.
+
+The script selects Low graphics in Settings. It watches the read-only `veloraStatus()` snapshots and the visible interface. Input comes from Playwright or Chromium touch events. Each step waits for the relevant result, with up to three minutes for slow software rendering. Allow several minutes for the full check.
+
+- Desktop checks cover keyboard movement, holding a jump, menu focus and shortcuts, the journal, inverted mouse look, wheel zoom and a PNG download.
+- The 844 × 390 landscape check emulates a touchscreen. It exercises all five action buttons, moves the dial while dragging the camera and jumping, cancels the three touches together, then checks pinch zoom, photo export and HUD navigation.
+- Audio starts under Chromium's user activation policy. The checks cover the locked state, mute and volume settings, startup, suspension and resumption. They cannot establish speaker output or perceived sound quality.
+- A second tab exercises focus loss while a turn key is held. Headless Chromium can leave background tabs visible. A navigation away and back also checks that the heading is saved on page hide. The output distinguishes a suspended page restored from browser history from a fresh title screen that requires Continue.
+
+The downloaded PNGs and any failure screenshots stay under `.local/controls/`. The script exits with a nonzero status on failure.
+
+## Isolated development checks
 
 A standalone Playwright harness used Headless Chrome 158. Desktop checks covered keyboard movement and actions, key repeat, drag, wheel, inverted Y, focus loss and off mode. Browser-emulated touch covered the dial, all five actions, three simultaneous pointers, pinch, cancellation, lost pointer capture and visibility changes. The standard controller check supplied simulated axes and button states. No physical gamepad or touchscreen was used for these checks.
 
-The isolated touch overlay was inspected over a game capture at 320×568, 390×844, 568×320, 844×390, 1024×1366 and 1180×820 CSS pixels. All six targets fit, with diameters of at least 44 CSS pixels. Integrated HUD checks and hardware testing are separate.
+The isolated touch overlay was inspected over a game capture at 320×568, 390×844, 568×320, 844×390, 1024×1366 and 1180×820 CSS pixels. All six targets fit, with diameters of at least 44 CSS pixels.
