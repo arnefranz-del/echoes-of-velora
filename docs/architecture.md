@@ -1,0 +1,61 @@
+# Building a city twice
+
+A rooftop has one set of coordinates. In 1926 the cat can roll a seed towards a planter at its edge. In 2126 a mature tree may stand there. The image of the branch, the ground under the cat, the journal and the next hint all depend on the same small set of facts.
+
+## Entry points
+
+Vite builds the project site, the game and a separate missing-page document. The site uses DOM controls, a small interactive SVG drawing and [captured media](site.md). It never needs a Three.js context. The game entry at [play/index.html](../play/index.html) loads [play.ts](../src/play.ts), which owns the menu, pause, playing, photo, loading and ending states. Starting or continuing imports the renderer, starts the Web Audio graph from the input gesture and presents a loading indicator. The release manifest and both pages get their revision from the same build.
+
+The browser is the distribution target because a new player can open the same link as a developer and play without an installation. Three.js provides WebGL 2, skinning, instancing, shaders and glTF on that path. TypeScript also runs the pure state machine in Node tests. There is no game server, runtime model request or account.
+
+## One frame
+
+1. [Controls](../src/ui/input.ts) interpret keyboard, pointers and standard gamepads as commands and a movement sample. A pointer belongs to one control until it ends or is cancelled. Menu transitions and loss of focus clear pending input.
+2. [Session](../src/core/session.ts) accumulates up to 200 ms at a time and advances movement in 1/120 s steps. Jump is queued once, even if a display frame spans several steps. A time crossing holds motion. Taking a photo freezes the simulation while the camera remains interactive.
+3. [Motion](../src/core/motion.ts) resolves contact, balance, jumps, low passages and recovery against the current [plan](../src/world/plan.ts). Horizontal axes are X and Z. Y is height and the observatory is towards negative Z. The camera has a separate collision test so it can fold in over a sill without moving the player.
+4. [Story](../src/core/story.ts) builds the list of available actions, finds nearby candidates and applies a checked interaction. The session emits events for visuals, footsteps, cues, hints, saving and the ending. It rebuilds the plan and list when facts change. The DOM HUD, journal, [audio](audio.md) and [renderer](../src/render/view.ts) consume this state.
+5. The frame loop stops on a hidden document. Returning to a paused game requires an explicit resume. Context loss enters a recovery screen. Isolated asset failures instead name the missing art in diagnostics and allow fallback materials or omitted details. The transfer timeout is 18 seconds per glTF model and 22 seconds per texture or sky.
+
+## The routes
+
+<details>
+<summary>The six causal chains, with puzzle spoilers</summary>
+
+| Where | Earlier action | Later effect |
+| --- | --- | --- |
+| Copper Market | Nudge seeds and tip the roof gutter | A tree bridges the roof gap |
+| Glass Gardens | Align two water spouts | The channel supports giant leaves for the crossing |
+| Dovecote | Carry a prism and leave it in shelter | Recover it and direct light to the rising path |
+| Star Heights | Reveal a pattern on the star chart | Ring the three bells to open the observatory approach |
+| Western balcony, optional | Read the wind and free the vane | Call the swallows back and find a feather |
+| Tram stop, optional | Secure the last tram | Ring its bell to reach the hanging garden |
+
+The prism belongs to one era at a time. Possession is derived from pickup, deposit, retrieval and installation flags. Crossing early cannot duplicate it. A wrong bell restarts the phrase or keeps a matching prefix. Backtracking after the last scene leaves all solved paths available.
+
+</details>
+
+## A durable checkpoint
+
+[Version 1](../src/core/types.ts) stores era, stable story flags, discovery and station IDs, west and east spout angles, bell progress, vane state, safe position and camera heading. It omits animations, transient camera motion, particles and geometry. Imports and stored JSON pass the same [reader](../src/core/storage.ts). It checks types and bounds, flag dependencies, era and accessible ground. A valid-looking coordinate behind a locked route is insufficient.
+
+The active slot is `velora.save.v1` in local storage. Ordinary writes commit the current save first and try to keep the previous valid value as a fallback. Before writing, the store compares the values last observed with the current slots. This detects many conflicts between tabs but cannot make multiple browser writes atomic. A blocked or full store leaves a session in memory. Players can export a JSON file and confirm replacement on import. Graphics, controls, language and sound settings are separate. See [recovery tests](resilience.md).
+
+## Light, distance and animation
+
+The renderer builds recurring structures from a [kit](../src/render/kit.ts), batches them in [city.ts](../src/render/city.ts) and culls groups and props around the camera. It combines local material maps, environment lighting, directional light, contact shading and atmosphere. Near shadows follow the player. A cached longer-range depth map on High gives the distant roofs relief. Rain on stone, pool reflections, light shafts and the lens have their own budgets. Medium and High prepare the opposite era behind the loading screen to limit shader work at the first pool. The cats share one animation vocabulary with separately proportioned rigs and coats. See [Sculpting the cats](cats.md).
+
+| Setting | Maximum pixel budget | Local sun shadow | Cat detail |
+| --- | ---: | --- | --- |
+| Low | 750,000 | Contact shading only | Reduced |
+| Medium | 1,728,000 | 1024² | Full |
+| High | 3,840,000 | 2048² | Full |
+
+The renderer also caps device pixel ratio at 1.35 or 2 on High. Changing quality updates buffers and detail. Repeated crossings reuse the renderer. Its disposal path releases geometry, materials, textures and render targets. The [browser checks](testing.md) sample resource counters after warm-up.
+
+## Adding a district
+
+1. Extend district types, labels and boundaries, then place safe platforms and stations for both years in the plan. Keep existing station and discovery IDs stable.
+2. Add each distinct transformation to the story rules and save validation. Include prerequisites, a way back after an early crossing and a bilingual hint. Migrate the save version if existing states would change meaning.
+3. Build the district with the city kit. Check the route from cat height in both directions. Verify that every decorated path and its walkable surface agree before adding distant detail.
+4. Extend the journal map, sound mix, discovery counts, both languages, asset register and tests. Run a fresh-input journey and resume an old save. Review the new view on Low as well as High.
+
