@@ -1,11 +1,12 @@
 import * as T from 'three'
 import {inscription,isSign,type Sign} from './inscriptions'
+import {fetchArt,readTexture} from '../art'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import type {Quality,Era} from '../core/types'
 
 const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:4.7,brick:3.6,clay:2.65,slate:2.8,verdigris:1.75,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
-export type Paint=Tile|Sign|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
+export type Paint=Tile|Sign|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
 export const scaleOf=(p:Paint)=>p in tiles?tiles[p as Tile]:1
 const plane=(w:number,h:number,paint:(c:CanvasRenderingContext2D)=>void)=>{
  const el=document.createElement('canvas');el.width=w;el.height=h
@@ -66,6 +67,7 @@ export class Palette{
    iron:tinted('#ffffff',.59,.48),gold:tinted('#ffedc5',.26,.66),
    glass:tinted('#ceecea',.19,.44,{transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false,forceSinglePass:true}),
    window:tinted('#ffffff',.14,.4,{envMapIntensity:1.3}), wet:tinted('#ffffff',.09,.46,{transparent:true,opacity:.46,depthWrite:false}),
+   lily:tinted('#ffffff',.37,.05,{side:T.DoubleSide}),
    water:tinted('#8fbec8',.125,.36,{envMapIntensity:1.42}),
    light:basic({toneMapped:false}),glow:basic({toneMapped:false,blending:T.AdditiveBlending,transparent:true,opacity:.45,depthWrite:false,side:T.DoubleSide}),
    frost:tinted('#ffffff',.25,.25,{side:T.DoubleSide}),black:basic(),far:tinted('#ffffff',.88),
@@ -104,24 +106,31 @@ export class Palette{
  }
  async load(progress:(percent:number)=>void,q:Quality) {
   const jobs:Promise<void>[]=[]
-  const hdr=new HDRLoader(),bitmap=new T.TextureLoader()
+  const hdr=new HDRLoader()
   let done=0
   function report(){done++;progress(done/jobs.length)}
   for(const [era,name] of [[1926,q==='low'?'sunset':'twilight'],[2126,q==='low'?'dawn':'alpine']] as const){
    const url='/art/'+name+'.hdr'
-   jobs.push(hdr.loadAsync(url).then(m=>{
+   jobs.push(fetchArt(url).then(res=>res.arrayBuffer()).then(buf=>hdr.createDataTexture(buf)).then(m=>{
     if(this.disposed){m.dispose();return}
     m.mapping=T.EquirectangularReflectionMapping;this.skies.set(era,m);this.textures.add(m)
    }).catch(()=>{this.warnings.add(name)}).finally(report))
   }
-  jobs.push(bitmap.loadAsync('/art/palazzo.webp').then(m=>{
+  jobs.push(readTexture('/art/palazzo.webp').then(m=>{
    if(this.disposed){m.dispose();return}
    m.colorSpace=T.SRGBColorSpace;m.wrapS=m.wrapT=T.RepeatWrapping;m.anisotropy=4
    this.textures.add(m)
    const mat=this.get('palazzo') as T.MeshStandardMaterial
    mat.map=m;mat.needsUpdate=true
   }).catch(()=>{this.warnings.add('facade')}).finally(report))
-  jobs.push(bitmap.loadAsync('/art/foliage.webp').then(m=>{
+  jobs.push(readTexture('/art/lily.webp').then(m=>{
+   if(this.disposed){m.dispose();return}
+   m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
+   this.textures.add(m)
+   const leaf=this.get('lily') as T.MeshStandardMaterial
+   leaf.map=m;leaf.bumpMap=m;leaf.bumpScale=.009;leaf.needsUpdate=true
+  }).catch(()=>{this.warnings.add('lily');(this.get('lily') as T.MeshStandardMaterial).color.set(0x74a757)}).finally(report))
+  jobs.push(readTexture('/art/foliage.webp').then(m=>{
    if(this.disposed){m.dispose();return}
    m.colorSpace=T.SRGBColorSpace
    this.textures.add(m)
@@ -130,7 +139,7 @@ export class Palette{
   }).catch(()=>{this.warnings.add('foliage');this.get('foliage').visible=false}).finally(report))
   for (const tile of Object.keys(tiles))for(const suffix of ['','-n','-arm']){
    const key=tile+suffix
-   jobs.push(bitmap.loadAsync('/art/'+key+'.webp').then(m=>{
+   jobs.push(readTexture('/art/'+key+'.webp').then(m=>{
     if(this.disposed){m.dispose();return}
     if(!suffix)m.colorSpace=T.SRGBColorSpace
     m.wrapS=m.wrapT=T.RepeatWrapping

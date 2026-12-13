@@ -1,4 +1,5 @@
-import { SRGBColorSpace, TextureLoader, type Texture, type MeshStandardMaterial } from 'three'
+import {readTexture} from '../art'
+import { SRGBColorSpace, type Texture, type MeshStandardMaterial } from 'three'
 
 /** Texture coordinates authored in pixels on a 1254x1254 coat study.
  * A and B pair two local projections, e.g. frontal markings and sideburns.
@@ -15,7 +16,7 @@ export type Patch = {
 
 async function readPlate(name: string) {
   try {
-    const tex = await new TextureLoader().loadAsync('/cats/' + name + '.webp')
+    const tex = await readTexture('/cats/' + name + '.webp')
     if (tex.image.width !== 1254 || tex.image.height !== 1254) {
       tex.dispose()
       return null
