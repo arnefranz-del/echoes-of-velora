@@ -132,7 +132,7 @@ export function makePlan(s: Save): Plan {
   block('lamp', -1.45, -7.77, 0.25, 0.25, 0.36, 2.24)
   block('lamp', -1.57, -27.47, 0.25, 0.25, 0.36, 2.34)
   block('bench', -5.52, -23.54, 1.48, 2.03, 0.36, 1.09)
-  block('gutter-post', 5.7135, -7.5445, .15,.15,.36,1.56)
+  block('gutter-post', 5.7135, -7.5445, 0.15, 0.15, 0.36, 1.56)
   block('barrel', 5.38, -11.22, 1.22, 1.16, 0.36, 1.3)
   block('planter', 1.45, -12.1, 1.03, 1.05, 0.36, 0.72)
   if (grown(s) && awake) {

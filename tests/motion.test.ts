@@ -257,30 +257,37 @@ test('Jumping at short props and glazing permits a stable landing and an exit', 
     assert.ok(!blocked(plan, m.p) && dist(start, m.p) > 1)
   }
 })
-test('Manual rescue before the first basin always returns to the workshop',()=>{
- for(const place of [at(-27.17,1.89,-7.19),at(20.25,.95,-8.84)]){
-  const game=new Session(parseSave(JSON.stringify({...fresh(),place})),()=>{})
-  game.advance(.05,still(),true)
-  game.do('reset')
-  assert.deepEqual(game.motion.p,fresh().place)
-  assert.deepEqual(game.state.place,fresh().place)
-  assert.equal(game.motion.ground,true)
- }
+test('Manual rescue before the first basin always returns to the workshop', () => {
+  for (const place of [at(-27.17, 1.89, -7.19), at(20.25, 0.95, -8.84)]) {
+    const game = new Session(parseSave(JSON.stringify({ ...fresh(), place })), () => {})
+    game.advance(0.05, still(), true)
+    game.do('reset')
+    assert.deepEqual(game.motion.p, fresh().place)
+    assert.deepEqual(game.state.place, fresh().place)
+    assert.equal(game.motion.ground, true)
+  }
 })
-test('Interior seams of the observatory floor allow safe saves on both sides',()=>{
- const plan=makePlan({...fresh(),flags:[...flags]})
- for(let z=-140.74;z<=-127;z+=.07)assert.ok(safe(plan,at(7,9.96,z)),String(z))
- assert.ok(!safe(plan,at(7,9.96,-140.9))) // last column
- assert.ok(!safe(plan,at(7,9.96,-142)))
+test('Interior seams of the observatory floor allow safe saves on both sides', () => {
+  const plan = makePlan({ ...fresh(), flags: [...flags] })
+  for (let z = -140.74; z <= -127; z += 0.07) assert.ok(safe(plan, at(7, 9.96, z)), String(z))
+  assert.ok(!safe(plan, at(7, 9.96, -140.9))) // last column
+  assert.ok(!safe(plan, at(7, 9.96, -142)))
 })
-test('Crossing either analogue stick ring on a branch never decreases speed',()=>{
- const plan=makePlan({...fresh(),era:2126,flags:[...flags]})
- let previous=0
- for(const [magnitude,run,sneak] of [[.98,false,true],[.76/2.15,false,false],[1,false,false],[2.15/4.65,true,false],[1,true,false]] as const){
-  const m=new Motion(at(0,.36,-16.3))
-  for(let i=0;i<60;i++)m.tick(1/120,{...still(),forward:magnitude,run,sneak},0,plan,true)
-  assert.ok(m.balance)
-  assert.ok(m.speed>=previous-.001 && m.speed<=2)
-  previous=m.speed
- }
+test('Crossing either analogue stick ring on a branch never decreases speed', () => {
+  const plan = makePlan({ ...fresh(), era: 2126, flags: [...flags] })
+  let previous = 0
+  for (const [magnitude, run, sneak] of [
+    [0.98, false, true],
+    [0.76 / 2.15, false, false],
+    [1, false, false],
+    [2.15 / 4.65, true, false],
+    [1, true, false],
+  ] as const) {
+    const m = new Motion(at(0, 0.36, -16.3))
+    for (let i = 0; i < 60; i++)
+      m.tick(1 / 120, { ...still(), forward: magnitude, run, sneak }, 0, plan, true)
+    assert.ok(m.balance)
+    assert.ok(m.speed >= previous - 0.001 && m.speed <= 2)
+    previous = m.speed
+  }
 })

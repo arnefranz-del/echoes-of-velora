@@ -1,13 +1,18 @@
 import * as T from 'three'
-import {Reflector} from 'three/addons/objects/Reflector.js'
-import {waterline} from './canal'
-import {has,living,type Position,type Quality,type Save} from '../core/types'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+import { waterline } from './canal'
+import { has, living, type Position, type Quality, type Save } from '../core/types'
 
-const waterShader={
- name:'Stillwater',uniforms:{
-  tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},clock:{value:0},impact:{value:new T.Vector3(0,0,-100)},
- },
- vertexShader:`
+const waterShader = {
+  name: 'Stillwater',
+  uniforms: {
+    tDiffuse: { value: null },
+    textureMatrix: { value: null },
+    color: { value: null },
+    clock: { value: 0 },
+    impact: { value: new T.Vector3(0, 0, -100) },
+  },
+  vertexShader: `
   uniform mat4 textureMatrix;
   varying vec4 screen;
   varying vec3 world;
@@ -16,7 +21,7 @@ const waterShader={
    world=(modelMatrix*vec4(position,1.)).xyz;
    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`,
- fragmentShader:`
+  fragmentShader: `
   uniform float clock;
   uniform vec3 impact;
   uniform sampler2D tDiffuse;
@@ -58,46 +63,79 @@ const waterShader={
    gl_FragColor=vec4(col,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-  }`
+  }`,
 }
 /** One bounded planar reflection, only for the full upper canal on capable devices. */
-export class Pool{
- private plane=new Reflector(new T.PlaneGeometry(19.72,11.98),{shader:waterShader,textureWidth:576,textureHeight:352,clipBias:.0016,multisample:0})
- private ready:boolean
- private airborne=false
- private impact=new T.Vector3(0,0,-100)
- constructor(gl:T.WebGLRenderer,scene:T.Scene,eye:T.Camera){
-  this.plane.getReflectionCamera(eye).layers.set(0)
-  // Ripples and Fresnel shading still run every frame. Reuse the reflected
-  // image for up to 60 ms while the eye and the projection are identical.
-  const transform=new T.Matrix4(),projection=new T.Matrix4()
-  const render=this.plane.onBeforeRender.bind(this.plane)
-  let last=-Infinity
-  this.plane.onBeforeRender=(renderer,scene,view,geometry,material,group)=>{
-   const now=(this.plane.material as T.ShaderMaterial).uniforms.clock.value
-   if(now>=last&&now-last<.06&&transform.equals(view.matrixWorld)&&projection.equals(view.projectionMatrix))return
-   render(renderer,scene,view,geometry,material,group)
-   transform.copy(view.matrixWorld);projection.copy(view.projectionMatrix)
-   last=now
+export class Pool {
+  private plane = new Reflector(new T.PlaneGeometry(19.72, 11.98), {
+    shader: waterShader,
+    textureWidth: 576,
+    textureHeight: 352,
+    clipBias: 0.0016,
+    multisample: 0,
+  })
+  private ready: boolean
+  private airborne = false
+  private impact = new T.Vector3(0, 0, -100)
+  constructor(gl: T.WebGLRenderer, scene: T.Scene, eye: T.Camera) {
+    this.plane.getReflectionCamera(eye).layers.set(0)
+    // Ripples and Fresnel shading still run every frame. Reuse the reflected
+    // image for up to 60 ms while the eye and the projection are identical.
+    const transform = new T.Matrix4(),
+      projection = new T.Matrix4()
+    const render = this.plane.onBeforeRender.bind(this.plane)
+    let last = -Infinity
+    this.plane.onBeforeRender = (renderer, scene, view, geometry, material, group) => {
+      const now = (this.plane.material as T.ShaderMaterial).uniforms.clock.value
+      if (
+        now >= last &&
+        now - last < 0.06 &&
+        transform.equals(view.matrixWorld) &&
+        projection.equals(view.projectionMatrix)
+      )
+        return
+      render(renderer, scene, view, geometry, material, group)
+      transform.copy(view.matrixWorld)
+      projection.copy(view.projectionMatrix)
+      last = now
+    }
+    this.ready =
+      gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float')
+    this.plane.position.set(18, waterline + 0.003, -58)
+    this.plane.rotation.x = -Math.PI * 0.5
+    this.plane.visible = false
+    scene.add(this.plane)
   }
-  this.ready=gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float')
-  this.plane.position.set(18,waterline+.003,-58)
-  this.plane.rotation.x=-Math.PI*.5
-  this.plane.visible=false
-  scene.add(this.plane)
- }
- update(s:Save,eye:T.Vector3,quality:Quality,time:number,p:Position,grounded:boolean,motion:boolean){
-  this.plane.visible=this.ready&&quality==='high'&&living(s)&&has(s,'sluice')&&eye.y>waterline&&Math.abs(eye.z+58)<20&&Math.abs(eye.x-18)<21
-  const uniforms=(this.plane.material as T.ShaderMaterial).uniforms
-  if(!this.plane.visible||!motion)this.impact.z=-100
-  else if(this.airborne&&grounded&&Math.abs(p.x-18)<2&&Math.abs(p.z+58)<5.5) {
-    const row=Math.round((p.z+58)/3.65)
-    this.impact.set(row===0?18.26:18,-58+row*3.65,time)
+  update(
+    s: Save,
+    eye: T.Vector3,
+    quality: Quality,
+    time: number,
+    p: Position,
+    grounded: boolean,
+    motion: boolean,
+  ) {
+    this.plane.visible =
+      this.ready &&
+      quality === 'high' &&
+      living(s) &&
+      has(s, 'sluice') &&
+      eye.y > waterline &&
+      Math.abs(eye.z + 58) < 20 &&
+      Math.abs(eye.x - 18) < 21
+    const uniforms = (this.plane.material as T.ShaderMaterial).uniforms
+    if (!this.plane.visible || !motion) this.impact.z = -100
+    else if (this.airborne && grounded && Math.abs(p.x - 18) < 2 && Math.abs(p.z + 58) < 5.5) {
+      const row = Math.round((p.z + 58) / 3.65)
+      this.impact.set(row === 0 ? 18.26 : 18, -58 + row * 3.65, time)
+    }
+    this.airborne = motion && !grounded
+    uniforms.clock.value = time
+    uniforms.impact.value = this.impact
   }
-  this.airborne=motion&&!grounded
-  uniforms.clock.value=time
-  uniforms.impact.value=this.impact
- }
- dispose(){this.plane.geometry.dispose();this.plane.dispose();this.plane.removeFromParent()}
+  dispose() {
+    this.plane.geometry.dispose()
+    this.plane.dispose()
+    this.plane.removeFromParent()
+  }
 }
-

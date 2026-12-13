@@ -336,8 +336,11 @@ export class Controls {
     }
     if (e.defaultPrevented) return
     const target = e.target instanceof Element ? e.target : null
-    if (target?.closest('input,textarea,select,[contenteditable="true"]') &&
-      !(this.phase==='photo'&&['Escape','KeyP','KeyH','Enter'].includes(e.code))) return
+    if (
+      target?.closest('input,textarea,select,[contenteditable="true"]') &&
+      !(this.phase === 'photo' && ['Escape', 'KeyP', 'KeyH', 'Enter'].includes(e.code))
+    )
+      return
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && target?.closest('button,a[href],summary'))
       return
     const move = this.phase === 'play' && moving.has(e.code)
@@ -378,7 +381,7 @@ export class Controls {
     if (this.look.size >= 2) return
     // preventDefault stops the browser from restoring focus after a slider.
     // Once the player drags the scene, Q, C and Home belong to the camera.
-    if(document.activeElement!==this.canvas)this.canvas.focus({preventScroll:true})
+    if (document.activeElement !== this.canvas) this.canvas.focus({ preventScroll: true })
     this.use(e.pointerType === 'touch' ? 'touch' : 'desktop')
     this.look.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.capture(this.canvas, e.pointerId)
@@ -473,7 +476,7 @@ export class Controls {
     const down = buttons(pad)
     const edge = down & ~this.previous
     const sticks = deflected(pad, this.sticks)
-    if (edge || (sticks & ~this.sticks)) this.use('gamepad')
+    if (edge || sticks & ~this.sticks) this.use('gamepad')
     else if (!pad && this.device === 'gamepad') this.use(this.lastLocal)
     this.sticks = sticks
     this.previous = down

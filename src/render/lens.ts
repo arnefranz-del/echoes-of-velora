@@ -1,13 +1,13 @@
 import * as T from 'three'
-import type {Quality,Era} from '../core/types'
+import type { Quality, Era } from '../core/types'
 import { SunVeil } from './sun'
 
-const vertex=`varying vec2 vUv;
+const vertex = `varying vec2 vUv;
 void main(){
  vUv=uv;
  gl_Position=vec4(position.xy,0.,1.);
 }`
-const downsample=`
+const downsample = `
  varying vec2 vUv;
  uniform sampler2D image;
  uniform vec2 spread;
@@ -25,7 +25,7 @@ const downsample=`
 // Small-scale ambient contact and atmospheric lens response. The depth tests
 // operate in view metres, so a change of near/far or screen size doesn't
 // change the physical radius of the occlusion.
-const finish=`
+const finish = `
  varying vec2 vUv;
  uniform sampler2D image;
  uniform sampler2D depthTex;
@@ -179,106 +179,187 @@ const finish=`
   gl_FragColor.rgb+=vec3(.009,.013,.018)*(1.-smoothstep(.0,.56,y));
   gl_FragColor.rgb+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.009;
  }`
-function half(depth=false){
- return new T.WebGLRenderTarget(1,1,{depthBuffer:depth,type:T.HalfFloatType,depthTexture:depth?new T.DepthTexture(1,1,T.UnsignedIntType):null})
+function half(depth = false) {
+  return new T.WebGLRenderTarget(1, 1, {
+    depthBuffer: depth,
+    type: T.HalfFloatType,
+    depthTexture: depth ? new T.DepthTexture(1, 1, T.UnsignedIntType) : null,
+  })
 }
-export class Lens{
- private main=half(true)
- private sun=new SunVeil(vertex)
- private history=half()
- private hasImage=false
- private captured=false
- private a=half()
- private b=half()
- private screen=new T.Scene()
- private ortho=new T.OrthographicCamera(-1,1,1,-1,.1,2)
- private pass=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:downsample,depthTest:false,depthWrite:false,uniforms:{image:{value:null},spread:{value:new T.Vector2()},extract:{value:1}}})
- private finish=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:finish,depthTest:false,depthWrite:false,uniforms:{
-  image:{value:this.main.texture},past:{value:this.history.texture},crossing:{value:0},veil:{value:this.a.texture},glints:{value:null},shine:{value:0},depthTex:{value:this.main.depthTexture},px:{value:new T.Vector2()},micro:{value:1},dome:{value:0},meet:{value:0},pose:{value:new T.Matrix4()},future:{value:0},indoors:{value:0},aperture:{value:0},focus:{value:1},planes:{value:new T.Vector2()},focal:{value:new T.Vector2()}
- }})
- private quad=new T.Mesh(new T.PlaneGeometry(2,2),this.finish)
- private enabled=false
- private readonly capable:boolean
- constructor(private gl:T.WebGLRenderer){
-  this.capable=gl.extensions.has('EXT_color_buffer_float')||gl.extensions.has('EXT_color_buffer_half_float')
-  this.quad.frustumCulled=false;this.screen.add(this.quad)
- }
- resize(q:Quality){
-  const w=this.gl.domElement.width,h=this.gl.domElement.height
-  this.hasImage=this.captured=false
-  this.enabled=q!=='low'&&this.capable
-  if(q!=='high')this.sun.target.setSize(1,1)
-  if(!this.enabled){this.history.setSize(1,1);this.main.setSize(1,1);this.a.setSize(1,1);this.b.setSize(1,1);return}
-  const samples=q==='high'?Math.min(this.gl.capabilities.maxSamples,4):0
-  if(this.main.samples!==samples){this.main.dispose();this.main.samples=samples}
-  this.main.setSize(w,h)
-  this.a.setSize(Math.ceil(w/4),Math.ceil(h/4));this.b.setSize(this.a.width,this.a.height)
-  this.finish.uniforms.px.value.set(1/w,1/h)
-  this.finish.uniforms.micro.value=q==='high'?1:0
- }
- get active(){return this.enabled}
- // Keep just one bounded copy of the previous view. Transitioning never
- // requires a second city render or a readback from the GPU.
- remember(){
-  if(!this.enabled||!this.hasImage)return
-  const factor=Math.min(1,1280/this.main.width,960/this.main.height)
-  this.history.setSize(Math.ceil(this.main.width*factor),Math.ceil(this.main.height*factor))
-  this.quad.material=this.pass
-  this.pass.uniforms.image.value=this.main.texture
-  this.pass.uniforms.spread.value.set(.31/this.history.width,.31/this.history.height)
-  this.pass.uniforms.extract.value=0
-  this.gl.setRenderTarget(this.history)
-  this.gl.render(this.screen,this.ortho)
-  this.gl.setRenderTarget(null)
-  this.captured=true
- }
- render(world:T.Scene,camera:T.PerspectiveCamera,era:Era,indoors:boolean,focus:number,aperture:number,meet=0,crossing=0){
-  const renderer=this.gl
-  if(!this.enabled){renderer.render(world,camera);return}
-  renderer.setRenderTarget(this.main)
-  renderer.render(world,camera)
-  this.quad.material=this.pass
-  const blur=(from:T.WebGLRenderTarget,to:T.WebGLRenderTarget,radius:number,extract:number)=>{
-   this.pass.uniforms.image.value=from.texture
-   this.pass.uniforms.spread.value.set(radius/from.width,radius/from.height)
-   this.pass.uniforms.extract.value=extract
-   renderer.setRenderTarget(to);renderer.render(this.screen,this.ortho)
+export class Lens {
+  private main = half(true)
+  private sun = new SunVeil(vertex)
+  private history = half()
+  private hasImage = false
+  private captured = false
+  private a = half()
+  private b = half()
+  private screen = new T.Scene()
+  private ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 2)
+  private pass = new T.ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: downsample,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { image: { value: null }, spread: { value: new T.Vector2() }, extract: { value: 1 } },
+  })
+  private finish = new T.ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: finish,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      image: { value: this.main.texture },
+      past: { value: this.history.texture },
+      crossing: { value: 0 },
+      veil: { value: this.a.texture },
+      glints: { value: null },
+      shine: { value: 0 },
+      depthTex: { value: this.main.depthTexture },
+      px: { value: new T.Vector2() },
+      micro: { value: 1 },
+      dome: { value: 0 },
+      meet: { value: 0 },
+      pose: { value: new T.Matrix4() },
+      future: { value: 0 },
+      indoors: { value: 0 },
+      aperture: { value: 0 },
+      focus: { value: 1 },
+      planes: { value: new T.Vector2() },
+      focal: { value: new T.Vector2() },
+    },
+  })
+  private quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.finish)
+  private enabled = false
+  private readonly capable: boolean
+  constructor(private gl: T.WebGLRenderer) {
+    this.capable =
+      gl.extensions.has('EXT_color_buffer_float') || gl.extensions.has('EXT_color_buffer_half_float')
+    this.quad.frustumCulled = false
+    this.screen.add(this.quad)
   }
-  blur(this.main,this.a,1,1);blur(this.a,this.b,1.125,0);blur(this.b,this.a,2.25,0)
-  blur(this.a,this.b,3.8,0);blur(this.b,this.a,5.25,0)
-  const u=this.finish.uniforms
-  u.shine.value=this.sun.update(camera,era,this.main,!!u.micro.value)
-  if(u.shine.value>0){
-    this.quad.material=this.sun.shader
-    renderer.setRenderTarget(this.sun.target)
-    renderer.render(this.screen,this.ortho)
-    u.glints.value=this.sun.target.texture
+  resize(q: Quality) {
+    const w = this.gl.domElement.width,
+      h = this.gl.domElement.height
+    this.hasImage = this.captured = false
+    this.enabled = q !== 'low' && this.capable
+    if (q !== 'high') this.sun.target.setSize(1, 1)
+    if (!this.enabled) {
+      this.history.setSize(1, 1)
+      this.main.setSize(1, 1)
+      this.a.setSize(1, 1)
+      this.b.setSize(1, 1)
+      return
+    }
+    const samples = q === 'high' ? Math.min(this.gl.capabilities.maxSamples, 4) : 0
+    if (this.main.samples !== samples) {
+      this.main.dispose()
+      this.main.samples = samples
+    }
+    this.main.setSize(w, h)
+    this.a.setSize(Math.ceil(w / 4), Math.ceil(h / 4))
+    this.b.setSize(this.a.width, this.a.height)
+    this.finish.uniforms.px.value.set(1 / w, 1 / h)
+    this.finish.uniforms.micro.value = q === 'high' ? 1 : 0
   }
-  this.quad.material=this.finish
-  u.indoors.value=Number(indoors);u.future.value=Number(era===2126)
-  u.pose.value.copy(camera.matrixWorld)
-  u.dome.value=Number(camera.position.z< -116&&Math.abs(camera.position.x-7)<17)
-  u.meet.value=meet
-  u.crossing.value=this.captured?crossing:0
-  if(!crossing)this.captured=false
-  this.hasImage=true
-  u.aperture.value=aperture;u.focus.value=focus
-  u.planes.value.set(camera.near,camera.far)
-  u.focal.value.set(camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5])
-  renderer.setRenderTarget(null)
-  renderer.render(this.screen,this.ortho)
- }
- dispose(){
-  this.sun.dispose();this.history.dispose();this.main.dispose();this.a.dispose();this.b.dispose()
-  this.quad.geometry.dispose();this.finish.dispose();this.pass.dispose()
- }
+  get active() {
+    return this.enabled
+  }
+  // Keep just one bounded copy of the previous view. Transitioning never
+  // requires a second city render or a readback from the GPU.
+  remember() {
+    if (!this.enabled || !this.hasImage) return
+    const factor = Math.min(1, 1280 / this.main.width, 960 / this.main.height)
+    this.history.setSize(Math.ceil(this.main.width * factor), Math.ceil(this.main.height * factor))
+    this.quad.material = this.pass
+    this.pass.uniforms.image.value = this.main.texture
+    this.pass.uniforms.spread.value.set(0.31 / this.history.width, 0.31 / this.history.height)
+    this.pass.uniforms.extract.value = 0
+    this.gl.setRenderTarget(this.history)
+    this.gl.render(this.screen, this.ortho)
+    this.gl.setRenderTarget(null)
+    this.captured = true
+  }
+  render(
+    world: T.Scene,
+    camera: T.PerspectiveCamera,
+    era: Era,
+    indoors: boolean,
+    focus: number,
+    aperture: number,
+    meet = 0,
+    crossing = 0,
+  ) {
+    const renderer = this.gl
+    if (!this.enabled) {
+      renderer.render(world, camera)
+      return
+    }
+    renderer.setRenderTarget(this.main)
+    renderer.render(world, camera)
+    this.quad.material = this.pass
+    const blur = (from: T.WebGLRenderTarget, to: T.WebGLRenderTarget, radius: number, extract: number) => {
+      this.pass.uniforms.image.value = from.texture
+      this.pass.uniforms.spread.value.set(radius / from.width, radius / from.height)
+      this.pass.uniforms.extract.value = extract
+      renderer.setRenderTarget(to)
+      renderer.render(this.screen, this.ortho)
+    }
+    blur(this.main, this.a, 1, 1)
+    blur(this.a, this.b, 1.125, 0)
+    blur(this.b, this.a, 2.25, 0)
+    blur(this.a, this.b, 3.8, 0)
+    blur(this.b, this.a, 5.25, 0)
+    const u = this.finish.uniforms
+    u.shine.value = this.sun.update(camera, era, this.main, !!u.micro.value)
+    if (u.shine.value > 0) {
+      this.quad.material = this.sun.shader
+      renderer.setRenderTarget(this.sun.target)
+      renderer.render(this.screen, this.ortho)
+      u.glints.value = this.sun.target.texture
+    }
+    this.quad.material = this.finish
+    u.indoors.value = Number(indoors)
+    u.future.value = Number(era === 2126)
+    u.pose.value.copy(camera.matrixWorld)
+    u.dome.value = Number(camera.position.z < -116 && Math.abs(camera.position.x - 7) < 17)
+    u.meet.value = meet
+    u.crossing.value = this.captured ? crossing : 0
+    if (!crossing) this.captured = false
+    this.hasImage = true
+    u.aperture.value = aperture
+    u.focus.value = focus
+    u.planes.value.set(camera.near, camera.far)
+    u.focal.value.set(camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5])
+    renderer.setRenderTarget(null)
+    renderer.render(this.screen, this.ortho)
+  }
+  dispose() {
+    this.sun.dispose()
+    this.history.dispose()
+    this.main.dispose()
+    this.a.dispose()
+    this.b.dispose()
+    this.quad.geometry.dispose()
+    this.finish.dispose()
+    this.pass.dispose()
+  }
 }
-export function panorama(){
- const mat=new T.ShaderMaterial({
-  uniforms:{image:{value:null},weather:{value:null},solar:{value:new T.Vector3()},overcast:{value:0},mist:{value:new T.Color()},exposure:{value:1},future:{value:0},yaw:{value:0}},
-  vertexShader:`varying vec3 direction;
+export function panorama() {
+  const mat = new T.ShaderMaterial({
+    uniforms: {
+      image: { value: null },
+      weather: { value: null },
+      solar: { value: new T.Vector3() },
+      overcast: { value: 0 },
+      mist: { value: new T.Color() },
+      exposure: { value: 1 },
+      future: { value: 0 },
+      yaw: { value: 0 },
+    },
+    vertexShader: `varying vec3 direction;
   void main(){direction=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
-  fragmentShader:`varying vec3 direction; uniform sampler2D image;uniform vec3 mist;
+    fragmentShader: `varying vec3 direction; uniform sampler2D image;uniform vec3 mist;
   uniform float exposure; uniform float future;uniform float yaw;
   uniform sampler2D weather; uniform vec3 solar; uniform float overcast;
   void main(){
@@ -312,8 +393,12 @@ export function panorama(){
     gl_FragColor=vec4(mix(sky,mist,below),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-  }`,side:T.BackSide,depthWrite:false,
- })
- const mesh=new T.Mesh(new T.SphereGeometry(160,48,32),mat);mesh.frustumCulled=false;mesh.renderOrder=90;return mesh
+  }`,
+    side: T.BackSide,
+    depthWrite: false,
+  })
+  const mesh = new T.Mesh(new T.SphereGeometry(160, 48, 32), mat)
+  mesh.frustumCulled = false
+  mesh.renderOrder = 90
+  return mesh
 }
-

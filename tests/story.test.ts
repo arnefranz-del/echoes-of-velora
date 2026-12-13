@@ -238,51 +238,51 @@ test('All of the west lookout remains saveable before ringing the bells', () => 
   assert.deepEqual(roundtrip(s), s)
   assert.throws(() => roundtrip({ ...s, place: at(7, 9.96, -134) }), SaveFault)
 })
-test('The two optional paths guide players to their reward, then to the correct way back',()=>{
- const s=series(fresh(),tree+' market brake depot tram')
- const stop=at(-19.1,1.8,-29.4)
- assert.equal(target(s,stop)[0],'ticket')
- use(s,'ticket')
- assert.equal(target(s,at(-19,2.92,-56.18))[0],'depot')
- assert.equal(target(s,stop)[0],'market')
- series(s,'roost vane vane vane roost flock')
- const roof=at(-20.7,1.36,-9.41)
- assert.equal(target(s,roof)[0],'feather')
- use(s,'feather')
- assert.equal(target(s,roof)[0],'well')
+test('The two optional paths guide players to their reward, then to the correct way back', () => {
+  const s = series(fresh(), tree + ' market brake depot tram')
+  const stop = at(-19.1, 1.8, -29.4)
+  assert.equal(target(s, stop)[0], 'ticket')
+  use(s, 'ticket')
+  assert.equal(target(s, at(-19, 2.92, -56.18))[0], 'depot')
+  assert.equal(target(s, stop)[0], 'market')
+  series(s, 'roost vane vane vane roost flock')
+  const roof = at(-20.7, 1.36, -9.41)
+  assert.equal(target(s, roof)[0], 'feather')
+  use(s, 'feather')
+  assert.equal(target(s, roof)[0], 'well')
 })
 
-test('The carrier waits on the other side of the nearest basin after an early switch',()=>{
- const s=series(fresh(),sluice+' glasshouse prism glasshouse')
- for(const id of ['glasshouse','nest','focus']){
-  const p=stations.find(a=>a.id===id)!
-  const [where,text]=target(s,p)
-  assert.equal(where,id)
-  assert.match(text[1],/tabby.*1926/)
-  use(s,id)
-  assert.ok(carrying(s))
-  use(s,id)
- }
- series(s,'nest cached nest retrieved focus')
- for(const id of ['glasshouse','nest','focus']){
-  const p=stations.find(a=>a.id===id)!
-  const [where,text]=target(s,p)
-  assert.equal(where,id)
-  assert.match(text[1],/blue cat.*2126/)
-  use(s,id)
-  assert.ok(carrying(s))
-  use(s,id)
- }
- assert.match(use(s,'light').line[1],/2126/)
- assert.equal(has(s,'light'),false)
+test('The carrier waits on the other side of the nearest basin after an early switch', () => {
+  const s = series(fresh(), sluice + ' glasshouse prism glasshouse')
+  for (const id of ['glasshouse', 'nest', 'focus']) {
+    const p = stations.find((a) => a.id === id)!
+    const [where, text] = target(s, p)
+    assert.equal(where, id)
+    assert.match(text[1], /tabby.*1926/)
+    use(s, id)
+    assert.ok(carrying(s))
+    use(s, id)
+  }
+  series(s, 'nest cached nest retrieved focus')
+  for (const id of ['glasshouse', 'nest', 'focus']) {
+    const p = stations.find((a) => a.id === id)!
+    const [where, text] = target(s, p)
+    assert.equal(where, id)
+    assert.match(text[1], /blue cat.*2126/)
+    use(s, id)
+    assert.ok(carrying(s))
+    use(s, id)
+  }
+  assert.match(use(s, 'light').line[1], /2126/)
+  assert.equal(has(s, 'light'), false)
 })
 
-test('The chimes reveal the vane clue without gating the mechanism',()=>{
- const s=fresh(),roof=at(-19.1,1.36,-7.41)
- assert.equal(target(s,roof)[0],'chimes')
- use(s,'chimes')
- assert.equal(target(s,roof)[0],'vane')
- const independent=series(fresh(),'vane vane vane')
- assert.equal(has(independent,'vane'),true)
+test('The chimes reveal the vane clue without gating the mechanism', () => {
+  const s = fresh(),
+    roof = at(-19.1, 1.36, -7.41)
+  assert.equal(target(s, roof)[0], 'chimes')
+  use(s, 'chimes')
+  assert.equal(target(s, roof)[0], 'vane')
+  const independent = series(fresh(), 'vane vane vane')
+  assert.equal(has(independent, 'vane'), true)
 })
-

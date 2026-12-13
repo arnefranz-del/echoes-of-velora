@@ -110,7 +110,7 @@ function chart(page: Page, view: View, width: number, height: number) {
   // on a deck are shown as inked cut-outs on the close-up plate.
   let ink = ''
   for (const d of [...plan.decks].sort((a, b) => a.y - b.y)) {
-    if(d.kind==='perch')continue
+    if (d.kind === 'perch') continue
     const w = d.w * k,
       h = d.d * k
     const a = x(d.x) - w / 2,
