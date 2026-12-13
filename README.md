@@ -2,13 +2,19 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Deutsche Übersicht](docs/Deutsch.md)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Build with us](docs/Community.md) · [Deutsche Übersicht](docs/Deutsch.md)
 
 [![A tabby sitting on the clockmaker’s roof in 1926](public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
 A tabby wakes in a clockmaker’s workshop in 1926. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers from 2126.
 
 Play as both cats in a quiet, single-player 3D adventure. The light on the observatory dome is your destination. To get there, you’ll have to find out what one paw can change in two hundred years.
+
+## What would you build in Velora?
+
+Velora is open source. We want to play your versions, from a single new shortcut to a whole district. [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en), pick [a first project](docs/Community.md) or [tell us your idea](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose). German and English are both welcome.
+
+[Fork the game](https://github.com/arnefranz-del/echoes-of-velora/fork) to make an independent edition. Share it as a **Community build** in [Issues](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) or open a [pull request](CONTRIBUTING.md) to propose a change for the official game.
 
 | 1926 · The tabby | 2126 · The blue-grey tom |
 | --- | --- |

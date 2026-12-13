@@ -8,6 +8,12 @@
 
 Du steuerst beide Katzen. Was die Getigerte heute anstößt, kann dem Kater zweihundert Jahre später einen Weg öffnen. Dein Ziel ist das Licht auf der Kuppel der Sternwarte.
 
+## Bau an Velora mit
+
+Velora ist Open Source. Wir würden gern spielen, was du aus den beiden Jahren machst. Denk dir ein Rätsel aus, baue eine Abkürzung oder entwickle in einem [Fork](https://github.com/arnefranz-del/echoes-of-velora/fork) deine eigene Version. Unter [Mitmachen](Community.md#bau-an-velora-mit) findest du drei Ideen, die passenden Stellen im Code und den Weg zum ersten eigenen Build.
+
+[Zeig uns deine Version](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) oder schlage eine Änderung per Pull Request für das offizielle Spiel vor. Schreib gern auf Deutsch oder Englisch.
+
 ![Der blaugraue Kater vor der Marktuhr im Jahr 2126](../public/media/future.webp)
 
 ## Der erste Wechsel

@@ -1,5 +1,15 @@
 # Contributing to Echoes of Velora
 
+[Mitmachen auf Deutsch](docs/Community.md#bau-an-velora-mit) · [Starter ideas](docs/Community.md) · [Issues and community builds](https://github.com/arnefranz-del/echoes-of-velora/issues)
+
+New features, experiments and independent builds are welcome. Tell us about an idea in English or German. A sentence or sketch is enough to start. For a larger change, check existing issues first so you can build on work already in progress.
+
+## Pick a path
+
+- [Open an issue](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) to suggest a feature, share a playable fork or report a bug.
+- [Fork the repository](https://github.com/arnefranz-del/echoes-of-velora/fork), work on a branch and open a pull request against the official `main` for review. Smaller changes are easier to try and discuss.
+- Keep your own edition independent if you prefer. Link to the public source revision and explain how to try your build. Give it its own identity and hosting configuration. Never include a deployment credential.
+
 A good change should feel right from a cat's height. For example, when a rail gains a wider top, check whether you can walk its length, look over the edge and turn back in both years.
 
 ## Reproduce first
