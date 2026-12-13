@@ -376,6 +376,9 @@ export class Controls {
     this.focused = true
     e.preventDefault()
     if (this.look.size >= 2) return
+    // preventDefault stops the browser from restoring focus after a slider.
+    // Once the player drags the scene, Q, C and Home belong to the camera.
+    if(document.activeElement!==this.canvas)this.canvas.focus({preventScroll:true})
     this.use(e.pointerType === 'touch' ? 'touch' : 'desktop')
     this.look.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.capture(this.canvas, e.pointerId)

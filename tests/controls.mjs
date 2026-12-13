@@ -203,6 +203,8 @@ async function desktop(page) {
   await page.locator('#camera-tools').waitFor()
   const before = await read(page)
   assert.equal(before.mode, 'photo')
+  await page.locator('#pan').press('ArrowRight')
+  assert.equal(await page.inputValue('#pan'),'1')
   await mouse.move(350, 190)
   await mouse.down()
   await mouse.move(440, 240)
@@ -216,6 +218,10 @@ async function desktop(page) {
     },
     camera(before),
   )
+  await focus(page,'#city')
+  await key.press('Home')
+  await wait(page,()=>window.veloraStatus().yaw===0)
+  assert.equal(await page.inputValue('#pan'),'0')
   await key.press('h')
   await page.locator('#reveal').waitFor()
   await capture(page, 'desktop', () => key.press('Enter'))
@@ -276,6 +282,8 @@ async function landscape(page) {
   await page.locator('#camera-tools').waitFor()
   const before = await read(page)
   assert.equal(before.mode, 'photo')
+  await page.locator('#pan').press('ArrowRight')
+  assert.equal(await page.inputValue('#pan'),'1')
   assert.equal(before.touch, false)
   await send('touchStart', { id: 1, x: 270, y: 120 }, { id: 2, x: 450, y: 125 })
   await send('touchMove', { id: 1, x: 237, y: 120 }, { id: 2, x: 520, y: 125 })

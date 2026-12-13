@@ -29,6 +29,7 @@ test('Control prompts follow deliberate input across devices and menus', (t) => 
     querySelectorAll() {
       return []
     }
+    focus() {}
     setPointerCapture() {}
     hasPointerCapture() {
       return false
