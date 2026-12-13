@@ -2,6 +2,7 @@ import * as T from 'three'
 import {inscription,isSign,type Sign} from './inscriptions'
 import {fetchArt,readTexture} from '../art'
 import {cottonShader} from './linen'
+import {CitySun} from './citySun'
 import {weather} from './weathering'
 import {rainUniforms} from './rain'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -88,6 +89,7 @@ export class Palette{
  private readonly skies=new Map<Era,T.Texture>()
  private quality:Quality='high'
  readonly warnings=new Set<string>()
+ readonly citySun=new CitySun()
  readonly rain=rainUniforms()
  readonly years={value:0}
  readonly detail={value:1}
@@ -156,6 +158,7 @@ export class Palette{
     float speck=texture2D(uPatina,vGrit*3.48).g;
     diffuseColor.rgb*=.661+.38*speck+.38*vRib.y+rib*.429+sides*.136;`)
   }
+  for(const name of ['wall','brick','palazzo','clay','slate','stone','paving','far','window','verdigris','metal','plank','bronze'] as const)this.citySun.apply(this.get(name))
   const normalMap=()=>this.quality==='low'?undefined:this.pool.get('stone-n')
   wet.customProgramCacheKey=()=>'rain-'+this.pool.has('stone-arm')+'-'+!!normalMap()
   wet.onBeforeCompile=shader=>{
@@ -359,5 +362,5 @@ export class Palette{
   }
  }
  sky(era:Era){return this.skies.get(era)}
- dispose(){this.disposed=true;this.colors.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());this.skies.clear();this.pool.clear()}
+ dispose(){this.disposed=true;this.citySun.dispose();this.colors.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());this.skies.clear();this.pool.clear()}
 }

@@ -278,6 +278,7 @@ export class View {
   this.dome.position.copy(this.camera.position)
   this.shadows(station)
   this.key.shadow.needsUpdate=true
+  this.city.sunlight(this.gl,this.quality)
   this.city.cull(this.camera.position,this.quality)
   this.props.cull(this.camera.position,this.quality)
   this.cat[1926].root.visible=this.cat[2126].root.visible=false
@@ -453,6 +454,7 @@ export class View {
    this.glow.material.opacity=response>0?.893*(f.motion?Math.sin(pi*phase):1):.356*Math.sin(pi*phase)**2
   }
   this.props.cull(this.camera.position,this.quality)
+  this.city.sunlight(this.gl,this.quality)
   this.city.cull(this.camera.position,this.quality)
   this.scent.draw(s.era,p,this.plan,f.finale===undefined?f.sniff||0:0,f.motion)
   this.breeze.draw(s,this.camera.position,t,this.quality,f.motion)

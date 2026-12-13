@@ -46,6 +46,7 @@ export class City{
    }
   }
  }
+ sunlight(gl:T.WebGLRenderer,quality:Quality){this.palette.citySun.prepare(gl,this.era,this.visible,quality)}
  rain(){return this.visible.flatMap(c=>c.rain||[])}
  cull(eye:T.Vector3,quality:Quality){cull(this.visible,eye,quality)}
  dispose(){
