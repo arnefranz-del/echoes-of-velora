@@ -14,7 +14,9 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "npm run typecheck && vite build && node tools/audit-dist.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "deploy": "npm run build && wrangler deploy"
+    "check:live": "node tools/check-live.mjs",
+    "deploy:check": "npm test && npm run build && wrangler deploy --dry-run",
+    "deploy": "npm test && npm run build && node tools/preflight.mjs && wrangler deploy && npm run check:live"
   },
   "dependencies": {
     "three": "0.187.0"
