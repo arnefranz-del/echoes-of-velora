@@ -49,9 +49,9 @@ function profile(x: number, y: number, front: boolean) {
   if (!front) return (b - a) * 0.5 + (b + a) * 0.5 * Math.max(0, 1 - (x / half) ** 2.82) ** (1 / 2.82)
   const pad = 0.0193 * bell(x - 0.022, 0.0216) * bell(y + 0.051, 0.0174)
   const bridge = 0.013 * bell(x, 0.0165) * bell(y + 0.034, 0.026)
-  const socket = 0.014 * bell(x - eyeX, 0.021) * bell(y, 0.015)
+  const socket = 0.0217 * bell(x - eyeX, 0.022) * bell(y + 0.0059, 0.0195)
   const brow = 0.0071 * bell(x - eyeX, 0.026) * bell(y - 0.019, 0.012)
-  const cheek = 0.0164 * bell(x - 0.052, 0.029) * bell(y + 0.027, 0.031)
+  const cheek = 0.0133 * bell(x - 0.049, 0.031) * bell(y + 0.034, 0.031)
   const cleft = 0.0017 * bell(x, 0.0024) * bell(y + 0.056, 0.011)
   const jaw = 0.0045 * bell(x, 0.031) * bell(y + 0.073, 0.011)
   return z + round * (socket - pad - bridge - brow - cheek + cleft - jaw)
@@ -60,8 +60,18 @@ function profile(x: number, y: number, front: boolean) {
 export function sculptHead(model: Sculpt, col: Palette) {
   const { pelt } = model
   const { tabby, cream, dark, base, light, wave, stripe } = col
-  const width = tabby ? 1.022 : 1.167
-  const abs = (x: number, y: number, z: number) => V(x * width, y<-.011?-.011+(y+.011)*.888:y, z).add(skullCentre)
+  const width = tabby ? 1.024 : 1.156
+  // The tom has a wider, heavier jaw and a shorter bridge. Keep the
+  // changes continuous across the lips, eyes, whisker roots and fur.
+  const length = tabby ? 1.016 : 1.102
+  const abs = (x: number, y: number, z: number) => {
+    const jowl = bell(y + 0.051, 0.031) * smooth(0.032, 0.077, Math.abs(x))
+    const lower = smooth(-0.035, -0.086, y) * smooth(0.005, 0.046, Math.abs(x))
+    const cheek = width * (1 + (tabby ? 0.009 : 0.029) * jowl + (tabby ? 0.094 : 0.282) * lower)
+    const bridge = tabby ? 0 : 0.0079 * smooth(-0.053, -0.101, z) * smooth(-0.005, -0.05, y)
+    const lift = smooth(-0.048, -0.092, z) * bell(y + 0.043, 0.018) * (tabby ? 0.0031 : 0.0073)
+    return V(x * cheek, (y < -0.011 ? -0.011 + (y + 0.011) * length : y) + lift, z + bridge).add(skullCentre)
+  }
   const face = (x: number, y: number, forward = 0) => abs(x, y, profile(Math.abs(x), y, true) - forward)
   const head = model.joint(skullCentre)
   const chin = model.joint(abs(0, -0.045, -0.024), head)
@@ -81,21 +91,21 @@ export function sculptHead(model: Sculpt, col: Palette) {
   const crease = model.joint(skullCentre, head)
   const ink = rgb(0x261d1a)
   const lip = rgb(tabby ? 0x41231d : 0x211c22)
-  const leather = rgb(tabby ? 0x8e5140 : 0x50484f)
+  const leather = rgb(tabby ? 0x8d4438 : 0x3e373c)
   const whiskers: Whisker[] = []
   const whisker = rgb(tabby ? 0xe8dbc4 : 0xd9dfe1)
-  const tint = tabby ? 1.01 : 0.95
+  const tint = tabby ? 0.891 : 0.974
 
   // Calibrate both face projections against the canthi, bridge and chin.
   const frontal = (x: number, y: number): [number, number] =>
     tabby
-      ? [322 - x * 2460, 295 - y * 2410]
-      : [325 - x * 2780, 306 - y * 2590 - 14 * smooth(-0.016, -0.038, y) + 17 * smooth(-0.051, -0.079, y)]
+      ? [320.1 - x * 2387 + 2.1 * smooth(-0.008, -0.038, y), 286 - y * 2350]
+      : [330.5 - x * 2725, 294 - y * 2690 - 22 * smooth(-0.014, -0.041, y) + 11 * smooth(-0.051, -0.079, y)]
   const facePatch = (x: number, y: number, z: number): Patch => {
     const a = frontal(x * (1 - 0.187 * smooth(0.016, 0.052, y) * smooth(0.032, 0.067, Math.abs(x))), y)
     const b: [number, number] = tabby
-      ? [716 + (z + 0.112) * 2290, 290 - y * 2350]
-      : [696 + (z + 0.112) * 2490, 296 - y * 2560]
+      ? [714 + (z + 0.112) * 2260, 280 - y * 2279]
+      : [707 + (z + 0.112) * 2380, 288 - y * 2523]
     const occiput = smooth(-0.015, 0.049, z)
     const temple =
       smooth(0.036, 0.074, Math.abs(x)) * smooth(-0.061, -0.027, z) * (1 - 0.56 * smooth(0.012, 0.054, y))
@@ -103,7 +113,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const behind = Math.max(smooth(0.012, 0.036, y), smooth(0.028, 0.073, z))
     b[0] = mix(b[0], (tabby ? 1107 : 1132) + (z - 0.073) * 780, behind)
     b[1] = mix(b[1], (tabby ? 290 : 296) - Math.tanh(y * 8.15) * (tabby ? 256 : 271), behind)
-    const lid = Math.hypot((Math.abs(x) - eyeX) / 0.016, (y - (Math.abs(x) - eyeX) * 0.2) / 0.013)
+    const lid = Math.hypot((Math.abs(x) - eyeX) / 0.0166, (y - (Math.abs(x) - eyeX) * 0.135) / 0.0141)
     const crown = smooth(0.038, 0.077, z) * smooth(-0.077, -0.027, y)
     const dorsal: [number, number] = [
       142 + 1025 * z + crown * Math.max(0, 0.044 - y) * 760,
@@ -113,7 +123,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
       crown,
       smooth(0.008, 0.051, y) * smooth(-0.079, -0.028, z) * (1 - 0.73 * smooth(0.036, 0.077, Math.abs(x))),
     )
-    return { a, b, weight, dorsal, top, gain: tint, coverage: z < 0 ? smooth(0.943, 1.247, lid) : 1 }
+    return { a, b, weight, dorsal, top, gain: tint, coverage: z < 0 ? smooth(0.848, 1.046, lid) : 1 }
   }
   // The lower sections hinge under the two pads. A narrow, dark transition
   // is revealed when the jaw opens for a call or grooming.
@@ -130,7 +140,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
       z = profile(a, y, front)
     const noise = wave(x, y)
     const offset = a - eyeX
-    const lid = Math.hypot(offset / 0.016, (y - offset * 0.2) / 0.013)
+    const lid = Math.hypot(offset / 0.0166, (y - offset * 0.135) / 0.0141)
     const muzzle = smooth(-0.026, -0.047, y) * smooth(0.054, 0.028, a)
     const forehead = Math.min(Math.abs(a - 0.007 - y * 0.3), Math.abs(a - 0.042 - y * 0.22))
     const ribs = stripe(129 * a + 46 * y + noise * 2, 0.4) * smooth(0.044, 0.075, a)
@@ -145,17 +155,22 @@ export function sculptHead(model: Sculpt, col: Palette) {
         .lerp(ink, smooth(1.35, 0.8, lid) * 0.83)
     } else c.lerp(dark, stripe(99 * x + noise + 3 * y, 0.43) * (tabby ? 0.79 : 0.17))
     const patch = facePatch(x, y, z)
-    const oral = front && j >= 53 && j <= 57 ? smooth(0.029, 0.022, a) : 0
+    const oral = front && j >= 53 && j <= 57 ? smooth(0.0268, 0.0184, a) : 0
     const cavity = oral * Math.sin(Math.PI * sat((j - 53) * 0.25))
     if (oral > 0) {
       c.lerp(lip, oral * 0.985).multiplyScalar(1 - 0.61 * cavity)
       patch.coverage = 1 - 0.984 * oral
     }
-    if (front && y < -0.0628)
-      patch.gain = tint * (1 - 0.38 * bell(y + 0.064, 0.0037) * smooth(0.035, 0.015, a))
-    const ruff = 0.009 * smooth(0.053, 0.081, a) * smooth(-0.047, 0.008, z) * smooth(0.043, 0.008, y)
+    if (front && y < -0.0628) {
+      const pale = smooth(-0.0619, -0.072, y) * smooth(0.041, 0.017, a)
+      patch.gain =
+        tint *
+        (1 - 0.14 * bell(y + 0.064, 0.0037) * smooth(0.035, 0.015, a)) *
+        (1 + (tabby ? 1.34 : 0.76) * pale)
+    }
+    const ruff = 0.007 * smooth(0.053, 0.081, a) * smooth(-0.047, 0.008, z) * smooth(0.043, 0.008, y)
     const hair = V(x * 0.88, 1.33 * y - 0.013, 0.081).setLength(
-      (0.0035 + smooth(0.034, 0.083, a) * 0.006 + ruff) * (tabby ? 1 : 1.34),
+      (0.0035 + smooth(0.034, 0.083, a) * 0.0043 + ruff * 0.71) * (tabby ? 0.876 : 1.06),
     )
     if (front && (lid < 1.4 || muzzle > 0.44)) {
       if (y < -0.065) hair.set(x * 0.5, -0.067, 0.026).setLength(tabby ? 0.005 : 0.007)
@@ -171,7 +186,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
       bone = jaw[Math.min(3, j - 54)][Math.min(11, hinge)].bone
     }
     const arc = front
-      ? (0.0022 * bell(a, 0.011) - 0.00155 * bell(a - 0.018, 0.0106)) * bell(y + 0.062, 0.0048)
+      ? (0.00211 * bell(a, 0.0084) - 0.00135 * bell(a - 0.012, 0.0073)) * bell(y + 0.062, 0.0048)
       : 0
     const nape = smooth(0.009, 0.051, z) * smooth(0.017, 0.046, a) * smooth(0.066, 0.028, y)
     return {
@@ -199,13 +214,13 @@ export function sculptHead(model: Sculpt, col: Palette) {
     ears.push(ear)
     const pinna = (u: number, t: number) => {
       const a = TAU * u
-      const x = 0.043 + 0.009 * smooth(0.0, 0.35, t) + 0.024 * t
-      const d = (1 - t ** 1.44) ** 0.672
+      const x = 0.042 + 0.009 * smooth(0.0, 0.35, t) + (tabby ? 0.024 : 0.022) * t
+      const d = (1 - t ** 1.41) ** (tabby ? 0.601 : 0.577)
       // Taper the rim into a common tip so the ear is closed from above.
       const rim = 0.0001 * sat((1 - t) * 7)
-      const w = (tabby ? 0.036 : 0.0347) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + rim
+      const w = (tabby ? 0.037 : 0.0357) * d * (0.66 + 0.34 * smooth(0.0, 0.25, t)) + rim
       const r = 0.03 * d + rim
-      const y = 0.015 + (tabby ? 0.1135 : 0.1114) * t
+      const y = 0.015 + (tabby ? 0.1009 : 0.1032) * t
       const dish = smooth(-0.23, -0.99, Math.sin(a))
       return { x: x + w * Math.cos(a), y, z: 0.002 + 0.008 * t + Math.sin(a) * r + 0.012 * d * dish }
     }
@@ -230,17 +245,17 @@ export function sculptHead(model: Sculpt, col: Palette) {
           ]
       : s > 0
         ? [
-            [16, 103, 124],
-            [48, 86, 152],
+            [27, 86, 108],
+            [48, 75, 141],
             [75, 81, 175],
             [122, 82, 196],
             [181, 90, 211],
             [232, 96, 228],
           ]
         : [
-            [13, 515, 534],
-            [24, 502, 542],
-            [61, 463, 549],
+            [24, 538, 553],
+            [33, 522, 563],
+            [61, 485, 566],
             [96, 445, 549],
             [130, 427, 546],
             [183, 423, 541],
@@ -274,7 +289,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
           .lerp(cream, edge * 0.62)
           .lerp(leather, inside * 0.92)
           .multiplyScalar(0.62 + 0.52 * smooth(0.12, 0.65, t) + wave(t, u))
-        const innerY = mix(tabby ? 247 : 253, tabby ? 18 : 19, t)
+        const innerY = mix(tabby ? 247 : 253, tabby ? 24 : 34, t)
         const inner: [number, number] = [sampleRail(guides, innerY, -s * Math.cos(a) * 0.95), innerY]
         const back: [number, number] = [1051 + 61 * Math.cos(a), 338 - 105 * t + 17 * Math.sin(a)]
         return {
@@ -306,14 +321,18 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const eye = model.joint(abs(eyeX * s, 0, -0.067), head)
     eyes.push(eye)
     const eyePoint = (q: number, w: number, r: number) => {
-      const x = eyeX + (tabby ? 0.01476 : 0.01356) * q
+      const x = eyeX + (tabby ? 0.01475 : 0.01428) * q
       const corners = (q * q) / Math.max(1, r * r)
       const y =
-        0.00204 * q - 0.00072 * corners + (tabby ? 0.0108 : 0.01083) * w * (1 - 0.157 * corners - 0.038 * w)
-      const z = -0.06724 + 0.0058 * q + 0.0006 * w - 0.00419 * (1 - r * r)
+        (tabby ? 0.00205 : 0.00151) * q -
+        0.00043 * corners +
+        (tabby ? 0.01288 : 0.01415) *
+          w *
+          (1 - (tabby ? 0.137 : 0.092) * corners - (tabby ? 0.095 : 0.114) * w)
+      const z = -0.07029 + 0.00551 * q + 0.0007 * w - 0.00495 * (1 - r * r)
       return { x: s * x, y, z }
     }
-    const cornea=rgb(0xffffff)
+    const cornea = rgb(0xffffff)
     model.iris.grid(
       48,
       16,
@@ -323,7 +342,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
           q = Math.cos(a) * r,
           w = Math.sin(a) * r
         const { x, y, z } = eyePoint(q, w, r)
-        return {p:abs(x,y,z),c:cornea,bone:eye,uv:[s*q,w]}
+        return { p: abs(x, y, z), c: cornea, bone: eye, uv: [s * q, w] }
       },
       true,
       s < 0,
@@ -343,7 +362,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
         const zz =
           mix(
             z - 0.00069,
-            profile(Math.abs(x), y, true) - 0.00114 + 0.00151 * smooth(0.62, 1, v),
+            profile(Math.abs(x), y, true) - 0.00114 + 0.00131 * smooth(0.62, 1, v),
             smooth(0.09, 0.53, v),
           ) -
           0.00176 * bell(v - 0.32, 0.223)
@@ -354,10 +373,10 @@ export function sculptHead(model: Sculpt, col: Palette) {
         const patch = facePatch(x, y, zz)
         const inner = frontal(
           s * (eyeX + 0.0157 * Math.cos(a) * (1.057 + v * 0.68)),
-          0.0035 * Math.cos(a) + 0.0128 * Math.sin(a) * (1.1 + v * 0.68),
+          0.0016 * Math.cos(a) + 0.0139 * Math.sin(a) * (1.122 + v * 0.76),
         )
         patch.a = [mix(inner[0], patch.a[0], outer), mix(inner[1], patch.a[1], outer)]
-        patch.gain = (0.082 + (tint - 0.082) * smooth(0, 0.31, v)) * (1 - 0.19 * bell(v - 0.32, 0.21))
+        patch.gain = (0.146 + (tint - 0.146) * smooth(0, 0.264, v)) * (1 - 0.19 * bell(v - 0.32, 0.21))
         patch.coverage = 1
         const u0 = Math.abs(x),
           h = 0.00055
@@ -421,7 +440,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
         mid,
         end,
         (tabby ? 0.000261 : 0.000234) + 0.000047 * fan,
-        whisker.clone().multiplyScalar((tabby ? 0.47 : 0.235) + 0.31 * model.random()),
+        whisker.clone().multiplyScalar((tabby ? 0.59 : 0.151) + 0.3 * model.random()),
       ])
     }
     for (let i = 0; i < 4; i++) {
@@ -439,14 +458,14 @@ export function sculptHead(model: Sculpt, col: Palette) {
   pelt.grid(36, 15, (u, v) => {
     const a = TAU * u,
       x = Math.cos(a) * (0.00015 + 0.0137 * (1 - v ** 1.28) ** 0.63)
-    const y = -0.04 - 0.0166 * v + 0.00091 * Math.cos(2 * a)
+    const y = -0.039 - 0.0168 * v + 0.00091 * Math.cos(2 * a)
     const z =
       profile(Math.abs(x), y, true) - 0.00145 + Math.sin(a) * (0.00256 + 0.0028 * Math.sin(v * Math.PI))
     return {
       p: abs(x, y, z),
       c: leather.clone().lerp(lip, v * 0.38 + 0.11),
       bone: head,
-      patch: { a: frontal(x, y), gain: 0.85 },
+      patch: { a: frontal(x, y), gain: tabby ? 0.884 : 1.074 },
     }
   })
   pelt.filament(head, face(0, -0.054, 0.0005), face(0, -0.058, 0.0002), face(0, -0.062, 0.0005), 0.00056, lip)
@@ -466,7 +485,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
   })
   const mouth = new Object3D()
   mouth.name = 'Mouth attachment'
-  mouth.position.set(0, -0.056, -0.115)
+  mouth.position.set(0, -0.011 - 0.051 * length, tabby ? -0.115 : -0.107)
   head.add(mouth)
   const releaseWhiskers = addWhiskers(head, whiskers)
   return { head, ears, eyes, jaw: jaw.flat(), tongue, mouth, crease, lids, releaseWhiskers }

@@ -80,6 +80,7 @@ for (const era of [1926, 2126] as const) {
       for (const [name, size] of [
         ['furPatch', 4],
         ['furBack', 2],
+        ['furBib', 3],
         ['furMix', 4],
       ] as const) {
         const attr = mesh.geometry.getAttribute(name)
@@ -107,7 +108,7 @@ for (const era of [1926, 2126] as const) {
 
     // The two sides of the last head section should stay together even
     // when the jaw opens. A split here used to make the chin pointed.
-    const tip = skullCentre.clone().add(new Vector3(0, -0.0776, -0.064))
+    const tip = skullCentre.clone().add(new Vector3(0, era === 1926 ? -0.0872 : -0.09365, -0.064))
     const points = skin.geometry.getAttribute('position')
     const chin: number[] = []
     for (let i = 0; i < points.count; i++) {
@@ -146,25 +147,72 @@ for (const era of [1926, 2126] as const) {
       assert.ok(Math.abs(floor) < 0.002, action + ' changed sole height to ' + floor)
     }
 
+    // Transitions can overlap. A stretch interrupted by a sniff once drove
+    // the breast through the floor. A crouched sit separated head and neck.
+    const transition = (action: CatPose['action'], sneak: boolean) => ({
+      ...rest,
+      action,
+      sneak,
+      elapsed: 0.275,
+    })
+    const headJoint = cat.mouth.parent!
+    const nape = skin.skeleton.bones[0]
+    for (const [from, to, sneak] of [
+      ['stretch', 'sniff', false],
+      ['stretch', 'slip', true],
+      ['idle', 'sit', true],
+      ['sit', 'curl', true],
+      ['curl', 'groom', false],
+      ['sit', 'sniff', false],
+    ] as const) {
+      for (let n = 0; n < 12; n++) cat.update(0.1, transition(from, sneak))
+      for (let n = 0; n < 22; n++) {
+        cat.update(0.033, transition(to, sneak))
+        scene.updateMatrixWorld(true)
+        assert.ok(
+          headJoint.position.distanceTo(nape.position) < 0.09,
+          'nape disconnected on ' + from + ' to ' + to,
+        )
+        assert.ok(headJoint.position.y > 0.127, 'head too low on ' + from + ' to ' + to)
+        for (let i = 0; i < points.count; i += 19) {
+          assert.ok(skin.getVertexPosition(i, point).y > -0.002, 'coat below ground on ' + from + ' to ' + to)
+        }
+      }
+    }
+
     // The pupils are animated on the eye mesh, independently of the
     // colour plates, and stay in the same position while taking a photo.
-    const gaze=skin.skeleton.bones.find(bone=>bone===cat.mouth.parent)!
-    const neutral={...rest,indoors:false}
-    for(let n=0;n<68;n++)cat.update(1/60,neutral)
-    const noon=cat.look.z
-    assert.ok(noon>.23&&noon<.45)
-    const study={...rest,indoors:true,attention:{angle:-.45,strength:1,tilt:.44}}
-    for(let n=0;n<68;n++)cat.update(1/60,study)
-    assert.ok(gaze.rotation.y<-.31&&gaze.rotation.x<-.33)
-    assert.ok(cat.look.z>noon+.14)
-    const held=cat.look.clone()
-    cat.update(0,neutral)
-    assert.ok(cat.look.distanceTo(held)<1e-7)
-    for(let n=0;n<60;n++)cat.update(1/60,{...rest,action:'curl',nestle:1})
+    const gaze = skin.skeleton.bones.find((bone) => bone === cat.mouth.parent)!
+    const neutral = { ...rest, indoors: false }
+    for (let n = 0; n < 68; n++) cat.update(1 / 60, neutral)
+    const noon = cat.look.z
+    assert.ok(noon > 0.23 && noon < 0.45)
+    const study = { ...rest, indoors: true, attention: { angle: -0.45, strength: 1, tilt: 0.44 } }
+    for (let n = 0; n < 68; n++) cat.update(1 / 60, study)
+    assert.ok(gaze.rotation.y < -0.31 && gaze.rotation.x < -0.33)
+    assert.ok(cat.look.z > noon + 0.14)
+    const held = cat.look.clone()
+    cat.update(0, neutral)
+    assert.ok(cat.look.distanceTo(held) < 1e-7)
+    // The portrait switch aims at a real camera location, and can never
+    // accumulate into the live pose while a player moves the camera.
+    const headAngle = gaze.quaternion.clone()
+    const portrait = { ...neutral, portrait: new Vector3(1, 0.808, -1.2) }
+    cat.update(0, portrait)
+    assert.ok(gaze.rotation.y < -0.65 && gaze.rotation.x > 0.2)
+    const posed = gaze.quaternion.clone()
+    for (let i = 0; i < 60; i++) cat.update(0, portrait)
+    assert.ok(posed.angleTo(gaze.quaternion) < 1e-6)
+    cat.update(0, { ...neutral, portrait: new Vector3(0, 0.485, 1.35) })
+    assert.ok(headAngle.angleTo(gaze.quaternion) < 1e-6, 'never twist around to a camera behind the cat')
+    cat.update(0, neutral)
+    assert.ok(headAngle.angleTo(gaze.quaternion) < 1e-6)
+    assert.ok(cat.look.distanceTo(held) < 1e-7)
+    for (let n = 0; n < 60; n++) cat.update(1 / 60, { ...rest, action: 'curl', nestle: 1 })
     scene.updateMatrixWorld(true)
-    for(const i of chin){
-      const bottom=skin.getVertexPosition(i,point).y
-      assert.ok(bottom>.024&&bottom<.108,'chin lost contact with resting paws at '+bottom)
+    for (const i of chin) {
+      const bottom = skin.getVertexPosition(i, point).y
+      assert.ok(bottom > 0.024 && bottom < 0.108, 'chin lost contact with resting paws at ' + bottom)
     }
 
     // Test a yaw outside the default Euler decomposition range. A planted

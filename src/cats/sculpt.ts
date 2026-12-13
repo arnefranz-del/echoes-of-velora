@@ -66,6 +66,7 @@ export class Surface {
   groom: number[] = []
   uv: number[] = []
   back: number[] = []
+  bib: number[] = []
   coords: number[] = []
   tint: number[] = []
   indices: number[] = []
@@ -86,6 +87,8 @@ export class Surface {
         this.pos.push(p.x, p.y, p.z)
         this.col.push(c.r, c.g, c.b)
         this.uv.push(uv?.[0] ?? 0.5, uv?.[1] ?? 0.5)
+        const [u, v, w] = patch?.bib ?? [0, 0, 0]
+        this.bib.push(u / 1254, 1 - v / 1254, w)
         this.back.push((patch?.dorsal?.[0] ?? 0) / 1254, 1 - (patch?.dorsal?.[1] ?? 0) / 1254)
         if (patch) {
           const [ax, ay] = patch.a,
@@ -167,6 +170,14 @@ export class Surface {
         true,
       ),
     )
+    geo.setAttribute(
+      'furBib',
+      new Uint16BufferAttribute(
+        this.bib.map((v) => Math.round(sat(v) * 65535)),
+        3,
+        true,
+      ),
+    )
     geo.setIndex(this.indices)
     geo.computeVertexNormals()
     // Where the ruff joins the nape, the layers share the surrounding
@@ -210,7 +221,7 @@ export class Surface {
       b.fromArray(this.pos, 3 * j).sub(a)
       c.fromArray(this.pos, 3 * k).sub(a)
       // Spend more of the strand budget along the ears and ruff.
-      const density = a.z < -.316 && a.y>.35 ? 24500:12700
+      const density = a.z < -0.316 && a.y > 0.35 ? 24500 : 12700
       const count = Math.floor(tmp.crossVectors(b, c).length() * density + random())
       vertices += count * 3
       counts[f / 3] = count
@@ -222,11 +233,13 @@ export class Surface {
       uv: new Uint16BufferAttribute(vertices * 2, 2, true),
       skinIndex: new Uint16BufferAttribute(vertices * 4, 4),
       skinWeight: new Uint16BufferAttribute(vertices * 4, 4, true),
+      furBib: new Uint16BufferAttribute(vertices * 3, 3, true),
       furBack: new Uint16BufferAttribute(vertices * 2, 2, true),
       furPatch: new Uint16BufferAttribute(vertices * 4, 4, true),
       furMix: new Uint8BufferAttribute(vertices * 4, 4, true),
     }
-    const { position, normal, color, uv, skinIndex, skinWeight, furBack, furPatch, furMix } = attributes
+    const { position, normal, color, uv, skinIndex, skinWeight, furBack, furPatch, furMix, furBib } =
+      attributes
     uv.array.fill(32768)
     let vertex = 0
     for (let f = 0; f < this.indices.length; f += 3) {
@@ -295,6 +308,13 @@ export class Surface {
           skinWeight.array[vertex * 4 + 1] = second
           skinWeight.array[vertex * 4 + 2] = 65535 - first - second
           for (let index = 0; index < 4; ++index) {
+            if (index < 3)
+              furBib.array[vertex * 3 + index] = Math.round(
+                65535 *
+                  sat(
+                    this.bib[3 * i + index] * r + this.bib[3 * j + index] * s + this.bib[3 * k + index] * t,
+                  ),
+              )
             if (index < 2)
               furBack.array[vertex * 2 + index] = Math.round(
                 65535 *
@@ -416,8 +436,8 @@ export class Sculpt {
     const fibres = attach(this.pelt.coat(skin, this.random), tips, 'Guard hairs')
     fibres.renderOrder = 1
     fibres.receiveShadow = true
-    const {surface,look}=corneas(era)
-    attach(this.iris.pack(),surface,'Irises')
+    const { surface, look } = corneas(era)
+    attach(this.iris.pack(), surface, 'Irises')
     const materials = new Set(parts.map((p) => p.material))
     return {
       root,

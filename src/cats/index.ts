@@ -17,7 +17,9 @@ export type CatPose = {
   /** Mouth and head response independent of a seated body. */
   reply?: number
   /** Look at a nearby object, with angle measured relative to the nose. */
-  attention?: {angle:number,tilt:number,strength:number}
+  attention?: { angle: number; tilt: number; strength: number }
+  /** Local-space position of the portrait camera. Only used while time is frozen. */
+  portrait?: Vector3
   nestle?: number
   slowBlink?: number
   indoors?: boolean
@@ -62,9 +64,10 @@ export function createCat(era: 1926 | 2126) {
   const { head, ears, eyes, jaw, tongue, mouth, crease, lids, releaseWhiskers } = sculptHead(sculpt, colors)
   const view = sculpt.bind(era)
   const { root } = view
+  const regard = view.look.clone()
   const contacts = pawShadows(
     legs.map((l) => l.paw),
-    colors.tabby ? 1 : 1.14,
+    colors.tabby ? 1.038 : 1.16,
   )
   root.add(contacts.mesh)
   head.scale.setScalar(colors.tabby ? 1.015 : 1.115)
@@ -114,13 +117,24 @@ export function createCat(era: 1926 | 2126) {
     curl = damp(curl, pose('curl'), restRate)
     stretch = damp(stretch, pose('stretch'), restRate)
     search = damp(search, pose('sniff'), 12)
-    const nudge=pose('nudge')
-    push = damp(push, state.swat?0:nudge * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
-    const bat=smooth(0,.202,elapsed)*(1-smooth(.249,.494,elapsed))
-    reach=damp(reach,state.swat?nudge*bat:0,37)
-    speak = damp(speak, Math.max(state.reply??0,pose('meow') * (0.58 + 0.42 * Math.sin(time * 16))), 23)
+    const nudge = pose('nudge')
+    push = damp(push, state.swat ? 0 : nudge * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
+    const bat = smooth(0, 0.202, elapsed) * (1 - smooth(0.249, 0.494, elapsed))
+    reach = damp(reach, state.swat ? nudge * bat : 0, 37)
+    speak = damp(speak, Math.max(state.reply ?? 0, pose('meow') * (0.58 + 0.42 * Math.sin(time * 16))), 23)
     carry = damp(carry, pose('carry'), 13)
-    crouch = damp(crouch, state.sneak || action === 'slip' ? 1 : 0)
+    // Resting and ground-level gestures already lower the skull. Adding
+    // another crouch would push the head through its neck or the floor.
+    const lowers =
+      action === 'slip' || (state.sneak && (action === 'idle' || action === 'carry' || action === 'meow'))
+    crouch = damp(crouch, lowers ? 1 : 0)
+    // Ease rates differ. Normalize the actors competing for the vertical
+    // reach instead of adding two full spine drops during an interruption.
+    const blend = Math.max(1, crouch + stretch + search + push)
+    crouch /= blend
+    stretch /= blend
+    search /= blend
+    push /= blend
     motion = damp(motion, smooth(0.01, 0.5, speed), 21)
     running = damp(running, smooth(2.42, 3.98, speed), 10)
     air = damp(air, state.grounded ? 0 : 1, 26)
@@ -168,7 +182,7 @@ export function createCat(era: 1926 | 2126) {
       const arch = Math.sin(Math.PI * t)
       const sway = motion * (0.011 * swing * (1 - 2 * t) + 0.004 * tilt * Math.sin(time * 6))
       const gait = running * 0.038 * swing * arch + bodyBeat
-      const x = sway + turn * (0.055 * arch - 0.035) + reach*shoulder*.019
+      const x = sway + turn * (0.055 * arch - 0.035) + reach * shoulder * 0.019
       const drop = shoulder * tuck + crouch * (0.105 + 0.029 * shoulder)
       const nape = smooth(-0.188, -0.358, z)
       const belly = smooth(-0.21, -0.022, z) * smooth(0.15, 0.024, z) * (1 - curl) * (1 - sit) * (1 - stretch)
@@ -187,24 +201,33 @@ export function createCat(era: 1926 | 2126) {
       // Sitting folds the loin down, leaving the forelegs straight.
       target.set(
         x,
-        y + 0.029 * shoulder + 0.024 * nape - 0.229 * smooth(0.29, 0.86, t) + (colors.tabby ? 0 : 0.042) * hip,
+        y +
+          0.029 * shoulder +
+          0.024 * nape -
+          0.229 * smooth(0.29, 0.86, t) +
+          (colors.tabby ? 0.013 : 0.054) * hip,
         z * (0.8 - 0.245 * shoulder),
       )
       joint.position.lerp(target, sit)
-      joint.position.z-=reach*.049*shoulder
-      joint.position.y+=reach*.029*shoulder
+      joint.position.z -= reach * 0.049 * shoulder
+      joint.position.y += reach * 0.029 * shoulder
       joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
       joint.position.x -= nape * groom * 0.053
       const a = mix(-1.54, 3.35, t)
       target.set(
         0.118 * Math.cos(a) - 0.022,
-        (colors.tabby ? 0.109 : 0.127) + 0.0022 * Math.sin(time * (colors.tabby?2.45:2.33)),
+        (colors.tabby ? 0.113 : 0.129) + 0.0022 * Math.sin(time * (colors.tabby ? 2.45 : 2.33)),
         0.117 * Math.sin(a) + 0.002 - 0.043 * smooth(0.71, 0.93, t),
       )
       joint.position.lerp(target, curl)
       joint.rotation.set(0, 0, (-turn * 0.09 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
-      joint.scale.x = 1 + 0.22 * curl * (0.74 + 0.26 * arch)
-      joint.scale.y = 1 + 0.055 * belly + 0.016 * Math.sin(time * (colors.tabby?2.45:2.33)) * shoulder - 0.105 * curl
+      joint.scale.x = 1 + 0.22 * curl * (0.74 + 0.26 * arch) + sit * (0.075 + 0.153 * arch + 0.113 * hip)
+      joint.scale.y =
+        1 +
+        0.055 * belly +
+        0.016 * Math.sin(time * (colors.tabby ? 2.45 : 2.33)) * shoulder -
+        0.105 * curl +
+        0.117 * smooth(-0.32, -0.13, z) * arch * sit
     }
     for (let i = 0; i < spine.length; ++i) {
       const joint = spine[i].joint
@@ -218,16 +241,23 @@ export function createCat(era: 1926 | 2126) {
         -Math.atan2(previous.y, Math.hypot(previous.x, previous.z)) + Math.atan2(next.y, next.z) * (1 - curl)
     }
 
-    const restClose=state.nestle??0
-    const weight=(state.attention?.strength??0)*(1-motion*.77)*(1-groom)*(1-push)*(1-search)*(1-stretch)
-    interest=damp(interest,weight,7)
-    glance=damp(glance,(state.attention?.angle??0)*weight,7)
-    lookDown=damp(lookDown,(state.attention?.tilt??0)*weight,7)
+    const restClose = state.nestle ?? 0
+    const weight =
+      (state.attention?.strength ?? 0) *
+      (1 - motion * 0.77) *
+      (1 - groom) *
+      (1 - push) *
+      (1 - search) *
+      (1 - stretch)
+    interest = damp(interest, weight, 7)
+    glance = damp(glance, (state.attention?.angle ?? 0) * weight, 7)
+    lookDown = damp(lookDown, (state.attention?.tilt ?? 0) * weight, 7)
     head.position.copy(skullCentre)
-    head.position.x = reach*.039 + turn * -0.056 - groom * 0.058 + motion * 0.006 * swing
+    head.position.x = reach * 0.039 + turn * -0.056 - groom * 0.058 + motion * 0.006 * swing
     head.position.y +=
       (colors.tabby ? 0.004 : -0.018) +
-      high + reach*.038 +
+      high +
+      reach * 0.038 +
       bodyBeat * 0.61 +
       0.003 * Math.sin(time * 2.7) -
       crouch * 0.168 -
@@ -237,19 +267,54 @@ export function createCat(era: 1926 | 2126) {
       sit * 0.048 -
       groom * (0.132 + 0.011 * lick) +
       air * 0.05 * (lift - fall)
-    head.position.z -= -.017 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
-    head.position.lerp(target.set(-0.081-.015*restClose, (colors.tabby ? 0.124 : 0.135)+restClose*(colors.tabby?.004:-.002), -0.132), curl)
+    head.position.z -= -0.017 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
+    head.position.lerp(
+      target.set(
+        -0.081 - 0.015 * restClose,
+        (colors.tabby ? 0.132 : 0.148) + restClose * (colors.tabby ? 0.004 : -0.002),
+        -0.132,
+      ),
+      curl,
+    )
+    // An interrupted stretch and an immediate sniff have different ease
+    // times. They must share one available reach to the floor.
+    const clearance = colors.tabby ? 0.139 : 0.149
+    head.position.y = Math.max(head.position.y, clearance - 0.007 * curl)
     const gaze = (0.21 * Math.sin(time * 1.07) + 0.13 * Math.sin(time * 0.49)) * (1 - motion) * (1 - search)
     // Short, paired saccades precede a head turn and settle quickly.
-    const orient = .79*turn+.24*Math.tanh(Math.sin(time*1.72-.88)*10) + .18*Math.tanh(Math.sin(time*2.9)*14)
+    const orient =
+      0.79 * turn +
+      0.24 * Math.tanh(Math.sin(time * 1.72 - 0.88) * 10) +
+      0.18 * Math.tanh(Math.sin(time * 2.9) * 14)
     const shade = state.indoors
-    view.look.x=damp(view.look.x,-.219*orient-.146*glance,29)
-    view.look.y=damp(view.look.y,.043*Math.tanh(Math.sin(time*.96-2.41)*11)-.086*search+.087*speak-.22*lookDown,23)
-    view.look.z=damp(view.look.z,Math.min(.616,(shade?.566:.394)+.117*speak+.051*search+.045*motion),4.6)
+    regard.x = damp(regard.x, -0.219 * orient - 0.146 * glance, 29)
+    regard.y = damp(
+      regard.y,
+      0.043 * Math.tanh(Math.sin(time * 0.96 - 2.41) * 11) - 0.086 * search + 0.087 * speak - 0.22 * lookDown,
+      23,
+    )
+    regard.z = damp(
+      regard.z,
+      Math.min(
+        0.66,
+        (shade ? 0.606 : colors.tabby ? 0.376 : 0.431) + 0.117 * speak + 0.051 * search + 0.045 * motion,
+      ),
+      4.6,
+    )
     head.rotation.order = 'YXZ'
-    head.rotation.y = mix(gaze*(1-.846*interest) + glance + turn * 0.42 + groom * 0.34 + search * 0.09 * Math.sin(time * 8), -0.43+(colors.tabby?.772:.912)*restClose, curl)
+    head.rotation.y = mix(
+      gaze * (1 - 0.846 * interest) +
+        glance +
+        turn * 0.42 +
+        groom * 0.34 +
+        search * 0.09 * Math.sin(time * 8),
+      -0.43 + (colors.tabby ? 0.772 : 0.912) * restClose,
+      curl,
+    )
     head.rotation.x = mix(
-      0.032 * Math.sin(time * 2.5) - lookDown - reach*.19 -
+      0.032 * Math.sin(time * 2.5) -
+        lookDown -
+        reach * 0.19 -
         search * 0.74 -
         push * 0.62 -
         stretch * 0.18 -
@@ -261,8 +326,34 @@ export function createCat(era: 1926 | 2126) {
       curl,
     )
     head.rotation.z =
-      turn * 0.077 + 0.046 * Math.sin(time * 1.67) * (1 - motion) + groom * 0.16 + (0.115+(colors.tabby?-.197:.06)*restClose) * curl
-    const blink = Math.max(curl, state.slowBlink??0, groom * 0.85, smooth(0.135, 0.021, Math.abs(((time + 1.6) % 4.4) - 2.2)))
+      turn * 0.077 +
+      0.046 * Math.sin(time * 1.67) * (1 - motion) +
+      groom * 0.16 +
+      (0.115 + (colors.tabby ? -0.197 : 0.06) * restClose) * curl
+    // Looking at the photographer is an optional presentation pose. Work
+    // from the unmodified gaze every time, including on repeated dt=0 draws.
+    view.look.copy(regard)
+    let eyeContact = 0
+    if (state.portrait && (action === 'sit' || action === 'idle') && speed < 0.02 && state.grounded) {
+      delta.subVectors(state.portrait, head.position)
+      const yaw = Math.atan2(-delta.x, -delta.z)
+      const pitch = Math.atan2(delta.y, Math.hypot(delta.x, delta.z))
+      eyeContact = (1 - smooth(1.05, 1.9, Math.abs(yaw))) * (1 - smooth(0.62, 1.13, Math.abs(pitch)))
+      const aimY = Math.max(-0.849, Math.min(0.849, yaw * 0.899))
+      const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + 0.049))
+      head.rotation.y = mix(head.rotation.y, aimY, eyeContact)
+      head.rotation.x = mix(head.rotation.x, aimX, eyeContact)
+      head.rotation.z = mix(head.rotation.z, colors.tabby ? -0.014 : 0.034, eyeContact)
+      view.look.x = mix(regard.x, -0.42 * (yaw - aimY), eyeContact)
+      view.look.y = mix(regard.y, 0.38 * (pitch - aimX), eyeContact)
+      view.look.z = mix(regard.z, shade ? 0.624 : colors.tabby ? 0.479 : 0.503, eyeContact)
+    }
+    const blink = Math.max(
+      curl,
+      state.slowBlink ?? 0,
+      groom * 0.85,
+      (1 - eyeContact) * smooth(0.135, 0.021, Math.abs(((time + 1.6) % 4.4) - 2.2)),
+    )
     for (let i = 0; i < 2; ++i) {
       const s = i ? 1 : -1
       const flick = smooth(0.24, 0.02, Math.abs(((time + 0.69 * i) % 4.86) - 1.6))
@@ -291,7 +382,7 @@ export function createCat(era: 1926 | 2126) {
     }
     tongue.position.z = -0.044 - 0.022 * lick - 0.003 * speak
     tongue.scale.setScalar(0.05 + 0.95 * Math.max(groom, speak))
-    tongue.position.y = -0.016 + 0.004 * groom + 0.0046 * speak + 0.002 * lick
+    tongue.position.y = (colors.tabby ? -0.018 : -0.019) + 0.004 * groom + 0.0046 * speak + 0.002 * lick
 
     function driveLeg(leg: Limb) {
       const { front, side, origin, end, bend, paw, rings } = leg
@@ -339,19 +430,27 @@ export function createCat(era: 1926 | 2126) {
       p.y += air * ((front ? 0.113 + 0.085 * lift - 0.054 * fall : 0.074 + 0.115 * fall) + lead * 0.013)
       p.z += air * ((front ? -0.144 + 0.081 * lift : 0.169 - 0.171 * fall) + lead * 0.034)
       p.z -= front ? 0.276 * stretch + 0.074 * search : 0.017 * stretch
-      if(front&&side<0){
-       p.z-=.218*reach
-       p.x+=.027*reach
-       p.y+=reach*(.339+.039*Math.cos(elapsed*8.9))
+      if (front && side < 0) {
+        p.z -= 0.218 * reach
+        p.x += 0.027 * reach
+        p.y += reach * (0.339 + 0.039 * Math.cos(elapsed * 8.9))
       }
       if (front && side > 0) {
         p.z -= 0.148 * push
         p.y += 0.046 * push
       }
-      p.lerp(target.set(paw.rest.x * (front ? 0.89 : 1.07), 0.024, front ? -0.162+side*.007 : -0.012), sit)
+      const settle = colors.tabby ? 0.006 : 0.026
+      p.lerp(
+        target.set(paw.rest.x * (front ? 0.678 : 1.43), 0.024, front ? -0.173 + side * settle : -0.021),
+        sit,
+      )
       if (front && side < 0) p.lerp(target.set(-0.085, 0.191 + 0.009 * lick, -0.31), groom)
       p.lerp(
-        target.set(front ? -0.05 - .037*restClose + side * 0.033 : -0.064, 0.024, front ? -0.173 + side * 0.007 : 0.099),
+        target.set(
+          front ? -0.05 - 0.037 * restClose + side * 0.033 : -0.064,
+          0.024,
+          front ? -0.173 + side * 0.007 : 0.099,
+        ),
         curl,
       )
 
@@ -362,24 +461,31 @@ export function createCat(era: 1926 | 2126) {
         -0.062 * side,
         0,
       )
-      paw.rotation.y = mix(paw.rotation.y, front ? -0.65+.74*restClose : 1.04, curl)
-      paw.rotation.x += front && side < 0 ? groom * 0.83 + reach*.446 : 0
+      paw.rotation.y = mix(paw.rotation.y, front ? -0.65 + 0.74 * restClose : 1.04, curl)
+      paw.rotation.x += front && side < 0 ? groom * 0.83 + reach * 0.446 : 0
       end.copy(p)
       end.y += front ? 0.037 : 0.107
-      if(front&&side<0){end.y-=reach*.076; end.z+=reach*.047}
+      if (front && side < 0) {
+        end.y -= reach * 0.076
+        end.z += reach * 0.047
+      }
       end.z += front ? 0.016 : 0.061
       if (!front) {
         end.z += 0.086 * sit
         end.y -= 0.077 * sit
       }
       end.lerp(
-        target.set(front ? -0.015-.036*restClose + side * 0.029 : -0.024, front ? 0.038 : 0.047, front ? -0.149 : 0.086),
+        target.set(
+          front ? -0.015 - 0.036 * restClose + side * 0.029 : -0.024,
+          front ? 0.038 : 0.047,
+          front ? -0.149 : 0.086,
+        ),
         curl,
       )
       hinge(origin, end, bend, front, colors.tabby ? 1 : 0.934)
       if (!front) bend.z += 0.012 * motion
       bend.y = Math.max(0.052, bend.y)
-      if (!front && sit > 0.001) bend.lerp(target.set(paw.rest.x, 0.13, 0.073), sit)
+      if (!front && sit > 0.001) bend.lerp(target.set(paw.rest.x * 1.52, 0.134, 0.058), sit)
       bend.lerp(target.set(front ? 0.018 : -0.038 + side * 0.028, 0.087, front ? -0.138 : 0.028), curl)
       for (let i = 0; i < rings.length; ++i) {
         const { bone, t } = rings[i]
@@ -388,9 +494,10 @@ export function createCat(era: 1926 | 2126) {
         if (!front && t > 0 && t < 1) bone.position.z += 0.011 * Math.sin(Math.PI * t)
         // The tibia angles towards the body at the hock. Above it the
         // thigh rounds away from the torso instead of drawing a straight bar.
-        if(!front && t>0 && t<3){
-          const shape=(.016*Math.sin(t*1.94)-.005*Math.sin(t*3.25))*Math.sin(Math.PI*t/3)
-          bone.position.x+=side*shape*(1-sit)*(1-curl)*(1-.26*motion)
+        if (!front && t > 0 && t < 3) {
+          const shape =
+            (0.016 * Math.sin(t * 1.94) - 0.005 * Math.sin(t * 3.25)) * Math.sin((Math.PI * t) / 3)
+          bone.position.x += side * shape * (1 - sit) * (1 - curl) * (1 - 0.26 * motion)
         }
         const fold = front ? curl : Math.max(curl, sit * 0.28)
         const tucked = curl * smooth(1.81, 0.58, t)
@@ -402,11 +509,12 @@ export function createCat(era: 1926 | 2126) {
           // silhouette avoids putting a sharp bend through the fur.
           const k = sat((t + 0.59) / 3.59)
           target.set(
-            paw.rest.x * (1 + 0.19 * Math.sin(Math.PI * k)),
+            paw.rest.x * (1.39 + 0.296 * Math.sin(Math.PI * k)),
             0.024 + 0.192 * (1 - smooth(-0.63, 2.3, t)),
             0.096 - 0.101 * smooth(0.095, 3, t),
           )
           bone.position.lerp(target, sit)
+          bone.scale.x += sit * 0.164 * smooth(2.68, 0.041, t)
           bone.scale.z += sit * (0.29 * smooth(0.33, 0.9, t) - 0.31 * smooth(1.68, 2.13, t))
         }
         if (i > 0 && i < rings.length - 1) {
@@ -447,9 +555,9 @@ export function createCat(era: 1926 | 2126) {
         tilt * 0.92 * Math.sin(time * 3 - t * 4)
       // Fold the tail around the outer haunch and rest the tip near the
       // forepaws. The last third gives a small twitch during a long sit.
-      pitch = mix(pitch, -1.084 * (1-smooth(0.149, 0.39, t)), sit)
-      const twitch=.12*Math.sin(time*1.65-4*t)*smooth(.69,.98,t)
-      yaw = mix(yaw, -(1.27+1.701*smooth(.0,.53,t)+1.39*smooth(.69,1,t))+twitch, sit)
+      pitch = mix(pitch, -1.084 * (1 - smooth(0.149, 0.39, t)), sit)
+      const twitch = 0.12 * Math.sin(time * 1.65 - 4 * t) * smooth(0.69, 0.98, t)
+      yaw = mix(yaw, -(1.27 + 1.701 * smooth(0.0, 0.53, t) + 1.39 * smooth(0.69, 1, t)) + twitch, sit)
       pitch = mix(pitch, -1.16 + 1.16 * smooth(0.168, 0.36, t), curl)
       yaw = mix(yaw, -1.82 - t * 3.21, curl)
       bone.rotation.set(-pitch, yaw, 0, 'YXZ')

@@ -5,7 +5,7 @@ import { bodyPatch, tailPatch, legPatch, footPatch } from './markings'
 // Longitudinal sections: z, axis, rib width, rib height. Neck tapers into
 // the head. Haunch and withers have independent heights and articulation.
 const sections = [
-  [-0.388, 0.415, 0.041, 0.046],
+  [-0.388, 0.415, 0.001, 0.001],
   [-0.357, 0.408, 0.064, 0.086],
   [-0.313, 0.396, 0.075, 0.102],
   [-0.272, 0.364, 0.08, 0.102],
@@ -38,11 +38,13 @@ export function sculptBody(model: Sculpt, col: Palette) {
       t = j / 3 - i
     const z = spline(i, t, 0),
       y = spline(i, t, 1) - (col.tabby ? 0 : 0.027 - 0.008 * smooth(0.125, 0.3, z))
-    const breadth = col.tabby ? 1 : 1.185 + 0.098 * smooth(-0.06, -0.29, z)
+    const breadth = col.tabby
+      ? 1.071 + 0.041 * smooth(0.0, 0.148, z)
+      : 1.237 + 0.067 * smooth(-0.06, -0.29, z)
     return {
       joint: model.joint(V(0, y, z)),
       width: breadth * spline(i, t, 2),
-      height: (col.tabby ? 1 : 1.163) * spline(i, t, 3),
+      height: (col.tabby ? 1.072 : 1.171) * spline(i, t, 3),
     }
   })
   model.pelt.grid(40, count, (u, _v, _i, j) => {
@@ -74,7 +76,14 @@ export function sculptBody(model: Sculpt, col: Palette) {
       bone,
       hair,
       patch: bodyPatch(col.tabby, z, y, x, p.y, p.x),
-      uv: [mix(Math.acos(y) * .59 - z * 1.04 + .044 * Math.sin(z * 26 + 1.3 * y),.566+p.x*4.86,smooth(.282,.35,z)), z*3.86+smooth(.284,.35,z)*(.342-p.y)*3.94],
+      uv: [
+        mix(
+          Math.acos(y) * 0.59 - z * 1.04 + 0.044 * Math.sin(z * 26 + 1.3 * y),
+          0.566 + p.x * 4.86,
+          smooth(0.282, 0.35, z),
+        ),
+        z * 3.86 + smooth(0.284, 0.35, z) * (0.342 - p.y) * 3.94,
+      ],
     }
   })
   // Shorter intervals at the end round off the tip while preserving
@@ -88,7 +97,9 @@ export function sculptBody(model: Sculpt, col: Palette) {
     const x = Math.cos(TAU * u),
       y = Math.sin(TAU * u)
     const diameter =
-      (col.tabby ? 0.027 : 0.036) * (1 - 0.31 * t) * (0.001 + 0.999 * Math.sqrt(1 - smooth(0.94, 1, t) ** 2))
+      (col.tabby ? 0.0286 : 0.0369) *
+      (1 - (col.tabby ? 0.278 : 0.206) * t) *
+      (0.001 + 0.999 * Math.sqrt(1 - smooth(0.94, 1, t) ** 2))
     const p = V(x * diameter, y * diameter, 0).add(bone.rest)
     const stripe = col.band(t * 48 + 0.46 * x + 0.3 * y)
     const c = col.base
@@ -182,7 +193,7 @@ function corner(
 }
 const up = V(0, 1, 0)
 function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
-  const scale = col.tabby ? 1 : 1.14,
+  const scale = col.tabby ? 1.038 : 1.16,
     groove = rgb(0x584139)
   const x = side * 0.052 * scale
   const origin = V(x, col.tabby ? 0.328 : 0.308, front ? -0.227 : 0.226)
@@ -208,8 +219,14 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
       p,
       c,
       bone,
-      patch: legPatch(col.tabby, front, p.y, p.z, dz, dx * side),
-      uv: [Math.acos(dz) * 0.162+.093*dx+.036*Math.sin(p.y*32), p.y * 4.3],
+      patch: legPatch(col.tabby, front, p.y, p.z, dz, dx * side, side, p.x),
+      shade: front
+        ? {
+            direction: V(p.x * 1.04, p.y - 0.32, p.z + 0.193),
+            weight: 0.803 * smooth(0.187, 0.32, p.y) * smooth(0.03, -0.35, dz),
+          }
+        : undefined,
+      uv: [Math.acos(dz) * 0.162 + 0.093 * dx + 0.036 * Math.sin(p.y * 32), p.y * 4.3],
       hair: V(0.002 * dx, -0.01, 0.003 * dz),
     }
   })
@@ -243,6 +260,7 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
         dx,
         dz,
         p.y,
+        side,
         (0.173 + 0.845 * smooth(0.001, 0.026, p.y)) * (1 - 0.495 * toes * seam),
       ),
       uv: [dx * 0.18, dz * 0.25],

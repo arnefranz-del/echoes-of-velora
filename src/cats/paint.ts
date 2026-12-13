@@ -2,11 +2,11 @@ import { rgb, smooth } from './sculpt'
 
 /** Pattern coordinates are in the undeformed coat so stripes follow the skin. */
 export function palette(tabby: boolean) {
-  const cream = rgb(tabby ? 0xe2c9b0 : 0x8692a3)
-  const base = rgb(tabby ? 0x896243 : 0x566278)
-  const dark = rgb(tabby ? 0x342119 : 0x30374b)
-  const light = rgb(tabby ? 0xaf8861 : 0x69758b)
-  const boot = rgb(tabby ? 0xefe5d6 : 0x4d596f)
+  const cream = rgb(tabby ? 0xeacdb1 : 0x757983)
+  const base = rgb(tabby ? 0x784c2c : 0x60626b)
+  const dark = rgb(tabby ? 0x251810 : 0x3c3b42)
+  const light = rgb(tabby ? 0xa7774c : 0x797982)
+  const boot = rgb(tabby ? 0x975e36 : 0x52545b)
   const stripe = (phase: number, width = 0.32) =>
     smooth(width + 0.23, width - 0.17, Math.abs(Math.sin(phase)))
   const band = (phase: number) => smooth(-0.02, 0.52, Math.cos(phase))
@@ -51,7 +51,10 @@ export function palette(tabby: boolean) {
         .clone()
         .lerp(light, 0.08 + lightness * 0.65)
         .lerp(dark, cuffs * (tabby ? 0.87 : 0.24) * (1 - 0.55 * lightness))
-        .lerp(boot, smooth(0.1 + smudge * 0.03, 0.062, y + n * 0.06 + side * 0.008))
+        .lerp(
+          tabby && front && side > 0 ? base : boot,
+          smooth(0.1 + smudge * 0.03, 0.062, y + n * 0.06 + side * 0.008),
+        )
         .multiplyScalar(0.92 + n)
     },
   }

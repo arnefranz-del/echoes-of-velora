@@ -1,16 +1,17 @@
 # The two cats
 
-The 1926 tabby has a narrow torso, pale socks, green eyes and a dark stripe along the spine. The 2126 tom has a wider skull, deeper chest, heavier paws, a thicker tail, silver-blue fur and amber eyes. Both use a shared arrangement of articulated cross sections. The geometry, rig and motion were authored for this project in [TypeScript](../src/cats/).
+The 1926 tabby has a lighter build, one caramel forepaw, olive-green eyes, a white chin, cinnamon flecks and a very dark stripe along the spine. The 2126 tom has a wider skull, deeper chest, heavier paws, a thicker tail, solid plush slate-grey fur and round copper eyes. Both use a shared arrangement of articulated cross sections. The geometry, rig and motion were authored for this project in [TypeScript](../src/cats/).
 
 ## Coat artwork and rendering
 
-The three 1254 × 1254 source studies were generated for this project with ChatGPT image generation. Each cat has a frontal portrait, profile and full side view on one plate. A third plate shows both cats from above. The only image conversion for distribution was PNG to WebP using Sharp with quality 95, effort 6 and smart subsampling.
+The four 1254 × 1254 colour studies were generated for this project with OpenAI image generation. Owner-supplied photographs informed the proportions and markings of the two characters. The photographs, their surroundings and their metadata are excluded from the project. Each cat has a frontal portrait, profile and full side view on one plate. A third plate shows both cats from above, and a fourth provides the continuous pattern across the breast and forelegs. The only image conversion for distribution was PNG to WebP using Sharp with quality 93, effort 6 and smart subsampling.
 
 | Local file                            | Role                              |   Bytes |
 | ------------------------------------- | --------------------------------- | ------: |
-| [1926.webp](../public/cats/1926.webp) | Tabby portrait, profile and flank | 416,900 |
-| [2126.webp](../public/cats/2126.webp) | Blue portrait, profile and flank  | 473,206 |
-| [back.webp](../public/cats/back.webp) | Shared dorsal studies             | 250,306 |
+| [1926.webp](../public/cats/1926.webp) | Tabby portrait, profile and flank | 392,634 |
+| [2126.webp](../public/cats/2126.webp) | Blue portrait, profile and flank  | 367,054 |
+| [back.webp](../public/cats/back.webp) | Shared dorsal studies             | 228,716 |
+| [front.webp](../public/cats/front.webp) | Shared chest and paws | 391,390 |
 
 The game samples the images as colour on a deforming 3D surface. Hand-placed coordinates follow the eye corners, bridge, muzzle, ears, shoulder blades, legs and toes in the rest pose. The material blends overlapping projections in linear colour space, then applies the scene lighting. Tapered guard hairs inherit the colour and skin weights under each root. Neighbouring hairs follow small waves along the fur, with shorter fibres around the eyes, chin and paws. Both detail levels also use a generated, mipmapped undercoat. The rig uses no third-party animal models, texture packs or motion capture. No image generation or external image service runs during play.
 
@@ -28,8 +29,8 @@ The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A 
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             34,828 / 4 |              68,224 / 5 |
-| 2126 |             34,828 / 4 |              72,969 / 5 |
+| 1926 |             34,828 / 4 |              70,251 / 5 |
+| 2126 |             34,828 / 4 |              74,364 / 5 |
 
 The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. Parts of the coat contain baked shading. The eye surfaces have their own lighting model. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 
