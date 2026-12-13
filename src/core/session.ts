@@ -24,7 +24,7 @@ export class Session{
  private queued=false
  private bank=0
  private lastStation?:Position
- private changed=false
+ private waking=0
  constructor(readonly state:Save,private fire:(e:SessionEvent)=>void){
   this.plan=makePlan(state);this.items=interactions(state)
   this.motion=new Motion(state.place)
@@ -40,7 +40,8 @@ export class Session{
   this.action=p;this.actionTime=0;this.forced=p;this.until=this.time+duration
  }
  wake(){
-  this.animate('stretch',2.24)
+  this.animate('curl',1.25)
+  this.waking=this.time+1.24
   this.motion.angle=-1.27
   this.sound('wake')
  }
@@ -73,7 +74,11 @@ export class Session{
   if(this.finale!==undefined||this.shift>0)return
   if(which==='reset'){this.recover();return}
   if(which==='sniff'){this.sniff=5.8;this.sound('sniff');this.animate('sniff',1.04);return}
-  if(which==='meow'){this.sound('meow');this.animate('meow',.74);return}
+  if(which==='meow'){
+   this.sound('meow')
+   if(this.selected?.id==='flock')this.do('interact')
+   this.animate('meow',.74);return
+  }
   if(!this.motion.ground)return
   if(which==='rest'){
    this.rest=(this.rest+1)%rests.length;this.forced=undefined;this.still=0
@@ -129,13 +134,14 @@ export class Session{
    else if(m.paw)this.fire({kind:'paw',surface:m.surface,speed:m.speed})
    if(area!==this.district)this.areaTime=3.2
    if(m.speed>.07||!m.ground){
-    this.still=0;this.rest=-1
+    this.still=0;this.rest=-1;this.waking=0
     if(this.forced!=='meow')this.forced=undefined
    }else this.still+=tick
+   if(this.waking&&this.time>=this.waking){this.waking=0;if(this.forced==='curl')this.animate('stretch',1.84)}
    if(this.time>=this.until)this.forced=undefined
    let pose:Pose='idle'
    if(this.forced)pose=this.forced
-   else if(Math.abs(m.p.x)<1.02&&Math.abs(m.p.z)<.83)pose='slip'
+   else if((Math.abs(m.p.x)<1.02&&Math.abs(m.p.z)<.83)||(Math.abs(m.p.x-36)<.54&&Math.abs(m.p.z+75.31)<.96))pose='slip'
    else if(this.rest>=0)pose=rests[this.rest]
    else if(carrying(this.state))pose='carry'
    else if(!m.balance)pose=idlePoses[Math.floor(this.still/9)%idlePoses.length]
@@ -143,7 +149,7 @@ export class Session{
    const st=closestStation(m.p)
    if(m.ground&&dist(st,m.p)<1.32&&Math.abs(st.y-m.p.y)<.2&&safe(this.plan,st)){
     this.lastStation=st
-    if(!this.state.visited.includes(st.id)){this.state.visited.push(st.id);this.persist()}
+    if(this.state.visited.at(-1)!==st.id){this.state.visited=this.state.visited.filter(id=>id!==st.id);this.state.visited.push(st.id);this.persist()}
    }
    if(this.time-this.lastSave>2.65&&dist(this.state.place,m.safeSpot)>.06)this.persist()
   }

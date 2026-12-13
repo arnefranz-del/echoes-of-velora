@@ -18,7 +18,7 @@ export const inside=({x,z}:Point)=>Math.abs(x)<4 && z>-.06 && z<10
 export const start=at(0,0,6.1)
 
 export const flags=[
-'gap','seed','water','sluice','prism','cached','retrieved','light','score','chord','together',
+'gap','seed','water','mark','sluice','prism','cached','retrieved','light','score','chord','together',
 'vane','flock','brake','tram'
 ] as const
 export type Flag=typeof flags[number]
@@ -27,7 +27,7 @@ export type Save={
   west:number,east:number,bells:number,vane:number
 }
 export function fresh(): Save {
- return {v:1,era:1926,flags:[],found:[],visited:[],place:{...start},yaw:0,west:0,east:2,bells:0,vane:0}
+ return {v:1,era:1926,flags:[],found:[],visited:[],place:{...start},yaw:0,west:3,east:1,bells:0,vane:0}
 }
 export const has=(s:Save,k:Flag)=>s.flags.includes(k)
 export const carrying=(s:Save)=>s.era===1926 ? has(s,'prism')&&!has(s,'cached') : has(s,'retrieved')&&!has(s,'light')

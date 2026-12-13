@@ -23,7 +23,7 @@ function ids<T extends string>(value:unknown,all:readonly T[]):T[]{
  return [...value]
 }
 const requires:Partial<Record<Flag,Flag>>={
- seed:'gap',water:'seed',sluice:'water',prism:'sluice',cached:'prism',retrieved:'cached',
+ seed:'gap',water:'seed',mark:'water',sluice:'water',prism:'sluice',cached:'prism',retrieved:'cached',
  light:'retrieved',score:'light',chord:'score',together:'chord',flock:'vane',brake:'water',tram:'brake'
 }
 /** Parse into a fresh object. Never copy untrusted object properties into the live session. */
@@ -43,6 +43,8 @@ export function parseSave(raw:string):Save{
   const before=requires[flag]
   check(!before||has(s,before))
  }
+ check((s.west===1&&s.east===3)===has(s,'sluice'))
+ check((s.vane===3)===has(s,'vane'))
  check(s.bells===0||has(s,'score'))
  check((s.bells===3)===has(s,'chord'))
  check(s.era!==2126||s.visited.length>0)
@@ -50,13 +52,19 @@ export function parseSave(raw:string):Save{
   const item=relics.find(i=>i.id===id)!
   check(!item.require||item.require({...s,era:item.era}))
  }
- const allowed=safe(makePlan(s),s.place)
- check(allowed)
- // Reject coordinates on a valid but still locked island.
- if(p.z<=-20)check(has(s,'water'))
- if(p.z<=-63)check(has(s,'sluice'))
- if(p.z<=-96)check(has(s,'light'))
- if(p.z<=-125)check(has(s,'chord'))
+ const plan=makePlan(s)
+ check(safe(plan,s.place))
+ // A coordinate can be on a roof and still be across an unopened gap.
+ function unlocked(z:number){
+  if(z<=-20)check(has(s,'water'))
+  if(z<=-63)check(has(s,'sluice'))
+  if(z<=-96)check(has(s,'light'))
+  if(z<=-125)check(has(s,'chord'))
+ }
+ unlocked(p.z)
+ for(const id of s.visited)unlocked(stations.find(a=>a.id===id)!.z)
+ check(!has(s,'gap')||s.visited.length>0)
+ check(has(s,'water')||s.west===3&&s.east===1)
  return s
 }
 const problem=(error:unknown):Problem=>error instanceof SaveFault?error.problem:'disabled'

@@ -9,7 +9,16 @@ export type Plan={decks:Deck[],blocks:Block[]}
 
 export const stations:Station[]=[
   {id:'well',...at(0,.36,-7.2),title:['Mondschale','Moon basin']},
+
+  {id:'roost',...at(-16.38,1.36,-6.8),title:['Schwalbengiebel','Swallow gable']},
   {id:'market',...at(0,.36,-26),title:['Marktuhr','Market clock']},
+  {id:'depot',...at(-17.3,1.8,-28),title:['Letzte Haltestelle','Last stop']},
+  {id:'cistern',...at(18,1.64,-44.5),title:['Zisterne','Cistern']},
+  {id:'glasshouse',...at(18,1.64,-70),title:['Glashaus','Glasshouse']},
+  {id:'nest',...at(-1.32,1.64,-69.8),title:['Taubenhaus','Dovecote']},
+  {id:'focus',...at(7,3.54,-82.75),title:['Lichtgarten','Garden of light']},
+  {id:'summit',...at(7,5.54,-103.45),title:['Drei Monde','Three moons']},
+  {id:'oriel',...at(7,9.96,-129.32),title:['Himmelsfenster','Sky window']},
 ]
 export const on=(r:Rect,x:number,z:number,margin=0)=>Math.abs(x-r.x)<=r.w*.5+margin&&Math.abs(z-r.z)<=r.d*.5+margin
 export const height=(r:Deck,x:number,z:number)=>r.y+r.riseX*clamp((x-r.x)/r.w,-.5,.5)+r.riseZ*clamp((z-r.z)/r.d,-.5,.5)
@@ -69,7 +78,125 @@ export function makePlan(s:Save):Plan {
  deck('market','roof','stone',0,-28,14,14,.36)
  block('clock',-4.9,-31,2,2,.36,4.4)
  block('skylight',4.72,-24.45,2,3.6,.36,.88)
- // EXPAND
+
+ // Paths are laid out in metres. Only actual supporting surfaces can catch a jump.
+ const across=(id:string,x1:number,x2:number,z:number,width:number,y1:number,y2=y1,metal=false)=>{
+  deck(id,width<1.6?'beam':'ramp',metal?'metal':'wood',(x1+x2)/2,z,x2-x1+.05,width,(y1+y2)/2,y2-y1)
+ }
+ const north=(id:string,x:number,z1:number,z2:number,width:number,y1:number,y2=y1,kind:RoofKind='bridge')=>{
+  deck(id,kind,kind==='steps'?'stone':kind==='bridge'?'metal':'wood',x,(z1+z2)/2,width,z1-z2+.05,(y1+y2)/2,0,y1-y2)
+ }
+ // Copper Market. The lookout and the drying loft are optional detours on the near bank.
+ across('spar',-13.5,-7,-6.8,1.26,1.36,.36)
+ deck('swallows','roof','metal',-19,-6.4,11,10.8,1.36)
+ block('belfry',-20.55,-4.23,1.99,2.1,1.36,5.8)
+ block('weather',-21.51,-9.41,.7,.7,1.36,2.9)
+ block('chimney',-15.67,-2.62,1.28,1.16,1.36,1.87)
+ deck('balcony','terrace','wood',-28.68,-7.2,5.1,4.92,1.89)
+ across('wash',7,13.5,-8.84,.96,.36,.95,true)
+ deck('laundry','roof','stone',18,-6.1,9,10,.95)
+ block('cistern',20.85,-3.11,1.68,1.6,.95,2.43)
+ block('skylight',15.74,-3.8,1.8,3.1,.95,.75)
+ if(!awake&&!has(s,'seed'))block('frame',1.48,-11.48,.89,.42,.36,.59)
+ block('can',4.17,-12,.82,.62,.36,.58)
+ if(awake){
+  block('bush',5.39,-5.7,.67,.67,.36,1.64)
+  block('bush',-5.3,-11.57,.79,.77,.36,1.53)
+  block('trunk',-5.94,-2.14,.36,.35,.36,3.8)
+ }
+ for(const i of [-1,1])block('shutter',i*1.41,-.66,.47,.86,.37,2.06)
+ // Market hall, tram sidings, and the far bank.
+ for(const x of [-4.25,4.25])block('stall',x,-28.17,3.6,1.86,.36,2.57)
+ block('stall',-1.11,-33.12,3.28,1.63,.36,2.58)
+ across('tram-link',-13,-7,-26.44,2.28,1.8,.36,true)
+ deck('terminus','roof','wood',-19,-29,12,12,1.8)
+ block('tramcar',-20.1,-31.66,6.43,2.24,1.8,2.85)
+ block('pole',-15.6,-30.46,.32,.28,1.8,3.76)
+ block('chimney',-23.56,-24.83,1.31,1.13,1.8,2.32)
+ if(awake&&has(s,'tram')){
+  north('viaduct',-19,-35,-48,1.4,1.8,2.92)
+  deck('hanging','garden','leaf',-19,-53,11,10,2.92)
+  for(const x of [-22.25,-15.86])block('arbor',x,-52.44,1.34,1.35,2.92,4.46)
+ }
+ across('market-link',7,14,-30.95,2.32,.36,1.64)
+ deck('arcade','roof','stone',18,-31,8,10,1.64)
+ block('booth',20.49,-30.39,1.44,3.35,1.64,2.91)
+ block('column',15.11,-34.58,.5,.5,1.64,3.27)
+ block('column',20.88,-34.58,.5,.5,1.64,3.27)
+ north('arch',18,-36,-38,3.6,1.64)
+ // Glass Gardens. Rotate the two steel spouts in the past to fill the canal.
+ deck('quay','roof','stone',18,-45,20,14,1.64)
+ for(const x of [10.26,25.74]){
+  block('sluice',x,-48.52,1.19,1.19,1.64,1.31)
+  block('basin',x<18?13.47:22.53,-42.14,2.8,3.26,1.64,.87)
+ }
+ block('intake',18,-49.46,2.74,2.02,1.64,1.06)
+ across('dockwalk',28,34,-42.3,1.17,1.64,2.87)
+ deck('boathouse','roof','wood',38,-45.5,8,10,2.87)
+ block('windpump',39.88,-43.1,1.62,1.83,2.87,6.8)
+ if(awake&&has(s,'sluice')){
+  for(let i=0;i<3;i++)deck('lily-'+i,'float','leaf',18+(i===1?.26:0),-54.35-i*3.65,2.78,2.64,1.64+(i===1?.19:0))
+ }
+ deck('grove','garden','stone',18,-71,14,14,1.64)
+ for(const x of [13,23]){
+  block('arbor',x,-66.2,1.22,1.22,1.64,5.42)
+  block('planter',x,-75.87,1.06,1.06,1.64,.74)
+ }
+ across('sunroom',25,30,-72.6,2.27,1.64,3.24)
+ deck('orchid','glass','glass',36,-74,12,15,3.24)
+ block('beds',40.46,-74,1.68,10.37,3.24,1.54)
+ block('beds',31.59,-76.63,1.68,5.08,3.24,1.54)
+ block('beds',31.59,-70,1.68,2.4,3.24,1.54)
+ block('sundial',36,-78.02,1.23,1.18,3.24,1.47)
+ // Low cat passage through a pair of flower benches.
+ for(const i of [-1,1])block('pots',36+2.12*i,-75.31,3.13,.77,3.24,1.68)
+ block('low',36,-75.31,1.14,.77,3.81,1.11)
+ across('aviary',4,11,-72.6,1.28,1.64)
+ deck('pigeon','garden','wood',-2,-72,12,12,1.64)
+ block('dovecote',-4.32,-74.7,1.25,1.24,1.64,2.8)
+ block('vine',-5.87,-68.37,1.47,1.33,1.64,3.92)
+ // A second way into the bird garden runs high around its western side.
+ across('arc-walk',-13,-8,-69.3,1.21,3.28,1.64,true)
+ deck('pergola','garden','leaf',-17,-74,8,14,3.28)
+ block('arbor',-18.67,-72.82,1.33,1.41,3.28,6.02)
+ across('orchard',-13,-8,-76.23,1.34,3.28,1.64)
+ north('lens-approach',7,-72.66,-81,1.58,1.64,3.54,'ramp')
+ deck('lightwell','roof','metal',7,-85,10,8,3.54)
+ block('scope',4.61,-86.34,.93,.93,3.54,2.52)
+ block('column',10.43,-86.69,.51,.51,3.54,3.6)
+ across('nursery',12,18,-84,1.2,3.54,3.54)
+ deck('canopy','garden','wood',21,-84,6,6,3.54)
+ north('ladder',21,-78,-81,1.36,1.64,3.54,'steps')
+ // Star Heights. The bridge joins only when its alignment has been preserved.
+ if(awake&&has(s,'light'))north('refraction',7,-89,-97,1.54,3.54,5.54)
+ deck('spire','roof','stone',7,-106,16,18,5.54)
+ block('plate',4.13,-104.13,1.26,1.26,5.54,.72)
+ block('sun',7,-111.12,1.32,1.24,5.54,3.31)
+ for(const i of [-1,1]){
+  const X=7+i*19
+  deck(i<0?'moon':'starbell','roof','metal',X,-109,10,12,7.3)
+  block(i<0?'crescent':'star',X,-111.16,1.4,1.36,7.3,3.68)
+  block('chimney',X+i*3.48,-105.23,1.25,1.15,7.3,2.35)
+  across('bellwalk'+i,7+(i<0?-14:8),7+(i<0?-8:14),-108.88,1.34,i<0?7.3:5.54,i<0?5.54:7.3,true)
+  block('mast',7+i*6.25,-99.41,.79,.78,5.54,6.2)
+ }
+ // An exposed route climbs past the west bell to the astronomer's lookout.
+ north('corona',-12,-115,-121,1.11,7.3,8.94,'ramp')
+ deck('lookout','terrace','wood',-12,-123.5,6.14,5,8.94)
+ block('scope',-14.14,-123.86,.93,.93,8.94,1.71)
+ deck('weights','terrace','metal',35.72,-109,5.74,5.66,7.82)
+ if(has(s,'chord'))north('orbits',7,-115,-126.91,2.87,5.54,9.96,'steps')
+ // Floor slices follow the curve of the rotunda.
+ for(let i=-9;i<=9;i++){
+   const a=i*.78
+   deck('dome-'+i,'floor','stone',7,-134+a,2*Math.sqrt(7.43**2-(Math.abs(a)+.21)**2),.807,9.96)
+ }
+ for(let i=1;i<26;i++){
+  const a=i*2*Math.PI/26
+  block('colonnade',7+Math.sin(a)*7.25,-134+Math.cos(a)*7.25,.56,.56,9.96,4.07)
+ }
+ block('zenith',7,-134,14.4,14.4,13.89,.59)
+
  return {decks,blocks}
 }
 
@@ -93,7 +220,7 @@ export function boom(plan:Plan,a:Position,b:Position) {
   nearest=Math.min(nearest,min)
  }
  for(const r of plan.blocks)test(r,r.y,r.y+r.h)
- for(const r of plan.decks)if(r.kind==='roof'||r.kind==='room'||r.kind==='garden'||r.kind==='glass')test(r,-11,r.y)
+ for(const r of plan.decks)if(r.kind==='roof'||r.kind==='room'||r.kind==='garden'||r.kind==='glass'||r.kind==='terrace'||r.kind==='floor')test(r,-11,r.y)
  return nearest
 }
 export function closestStation(p:Point) {

@@ -5,7 +5,7 @@ export type Stick={x:number,forward:number,run:boolean,sneak:boolean,jump:boolea
 export const still=():Stick=>({x:0,forward:0,run:false,sneak:false,jump:false})
 const gravity=15.4,launch=5.5,step=.245
 type Leap={to:Position,from:Position,time:number,total:number}
-function thin(d:Deck){return Math.min(d.w,d.d)<1.55}
+function thin(d:Deck){return d.kind!=='floor'&&d.kind!=='sill'&&Math.min(d.w,d.d)<1.55}
 /** Search across an actual gap and check every part of the assisted arc. */
 function landing(map:Plan,p:Position,dx:number,dz:number,source?:Deck):Leap|undefined{
  let gap=false
