@@ -959,6 +959,7 @@ function puddle(k: Kit, x: number, y: number, z: number, r: number, chart: Color
     s = Math.sin(a)
   const width = r * (0.36 + k.random() * 0.314)
   const center: Vec = [x, y + 0.0024, z]
+  k.rain.push({x,y,z,c,s,r,width})
   const lobes = Array.from({ length: 6 }, () => (k.random() - 0.5) * 0.26)
   const rim = Array.from({ length: 31 }, (_, i) => {
     const t = (turn * i) / 31

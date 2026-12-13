@@ -17,6 +17,7 @@ export class Trails {
   const list=this.traces[era]
   list.push({x,y:p.y,z,angle,step})
   if(list.length>capacity)list.shift()
+  return list[list.length-1]
  }
  across(era:Era,plan:Plan,p:Position){
   // No prints across a gap in this century, or in the water itself.
@@ -31,7 +32,7 @@ export class Trails {
  }
 }
 
-function padTexture(){
+export function padTexture(){
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=96
  const c=canvas.getContext('2d')!

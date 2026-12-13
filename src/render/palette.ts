@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {inscription,isSign,type Sign} from './inscriptions'
 import {fetchArt,readTexture} from '../art'
+import {rainUniforms} from './rain'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {rng,type Quality,type Era} from '../core/types'
 
@@ -85,6 +86,7 @@ export class Palette{
  private readonly skies=new Map<Era,T.Texture>()
  private quality:Quality='high'
  readonly warnings=new Set<string>()
+ readonly rain=rainUniforms()
  readonly time={value:0}
  readonly strength={value:1}
  private disposed=false
@@ -138,10 +140,12 @@ export class Palette{
   wet.onBeforeCompile=shader=>{
    const arm=this.pool.get('stone-arm'),normal=normalMap()
    shader.uniforms.uGrain={value:grain}
+   Object.assign(shader.uniforms,this.rain)
    if(arm)shader.uniforms.uStoneARM={value:arm}
    if(normal)shader.uniforms.uStoneNormal={value:normal}
-   shader.vertexShader='varying vec4 vRain;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   shader.vertexShader='varying vec4 vRain; varying vec3 vStreet;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
+    vStreet=position;
     vRain=vec4(uv,color.rg+vec2(position.x,-position.z)/max(1.,abs(color.b)));
    `)
    // The rain-catcher's droplet and ripples have ordinary vertex colours.
@@ -149,6 +153,12 @@ export class Palette{
    shader.fragmentShader=`
     varying vec4 vRain;
     uniform sampler2D uGrain;
+    varying vec3 vStreet;
+    uniform mat4 uMirror;
+    uniform sampler2D uSheet;
+    uniform float uHeight;
+    uniform float uRainClock;
+    uniform vec4 uDrops[4];
     ${arm?'#define RAIN_CAVITIES':''}
     ${normal?'#define RAIN_RELIEF':''}
     #ifdef RAIN_CAVITIES
@@ -189,6 +199,15 @@ export class Palette{
      film=smoothstep(-.022-aa,.076+aa,level);
      pool=smoothstep(.03,.394,level);
      slope+=relief*mix(.151,.042,pool);
+     if(uRainClock>=0.)for(int i=0;i<4;i++){
+      vec4 drop=uDrops[i];
+      float age=uRainClock-drop.z;
+      if(age>.83 || abs(drop.w-vStreet.y)>.04)continue;
+      vec2 d=vStreet.xz-drop.xy;
+      float r=length(d),pulse=r-age*.916;
+      float amplitude=(1.-smoothstep(.0,.17,abs(pulse)))*(1.-smoothstep(.02,.83,age));
+      slope+=vec2(d.x,-d.y)/max(r,.022)*(.174*sin(67.*pulse)*amplitude);
+     }
      diffuseColor.rgb=vec3(.076,.111,.125)*(.664+.33*pool);
     }
    `).replace('#include <metalnessmap_fragment>',`
@@ -207,6 +226,18 @@ export class Palette{
      float peak=max(reflected.r,max(reflected.g,reflected.b));
      outgoingLight=mix(totalDiffuse*.08,totalDiffuse*.76+reflected/(1.+1.5*peak),film);
      diffuseColor.a=spread*mix(.403,.478+.201*grazing*grazing,film);
+     if(abs(vStreet.y-uHeight)<.009){
+      vec4 mirror=uMirror*vec4(vStreet,1.);
+      vec2 uv=mirror.xy/max(mirror.w,.0001)+slope*.089;
+      vec2 edge=min(uv,1.-uv);
+      float surface=smoothstep(.002,.047,min(edge.x,edge.y))*film*mix(.44,1.,pool);
+      surface*=1.-smoothstep(4.4,8.1,length(vViewPosition));
+      vec3 view=texture2D(uSheet,uv).rgb;
+      float fresnel=pow(grazing,3.);
+      vec3 pane=min(vec3(1.47),view)*vec3(.85,.89,.92);
+      outgoingLight=mix(outgoingLight,pane,surface*(.33+.54*fresnel));
+      diffuseColor.a+=surface*.134;
+     }
     }
     #include <opaque_fragment>
    `)

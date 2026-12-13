@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {type Quality,type Save,living,grown} from '../core/types'
+import {rainLayer} from './depth'
 import {pi,type Vec} from './kit'
 
 const catalog=['regulator','mantel','lamp','drawer','case','watch','shelf','alarm','books','planter','barrel','street','box','watering','bench','bush','ladder','basket','log'] as const
@@ -71,7 +72,10 @@ export class Props{
   const box=new T.Box3().setFromObject(carrier)
   carrier.position.set(x,y-box.min.y,z)
   carrier.updateMatrixWorld(true)
-  carrier.traverse(o=>{o.matrixAutoUpdate=false})
+  carrier.traverse(o=>{
+   o.matrixAutoUpdate=false
+   if(z<0 && o instanceof T.Mesh && !o.material.transparent && id!=='bush')o.layers.enable(rainLayer)
+  })
   this.instances.push({model:carrier,max})
   this.root.add(carrier)
  }

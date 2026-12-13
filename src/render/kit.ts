@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {combineDepth,detailLayer} from './depth'
+import type {RainPatch} from './rain'
+import {combineDepth,detailLayer,rainLayer} from './depth'
 import {isSign} from './inscriptions'
 import {rng, type Quality} from '../core/types'
 import {Palette,scaleOf,type Paint} from './palette'
@@ -35,8 +36,9 @@ class Batch {
   return mesh
  }
 }
-export type Chunk={root:T.Group,distance:number,level:number,bounds:T.Sphere}
+export type Chunk={root:T.Group,distance:number,level:number,bounds:T.Sphere, rain?:RainPatch[]}
 export class Kit {
+ readonly rain:RainPatch[]=[]
  readonly random:()=>number
  private groups=new Map<string,Batch>()
  private level=0
@@ -133,10 +135,13 @@ export class Kit {
    root.name=name+'/'+level
    for(const b of this.groups.values())if(b.level===level&&b.pos.length)root.add(b.finish(palette))
    if(!root.children.length)continue
+   if(level===0&&/^(steel|seed$|bazaar$|timekeeper$|glasshouse$|bells$|star$|grove$)/.test(name)){
+    for(const mesh of root.children)if(!['glow','ao','wet','dew','water','glass','chalk','leaf','foliage'].includes(mesh.name))mesh.layers.enable(rainLayer)
+   }
    if(level<2)combineDepth(root,palette.get('plain'))
    const bounds=new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere())
    parent.add(root)
-   store.push({root,bounds,level,distance:Infinity})
+   store.push({root,bounds,level,distance:Infinity,rain:level===2&&this.rain.length?this.rain:undefined})
   }
   this.groups.clear()
  }

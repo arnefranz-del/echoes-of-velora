@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {createCat,type CatPose} from '../cats'
 import {carrying,clamp,deltaAngle,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
-import {detailLayer,depthLayer} from './depth'
+import {RooftopRain} from './rain'
+import {detailLayer,depthLayer,rainLayer} from './depth'
 import {ChaseCamera} from './camera'
 import {floor,stations,makePlan,closestStation,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
@@ -47,6 +48,7 @@ export class View {
  private dome=panorama()
  readonly camera=new T.PerspectiveCamera(54,16/9,.045,325)
  readonly palettes=new Palette()
+ readonly rain=new RooftopRain(this.palettes.rain)
  private props=new Props()
  readonly cat={1926:createCat(1926),2126:createCat(2126)}
  private readonly root=new T.Group()
@@ -105,7 +107,11 @@ export class View {
   this.key.shadow.camera.updateProjectionMatrix()
   this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
   this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
-  this.world.add(this.breeze.root,this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
+  for(const node of [this.key,this.indoor,this.bounce,this.fill,this.dome,this.gem])node.layers.enable(rainLayer)
+  for(const rig of Object.values(this.cat))rig.root.traverse(node=>{
+   if(node instanceof T.SkinnedMesh&&!node.material.transparent)node.layers.enable(rainLayer)
+  })
+  this.world.add(this.rain.marks,this.breeze.root,this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
   this.halo.position.copy(this.bounce.position)
   this.beacons[0].position.set(10.49,23.27,-125.99)
   this.beacons[1].position.set(7,23.4,-133.12)
@@ -285,6 +291,7 @@ export class View {
   if(this.era!==s.era){
    if(this.era!==undefined)this.lens.remember()
    this.actions.reset()
+   this.rain.clear()
    this.sky(s.era)
    this.reflectedAt=-1
    this.echo.material.map=this.reflected(other(s.era)).texture
@@ -297,12 +304,17 @@ export class View {
    this.props.arrange(s)
    this.mechanics=buildScene(s,plan,this.city,this.props)
    this.city.done(this.quality)
+   this.rain.patches=this.city.rain()
    this.section=key
   }
   if(carrying(s)){
    this.cat[s.era].mouth.add(this.gem)
    this.gem.position.set(0,-.045,-.06)
   }
+ }
+ paw(era:Era,p:Position,angle:number){
+  const pt=this.scent.paths.step(era,p,angle)
+  this.rain.step(pt,angle,this.elapsed,this.plan)
  }
  snap(){this.chase.snap();this.shadowTime=-1}
  private shadows(p:Position){
@@ -446,6 +458,7 @@ export class View {
   this.birds.update(t,f.motion,s,this.camera.position,this.quality)
   this.pool.update(s,this.camera.position,this.quality,t,p,body.grounded,f.motion)
   this.dome.position.copy(this.camera.position)
+  this.rain.render(this.gl,this.world,this.camera,p,s.era,this.lens.active?this.quality:'low',this.elapsed,f.motion)
   const focused=f.finale!==undefined?this.coord.set(7,10.085,-134.068):
    f.photo?cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position,.119):this.coord.copy(cat.root.position)
   const focus=focused.sub(this.camera.position).dot(this.forward.set(0,0,-1).applyQuaternion(this.camera.quaternion))
@@ -469,7 +482,7 @@ export class View {
   for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
   this.key.shadow.dispose()
   this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose();this.diffraction.dispose()
-  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose();this.scent.dispose();this.breeze.dispose()
+  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.rain.dispose();this.birds.dispose();this.scent.dispose();this.breeze.dispose()
   this.world.clear();this.gl.dispose()
  }
 }

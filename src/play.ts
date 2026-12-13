@@ -160,14 +160,14 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   view.qualityLevel(opts.quality);view.resize()
   by('focus-label').hidden=!view.cinematic
   view.prime(saveData)
-  view.scent.paths.clear()
+  view.scent.paths.clear();view.rain.clear()
   view.actions.reset()
   game=new Session(structuredClone(saveData),e=>{
    if(!game)return
    switch(e.kind){
     case 'sound': audio.cue(e.cue,game.state.era,e.note);break
     case 'gesture': view?.actions.start(e.id);break
-    case 'paw': view?.scent.paths.step(game.state.era,game.motion.p,game.motion.angle);audio.step(e.surface,e.speed);break
+    case 'paw': view?.paw(game.state.era,game.motion.p,game.motion.angle);audio.step(e.surface,e.speed);break
     case 'save':save();break
     case 'refresh':view?.sync(game.state,game.plan);break
     case 'snap':view?.snap();break

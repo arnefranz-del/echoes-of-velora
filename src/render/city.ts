@@ -46,6 +46,7 @@ export class City{
    }
   }
  }
+ rain(){return this.visible.flatMap(c=>c.rain||[])}
  cull(eye:T.Vector3,quality:Quality){cull(this.visible,eye,quality)}
  dispose(){
   for(const p of this.parts.values())disposeChunks(p.chunks)
