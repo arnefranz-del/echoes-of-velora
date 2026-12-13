@@ -273,3 +273,14 @@ test('Interior seams of the observatory floor allow safe saves on both sides',()
  assert.ok(!safe(plan,at(7,9.96,-140.9))) // last column
  assert.ok(!safe(plan,at(7,9.96,-142)))
 })
+test('Crossing either analogue stick ring on a branch never decreases speed',()=>{
+ const plan=makePlan({...fresh(),era:2126,flags:[...flags]})
+ let previous=0
+ for(const [magnitude,run,sneak] of [[.98,false,true],[.76/2.15,false,false],[1,false,false],[2.15/4.65,true,false],[1,true,false]] as const){
+  const m=new Motion(at(0,.36,-16.3))
+  for(let i=0;i<60;i++)m.tick(1/120,{...still(),forward:magnitude,run,sneak},0,plan,true)
+  assert.ok(m.balance)
+  assert.ok(m.speed>=previous-.001 && m.speed<=2)
+  previous=m.speed
+ }
+})

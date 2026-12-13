@@ -90,7 +90,10 @@ export class Motion {
     const { deck: d } = floor(plan, before.x, before.z, before.y + step)
     this.balance = !!d && thin(d) && this.ground
     this.sneak = input.sneak
-    const pace = (input.sneak ? 0.76 : this.balance ? 2 : input.run ? 4.65 : 2.15) * Math.min(1, mag)
+    const desired = (input.sneak ? 0.76 : input.run ? 4.65 : 2.15) * Math.min(1, mag)
+    // Touch input rescales the outer ring to the running speed. Limit the
+    // resulting travel, so pushing farther on a beam never slows the cat.
+    const pace = this.balance ? Math.min(2, desired) : desired
     const gain = 1 - Math.exp(-dt * (this.ground ? (mag ? 18 : 26) : 4.4))
     this.vx = mix(this.vx, pace * dx, gain)
     this.vz = mix(this.vz, pace * dz, gain)

@@ -68,7 +68,7 @@ export function preferences(host:HTMLElement,s:Options,change:(key:keyof Options
 }
 const keys:[string,Text][]=[
  ['W A S D · ↑ ↓ ← →',['Bewegen','Move']],
- ['X / Ctrl · Shift',['Schleichen · Rennen','Sneak · Run']],
+ ['X · Shift',['Schleichen · Rennen','Sneak · Run']],
  ['Space',['Springen','Jump']],
  ['E',['Interagieren oder Zeit wechseln','Interact or change time']],
  ['F',['Schnuppern und Spuren sehen','Sniff and see trails']],
