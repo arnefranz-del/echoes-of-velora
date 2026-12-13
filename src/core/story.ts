@@ -1,5 +1,5 @@
 import {add,at,dist,grown,has,living,other,type Position,type Save,type Text} from './types'
-import {stations} from '../world/plan'
+import {closestStation, stations} from '../world/plan'
 export type Interaction=Position & {id:string,action:Text,kind:'shift'|'relic'|'puzzle',range:number}
 export type Outcome={line:Text,sound:'solve'|'discovery'|'nudge'|'take'|'shift'|'water'|'bell'|'finale'|'purr',note?:number}
 export type Relic=Position & { id:string,era:1926|2126,title:Text,detail:Text,require?:(s:Save)=>boolean }
@@ -126,6 +126,7 @@ export function interact(s:Save,id:string,p:Position):Outcome|undefined{
    if(!has(s,'cached'))return ok('Das Nest ist leer. Ein gutes Versteck für die andere Katze.','An empty nest. A good hiding place for the other cat.','purr')
    add(s,'retrieved');return ok('Zwischen zwei Federn glitzert das Prisma.','A prism gleams between two feathers.','take')
   case 'light':
+   if(!living(s)&&has(s,'retrieved'))return ok('Der graue Kater trägt das Prisma. Er wartet im Jahr 2126.','The blue cat has the prism. He is waiting in 2126.','purr')
    if(!living(s)||!has(s,'retrieved'))return ok('Für diese Linse fehlt ein kleines Prisma.','A small prism is missing from the lens.')
    add(s,'light');return ok('Das Licht lenkt die Glasplatten in eine Linie.','The light turns the glass panels into a line.','solve')
   case 'score':add(s,'score');return ok('Unter dem Staub liegt die Melodie. Stern · Mond · Sonne.','Dust lifts from the melody. Star · Moon · Sun.','solve')
@@ -151,15 +152,21 @@ export function target(s:Save,p:Position):[string,Text]{
   if(living(s)&&!has(s,'vane'))return ['roost',['Woher wehte 1926 der Wind?','Which way did the wind blow in 1926?']]
   return living(s)?['flock',['Rufe die Schwalben am Wetterhahn.','Call the swallows at the vane.']]:has(s,'vane')?['roost',['Lausche dem Wind im Jahr 2126.','Listen to the wind in 2126.']]:['vane',['Dreh den Hahn in den Westwind.','Turn the vane into the west wind.']]
  }
+ if(p.x< -10&&p.z> -14&&living(s)&&has(s,'flock')&&!s.found.includes('feather'))
+  return ['feather',['Folge den Schwalben über den Sprung zum Westbalkon.','Leap to the west balcony after the swallows.']]
  if(p.x< -11&&p.z< -21&&p.z> -35&&!has(s,'tram')){
   if(living(s)&&!has(s,'brake'))return ['depot',['Die letzte Bahn fuhr 1926.','The last tram ran in 1926.']]
   return living(s)?['tram',['Folge dem Klang der alten Bahn.','Follow the sound of the old tram.']]:has(s,'brake')?['depot',['Was bleibt vom alten Gleis?','What remains of the tracks?']]:['brake',['Wie bleibt die letzte Bahn hier?','How can the last tram stay here?']]
  }
+ if(p.x< -11&&p.z< -21&&p.z> -63&&living(s)&&has(s,'tram')&&!s.found.includes('ticket'))
+  return ['ticket',['Folge dem alten Gleis in den hängenden Garten.','Follow the old track to the hanging garden.']]
  if(has(s,'together')){
   if(p.z<=-126)return ['together',['Die ganze Stadt liegt unter euch.','The whole city lies below you.']]
   return ['',s.found.length===relics.length?['Alle Spuren gefunden. Die Dächer gehören dir.','All traces found. The rooftops are yours.']:['Erkunde beide Zeiten. Finde die übrigen Spuren.','Explore both eras. Find the remaining traces.']]
  }
 
+ if(p.z> -14&&Math.abs(p.x)>10)
+  return ['well',['Zurück zur Mondschale vor der Werkstatt.','Return to the moon basin outside the workshop.']]
  if(!has(s,'gap')){
   if(living(s))return ['gap',['Untersuche den Kübel an der Dachkante.','Inspect the planter at the roof edge.']]
   if(p.z>0)return ['well',['Durchs offene Fenster.','Slip through the open window.']]
@@ -173,7 +180,10 @@ export function target(s:Save,p:Position):[string,Text]{
  if(s.era===1926&&p.z> -17)return ['well',['Gib dem Baum zweihundert Jahre.','Give the tree two hundred years.']]
  if(p.z> -21)return ['market',['Balanciere über den Ast.','Balance along the branch.']]
 
- if(p.x< -11&&p.z>-63)return ['depot',['Zur Zisterne über die Marktuhr.','Reach the cistern via the market clock.']]
+ if(p.x< -11&&p.z>-63){
+  if(p.z< -35)return ['depot',['Über das Gleis zurück zur Haltestelle.','Follow the track back to the tram stop.']]
+  return ['market',['Zur Zisterne über die Marktuhr.','Reach the cistern via the market clock.']]
+ }
  if(p.z>-36)return ['cistern',['Über den Oststeg in die Glasgärten.','Take the east walkway to the Glass Gardens.']]
  if(!has(s,'sluice')){
   if(living(s)){
@@ -187,6 +197,10 @@ export function target(s:Save,p:Position):[string,Text]{
   return ['glasshouse',['Springe vom Ufer über die Seerosen.','Jump across the lilies from the bank.']]
  }
  if(!has(s,'light')){
+  // A carried object stays with its own cat. An early shift is reversible
+  // at ANY nearby basin, including the one the player is still standing on.
+  if(living(s)&&has(s,'prism')&&!has(s,'cached'))return [closestStation(p).id,['Die Getigerte trägt das Prisma. Zurück nach 1926.','The tabby has the prism. Return to 1926.']]
+  if(!living(s)&&has(s,'retrieved'))return [closestStation(p).id,['Der Kater trägt das Prisma. Zurück nach 2126.','The blue cat has the prism. Return to 2126.']]
   if(!has(s,'cached')){
    if(living(s))return ['glasshouse',['Suche das Prisma im Glashaus von 1926.','Find the prism in the 1926 glasshouse.']]
    if(!has(s,'prism'))return ['prism',['Durch die Beete im östlichen Glashaus.','Slip through the eastern glasshouse beds.']]

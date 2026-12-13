@@ -4,6 +4,7 @@ import type {View} from '../render/view'
 import type {Session} from '../core/session'
 import {t,labels,dist,has,clamp,at,type Text} from '../core/types'
 import {stations} from '../world/plan'
+import {bearing} from './bearing'
 
 export class HUD{
  private hud=by('hud')
@@ -106,10 +107,10 @@ export class HUD{
    pin.className='pin'+(title?'':' small')+(outer?' arrow':'')
    let x=proj.x,y=proj.y
    if(outer){
-    const ang=Math.atan2(a.x-p.x,p.z-a.z)+s.yaw
-    x=width*(.5+.43*Math.sin(ang))
-    y=height*(.45-.29*Math.cos(ang))
-    pin.style.setProperty('--angle',`${ang+Math.PI*.25}rad`)
+    const direction=bearing(p,a,s.yaw)
+    x=width*(.5+.43*direction.x)
+    y=height*(.45+.29*direction.y)
+    pin.style.setProperty('--angle',`${direction.rotation}rad`)
    }
    pin.style.setProperty('--mark',lead?accent:a.kind==='relic'?'#ffcd81':'#a0f4e4')
    pin.style.opacity=String(scents?Math.min(s.sniff*2,1):.76)
