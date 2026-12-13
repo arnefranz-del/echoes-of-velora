@@ -1,123 +1,259 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Motion, still, type Stick } from '../src/core/motion'
-import { fresh,at,dist,has,flags } from '../src/core/types'
-import {Session} from '../src/core/session'
-import {makePlan,safe,blocked} from '../src/world/plan'
-import {parseSave} from '../src/core/storage'
+import { fresh, at, dist, has, flags } from '../src/core/types'
+import { Session } from '../src/core/session'
+import { makePlan, safe, blocked } from '../src/world/plan'
+import { parseSave } from '../src/core/storage'
 
-test('Fixed steps preserve ground travel and jump buffering at changing frame rates',()=>{
- const samples=(frames:number[])=>{
-  const g=new Session(fresh(),()=>{})
-  let time=0,count=0
-  while(time<3.41){
-   const dt=Math.min(frames[count++%frames.length],3.41-time)
-   g.advance(dt,{...still(),forward:1,jump:time===0},true)
-   time+=dt
+test('Fixed steps preserve ground travel and jump buffering at changing frame rates', () => {
+  const samples = (frames: number[]) => {
+    const g = new Session(fresh(), () => {})
+    let time = 0,
+      count = 0
+    while (time < 3.41) {
+      const dt = Math.min(frames[count++ % frames.length], 3.41 - time)
+      g.advance(dt, { ...still(), forward: 1, jump: time === 0 }, true)
+      time += dt
+    }
+    return g.motion.p
   }
-  return g.motion.p
- }
- const reference=samples([1/120])
- for(const frames of [[1/24],[1/60],[1/144],[.043,.07,.017,.008]])assert.ok(dist(reference,samples(frames))<.021)
+  const reference = samples([1 / 120])
+  for (const frames of [[1 / 24], [1 / 60], [1 / 144], [0.043, 0.07, 0.017, 0.008]])
+    assert.ok(dist(reference, samples(frames)) < 0.021)
 })
-test('The step through the window, collisions and a missed jump return to solid ground',()=>{
- const s=fresh(),g=new Session(s,()=>{})
- const run=(n:number,v:Partial<Stick>)=>{for(let i=0;i<n;++i)g.advance(1/60,{...still(),...v},true)}
- run(60,{x:1,run:true})
- assert.ok(g.motion.p.x<2.54)
- run(125,{forward:1})
- assert.ok(g.motion.p.z>.25)
- const m=new Motion(at(0,.36,-11.4)),world=makePlan(s)
- let fell=false
- for(let i=0;i<190;++i){
-  m.tick(1/120,{...still(),forward:1,run:true,jump:i===0},0,world,true)
-  if(m.fell){fell=true;break}
- }
- assert.ok(fell)
- assert.ok(safe(world,m.p))
- assert.ok(m.p.z> -13)
+test('The step through the window, collisions and a missed jump return to solid ground', () => {
+  const s = fresh(),
+    g = new Session(s, () => {})
+  const run = (n: number, v: Partial<Stick>) => {
+    for (let i = 0; i < n; ++i) g.advance(1 / 60, { ...still(), ...v }, true)
+  }
+  run(60, { x: 1, run: true })
+  assert.ok(g.motion.p.x < 2.54)
+  run(125, { forward: 1 })
+  assert.ok(g.motion.p.z > 0.25)
+  const m = new Motion(at(0, 0.36, -11.4)),
+    world = makePlan(s)
+  let fell = false
+  for (let i = 0; i < 190; ++i) {
+    m.tick(1 / 120, { ...still(), forward: 1, run: true, jump: i === 0 }, 0, world, true)
+    if (m.fell) {
+      fell = true
+      break
+    }
+  }
+  assert.ok(fell)
+  assert.ok(safe(world, m.p))
+  assert.ok(m.p.z > -13)
 })
-test('A complete fixed-step route reaches both banks, restores a carried item and explores after the reunion',()=>{
- let failures=0,steps=0,slipped=false,finish=false,game:Session
- function create(s= fresh()):Session{
-  return new Session(s,e=>{
-   if(e.kind==='save'){parseSave(JSON.stringify(s));steps++}
-   if(e.kind==='sound'&&e.cue==='reset')failures++
-   if(e.kind==='finish')finish=true
-  })
- }
- game=create()
- function advance(n:number,control:Partial<Stick>={}){
-  for(let i=0;i<n;i++){
-   game.advance(1/60,{...still(),...control,jump:i===0&&!!control.jump},true)
-   if(game.motion.p.z< -74&&game.action==='slip')slipped=true
+test('A complete fixed-step route reaches both banks, restores a carried item and explores after the reunion', () => {
+  let failures = 0,
+    steps = 0,
+    slipped = false,
+    finish = false,
+    game: Session
+  function create(s = fresh()): Session {
+    return new Session(s, (e) => {
+      if (e.kind === 'save') {
+        parseSave(JSON.stringify(s))
+        steps++
+      }
+      if (e.kind === 'sound' && e.cue === 'reset') failures++
+      if (e.kind === 'finish') finish = true
+    })
   }
- }
- function move(axis:'x'|'z',n:number,jump=false){
-  const pos=()=>game.motion.p
-  const gap=n-pos()[axis]
-  if(Math.abs(gap)<.12)return
-  const sign=Math.sign(gap)
-  const before=failures
-  const input={x:axis==='x'?sign:0,forward:axis==='z'?-sign:0,run:false}
-  let count=0
-  while((n-pos()[axis])*sign>.081&&++count<1200){
-   advance(1,{...input,jump:jump&&count===1})
-   if(failures>before)break
+  game = create()
+  function advance(n: number, control: Partial<Stick> = {}) {
+    for (let i = 0; i < n; i++) {
+      game.advance(1 / 60, { ...still(), ...control, jump: i === 0 && !!control.jump }, true)
+      if (game.motion.p.z < -74 && game.action === 'slip') slipped = true
+    }
   }
-  advance(22)
-  assert.ok(Math.abs(pos()[axis]-n)<.17&&failures===before,`Cannot reach ${axis}=${n}, stopped at ${JSON.stringify(pos())}, failures ${failures}`)
-  assert.ok(!blocked(game.plan,pos()))
- }
- const x=(n:number,jump=false)=>move('x',n,jump)
- const z=(n:number,jump=false)=>move('z',n,jump)
- const use=(id:string)=>{
-  assert.equal(game.selected?.id,id,`Expected ${id} at ${JSON.stringify(game.motion.p)}`)
-  game.do('interact')
-  advance(63)
- }
- const reload=()=>{game.persist();game=create(parseSave(JSON.stringify(game.state)));advance(3)}
- z(4.2);x(-1.32);use('watch');x(0)
- z(-6.34);use('well');z(-10.74);use('gap');z(-7.12);use('well')
- z(-10.72);x(1.48);use('seed');x(4.42);use('water');x(0);z(-7.2);use('well')
- z(-26)
- z(-30.95);x(18);z(-47.5);use('mark');z(-44.5);use('cistern')
- z(-46.96);x(10.24);use('west');use('west');x(25.71);use('east');use('east')
- x(18);z(-44.5);use('cistern')
- x(20.35);z(-51.5);x(18)
- for(const n of [-54.35,-58,-61.65,-65.1])z(n,true)
- z(-70);use('glasshouse')
- z(-72.6);x(36);z(-76.91);use('prism');reload()
- z(-72.6);x(-4.3);z(-73.51);use('cached')
- x(-1.33);z(-69.8);use('nest');z(-72.6);x(-4.33);z(-73.49);use('retrieved')
- z(-72.6);x(7);z(-85.08);x(4.71);use('light');x(7)
- z(-103.43);use('summit');x(5.18);use('score');x(7);use('summit')
- z(-108.88);x(26);z(-109.85);use('starbell')
- z(-108.88);x(-12);z(-109.85);use('moonbell')
- z(-108.88);x(7);z(-109.82);use('sunbell')
- x(9);z(-113.72);x(7);z(-134);use('together')
- advance(743)
- assert.ok(finish)
- game.endScene()
- z(-129.4);use('oriel')
- assert.equal(game.state.era,1926)
- z(-121.8)
- assert.ok(has(game.state,'together'))
- assert.ok(slipped)
- assert.ok(steps>24)
- assert.equal(failures,0)
+  function move(axis: 'x' | 'z', n: number, jump = false) {
+    const pos = () => game.motion.p
+    const gap = n - pos()[axis]
+    if (Math.abs(gap) < 0.12) return
+    const sign = Math.sign(gap)
+    const before = failures
+    const input = { x: axis === 'x' ? sign : 0, forward: axis === 'z' ? -sign : 0, run: false }
+    let count = 0
+    while ((n - pos()[axis]) * sign > 0.081 && ++count < 1200) {
+      advance(1, { ...input, jump: jump && count === 1 })
+      if (failures > before) break
+    }
+    advance(22)
+    assert.ok(
+      Math.abs(pos()[axis] - n) < 0.17 && failures === before,
+      `Cannot reach ${axis}=${n}, stopped at ${JSON.stringify(pos())}, failures ${failures}`,
+    )
+    assert.ok(!blocked(game.plan, pos()))
+  }
+  const x = (n: number, jump = false) => move('x', n, jump)
+  const z = (n: number, jump = false) => move('z', n, jump)
+  const use = (id: string) => {
+    assert.equal(game.selected?.id, id, `Expected ${id} at ${JSON.stringify(game.motion.p)}`)
+    game.do('interact')
+    advance(63)
+  }
+  const reload = () => {
+    game.persist()
+    game = create(parseSave(JSON.stringify(game.state)))
+    advance(3)
+  }
+  z(4.2)
+  x(-1.32)
+  use('watch')
+  x(0)
+  z(-6.34)
+  use('well')
+  z(-10.74)
+  use('gap')
+  z(-7.12)
+  use('well')
+  z(-10.72)
+  x(1.48)
+  use('seed')
+  x(4.42)
+  use('water')
+  x(0)
+  z(-7.2)
+  use('well')
+  z(-26)
+  z(-30.95)
+  x(18)
+  z(-47.5)
+  use('mark')
+  z(-44.5)
+  use('cistern')
+  z(-46.96)
+  x(10.24)
+  use('west')
+  use('west')
+  x(25.71)
+  use('east')
+  use('east')
+  x(18)
+  z(-44.5)
+  use('cistern')
+  x(20.35)
+  z(-51.5)
+  x(18)
+  for (const n of [-54.35, -58, -61.65, -65.1]) z(n, true)
+  z(-70)
+  use('glasshouse')
+  z(-72.6)
+  x(36)
+  z(-76.91)
+  use('prism')
+  reload()
+  z(-72.6)
+  x(-4.3)
+  z(-73.51)
+  use('cached')
+  x(-1.33)
+  z(-69.8)
+  use('nest')
+  z(-72.6)
+  x(-4.33)
+  z(-73.49)
+  use('retrieved')
+  z(-72.6)
+  x(7)
+  z(-85.08)
+  x(4.71)
+  use('light')
+  x(7)
+  z(-103.43)
+  use('summit')
+  x(5.18)
+  use('score')
+  x(7)
+  use('summit')
+  z(-108.88)
+  x(26)
+  z(-109.85)
+  use('starbell')
+  z(-108.88)
+  x(-12)
+  z(-109.85)
+  use('moonbell')
+  z(-108.88)
+  x(7)
+  z(-109.82)
+  use('sunbell')
+  x(9)
+  z(-113.72)
+  x(7)
+  z(-134)
+  use('together')
+  advance(743)
+  assert.ok(finish)
+  game.endScene()
+  z(-129.4)
+  use('oriel')
+  assert.equal(game.state.era, 1926)
+  z(-121.8)
+  assert.ok(has(game.state, 'together'))
+  assert.ok(slipped)
+  assert.ok(steps > 24)
+  assert.equal(failures, 0)
 })
-test('All puzzle stations remain walkable and the assisted route works both ways',()=>{
- const s=fresh()
- s.flags=[...flags];s.era=2126
- const plan=makePlan(s)
- for(const [x,z,axis,direction] of [[18,-64.7,'z',1],[18,-61.62,'z',1],[18,-58,'z',1],[18,-54.4,'z',1],[-24.05,-7.2,'x',-1],[-26.5,-7.2,'x',1],[30.64,-109,'x',1],[33.1,-109,'x',-1]] as const){
-  const p=plan.decks.find(d=>Math.abs(d.x-x)<d.w*.5&&Math.abs(d.z-z)<d.d*.5)!
-  const m=new Motion(at(x,p.y,z))
-  for(let i=0;i<120;i++){
-   m.tick(1/120,{...still(),x:axis==='x'?direction:0,forward:axis==='z'?-direction:0,jump:i===0},0,plan,true)
+test('All puzzle stations remain walkable and the assisted route works both ways', () => {
+  const s = fresh()
+  s.flags = [...flags]
+  s.era = 2126
+  const plan = makePlan(s)
+  for (const [x, z, axis, direction] of [
+    [18, -64.7, 'z', 1],
+    [18, -61.62, 'z', 1],
+    [18, -58, 'z', 1],
+    [18, -54.4, 'z', 1],
+    [-24.05, -7.2, 'x', -1],
+    [-26.5, -7.2, 'x', 1],
+    [30.64, -109, 'x', 1],
+    [33.1, -109, 'x', -1],
+  ] as const) {
+    const p = plan.decks.find((d) => Math.abs(d.x - x) < d.w * 0.5 && Math.abs(d.z - z) < d.d * 0.5)!
+    const m = new Motion(at(x, p.y, z))
+    for (let i = 0; i < 120; i++) {
+      m.tick(
+        1 / 120,
+        {
+          ...still(),
+          x: axis === 'x' ? direction : 0,
+          forward: axis === 'z' ? -direction : 0,
+          jump: i === 0,
+        },
+        0,
+        plan,
+        true,
+      )
+    }
+    assert.ok(
+      m.ground && safe(plan, m.p) && dist(m.p, { x, z }) > 1.55,
+      JSON.stringify({ x, z, landing: m.p }),
+    )
   }
-  assert.ok(m.ground&&safe(plan,m.p)&&dist(m.p,{x,z})>1.55,JSON.stringify({x,z,landing:m.p}))
- }
 })
 
+test('Jumping at short props and glazing permits a stable landing and an exit', () => {
+  const plan = makePlan(fresh())
+  for (const [x, y, z, sign] of [
+    [4.72, 0.36, -5.62, 1],
+    [2.2, 0, 7.12, -1],
+    [3.21, 0.36, -1.84, 1],
+    [1.48, 0.36, -10.07, 1],
+    [1.48, 0.36, -10.52, 1],
+  ]) {
+    const m = new Motion(at(x, y, z))
+    for (let i = 0; i < 124; i++) {
+      m.tick(1 / 120, { ...still(), forward: i < 88 ? sign : 0, jump: i === 0 }, 0, plan, true)
+      assert.ok(!m.fell && !blocked(plan, m.p), JSON.stringify(m.p))
+    }
+    assert.ok(m.ground && (z === -10.07 || m.p.y > y), JSON.stringify(m.p))
+    assert.ok(safe(plan, m.safeSpot))
+    const start = { ...m.p }
+    for (let i = 0; i < 123; i++) m.tick(1 / 120, { ...still(), forward: -sign }, 0, plan, true)
+    assert.ok(!blocked(plan, m.p) && dist(start, m.p) > 1)
+  }
+})
