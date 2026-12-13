@@ -47,7 +47,6 @@ export function setupGallery(t: (de: string, en: string) => string) {
     for (const track of video.querySelectorAll('track')) {
       track.track.mode = track.dataset.text === filmText.value ? 'showing' : 'disabled'
     }
-    status.hidden = true
   }
   function attachText() {
     const lang = document.documentElement.lang
@@ -73,14 +72,20 @@ export function setupGallery(t: (de: string, en: string) => string) {
       video.append(track)
     }
   }
-  filmText.addEventListener('change', setText)
+  filmText.addEventListener('change', () => {
+    status.hidden = true
+    setText()
+  })
   video.addEventListener('loadedmetadata', setText)
   video.textTracks.addEventListener('change', () => {
     if (!viewer.open || video.hidden || !video.childElementCount || !video.readyState) return
     const shown = [...video.querySelectorAll('track')].filter((item) => item.track.mode === 'showing')
     // Some browsers auto-select captions even when subtitles are already visible.
     if (shown.length > 1) setText()
-    else filmText.value = shown[0]?.dataset.text || 'off'
+    else {
+      filmText.value = shown[0]?.dataset.text || 'off'
+      if (shown[0]?.readyState === HTMLTrackElement.LOADED && !video.error) status.hidden = true
+    }
   })
   let transfer: AbortController | undefined
   let localClip: string | undefined

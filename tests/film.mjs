@@ -93,6 +93,7 @@ try {
   await page.click('.film')
   await page.locator('.film-status').filter({ hasText: 'Filmtext' }).waitFor()
   await page.waitForFunction(() => document.querySelector('video').currentTime > 0.25)
+  assert.ok(await page.locator('.film-status').isVisible())
   assert.equal(await page.locator('#film-text').inputValue(), 'off')
   assert.ok(await page.locator('#media-fallback').isHidden())
   await page.locator('#film-text').selectOption('sound')
