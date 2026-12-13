@@ -1,85 +1,186 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spielen · Echoes of Velora</title>
-<meta name="description" content="Erkunde als Katze Veloras Dächer und verändere die Stadt über zweihundert Jahre. Ein ruhiges 3D-Abenteuer für den Browser.">
-<meta name="theme-color" content="#09191c">
-<meta property="og:title" content="Echoes of Velora · Jetzt spielen">
-<meta property="og:description" content="Zwei Katzen. Eine Stadt. Zweihundert Jahre.">
-<meta property="og:image" content="%VITE_SITE_URL%/media/share.jpg">
-<meta property="og:url" content="%VITE_SITE_URL%/play/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/src/ui/play.css">
-</head>
-<body>
-<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-<symbol id="moon" viewBox="0 0 24 24"><path d="M20 15.1a9 9 0 1 1-11-11 8.4 8.4 0 0 0 11 11Z"/><path d="m16.5 2 .9 3.3 3.1 1-3.1.9-.9 3.3-1-3.3-3-.9 3-1Z"/></symbol>
-<symbol id="lens" viewBox="0 0 24 24"><path d="M3 6.8h4L9 4h6l2 2.8h4v12.7H3z"/><circle cx="12" cy="12.7" r="4.3"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m-2 3h2m8-3h2m-2 3h2"/></symbol>
-<symbol id="bars" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14m8-14v14"/></symbol>
-<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
-<symbol id="pin" viewBox="0 0 24 24"><path d="m12 1 2.3 8.7L23 12l-8.7 2.3L12 23l-2.3-8.7L1 12l8.7-2.3z"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
-</defs></svg>
-<canvas id="city" tabindex="-1" aria-label="Velora · 3D"></canvas>
-<main id="titles">
- <div class="topline"><a id="home" href="/"><span>←</span> <span data-en="Project" data-de="Projektseite">Projektseite</span></a><button type="button" class="language" id="language">EN</button></div>
- <div class="front">
- <div class="mark"><span></span><img src="/favicon.svg" alt="" width="56" height="56"><span></span></div>
- <h1>Echoes <i>of</i><b>Velora</b></h1>
- <p class="tagline" data-de="Zwei Katzen. Eine Stadt. Zweihundert Jahre." data-en="Two cats. One city. Two hundred years.">Zwei Katzen. Eine Stadt. Zweihundert Jahre.</p>
- <p class="alert" id="save-alert" role="status" hidden></p>
- <div class="main-actions">
-  <button type="button" class="gold" id="continue" hidden><svg><use href="#play"/></svg><span data-de="Fortsetzen" data-en="Continue">Fortsetzen</span></button>
-  <button type="button" class="gold" id="start"><svg><use href="#play"/></svg><span data-de="Neue Reise" data-en="New journey">Neue Reise</span></button>
- </div>
- <div class="below"><button type="button" data-open="settings" data-de="Einstellungen" data-en="Settings">Einstellungen</button><button type="button" data-open="help" data-de="Steuerung" data-en="Controls">Steuerung</button></div>
- <noscript>Bitte JavaScript aktivieren. Enable JavaScript to play.</noscript>
- </div>
- <div class="footline"><a href="/credits.txt" data-de="Mitwirkende & Lizenzen" data-en="Credits & licences">Mitwirkende &amp; Lizenzen</a><span id="build"></span></div>
-</main>
-<section id="loading" class="full" aria-live="polite" hidden>
- <div><img src="/favicon.svg" width="72" height="72" alt=""><h2 id="load-status"></h2>
- <progress id="progress" max="1" value=".02"></progress><p id="load-text"></p><button class="gold" id="reload" hidden data-de="Neu laden" data-en="Reload">Neu laden</button>
- <a href="/" id="leave-load" hidden data-de="Zur Projektseite" data-en="Back to project">Zur Projektseite</a></div>
-</section>
-<div id="touch"></div>
-<div id="hud" hidden>
- <section class="hudline">
-  <div class="location"><svg><use href="#moon"/></svg><div><div class="place"><strong id="year"></strong><span>✦</span><span id="district"></span></div><div id="objective"></div></div></div>
-  <nav class="toolbelt">
-   <button id="journal" class="orb" type="button" aria-label="Journal"><svg><use href="#book"/></svg></button>
-   <button id="photo" class="orb" type="button" aria-label="Foto"><svg><use href="#lens"/></svg></button>
-   <button id="pause" class="orb" type="button" aria-label="Pause"><svg><use href="#bars"/></svg></button>
-  </nav>
- </section>
- <div id="pins"></div>
- <div class="area" id="area" hidden></div>
- <section class="notices">
-  <div id="toast" role="status" hidden></div>
-  <button type="button" id="near" hidden><kbd>E</kbd><span></span></button>
-  <div id="intro"></div>
- </section>
- <div id="system" class="alert" role="alert" hidden></div>
-</div>
-<section id="camera-tools" hidden>
- <div class="hudline"><span id="photo-title" class="caps" data-de="Fotomodus" data-en="Photo mode">Fotomodus</span>
- <button class="orb" id="leave-camera" aria-label="Zurück"><svg><use href="#close"/></svg></button></div>
- <div class="camera-row"><button type="button" id="hide" data-de="Ausblenden" data-en="Hide UI">Ausblenden</button><label class="framing"><span data-de="Ausschnitt" data-en="Frame">Ausschnitt</span><input id="pan" type="range" min="-32" max="32" step="1" value="0"></label>
- <label id="focus-label"><span data-de="Unschärfe" data-en="Lens blur">Unschärfe</span><input id="focus" type="range" min="0" max="13" step=".1" value="2"></label>
- <button class="gold" id="shutter" type="button"><svg><use href="#lens"/></svg><span data-de="Foto speichern" data-en="Save photo">Foto speichern</span></button></div>
-</section>
-<button type="button" id="reveal" class="orb" hidden aria-label="Fotomenü"><svg><use href="#lens"/></svg></button>
-<div id="wash" hidden></div><div id="date" hidden></div>
-<div id="ending" hidden><div id="endword"></div><button id="skip" type="button" data-de="Weiter" data-en="Continue">Weiter</button></div>
-<dialog id="panel" aria-labelledby="heading">
- <div class="sheet"><header class="dialogtitle"><h2 id="heading"></h2><button class="orb" id="close-panel" aria-label="Zurück"><svg><use href="#close"/></svg></button></header>
- <div id="menu-content"></div></div>
-</dialog>
-<input type="file" id="import" accept=".json,application/json" hidden>
-<script type="module" src="/src/play.ts"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Spielen · Echoes of Velora</title>
+    <meta
+      name="description"
+      content="Erkunde als Katze Veloras Dächer und verändere die Stadt über zweihundert Jahre. Ein ruhiges 3D-Abenteuer für den Browser."
+    />
+    <meta name="theme-color" content="#09191c" />
+    <meta property="og:title" content="Echoes of Velora · Jetzt spielen" />
+    <meta property="og:description" content="Zwei Katzen. Eine Stadt. Zweihundert Jahre." />
+    <meta property="og:image" content="%VITE_SITE_URL%/media/share.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:image:alt" content="Echoes of Velora · Über den Dächern der Stadt" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="%VITE_SITE_URL%/play/" />
+    <link rel="alternate" hreflang="de" href="%VITE_SITE_URL%/play/" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/play/?lang=en" />
+    <meta property="og:url" content="%VITE_SITE_URL%/play/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/ui/play.css" />
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path d="M20 15.1a9 9 0 1 1-11-11 8.4 8.4 0 0 0 11 11Z" />
+          <path d="m16.5 2 .9 3.3 3.1 1-3.1.9-.9 3.3-1-3.3-3-.9 3-1Z" />
+        </symbol>
+        <symbol id="lens" viewBox="0 0 24 24">
+          <path d="M3 6.8h4L9 4h6l2 2.8h4v12.7H3z" />
+          <circle cx="12" cy="12.7" r="4.3" />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m-2 3h2m8-3h2m-2 3h2" />
+        </symbol>
+        <symbol id="bars" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14m8-14v14" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19" /></symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="m12 1 2.3 8.7L23 12l-8.7 2.3L12 23l-2.3-8.7L1 12l8.7-2.3z" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z" /></symbol>
+      </defs>
+    </svg>
+    <canvas id="city" tabindex="-1" aria-label="Velora · 3D"></canvas>
+    <main id="titles">
+      <div class="topline">
+        <a id="home" href="/"
+          ><span>←</span> <span data-en="Project" data-de="Projektseite">Projektseite</span></a
+        ><button type="button" class="language" id="language">EN</button>
+      </div>
+      <div class="front">
+        <div class="mark">
+          <span></span><img src="/favicon.svg" alt="" width="56" height="56" /><span></span>
+        </div>
+        <h1>Echoes <i>of</i><b>Velora</b></h1>
+        <p
+          class="tagline"
+          data-de="Zwei Katzen. Eine Stadt. Zweihundert Jahre."
+          data-en="Two cats. One city. Two hundred years."
+        >
+          Zwei Katzen. Eine Stadt. Zweihundert Jahre.
+        </p>
+        <p class="alert" id="save-alert" role="status" hidden></p>
+        <div class="main-actions">
+          <button type="button" class="gold" id="continue" hidden>
+            <svg><use href="#play" /></svg><span data-de="Fortsetzen" data-en="Continue">Fortsetzen</span>
+          </button>
+          <button type="button" class="gold" id="start">
+            <svg><use href="#play" /></svg><span data-de="Neue Reise" data-en="New journey">Neue Reise</span>
+          </button>
+        </div>
+        <div class="below">
+          <button type="button" data-open="settings" data-de="Einstellungen" data-en="Settings">
+            Einstellungen</button
+          ><button type="button" data-open="help" data-de="Steuerung" data-en="Controls">Steuerung</button>
+        </div>
+        <noscript>Bitte JavaScript aktivieren. Enable JavaScript to play.</noscript>
+      </div>
+      <div class="footline">
+        <a href="/credits.txt" data-de="Mitwirkende & Lizenzen" data-en="Credits & licences"
+          >Mitwirkende &amp; Lizenzen</a
+        ><span id="build"></span>
+      </div>
+    </main>
+    <section id="loading" class="full" aria-live="polite" hidden>
+      <div>
+        <img src="/favicon.svg" width="72" height="72" alt="" />
+        <h2 id="load-status"></h2>
+        <progress id="progress" max="1" value=".02"></progress>
+        <p id="load-text"></p>
+        <button class="gold" id="reload" hidden data-de="Neu laden" data-en="Reload">Neu laden</button>
+        <a href="/" id="leave-load" hidden data-de="Zur Projektseite" data-en="Back to project"
+          >Zur Projektseite</a
+        >
+      </div>
+    </section>
+    <div id="touch"></div>
+    <div id="hud" hidden>
+      <section class="hudline">
+        <div class="location">
+          <svg><use href="#moon" /></svg>
+          <div>
+            <div class="place"><strong id="year"></strong><span>✦</span><span id="district"></span></div>
+            <div id="objective"></div>
+          </div>
+        </div>
+        <nav class="toolbelt">
+          <button id="journal" class="orb" type="button" aria-label="Journal">
+            <svg><use href="#book" /></svg>
+          </button>
+          <button id="photo" class="orb" type="button" aria-label="Foto">
+            <svg><use href="#lens" /></svg>
+          </button>
+          <button id="pause" class="orb" type="button" aria-label="Pause">
+            <svg><use href="#bars" /></svg>
+          </button>
+        </nav>
+      </section>
+      <div id="pins"></div>
+      <div class="area" id="area" hidden></div>
+      <section class="notices">
+        <div id="toast" role="status" hidden></div>
+        <button type="button" id="near" hidden><kbd>E</kbd><span></span></button>
+        <div id="intro"></div>
+      </section>
+      <div id="system" class="alert" role="alert" hidden></div>
+    </div>
+    <section id="camera-tools" hidden>
+      <div class="hudline">
+        <span id="photo-title" class="caps" data-de="Fotomodus" data-en="Photo mode">Fotomodus</span>
+        <button type="button" id="portrait" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
+            <circle cx="12" cy="12" r="3.3" /></svg
+          ><span data-de="Blick zur Kamera" data-en="Look at lens">Blick zur Kamera</span>
+        </button>
+        <button class="orb" id="leave-camera" aria-label="Zurück">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="camera-row">
+        <button type="button" id="hide" data-de="Ausblenden" data-en="Hide UI">Ausblenden</button
+        ><label class="framing"
+          ><span data-de="Ausschnitt" data-en="Frame">Ausschnitt</span
+          ><input id="pan" type="range" min="-32" max="32" step="1" value="0"
+        /></label>
+        <label id="focus-label"
+          ><span data-de="Unschärfe" data-en="Lens blur">Unschärfe</span
+          ><input id="focus" type="range" min="0" max="13" step=".1" value="2"
+        /></label>
+        <button class="gold" id="shutter" type="button">
+          <svg><use href="#lens" /></svg
+          ><span data-de="Foto speichern" data-en="Save photo">Foto speichern</span>
+        </button>
+      </div>
+    </section>
+    <button type="button" id="reveal" class="orb" hidden aria-label="Fotomenü">
+      <svg><use href="#lens" /></svg>
+    </button>
+    <div id="wash" hidden></div>
+    <div id="date" hidden></div>
+    <div id="ending" hidden>
+      <div id="endword"></div>
+      <button id="skip" type="button" data-de="Weiter" data-en="Continue">Weiter</button>
+    </div>
+    <dialog id="panel" aria-labelledby="heading">
+      <div class="sheet">
+        <header class="dialogtitle">
+          <h2 id="heading"></h2>
+          <button class="orb" id="close-panel" aria-label="Zurück">
+            <svg><use href="#close" /></svg>
+          </button>
+        </header>
+        <div id="menu-content"></div>
+      </div>
+    </dialog>
+    <input type="file" id="import" accept=".json,application/json" hidden />
+    <script type="module" src="/src/play.ts"></script>
+  </body>
+</html>

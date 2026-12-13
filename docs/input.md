@@ -20,9 +20,12 @@ The cat moves relative to the camera. Drag the scene to look around a corner bef
 | Photo mode | P | Camera button | RB |
 | Pause | Esc | Pause button | Menu |
 | Return to safety | Backspace | | |
+| Ask for eye contact while standing still or sitting | Look at lens button | Same button | |
 | Capture a photo | Enter | Shutter button | A |
 | Hide photo controls | H | On-screen control | View |
 | Leave photo mode | P or Esc | Back button | B or RB |
+
+For a portrait, sit down, wait for the movement to settle and enter Photo mode. Choose **Look at lens**. Swing the camera to the front and zoom in. The cat turns its head within a natural range and relaxes its gaze if the camera moves behind it. The toggle resets when Photo mode closes. Time and the simulation stay still while you frame a picture.
 
 Use **X** with W A S D if your browser reserves Ctrl+W to close a tab. Gamepad labels follow the standard Xbox-style layout. Press a button to let the browser detect the pad. Gameplay accepts the first connected device with a standard mapping. Use the on-screen interface or keyboard for menu navigation.
 

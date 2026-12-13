@@ -1,119 +1,161 @@
-import {Vector3,type PerspectiveCamera} from 'three'
-import {clamp,dist,mix} from '../core/types'
-import {boom,floor,closestStation,type Plan} from '../world/plan'
-import type {Frame} from './view'
+import { Vector3, type PerspectiveCamera } from 'three'
+import { clamp, dist, mix } from '../core/types'
+import { boom, floor, closestStation, type Plan } from '../world/plan'
+import type { Frame } from './view'
 
 /** One shared orbit for the two cats. A narrow shoulder angle draws the
  * second cat into view on the last few steps towards a basin. The controller
  * continues to use the player's yaw, including while avoiding a wall. */
 export class ChaseCamera {
- private shoulder=0
- private lift=0
- private free=1
- private y=NaN
- private last=new Vector3()
- private anchor=new Vector3()
- private eye=new Vector3()
- private center=new Vector3()
- readonly aim=new Vector3()
- constructor(readonly camera:PerspectiveCamera){}
- snap(){this.free=1;this.lift=0;this.y=NaN}
-
- follow(f:Frame,plan:Plan){
-  const {p,dt,yaw}=f
-  const distance=dist(p,closestStation(p))
-  const approach=f.photo||!f.motion?0:clamp((3.45-distance)*.54,0,1)*clamp((distance-.2)*1.5,0,1)
-  const cut=Number.isNaN(this.y)
-  this.shoulder=f.photo?0:cut?approach:mix(this.shoulder,approach,1-Math.exp(-dt*5.2))
-  const shoulder=this.shoulder
-  const side=Math.cos(yaw),front=-Math.sin(yaw)
-  const bench=p.z+75.31
-  const underpass=clamp((.685-Math.abs(p.x-36))/.37,0,1)
-  const back=clamp((side*Math.sign(-bench)-.88)*10,0,1)
-  const tunnel=f.photo?0:clamp((2.1+back*.9-Math.abs(bench))/.98,0,1)*underpass
-  const pitch=mix(clamp(f.pitch+shoulder*.37,-.43,1.34),.043,tunnel)
-  // Inside a portrait distance, narrow the lens instead of pushing a
-  // wide-angle camera a few centimetres from the nose. Keep collision
-  // handling on the physical orbit and leave the normal chase unchanged.
-  const orbit=f.photo?Math.max(f.zoom,1.56):f.zoom
-  const portrait=f.photo?clamp((1.56-f.zoom)/.79,0,1):0
-  const zoom=orbit*(this.camera.aspect<1?1.15:1)
-  if(cut||Math.abs(this.y-p.y)>2.1)this.y=p.y
-  this.y=mix(this.y,p.y,1-Math.exp(-dt*(f.pose.grounded?21:8)))
-  this.aim.set(p.x,this.y+.41-.168*tunnel,p.z)
-
-  const path=(elevation:number)=>{
-   const radius=zoom*Math.cos(elevation)
-   const shift=shoulder*1.32*clamp((1.443-elevation)/.73,0,1)
-   this.eye.set(-front*radius+side*shift,Math.sin(elevation)*zoom,side*radius+front*shift).add(this.anchor)
-   const under=floor(plan,this.eye.x,this.eye.z,p.y+.15)
-   if(under.deck)this.eye.y=Math.max(this.eye.y,under.y+.18)
-   return boom(plan,this.anchor,this.eye)
+  private shoulder = 0
+  private lift = 0
+  private free = 1
+  private y = NaN
+  private last = new Vector3()
+  private anchor = new Vector3()
+  private eye = new Vector3()
+  private center = new Vector3()
+  readonly aim = new Vector3()
+  constructor(readonly camera: PerspectiveCamera) {}
+  snap() {
+    this.free = 1
+    this.lift = 0
+    this.y = NaN
   }
-  const ceiling=1.527
-  const rise=()=>{
-   let best=path(pitch),result=0
-   if(best*zoom<(f.photo?Math.min(.94,zoom*.97):1.91)){
-    for(let i=1;i<=9;i++){
-     const amount=(ceiling-pitch)*i/9
-     const sample=path(pitch+amount)
-     if(sample>best+.018){result=amount;best=sample}
-     if(sample*zoom>2.42||sample>=.97)break
+
+  follow(f: Frame, plan: Plan) {
+    const { p, dt, yaw } = f
+    const distance = dist(p, closestStation(p))
+    const approach =
+      f.photo || !f.motion ? 0 : clamp((3.45 - distance) * 0.54, 0, 1) * clamp((distance - 0.2) * 1.5, 0, 1)
+    const cut = Number.isNaN(this.y)
+    this.shoulder = f.photo ? 0 : cut ? approach : mix(this.shoulder, approach, 1 - Math.exp(-dt * 5.2))
+    const shoulder = this.shoulder
+    const side = Math.cos(yaw),
+      front = -Math.sin(yaw)
+    const bench = p.z + 75.31
+    const underpass = clamp((0.685 - Math.abs(p.x - 36)) / 0.37, 0, 1)
+    const back = clamp((side * Math.sign(-bench) - 0.88) * 10, 0, 1)
+    const tunnel = f.photo ? 0 : clamp((2.1 + back * 0.9 - Math.abs(bench)) / 0.98, 0, 1) * underpass
+    const pitch = mix(clamp(f.pitch + shoulder * 0.37, -0.43, 1.34), 0.043, tunnel)
+    // Inside a portrait distance, narrow the lens instead of pushing a
+    // wide-angle camera a few centimetres from the nose. Keep collision
+    // handling on the physical orbit and leave the normal chase unchanged.
+    const orbit = f.photo ? Math.max(f.zoom, 1.56) : f.zoom
+    const portrait = f.photo ? clamp((1.56 - f.zoom) / 0.79, 0, 1) : 0
+    const zoom = orbit * (this.camera.aspect < 1 ? 1.15 : 1)
+    if (cut || Math.abs(this.y - p.y) > 2.1) this.y = p.y
+    this.y = mix(this.y, p.y, 1 - Math.exp(-dt * (f.pose.grounded ? 21 : 8)))
+    // In a portrait, frame the low resting poses as well as standing cats.
+    const pose = f.pose
+    const restHeight =
+      pose.action === 'curl'
+        ? 0.244
+        : pose.action === 'stretch'
+          ? 0.196
+          : pose.action === 'sniff'
+            ? 0.213
+            : pose.action === 'groom'
+              ? 0.129
+              : 0
+    const lower = f.photo
+      ? restHeight * clamp((2.61 - f.zoom) / 1.31, 0, 1) * clamp(pose.elapsed * 5.6, 0, 1)
+      : 0
+    this.aim.set(p.x, this.y + 0.41 - 0.168 * tunnel - lower, p.z)
+
+    const path = (elevation: number) => {
+      const radius = zoom * Math.cos(elevation)
+      const shift = shoulder * 1.32 * clamp((1.443 - elevation) / 0.73, 0, 1)
+      this.eye
+        .set(-front * radius + side * shift, Math.sin(elevation) * zoom, side * radius + front * shift)
+        .add(this.anchor)
+      const under = floor(plan, this.eye.x, this.eye.z, p.y + 0.15)
+      if (under.deck) this.eye.y = Math.max(this.eye.y, under.y + 0.18)
+      return boom(plan, this.anchor, this.eye)
     }
-   }
-   return result
+    const ceiling = 1.527
+    const rise = () => {
+      let best = path(pitch),
+        result = 0
+      if (best * zoom < (f.photo ? Math.min(0.94, zoom * 0.97) : 1.91)) {
+        for (let i = 1; i <= 9; i++) {
+          const amount = ((ceiling - pitch) * i) / 9
+          const sample = path(pitch + amount)
+          if (sample > best + 0.018) {
+            result = amount
+            best = sample
+          }
+          if (sample * zoom > 2.42 || sample >= 0.97) break
+        }
+      }
+      return result
+    }
+    const automatic = !f.photo && tunnel < 0.35
+    this.anchor.copy(this.aim)
+    const immediate = automatic || f.photo ? rise() : 0
+    let want = immediate
+    // Probe a short distance along the current line of travel. At a door
+    // frame the camera can begin to rise before the present orbit is blocked.
+    if (automatic && !cut && dt > 0 && f.pose.grounded && f.pose.speed > 0.1) {
+      const dx = p.x - this.last.x,
+        dz = p.z - this.last.z
+      const scale = Math.min(0.91 / Math.max(0.00001, Math.hypot(dx, dz)), 0.26 / dt)
+      for (const t of [1, 0.5]) {
+        this.anchor.set(this.aim.x + dx * scale * t, this.aim.y, this.aim.z + dz * scale * t)
+        const future = rise()
+        if (future > want) want = future
+      }
+      this.anchor.copy(this.aim)
+    }
+    const vx = p.x - this.last.x,
+      vz = p.z - this.last.z
+    this.last.set(p.x, p.y, p.z)
+    this.lift = f.photo
+      ? want
+      : automatic
+        ? clamp(
+            cut ? want : mix(this.lift, want, 1 - Math.exp(-dt * (want > this.lift ? 13.5 : 6.5))),
+            0,
+            ceiling - pitch,
+          )
+        : 0
+    let amount = path(pitch + this.lift)
+    if (amount * zoom < 0.69 && immediate > this.lift) {
+      this.lift = immediate
+      amount = path(pitch + this.lift)
+    }
+    let approachLimit = 1
+    if (automatic && !cut && dt > 0 && f.pose.grounded && f.pose.speed > 0.1) {
+      const ratio = Math.min(0.91 / Math.max(0.00001, Math.hypot(vx, vz)), 0.25 / dt)
+      for (const t of [1, 0.5]) {
+        this.anchor.set(this.aim.x + vx * ratio * t, this.aim.y, this.aim.z + vz * ratio * t)
+        const future = path(pitch + this.lift)
+        if (future > 0.15) approachLimit = Math.min(approachLimit, future + 0.043 * t)
+      }
+      this.anchor.copy(this.aim)
+      path(pitch + this.lift)
+    }
+    const expected = Math.min(amount, approachLimit)
+    this.free = f.photo ? amount : Math.min(amount, mix(this.free, expected, 1 - Math.exp(-dt * 11)))
+    this.camera.position.lerpVectors(this.aim, this.eye, Math.max(0.003, this.free))
+    this.center.copy(this.aim)
+    this.center.x += side * shoulder * 0.29
+    this.center.z += front * shoulder * 0.29
+    this.center.y +=
+      (((f.photo ? 0 : 0.28 * (1 - tunnel) - 0.31 * shoulder) + Math.max(0, -pitch) * zoom * 0.57) *
+        this.free *
+        zoom) /
+      3.3
+    // Scale framing with the collision-resolved boom so a wall cannot
+    // move the animal completely out of a wide photo.
+    const magnification = 1 + 1.94 * Math.pow(portrait, 1.397) * this.free
+    if (this.camera.zoom !== magnification) {
+      this.camera.zoom = magnification
+      this.camera.updateProjectionMatrix()
+    }
+    const framing = ((f.offset || 0) * this.free * orbit) / (f.zoom * magnification)
+    this.center.x -= side * framing
+    this.center.z -= front * framing
+    this.camera.lookAt(this.center)
   }
-  const automatic=!f.photo&&tunnel<.35
-  this.anchor.copy(this.aim)
-  const immediate=automatic||f.photo?rise():0
-  let want=immediate
-  // Probe a short distance along the current line of travel. At a door
-  // frame the camera can begin to rise before the present orbit is blocked.
-  if(automatic&&!cut&&dt>0&&f.pose.grounded&&f.pose.speed>.1){
-   const dx=p.x-this.last.x,dz=p.z-this.last.z
-   const scale=Math.min(.91/Math.max(.00001,Math.hypot(dx,dz)),.26/dt)
-   for(const t of [1,.5]){
-    this.anchor.set(this.aim.x+dx*scale*t,this.aim.y,this.aim.z+dz*scale*t)
-    const future=rise()
-    if(future>want)want=future
-   }
-   this.anchor.copy(this.aim)
-  }
-  const vx=p.x-this.last.x,vz=p.z-this.last.z
-  this.last.set(p.x,p.y,p.z)
-  this.lift=f.photo?want:automatic?clamp(cut?want:mix(this.lift,want,1-Math.exp(-dt*(want>this.lift?13.5:6.5))),0,ceiling-pitch):0
-  let amount=path(pitch+this.lift)
-  if(amount*zoom<.69&&immediate>this.lift){
-   this.lift=immediate
-   amount=path(pitch+this.lift)
-  }
-  let approachLimit=1
-  if(automatic&&!cut&&dt>0&&f.pose.grounded&&f.pose.speed>.1){
-   const ratio=Math.min(.91/Math.max(.00001,Math.hypot(vx,vz)),.25/dt)
-   for(const t of [1,.5]){
-    this.anchor.set(this.aim.x+vx*ratio*t,this.aim.y,this.aim.z+vz*ratio*t)
-    const future=path(pitch+this.lift)
-    if(future>.15)approachLimit=Math.min(approachLimit,future+.043*t)
-   }
-   this.anchor.copy(this.aim)
-   path(pitch+this.lift)
-  }
-  const expected=Math.min(amount,approachLimit)
-  this.free=f.photo?amount:Math.min(amount,mix(this.free,expected,1-Math.exp(-dt*11)))
-  this.camera.position.lerpVectors(this.aim,this.eye,Math.max(.003,this.free))
-  this.center.copy(this.aim)
-  this.center.x+=side*shoulder*.29;this.center.z+=front*shoulder*.29
-  this.center.y+=((f.photo?0:.28*(1-tunnel)-.31*shoulder)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
-  // Scale framing with the collision-resolved boom so a wall cannot
-  // move the animal completely out of a wide photo.
-  const magnification=1+1.94*Math.pow(portrait,1.397)*this.free
-  if(this.camera.zoom!==magnification){
-   this.camera.zoom=magnification;this.camera.updateProjectionMatrix()
-  }
-  const framing=(f.offset||0)*this.free*orbit/(f.zoom*magnification)
-  this.center.x-=side*framing
-  this.center.z-=front*framing
-  this.camera.lookAt(this.center)
- }
 }
-
