@@ -81,6 +81,9 @@ export class Kit {
  panel(p:Paint,c:Tint,x:number,y:number,z:number,w:number,h:number,rx=-Math.PI/2,ry=0,rz=0){
   this.stamp(square,p,c,x,y,z,w,h,1,rx,ry,rz)
  }
+ dome(p:Paint,c:Tint,x:number,y:number,z:number,r:number,h:number,n=32){
+  this.stamp(geometry('d'+n,()=>new T.SphereGeometry(1,n,Math.ceil(n/3),0,tau,0,Math.PI/2)),p,c,x,y,z,r,h,r)
+ }
  blob(p:Paint,c:Tint,x:number,y:number,z:number,rx:number,ry:number,rz:number,sides=8,pitch=0,yaw=0,roll=0){
   this.stamp(geometry('s'+sides,()=>new T.SphereGeometry(1,sides,Math.max(4,Math.round(sides*.65)))),p,c,x,y,z,rx,ry,rz,pitch,yaw,roll)
  }

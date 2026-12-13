@@ -2,6 +2,7 @@ import * as T from 'three'
 import {rng} from '../core/types'
 
 export const signs={
+ fare:['7   LA  SERRA','13   XII   1926     •     00871','#7b4930'],
  groceries:['FRUTTA','CASA   •   1893','#7c3023'],
  bakery:['FORNO','VELORA   ·   1902','#2a494a'],
  glasshouse:['ORANGERIE','HORTUS   ·   VELORA','#24534a'],

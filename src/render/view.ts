@@ -1,11 +1,14 @@
 import * as T from 'three'
 import {createCat,type CatPose} from '../cats'
 import {carrying,clamp,dist,inside,living,mix,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
-import {boom,floor,stations,type Plan} from '../world/plan'
+import {boom,floor,stations,closestStation,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
 import {Props} from './props'
 import {Palette,vignette} from './palette'
-import {cull,disposeChunks,pi,type Chunk} from './kit'
+import {pi} from './kit'
+import {City} from './city'
+import {Pool} from './reflections'
+import {Swallows} from './swallows'
 import {buildScene} from './scene'
 
 export type Frame={
@@ -29,6 +32,8 @@ export class View {
  readonly gl:T.WebGLRenderer
  readonly world=new T.Scene()
  private lens:Lens
+ private pool:Pool
+ private birds=new Swallows()
  private dome=panorama()
  readonly camera=new T.PerspectiveCamera(54,16/9,.045,325)
  readonly palettes=new Palette()
@@ -39,7 +44,7 @@ export class View {
  private readonly fill=new T.HemisphereLight()
  private readonly bounce=new T.PointLight(0xffb35d,7,5,2)
  private readonly indoor=new T.PointLight(0xffbd72,22,10,2)
- private readonly chunks:Chunk[]=[]
+ private readonly city=new City(this.root,this.palettes)
  private readonly radial=vignette(true)
  private readonly ground=vignette(false)
  private readonly contact=blob(this.ground)
@@ -61,6 +66,8 @@ export class View {
  private state!:Save
  private elapsed=0
  private free=1
+ private shoulder=0
+ private lift=0
  private y=NaN
  private era?:Era
  private lastQuality?:Quality
@@ -71,6 +78,7 @@ export class View {
  constructor(canvas:HTMLCanvasElement){
   this.gl=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
   this.lens=new Lens(this.gl)
+  this.pool=new Pool(this.gl,this.world)
   this.gl.info.autoReset=false
   this.gl.toneMapping=T.ACESFilmicToneMapping
   this.gl.outputColorSpace=T.SRGBColorSpace
@@ -80,10 +88,23 @@ export class View {
   this.key.shadow.camera.updateProjectionMatrix()
   this.key.shadow.bias=-.00028;this.key.shadow.normalBias=.018;this.key.shadow.radius=2
   this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
-  this.world.add(this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
+  this.world.add(this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
   this.halo.position.copy(this.bounce.position)
-  this.beacons[0].position.set(10.47,23.35,-125.84)
-  this.beacons[1].position.set(7,23.4,-134)
+  this.beacons[0].position.set(11.1,23.82,-124.39)
+  this.beacons[1].position.set(7,23.4,-133.12)
+  this.beacons[0].material.color.multiplyScalar(2.84)
+  this.beacons[1].material.color.multiplyScalar(6.7)
+  for(const light of this.beacons)light.material.fog=false
+  this.echo.material.onBeforeCompile=shader=>{
+   shader.uniforms.uNow=this.palettes.time
+   shader.fragmentShader='uniform float uNow;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 reflectedUv=vMapUv;
+   reflectedUv.x+=sin(reflectedUv.y*47.+uNow*2.)*.006+sin(reflectedUv.y*32.-uNow*1.72)*.007;
+   vec4 mirror=texture2D(map,reflectedUv);
+   mirror.rgb*=1.33;
+   mirror.rgb+=vec3(.07,.17,.22)*smoothstep(.2,.82,mirror.a);
+   diffuseColor*=mirror;`)
+  }
   this.echo.rotation.x=-pi/2;this.echo.renderOrder=5
   this.world.add(this.cat[1926].root,this.cat[2126].root)
   const rand=rng(1281),motes=new T.BufferGeometry(),pts=[]
@@ -103,6 +124,7 @@ export class View {
  qualityLevel(q:Quality){
   if(this.lastQuality===q)return
   this.quality=q
+  this.city.done(q)
   this.palettes.setQuality(q)
   this.gl.shadowMap.enabled=q!=='low'
   const scale=q==='high'?2048:1024
@@ -182,11 +204,12 @@ export class View {
   this.gem.removeFromParent()
   const key=[s.era,...s.flags,...s.found,s.west,s.east,s.bells,s.vane].join('-')
   if(this.section!==key){
-   disposeChunks(this.chunks)
+   this.city.done(this.quality)
    for(const g of this.glare){g.removeFromParent();g.material.dispose()}
    this.glare=[]
    this.props.arrange(s)
-   buildScene(s,plan,this.root,this.palettes,this.chunks,this.props)
+   buildScene(s,plan,this.city,this.props)
+   this.city.done(this.quality)
    for(const a of stations) {
     const light=sprite(this.radial,living(s)?0x63efd1:0xffbb47,.45,1.32)
     light.position.set(a.x,a.y+.08,a.z)
@@ -199,45 +222,76 @@ export class View {
    this.gem.position.set(0,-.045,-.06)
   }
  }
- snap(){this.free=1;this.y=NaN}
+ snap(){this.free=1;this.lift=0;this.y=NaN}
  private shadows(p:Position){
   this.key.target.position.set(Math.round(p.x/3)*3,Math.round(p.y),Math.round(p.z/3)*3)
   this.key.position.copy(this.key.target.position).add(this.lightPos)
  }
  private follow(f:Frame){
   const {p,dt,yaw}=f
-  const pitch=f.pitch
+  const distance=dist(p,closestStation(p))
+  const approach=f.photo||!f.motion?0:clamp((3.45-distance)*.54,0,1)*clamp((distance-.2)*1.5,0,1)
+  this.shoulder=f.photo?0:Number.isNaN(this.y)?approach:mix(this.shoulder,approach,1-Math.exp(-dt*5.2))
+  const shoulder=this.shoulder
+  const side=Math.cos(yaw),front=-Math.sin(yaw)
+  const tunnel=f.photo?0:clamp((2.1-Math.abs(p.z+75.31))/.98,0,1)*clamp((.69-Math.abs(p.x-36))/.37,0,1)
+  const pitch=mix(clamp(f.pitch+shoulder*.37,-.43,1.34),.043,tunnel)
   const zoom=f.zoom*(this.camera.aspect<1?1.15:1)
-  const radius=zoom*Math.cos(pitch)
+  const desiredPitch=pitch
   if(Number.isNaN(this.y)||Math.abs(this.y-p.y)>2.1)this.y=p.y
   this.y=mix(this.y,p.y,1-Math.exp(-dt*(f.pose.grounded?21:8)))
-  this.aim.set(p.x,this.y+.41,p.z)
-  this.eye.set(Math.sin(yaw)*radius,Math.sin(pitch)*zoom,Math.cos(yaw)*radius).add(this.aim)
-  const under=floor(this.plan,this.eye.x,this.eye.z,p.y+.15)
-  if(under.deck)this.eye.y=Math.max(this.eye.y,under.y+.18)
-  const amount=boom(this.plan,this.aim,this.eye)
+  this.aim.set(p.x,this.y+.41-.168*tunnel,p.z)
+  const test=(elevation:number)=>{
+   const radius=zoom*Math.cos(elevation)
+   this.eye.set(Math.sin(yaw)*radius+side*shoulder*1.32,Math.sin(elevation)*zoom,Math.cos(yaw)*radius+front*shoulder*1.32).add(this.aim)
+   const under=floor(this.plan,this.eye.x,this.eye.z,p.y+.15)
+   if(under.deck)this.eye.y=Math.max(this.eye.y,under.y+.18)
+   return boom(this.plan,this.aim,this.eye)
+  }
+  // Prefer a clear elevated view to a camera pushed into the fur. Release elevation
+  // gradually, and preserve the horizontal angle the player uses for steering.
+  const clearance=test(desiredPitch)
+  let rise=0,best=clearance
+  if(!f.photo&&tunnel<.35&&clearance*zoom<1.82){
+   for(let v=desiredPitch+.128;v<=1.36;v+=.128){
+    const sample=test(v)
+    if(sample>best+.035){rise=v-desiredPitch;best=sample}
+    if(sample*zoom>2.33||sample>=.97)break
+   }
+  }
+  this.lift=f.photo||tunnel>.35?0:Math.min(1.36-desiredPitch,Math.max(rise,this.lift*Math.exp(-dt*5.7)))
+  const amount=test(desiredPitch+this.lift)
   this.free=amount<this.free?amount:mix(this.free,amount,1-Math.exp(-dt*11))
-  this.camera.position.lerpVectors(this.aim,this.eye,Math.max(.093,this.free))
+  this.camera.position.lerpVectors(this.aim,this.eye,Math.max(.003,this.free))
   this.center.copy(this.aim)
-  this.center.y+=((f.photo?0:.28)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
+  this.center.x+=side*shoulder*.29;this.center.z+=front*shoulder*.29
+  this.center.y+=((f.photo?0:.28*(1-tunnel)-.31*shoulder)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
   this.center.x-=Math.cos(yaw)*(f.offset||0)
   this.center.z+=Math.sin(yaw)*(f.offset||0)
   this.camera.lookAt(this.center)
  }
  private reunion(f:Frame,hero:Cat,otherCat:Cat){
   const t=f.finale||0,a=f.motion?Math.min(1,t/11):1
-  const x=7,y=10,z=-134
-  const gap=.28+.64*(1-Math.min(1,t/3))
-  const sleeping=pose(t<2.8?'sit':'curl')
+  const x=7,y=9.962,z=-134
+  const progress=f.motion?clamp((t-1.06)/2.12,0,1):1
+  const travel=progress*progress*(3-2*progress)
+  const speed=.835*6*progress*(1-progress)/2.12
+  const gap=.236+.553*(1-travel)
+  const sleeping=pose(t<.77?'sit':t<3.41?'idle':t<4.38?'sit':'curl')
+  sleeping.speed=speed; sleeping.sneak=true
+  sleeping.elapsed=Math.max(0,t-4.38)
+  const facing=.725-.595*clamp((t-2.95)*1.76,0,1)
+  const depth=z+.629*(1-travel)
   for(const [cat,sign,shade] of [[hero,1,this.contact],[otherCat,-1,this.companion]] as const) {
    cat.root.visible=true
-   cat.root.position.set(x+gap*sign,y,z)
-   cat.root.rotation.y=sign*.23
+   cat.root.position.set(x+gap*sign,y,depth)
+   cat.root.scale.x=sign
+   cat.root.rotation.y=sign*facing
    cat.update(f.dt,sleeping)
-   shade.visible=true;shade.position.set(x+gap*sign,y+.006,z);shade.scale.set(.92,1.08,1)
+   shade.visible=true;shade.position.set(x+gap*sign,y+.006,depth);shade.scale.set(.92,1.08,1)
   }
-  this.camera.position.set(x-1.42+a*1.17,y+1.23-a*.62,z-2.65+a*1.17)
-  this.camera.lookAt(x,y+.22,z)
+  this.camera.position.set(x-.048-(1-a)*1.092,y+.537+.693*(1-a),z-.966-1.684*(1-a))
+  this.camera.lookAt(x,y+.14+.18*(1-a),depth)
  }
  draw(f:Frame){
   const {dt,p,pose:body}=f
@@ -251,9 +305,15 @@ export class View {
   this.shimmer.rotation.y=t*.024
   this.beacons[0].material.opacity=.77+.14*Math.sin(t*1.74)
   this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
+  const high=p.z< -117
+  this.bounce.intensity=high?1.54:7
+  this.bounce.color.set(high?0xffdfb1:0xffb35d)
+  if(high)this.bounce.position.set(7.11,10.702,-134.71)
+  else this.bounce.position.set(-2.32,1.68,1.75)
   if(f.finale!==undefined)this.reunion(f,cat,partner)
   else {
    this.follow(f)
+   cat.root.scale.x=partner.root.scale.x=1
    partner.root.visible=false
    this.companion.visible=false
    cat.root.visible=true
@@ -283,17 +343,19 @@ export class View {
   this.echo.visible=this.glow.visible=!!station&&f.finale===undefined
   if(station){
    const a=station
-   this.echo.position.set(a.x,a.y+.081,a.z-.13)
+   this.echo.position.set(a.x,a.y+.081,a.z-.07)
    this.echo.rotation.z=f.yaw
-   this.echo.scale.set(.88,1.006+Math.cos(t*2.7)*.024,1)
-   this.echo.material.opacity=clamp((6-dist(p,a))*.34,.12,.87)*clamp((dist(p,a)-.12)/.98,.08,1)
+   this.echo.scale.set(1.11,1.15+Math.cos(t*2.7)*.019,1)
+   this.echo.material.opacity=clamp((6-dist(p,a))*.48,.12,.94)*clamp((dist(p,a)-.076)/.73,.11,1)
    this.glow.position.set(a.x,a.y+.08,a.z)
   }
   this.props.cull(this.camera.position,this.quality)
-  cull(this.chunks,this.camera.position,this.quality)
+  this.city.cull(this.camera.position,this.quality)
+  this.birds.update(t,f.motion,s,this.camera.position,this.quality)
+  this.pool.update(s,this.camera.position,this.quality,t)
   this.dome.position.copy(this.camera.position)
   this.gl.info.reset()
-  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(cat.root.position),f.finale!==undefined?5.4:f.photo?f.aperture||0:0)
+  this.lens.render(this.world,this.camera,s.era,inside(p),this.camera.position.distanceTo(f.finale!==undefined?this.coord.set(7,10.085,-134.068):cat.root.position),f.finale!==undefined?2.76:f.photo?f.aperture||0:0)
  }
  project(p:Position){
   this.coord.set(p.x,p.y,p.z).project(this.camera)
@@ -305,13 +367,13 @@ export class View {
  }
  dispose(){
   this.gem.removeFromParent();this.gem.geometry.dispose();this.gem.material.dispose()
-  disposeChunks(this.chunks);this.palettes.dispose();this.props.dispose()
+  this.city.dispose();this.palettes.dispose();this.props.dispose()
   this.cat[1926].dispose();this.cat[2126].dispose()
   for(const g of [...this.beacons,...this.glare,this.halo,this.glow])g.material.dispose()
   for(const m of [this.shimmer,this.companion,this.contact,this.echo]){m.geometry.dispose();m.material.dispose()}
   this.key.shadow.dispose()
   this.reflections.forEach(r=>r.dispose());this.radial.dispose();this.ground.dispose()
-  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose()
+  this.dome.geometry.dispose();this.dome.material.dispose();this.lens.dispose();this.pool.dispose();this.birds.dispose()
   this.world.clear();this.gl.dispose()
  }
 }

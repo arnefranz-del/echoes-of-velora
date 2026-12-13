@@ -2,32 +2,7 @@ import {Kit,pi,turn,type Vec} from './kit'
 import {cap,tower,tenement,brass,trim,ink,iron,teal,pick} from './architecture'
 import {tree} from './garden'
 
-export function distant(k:Kit,future:boolean){
- k.lod(3)
- // Colour breaks at the water's edge keep the entire town legible from above.
- k.box('plain',0x7d8170,0,-11.64,-59,440,.5,425)
- for(let i=0;i<310;i++){
-  const X=k.random()*218-109,Z=k.random()*286-58-143
-  if(Math.abs(X)<42&&Z> -145 && Z<22)continue
-  const w=8+k.random()*9,d=8+k.random()*5,y=-6+k.random()*12+Math.max(0,-Z-83)*.067
-  k.box('palazzo',pick(k,[0xd6c9b8,0xfffcf4,0xe1bda7,0xf2e5d6,0xcdddd7,0xf4cbac]),X,(y-12)/2,Z,w,y+12,d)
-  const h=2+k.random()*4
-  const c=pick(k,[0x935c42,0x634b43,0x526364,0x846152,0x42645d])
-  for(const i of [-1,1])k.box(i>0?'clay':'slate',0xd6c6bd,X,y+h*.5,Z+i*d*.25,w+.3,.3,Math.hypot(d*.5,h)+.22,Math.atan2(h,d*.5)*i)
-  k.box('far',c,X,y-.12,Z,w+.22,.31,d+.44)
-  k.box('far',0xb19577,X+w*.22,y+h*.8,Z+1,.89,h+1,.87)
-  if(future&&i%8===0){
-   k.cyl('far',0x789794,X,y+2,Z,3,7,2.16,8)
-   k.cyl('far',0x587753,X,y+5.33,Z,3.33,.46)
-   k.blob('far',0x496249,X,y+7.13,Z,4,3.73,3.84,7)
-  }
- }
- for(const [x,z,r,h] of [[-52,-13,2.5,20],[63,-50,3,26],[-57,-91,3.7,30],[52,19,3,19],[-21,-164,4,32],[50,-159,3.12,26]])tower(k,x,-10,z,r,h)
-}
 export function vista(k:Kit,future:boolean){
- for(const [x,z,w,d,h] of [[-14,4,8.4,8,-.4],[13,5,9.3,9,.5],[17,-10,8.4,9,-2.6],[-15,-16,8,8,1.4],[14,-22,7,10,-.1],[25,-2,7,8,.35],[-28,-19,8,9,-3.3],[2,17,11,8,1.25]]){
-  tenement(k,x,h,z,w,d,future)
- }
  // At a distance the tram line runs just below the playable roof.
  k.box('wall',0xc9986b,0,-7.59,-17,105,4.49,5.17)
  k.box('paving',0xd3c2a8,0,-5.36,-17,106,.23,5.34)
@@ -46,7 +21,6 @@ export function vista(k:Kit,future:boolean){
  }
  if(!future)tram(k,-3,-5.17,-17)
  k.box('water',0x366273,-10,-10.07,-28,6,.16,99)
- for(let i=0;i<9;i++)tenement(k,(-1)**i*(27+k.random()*7),k.random()*6-4,9-i*5.7,7+k.random()*4,7,future,false)
  k.cable('iron',ink,[-12,2.91,2.45],[-4.8,2.37,-3],.66,.02)
  k.cable('iron',ink,[5.75,2.26,-4.1],[15,2,-20],1.13,.018)
  k.lod(1)
@@ -70,8 +44,17 @@ export function tram(k:Kit,x:number,y:number,z:number){
 }
 export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
  const radius=7.6
- k.cyl('wall',0xffdeb4,x,(y-12)*.5,z,radius,y+12,radius,38)
- for(const dy of [-3.23,-.52,-.1,3.92,4.4]){
+ k.cyl('wall',0xffdeb4,x,(y-12)*.5-.07,z,radius,y+12-.14,radius,38)
+ // Planar metre UVs keep stones undistorted at the cats' eye level.
+ for(let i=0;i<64;i++){
+  const a=i/64*turn,b=(i+1)/64*turn
+  const p=(a:number):Vec=>[x+radius*Math.sin(a),y,z+radius*Math.cos(a)]
+  const uv=(a:number)=>[radius*Math.sin(a)/2.6,radius*Math.cos(a)/2.6]
+  k.tri('stone',0xd1bb93,[x,y,z],p(a),p(b),[0,0,...uv(a),...uv(b)])
+  k.tri('wall',0xc7a684,p(a),[p(a)[0],y-.15,p(a)[2]],p(b))
+  k.tri('wall',0xc7a684,p(b),[p(a)[0],y-.15,p(a)[2]],[p(b)[0],y-.15,p(b)[2]])
+ }
+ for(const dy of [-3.23,-.52,-.21,3.92,4.4]){
   k.cyl('wall',0xc89b62,x,y+dy,z,radius+.33,.34,radius+.33,38)
  }
  for(let i=0;i<26;i++){
@@ -85,7 +68,7 @@ export function observatory(k:Kit,x:number,y:number,z:number,future:boolean){
  }
  k.cyl('metal',ink,x,y+4.32,z,7.99,.85,7.99,42)
  k.ring('light',0xffdd85,x,y+4.34,z,8.01,.058,-pi*.5,0,52)
- k.blob('copper',future?0x2d8076:0x538979,x,y+4.15,z,7.43,7.43,7.43,34)
+ k.dome('copper',future?0x2d8076:0x538979,x,y+4.15,z,7.43,7.43,40)
  for(let i=0;i<16;i++){
   const a=i*turn/16
   let last:Vec=[x,y+11.68,z]

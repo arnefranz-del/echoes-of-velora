@@ -37,7 +37,17 @@ export class Props{
      if(!res.ok)throw Error('Network')
      const {scene}=await loader.parseAsync(await res.arrayBuffer(),'/models/')
      if(this.closed){release(scene);return}
-     scene.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=o.receiveShadow=true}})
+     scene.traverse(o=>{
+      if(!(o instanceof T.Mesh))return
+      o.castShadow=o.receiveShadow=true
+      for(const mat of [o.material].flat())if(/glass/i.test(mat.name)&&mat.transparent){
+       // A reduced display texture can have an opaque glass texel. Keep the
+       // dial under the crystal readable, including when it casts shadows.
+       mat.opacity=Math.min(mat.opacity,.158)
+       mat.depthWrite=false;mat.forceSinglePass=true
+       o.castShadow=false
+      }
+     })
      const bounds=new T.Box3().setFromObject(scene)
      this.library.set(id,{model:scene,mid:bounds.getCenter(new T.Vector3()),size:bounds.getSize(new T.Vector3())})
     }catch{this.warnings.add(id)}
@@ -68,9 +78,8 @@ export class Props{
  arrange(s:Save){
   this.instances.length=0;this.root.clear()
   const future=living(s)
-  this.place('regulator',-2.86,0,7.77,3.04,pi-.17,17)
-  this.place('case',2.2,0,8.35,1.08,-2.86)
-  this.place('case',1.55,0,8.78,.74,-3.19)
+  this.place('regulator',-2.86,0,7.77,3.04,pi-.49,17)
+  this.place('case',2.055,0,8.52,.645,3.085)
   this.place('lamp',-2.5,1.068,1.64,.844,.42)
   this.place('mantel',-2.85,1.068,3.72,.606,1.42)
   this.place('alarm',-2.51,1.068,5.25,.44,1.07)

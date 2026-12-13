@@ -130,7 +130,8 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
     if(n>=.9)line(by('load-text'),str(['Das erste Licht fällt in die Stadt …','First light falls on the city…']))
    })
   }
-  if(stopped||canvas.getContext('webgl2')?.isContextLost())return
+  if(stopped||mode as Mode==='failed')return
+  if(canvas.getContext('webgl2')?.isContextLost()){fail(true);return}
   view.qualityLevel(opts.quality);view.resize()
   game=new Session(structuredClone(saveData),e=>{
    if(!game)return
