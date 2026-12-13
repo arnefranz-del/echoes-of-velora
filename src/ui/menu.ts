@@ -25,6 +25,7 @@ export class Menu{
  private file=by<HTMLInputElement>('import')
  private s?:Session
  private retry?:Save
+ private importVersion=0
  private current?:Card
  private previous?:Card
  constructor(private opts:Options, private a:Action){
@@ -37,14 +38,18 @@ export class Menu{
    const selection=this.file.files?.[0]
    this.file.value=''
    if(!selection)return
+   // A slow file can finish after a second selection or after the player
+   // leaves this card and opens another one in the same dialog.
+   const version=++this.importVersion
+   const current=()=>version===this.importVersion&&this.dialog.open
    try{
     if(selection.size>limit)throw new SaveFault('invalid')
-    const save=parseSave(await selection.text())
-    if(!this.dialog.open)return
-    this.retry=save
+    const text=await selection.text()
+    if(!current())return
+    this.retry=parseSave(text)
     this.open('replace',this.s,this.current)
    }catch(e){
-    if(!this.dialog.open)return
+    if(!current())return
     const node=by('file-status')
     if(node){node.hidden=false;node.textContent=warning(this.opts.lang,e instanceof SaveFault?e.problem:'invalid')}
    }
@@ -52,6 +57,7 @@ export class Menu{
  }
  get card(){return this.dialog.open?this.current:undefined}
  close(){
+  ++this.importVersion
   this.dialog.close()
   this.current=this.previous=this.retry=this.s=undefined
   this.content.replaceChildren()
@@ -87,6 +93,7 @@ export class Menu{
   this.content.append(wrap)
  }
  open(which:Card,s?:Session,from?:Card){
+  ++this.importVersion
   const host=this.content,str=(v:Text)=>t(this.opts.lang,v)
   this.current=which;this.previous=from;this.s=s
   this.dialog.dataset.page=which
