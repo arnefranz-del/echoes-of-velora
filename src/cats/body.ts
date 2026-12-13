@@ -60,12 +60,13 @@ export function sculptBody(model: Sculpt, col: Palette) {
       Math.exp(-(((z - 0.211) / 0.072) ** 2)) * smooth(0.02, 0.63, y) * smooth(0.11, 0.58, Math.abs(x))
     const p = V(
       x * (width + 0.009 * cap + 0.005 * hip) * (1 - 0.1 * y * y),
-      y * height + 0.016 * cap + 0.008 * hip,
+      y * height + 0.021 * cap + 0.009 * hip,
       0,
     ).add(bone.rest)
     const c = col.body(z, y, x)
-    const hair = V(x * 0.005, -0.007, 0.014).multiplyScalar(
-      col.tabby ? 0.84 : 1.22 + 0.41 * smooth(-0.1, -0.28, z),
+    const wave = Math.sin(z * 28 + 1.9 * y)
+    const hair = V(x * 0.005, -0.0065 + 0.0033 * wave, 0.014 + 0.004 * y).multiplyScalar(
+      col.tabby ? 0.84 : 1.1 + 0.29 * smooth(-0.1, -0.28, z),
     )
     return {
       p,
@@ -73,7 +74,7 @@ export function sculptBody(model: Sculpt, col: Palette) {
       bone,
       hair,
       patch: bodyPatch(col.tabby, z, y, x, p.y, p.x),
-      uv: [Math.acos(y) * 0.59 - z * 1.35 + 0.049 * Math.sin(z * 16), z * 3.86],
+      uv: [Math.acos(y) * 0.59 - z * 1.04 + 0.044 * Math.sin(z * 26 + 1.3 * y), z * 3.86],
     }
   })
   // Shorter intervals at the end round off the tip while preserving
@@ -112,14 +113,14 @@ export function sculptBody(model: Sculpt, col: Palette) {
 // 1 is elbow / knee, 2 is wrist / hock, 3 meets the paw.
 const foreleg = [
   [-0.54, 0.004, 0.008],
-  [-0.4, 0.03, 0.046],
+  [-0.4, 0.032, 0.049],
   [-0.21, 0.043, 0.063],
   [0.04, 0.045, 0.067],
   [0.29, 0.043, 0.064],
-  [0.54, 0.036, 0.055],
+  [0.54, 0.039, 0.057],
   [0.79, 0.035, 0.047],
   [1, 0.033, 0.039],
-  [1.19, 0.031, 0.036],
+  [1.19, 0.031, 0.038],
   [1.44, 0.029, 0.032],
   [1.67, 0.026, 0.028],
   [1.87, 0.024, 0.027],
@@ -137,8 +138,8 @@ const hindleg = [
   [0.77, 0.047, 0.08],
   [1, 0.041, 0.067],
   [1.2, 0.036, 0.055],
-  [1.45, 0.03, 0.046],
-  [1.7, 0.028, 0.034],
+  [1.45, 0.032, 0.05],
+  [1.7, 0.028, 0.038],
   [1.87, 0.025, 0.032],
   [2, 0.024, 0.03],
   [2.38, 0.023, 0.026],
@@ -186,8 +187,8 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
   const x = side * 0.052 * scale
   const origin = V(x, col.tabby ? 0.328 : 0.308, front ? -0.227 : 0.226)
   const bend = V(x, 0.203, front ? -0.183 : 0.184)
-  const end = V(x, front ? 0.067 : 0.121, front ? -0.223 : 0.297)
-  const paw = model.joint(V(x, 0.024, front ? -0.229 : 0.249))
+  const end = V(x, front ? 0.067 : 0.121, front ? -0.223 : 0.299)
+  const paw = model.joint(V(x, 0.024, front ? -0.229 : 0.238))
   paw.name = (front ? 'Fore' : 'Hind') + (side < 0 ? ' left paw' : ' right paw')
   const profile = front ? foreleg : hindleg
   const rings = profile.map(([t, rx, rz]) => {
@@ -223,10 +224,10 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
     const toes = smooth(-0.25, -0.84, dz) * smooth(0.13, 0.5, v)
     const seam = (0.5 + 0.5 * Math.cos(dx * 12.566)) ** 5
     const p = V(
-      dx * 0.031 * scale * (1 - 0.147 * dz),
-      Math.max(-0.024, 0.026 * Math.sin(h) - 0.005 - toes * seam * 0.0054) +
+      dx * 0.0317 * scale * (1 - 0.147 * dz),
+      Math.max(-0.024, 0.025 * Math.sin(h) - 0.005 - toes * seam * 0.0046) +
         0.011 * smooth(-0.7, 0.48, dz) * smooth(0.58, 0.14, v),
-      (dz * 0.042 - 0.016 + toes * seam * 0.009) * scale,
+      (dz * 0.043 - 0.016 + toes * seam * 0.0067) * scale,
     ).add(paw.rest)
     const c = col.boot
       .clone()
@@ -242,7 +243,7 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
         dx,
         dz,
         p.y,
-        (0.26 + 0.73 * smooth(0.001, 0.029, p.y)) * (1 - 0.59 * toes * seam),
+        (0.173 + 0.845 * smooth(0.001, 0.026, p.y)) * (1 - 0.495 * toes * seam),
       ),
       uv: [dx * 0.18, dz * 0.25],
       hair: V(dx * 0.001, -0.003, -0.003),

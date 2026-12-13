@@ -208,7 +208,7 @@ export class Surface {
       a.fromArray(this.pos, 3 * i)
       b.fromArray(this.pos, 3 * j).sub(a)
       c.fromArray(this.pos, 3 * k).sub(a)
-      const count = Math.floor(tmp.crossVectors(b, c).length() * 11400 + random())
+      const count = Math.floor(tmp.crossVectors(b, c).length() * 12300 + random())
       vertices += count * 3
       counts[f / 3] = count
     }
@@ -254,21 +254,28 @@ export class Surface {
           .multiplyScalar(r)
           .addScaledVector(tmp.fromArray(this.groom, 3 * j), s)
           .addScaledVector(tmp.fromArray(this.groom, 3 * k), t)
-        const length = dir.length() * (0.65 + 0.65 * random())
+        const length = dir.length() * (0.67 + 0.53 * random())
         if (length < 0.0005) continue
-        dir.addScaledVector(n, -dir.dot(n))
+        // Adjacent hairs share a small wave in the groom direction. Set
+        // the angle to the surface independently from fibre length so the
+        // guard hairs on steeply changing sections lie down consistently.
+        const wave = Math.sin(119 * p.z + 88 * p.x) * Math.sin(127 * p.y - 42 * p.z)
+        dir.addScaledVector(n, -dir.dot(n)).normalize()
+        side.crossVectors(n, dir)
         dir
-          .addScaledVector(tmp.set(random() - 0.5, random() - 0.5, random() - 0.5), length * 0.24)
-          .addScaledVector(n, length * (0.18 + 0.25 * random()))
+          .addScaledVector(side, wave * 0.152 + 0.151 * (random() - 0.5))
+          .addScaledVector(n, 0.152 + 0.205 * random())
           .setLength(length)
-        side.crossVectors(n, dir).setLength(0.00019 + random() * 0.0005)
+        const width = Math.min(0.075 * length, 0.00041 + 0.00044 * random())
+        side.crossVectors(n, dir).setLength(width)
+        n.addScaledVector(dir, (-0.085 + wave * 0.064) / length).normalize()
         tone
           .fromArray(this.col, 3 * i)
           .multiplyScalar(r)
           .add(part.fromArray(this.col, 3 * j).multiplyScalar(s))
           .add(part.fromArray(this.col, 3 * k).multiplyScalar(t))
-          .multiplyScalar(0.66 + random() * 0.72)
-        const shimmer = 0.68 + random() * 0.72
+          .multiplyScalar(0.78 + random() * 0.45)
+        const shimmer = 0.795 + 0.417 * random()
         // Quantize the barycentric weights as a unit so the sum stays one.
         const first = Math.round(65535 * r),
           second = Math.min(65535 - first, Math.round(65535 * s))
@@ -278,7 +285,7 @@ export class Surface {
           else tmp.addScaledVector(side, l === 0 ? 1 : -1)
           position.setXYZ(vertex, tmp.x, tmp.y, tmp.z)
           normal.setXYZ(vertex, n.x, n.y, n.z)
-          const light = l === 2 ? 1.2 : 0.88
+          const light = l === 2 ? 1.17 : 0.92
           color.setXYZ(vertex, sat(tone.r * light), sat(tone.g * light), sat(tone.b * light))
           skinIndex.setXYZW(vertex, this.bones[4 * i], this.bones[4 * j], this.bones[4 * k], 0)
           skinWeight.array[vertex * 4] = first
@@ -300,7 +307,7 @@ export class Surface {
               this.tint[4 * i + index] * r + this.tint[4 * j + index] * s + this.tint[4 * k + index] * t
             furPatch.array[vertex * 4 + index] = Math.round(65535 * sat(coord))
             furMix.array[vertex * 4 + index] = Math.round(
-              255 * sat(index === 2 ? mix * shimmer * (l === 2 ? 1.32 : 0.93) : mix),
+              255 * sat(index === 2 ? mix * shimmer * (l === 2 ? 1.245 : 0.927) : mix),
             )
           }
         }
@@ -401,7 +408,7 @@ export class Sculpt {
     fibres.receiveShadow = true
     attach(
       this.iris.pack(),
-      plate.mount(new MeshStandardMaterial({ vertexColors: true, roughness: 0.363 }), true),
+      plate.mount(new MeshStandardMaterial({ vertexColors: true, roughness: 0.278 }), true),
       'Irises',
     )
     const materials = new Set(parts.map((p) => p.material))

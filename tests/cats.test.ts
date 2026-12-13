@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Quaternion, Scene, SkinnedMesh, Vector3 } from 'three'
+import { Mesh, Quaternion, Scene, SkinnedMesh, Vector3 } from 'three'
 import { createCat, type CatPose } from '../src/cats/index'
+import { skullCentre } from '../src/cats/head'
 
 const rest: CatPose = {
   action: 'idle',
@@ -26,8 +27,21 @@ for (const era of [1926, 2126] as const) {
     assert.ok(skin)
     const paws = skin.skeleton.bones.filter((bone) => bone.name.endsWith(' paw'))
     assert.equal(paws.length, 4)
+    const contact = cat.root.getObjectByName('Paw contact')
+    assert.ok(contact instanceof Mesh)
+    assert.ok(contact.visible)
+    const shadow = contact.geometry.getAttribute('color')
+    const stride = shadow.count / paws.length
+    const triangles = [...meshes, contact].reduce((sum, mesh) => {
+      const { geometry } = mesh
+      return sum + (geometry.index?.count ?? geometry.getAttribute('position').count) / 3
+    }, 0)
+    assert.ok(triangles <= (era === 1926 ? 70610 : 75053))
     const point = new Vector3()
     let released = 0
+    contact.geometry.addEventListener('dispose', () => {
+      released++
+    })
     for (const mesh of meshes) {
       mesh.geometry.addEventListener('dispose', () => {
         released++
@@ -62,6 +76,16 @@ for (const era of [1926, 2126] as const) {
     cat.setDetail('high')
     assert.ok(meshes.every((mesh) => mesh.visible))
 
+    // The two sides of the last head section should stay together even
+    // when the jaw opens. A split here used to make the chin pointed.
+    const tip = skullCentre.clone().add(new Vector3(0, -0.086, -0.064))
+    const points = skin.geometry.getAttribute('position')
+    const chin: number[] = []
+    for (let i = 0; i < points.count; i++) {
+      if (point.fromBufferAttribute(points, i).distanceTo(tip) < 0.0025) chin.push(i)
+    }
+    assert.ok(chin.length > 2)
+
     // Inspect the deformed vertices rather than the static geometry bounds.
     for (const action of [
       'idle',
@@ -79,7 +103,8 @@ for (const era of [1926, 2126] as const) {
       for (let n = 0; n < 40; n++) cat.update(0.05, pose)
       scene.updateMatrixWorld(true)
       let floor = Infinity
-      const points = skin.geometry.getAttribute('position')
+      const anchor = skin.getVertexPosition(chin[0], new Vector3())
+      for (const i of chin) assert.ok(skin.getVertexPosition(i, point).distanceTo(anchor) < 0.003, action)
       for (let i = 0; i < points.count; i++) {
         skin.getVertexPosition(i, point)
         if (!Number.isFinite(point.lengthSq())) assert.fail('Non-finite vertex in ' + action)
@@ -102,6 +127,9 @@ for (const era of [1926, 2126] as const) {
         cat.update(1 / 60, { ...rest, speed: 2.15 })
         scene.updateMatrixWorld(true)
         for (const [j, paw] of paws.entries()) {
+          const opacity = shadow.getW(j * stride)
+          if (paw.position.y < 0.0245) assert.ok(opacity > 0.95)
+          if (paw.position.y > 0.069) assert.ok(opacity < 0.05)
           point.setFromMatrixPosition(paw.matrixWorld)
           if (n > 24 && point.distanceTo(last[j]) < 0.00001) locked[j]++
           last[j].copy(point)
@@ -114,9 +142,10 @@ for (const era of [1926, 2126] as const) {
     }
     for (let n = 0; n < 24; n++) cat.update(1 / 60, { ...rest, grounded: false, vertical: 3, speed: 2.15 })
     assert.ok(paws.every((paw) => paw.position.y > 0.064))
+    assert.ok(!contact.visible)
     assert.ok(Number.isFinite(cat.mouth.getWorldPosition(point).lengthSq()))
     cat.dispose()
-    assert.equal(released, meshes.length)
+    assert.equal(released, meshes.length + 1)
     assert.equal(scene.children.length, 0)
     assert.equal(await cat.loadCoat(), false)
   })

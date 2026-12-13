@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from 'three'
 import { along, sculptBody, type Limb } from './body'
 import { sculptHead, skullCentre } from './head'
 import { palette } from './paint'
+import { pawShadows } from './contact'
 import { Sculpt, V, TAU, mix, sat, smooth } from './sculpt'
 
 export type CatPose = {
@@ -21,8 +22,8 @@ function hinge(start: Vector3, end: Vector3, out: Vector3, fore: boolean, size: 
   const dy = end.y - start.y,
     dz = end.z - start.z
   const d = Math.max(0.0001, Math.hypot(dy, dz))
-  const a = (fore ? 0.142 : 0.131) * size,
-    b = (fore ? 0.155 : 0.141) * size
+  const a = (fore ? 0.142 : 0.138) * size,
+    b = (fore ? 0.155 : 0.149) * size
   const t = sat((d * d + a * a - b * b) / (2 * d * d))
   const height = Math.sqrt(Math.max(0.0001, a * a - d * d * t * t)) * (fore ? 1 : -1)
   out.lerpVectors(start, end, t)
@@ -52,6 +53,11 @@ export function createCat(era: 1926 | 2126) {
   const { head, ears, eyes, jaw, tongue, mouth, crease, lids } = sculptHead(sculpt, colors)
   const view = sculpt.bind(era)
   const { root } = view
+  const contacts = pawShadows(
+    legs.map((l) => l.paw),
+    colors.tabby ? 1 : 1.14,
+  )
+  root.add(contacts.mesh)
   head.scale.setScalar(colors.tabby ? 1.015 : 1.115)
   root.name = colors.tabby ? 'Tabby · 1926' : 'Blue · 2126'
 
@@ -149,11 +155,13 @@ export function createCat(era: 1926 | 2126) {
       const x = sway + turn * (0.055 * arch - 0.035)
       const drop = shoulder * tuck + crouch * (0.105 + 0.029 * shoulder)
       const nape = smooth(-0.188, -0.358, z)
+      const belly = smooth(-0.21, -0.022, z) * smooth(0.15, 0.024, z) * (1 - curl) * (1 - sit) * (1 - stretch)
       joint.position.set(
         x,
         y +
           high +
           gait -
+          0.0058 * belly -
           drop +
           stretch * 0.029 * hip +
           0.0025 * Math.sin(time * 3) * shoulder +
@@ -178,7 +186,7 @@ export function createCat(era: 1926 | 2126) {
       joint.position.lerp(target, curl)
       joint.rotation.set(0, 0, (-turn * 0.09 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
       joint.scale.x = 1 + 0.22 * curl * (0.74 + 0.26 * arch)
-      joint.scale.y = 1 + 0.016 * Math.sin(time * 3) * shoulder - 0.105 * curl
+      joint.scale.y = 1 + 0.055 * belly + 0.016 * Math.sin(time * 3) * shoulder - 0.105 * curl
     }
     for (let i = 0; i < spine.length; ++i) {
       const joint = spine[i].joint
@@ -246,15 +254,15 @@ export function createCat(era: 1926 | 2126) {
         bone.rotation.z = s * 0.17 * w
       }
     }
-    crease.position.z = 0.006 * (1 - blink)
-    const gape = 0.355 * speak + 0.171 * carry + 0.183 * groom + 0.23 * lick
+    crease.position.z = 0.021 * (1 - blink)
+    const gape = 0.309 * speak + 0.171 * carry + 0.183 * groom + 0.23 * lick
     for (const { bone, weight, cavity } of jaw) {
       bone.rotation.x = -gape * weight
       bone.position.z = bone.rest.z - skullCentre.z + 0.016 * cavity * smooth(0.0, 0.14, gape)
     }
-    tongue.position.z = -0.044 - 0.022 * lick
+    tongue.position.z = -0.044 - 0.022 * lick - 0.003 * speak
     tongue.scale.setScalar(0.05 + 0.95 * Math.max(groom, speak))
-    tongue.position.y = -0.016 + 0.004 * groom + 0.002 * speak + 0.002 * lick
+    tongue.position.y = -0.016 + 0.004 * groom + 0.0046 * speak + 0.002 * lick
 
     function driveLeg(leg: Limb) {
       const { front, side, origin, end, bend, paw, rings } = leg
@@ -277,7 +285,7 @@ export function createCat(era: 1926 | 2126) {
         ? t - duty * 0.5
         : duty * (0.5 - smooth(0, 1, flight)) + (1 - duty) * flight * (1 - flight) * (1 - 2 * flight)
       p.copy(paw.rest)
-      p.z += side * (front ? 0.026 : -0.042) * (1 - motion) * (1 - air)
+      p.z += side * (front ? 0.022 : -0.029) * (1 - motion) * (1 - air)
       p.z += path * step * motion * (1 - air)
       p.y += toe * (0.048 + 0.036 * running) * motion * (1 - air) * (1 - 0.46 * crouch)
       p.x += side * toe * 0.007 * motion
@@ -323,8 +331,8 @@ export function createCat(era: 1926 | 2126) {
       paw.rotation.y = mix(paw.rotation.y, front ? -0.65 : 1.04, curl)
       paw.rotation.x += front && side < 0 ? groom * 0.83 : 0
       end.copy(p)
-      end.y += front ? 0.037 : 0.097
-      end.z += front ? 0.019 : 0.046
+      end.y += front ? 0.037 : 0.107
+      end.z += front ? 0.016 : 0.061
       if (!front) {
         end.z += 0.086 * sit
         end.y -= 0.077 * sit
@@ -342,7 +350,7 @@ export function createCat(era: 1926 | 2126) {
         const { bone, t } = rings[i]
         along(t, origin, bend, end, p, bone.position)
         if (t < 0) bone.position.y += t * 0.129 * curl
-        if (!front && t > 0 && t < 1) bone.position.z += 0.018 * Math.sin(Math.PI * t)
+        if (!front && t > 0 && t < 1) bone.position.z += 0.011 * Math.sin(Math.PI * t)
         const fold = front ? curl : Math.max(curl, sit * 0.28)
         const tucked = curl * smooth(1.81, 0.58, t)
         bone.scale.z =
@@ -374,6 +382,7 @@ export function createCat(era: 1926 | 2126) {
       }
     }
     for (const leg of legs) driveLeg(leg)
+    contacts.update(state.grounded)
 
     // Propagate tangents along a fixed-length chain. At rest the tip hooks
     // over the back. On narrow ledges it sweeps across the direction of travel.
@@ -413,5 +422,13 @@ export function createCat(era: 1926 | 2126) {
 
   update(0, idle)
   first = true
-  return { ...view, mouth, update }
+  return {
+    ...view,
+    mouth,
+    update,
+    dispose() {
+      contacts.dispose()
+      view.dispose()
+    },
+  }
 }

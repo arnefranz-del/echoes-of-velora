@@ -12,7 +12,7 @@ The three 1254 × 1254 source studies were generated for this project with ChatG
 | [2126.webp](../public/cats/2126.webp) | Blue portrait, profile and flank  | 473,206 |
 | [back.webp](../public/cats/back.webp) | Shared dorsal studies             | 250,306 |
 
-The game samples the images as colour on a deforming 3D surface. Hand-placed coordinates follow the eye corners, bridge, muzzle, ears, shoulder blades, legs and toes in the rest pose. The material blends overlapping projections in linear colour space, then applies the scene lighting. Tapered guard hairs inherit the colour and skin weights under each root. Both detail levels also use a generated, mipmapped undercoat. The rig uses no third-party animal models, texture packs or motion capture. No image generation or external image service runs during play.
+The game samples the images as colour on a deforming 3D surface. Hand-placed coordinates follow the eye corners, bridge, muzzle, ears, shoulder blades, legs and toes in the rest pose. The material blends overlapping projections in linear colour space, then applies the scene lighting. Tapered guard hairs inherit the colour and skin weights under each root. Neighbouring hairs follow small waves along the fur, with shorter fibres around the eyes, chin and paws. Both detail levels also use a generated, mipmapped undercoat. The rig uses no third-party animal models, texture packs or motion capture. No image generation or external image service runs during play.
 
 ## Integration
 
@@ -24,15 +24,15 @@ The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A 
 
 ## Cost and limits
 
-`setDetail('low')` hides the guard hairs. `setDetail('high')` restores them. Counts are for one visible cat before shadow, reflection and other scene passes. The two meshes for coat and eyes use indices. The guard hairs use independent triangles.
+`setDetail('low')` hides the guard hairs. `setDetail('high')` restores them. Counts are for one visible, grounded cat before shadow map, reflection and other scene passes. The coat, eyes and paw shadows use indexed geometry. The guard hairs use independent triangles. The four soft contact shadows share one mesh of 144 triangles. They follow the toes, fade as the paws lift and disappear together while the cat is airborne.
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             37,628 / 2 |              64,191 / 3 |
-| 2126 |             37,628 / 2 |              68,230 / 3 |
+| 1926 |             37,772 / 3 |              66,850 / 4 |
+| 2126 |             37,772 / 3 |              71,275 / 4 |
 
 The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. The texture plates include some baked shading and eye highlights. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 
 ## Validation
 
-Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, deformed ground contact in ten settled actions, stance locking on a level plane and two inclines, lifted feet when airborne, the mouth attachment and geometry disposal. World collisions and camera framing require the separate game walkthrough.
+Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, triangle budgets, chin alignment and ground contact in ten settled actions, stance locking on a level plane and two inclines, paw shadow fading, lifted feet when airborne, the mouth attachment and geometry disposal. World collisions and camera framing require the separate game walkthrough.
