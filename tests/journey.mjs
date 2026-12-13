@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {firefox,chromium} from 'playwright'
 const cfg=process.env
+const extras=cfg.EXTRAS==='1'
 const site=cfg.SITE||'http://127.0.0.1:4173'
 const url=new URL('/play/',site)
 const dir=cfg.RECORD||''
@@ -97,6 +98,58 @@ async function reload(){
  assert.deepEqual(after.position,before.save.place)
  assert.equal(after.audio,'running')
 }
+const leap={run:false,jump:true}
+const fine={wide:.062,run:false}
+// Walk each branch using the same view, actions and load path as the main route.
+async function loft(){
+ await z(-8.84); await x(20.24); await act('lace','lace')
+ await x(0);await z(-6.77)
+ await x(-23.35);await z(-3.13);await act('chimes','chimes')
+ await z(-7.12);await x(-21.51);await z(-8.31)
+ await act('vane');await act('vane');await act('vane','vane')
+ await z(-6.8);await x(-16.38);await act('roost','swap')
+ await z(-8.31);await x(-21.51)
+ assert.equal((await read()).selected,'flock')
+ await press('m')
+ await wait(()=>window.veloraStatus().save.flags.includes('flock'))
+ await z(-7.2);await x(-24.13);await x(-26.56,leap)
+ await x(-29.52);await act('feather','feather');await snap('extra-roost')
+ await x(-26.52,fine);await x(-24.11,leap);await x(-16.38)
+ await act('roost','swap');await z(-6.74);await x(0)
+}
+async function terminus(){
+ await z(-26.2);await act('market','swap')
+ await z(-30.95);await x(5.36);await z(-32.68);await act('fig','fig')
+ await z(-30.95);await x(0);await z(-26.08,fine)
+ await x(-17.3);await z(-29.48);await x(-19.1);await act('brake','brake')
+ await x(-17.3);await z(-28);await act('depot','swap')
+ await z(-29.42);await x(-19.1);await act('tram','tram');await snap('extra-tram')
+ await x(-14.91);await z(-33.8);await x(-19);await z(-56.18);await x(-20.67);await act('ticket','ticket')
+ await x(-19);await z(-33.8);await x(-14.91);await z(-26.12,fine);await x(0)
+}
+async function boathouse(){
+ await x(27);await z(-42.3);await x(38);await z(-48.12);await x(39.15)
+ await act('boat','boat');await snap('extra-mill')
+ await x(38);await z(-42.3);await x(27);await z(-44.5);await x(18)
+}
+async function flowers(){
+ await z(-72.6);await x(36);await z(-76.86);await x(38.91);await z(-80.21)
+ await act('orchid','orchid');await snap('extra-orchid')
+ await z(-76.85);await x(36,fine);await z(-72.6);await x(18);await z(-70)
+}
+async function aviary(){
+ await z(-69.3);await x(-17);await z(-78.82);await x(-18.38);await act('letter','letter')
+ await x(-17);await z(-76.23);await x(-1.32);await z(-69.8)
+}
+async function westBell(){
+ await x(-10);await z(-113.6);await x(-12);await z(-125.32,fine)
+ await act('meteor','meteor');await snap('extra-meteor')
+ await z(-113.6);await x(-10);await z(-108.88);await x(-12)
+}
+async function eastBell(){
+ await z(-108.88);await x(30.51);await x(33.2,leap);await x(36.75);await z(-109.74)
+ await act('weight','weight');await z(-108.88);await x(33.2);await x(30.52,leap);await x(7);await z(-103.43)
+}
 async function first(){
  await page.goto(url.href)
  await mode('home')
@@ -115,7 +168,12 @@ async function first(){
  await snap('02-workshop-roof')
  await z(-6.19,{run:false})
  await snap('03-reflection')
+ if(extras)await loft()
  await act('well','swap')
+ if(extras){
+  await z(-6.56);await x(-5.65);await z(-8.66);await act('nests','nests')
+  await z(-6.54);await x(0)
+ }
  await z(-10.93)
  await act('gap','gap')
  await snap('04-empty')
@@ -134,10 +192,88 @@ async function first(){
  await snap('07-branch')
  await z(-23.1)
  await snap('08-market')
+ if(extras)await terminus()
+}
+async function gardens(){
+ await z(-30.95);await x(18);await snap('09-arcade')
+ await z(-47.5);await act('mark','mark')
+ await snap('10-dry')
+ await z(-44.5);await act('cistern','swap')
+ if(extras)await boathouse()
+ await z(-46.96);await x(10.24);await act('west');await act('west')
+ await x(25.71);await act('east');await act('east','sluice')
+ await snap('11-spouts')
+ await x(18);await z(-44.5);await act('cistern','swap')
+ if(extras){
+  await x(9.37);await z(-40.17);await act('rain','rain');await z(-44.5);await x(18)
+ }
+ await x(20.35);await z(-51.5);await x(18)
+ await snap('12-shore')
+ for(const n of [-54.35,-58,-61.65,-65.1]){
+  await z(n,{run:false,jump:true})
+  if(n===-58)await snap('13-water')
+ }
+ await z(-70);if(extras)await flowers();await act('glasshouse','swap')
+ await z(-72.6);await x(36);await snap('14-glass')
+ await z(-76.91);await act('prism','prism')
+ await snap('15-prism')
+ await reload()
+ await snap('16-continue')
+ await z(-72.6);await x(-4.3);await z(-73.51);await act('cached','cached')
+ await snap('17-dovecote')
+ await x(-1.33);await z(-69.8);if(extras)await aviary();await act('nest','swap')
+ await z(-72.6);await x(-4.33);await z(-73.49);await act('retrieved','retrieved')
+ await z(-72.6);await x(7);await z(-85.08);await x(4.71);await act('light','light')
+ await x(7);await snap('18-light')
+ if(extras){
+  await z(-84);await x(21);await z(-85.46);await x(22.55);await act('moth','moth')
+  await x(21);await z(-84);await x(7)
+ }
+}
+async function stars(){
+ await z(-103.43);await act('summit','swap')
+ await x(5.18);await act('score','score');await snap('19-score')
+ await x(7);if(extras)await eastBell();await act('summit','swap')
+ await z(-108.88);await x(26);await z(-109.85);await act('starbell')
+ assert.equal((await read()).save.bells,1);await snap('20-star')
+ await z(-108.88);await x(-12);if(extras)await westBell();await z(-109.85);await act('moonbell')
+ assert.equal((await read()).save.bells,2);await snap('21-moon')
+ await z(-108.88);await x(7);await z(-109.82);await act('sunbell','chord')
+ await x(9);await z(-113.72);await x(7);await snap('22-stairs')
+ await z(-129.4);await snap('23-oriel')
+ await z(-133.08);await act('together','together')
+ await mode('end')
+ await wait(()=>window.veloraStatus().finale>=1.8);await snap('24-meeting')
+ await wait(()=>window.veloraStatus().finale>=6.8);await snap('25-asleep')
+ await wait(()=>window.veloraStatus().finale>=11);await snap('26-light')
+ await mode('pause')
+ assert.equal((await read()).menu,'finish')
+ await snap('27-ending')
+ await page.click('#explore');await mode('play')
+ await z(-129.4);await act('oriel','swap')
+ if(extras){
+  await x(10.43);await z(-138.12);await act('twins','twins')
+  await z(-131.61);await x(7)
+  await reload()
+  const book=await read()
+  assert.equal(book.save.found.length,15)
+  assert.equal(book.save.flags.length,16)
+  assert.equal(book.save.visited.length,10)
+  await press('j');await mode('pause')
+  await page.click('[data-map=city]')
+  await snap('extra-complete')
+  await press('Escape');await mode('play')
+ }
+ await z(-121.8)
+ const s=await snap('28-after')
+ assert.ok(s.save.flags.includes('together'))
+ assert.equal(s.save.era,1926)
+ assert.equal(new Set(steps.map(a=>a.district)).size,3)
 }
 try{
  await first()
- // MORE_JOURNEY
+ await gardens()
+ await stars()
  assert.deepEqual(errors,[]);assert.deepEqual(issues,[])
  console.log('PASS',browser.version(),url.origin,resources.size,'resources')
  if(dir)await writeFile(path.join(dir,'route.json'),JSON.stringify({site:url.href,version:browser.version(),quality:(await read()).options.quality,issues,errors,steps},null,2))

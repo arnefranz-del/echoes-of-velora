@@ -1,0 +1,197 @@
+/** Built release only. SITE=https://… CHROME=1 node tests/site.mjs */
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const site = new URL('/', process.env.SITE || 'http://127.0.0.1:4173')
+const browser = await chromium.launch({ channel: process.env.CHROME === '1' ? 'chrome' : 'chromium' })
+try {
+  const page = await browser.newPage({ baseURL: site.href, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+  })
+  const get = async (path) => {
+    const response = await page.request.get(path)
+    assert.equal(response.status(), 200, path)
+    return response
+  }
+  const { version, builtAt, siteURL, commit } = await (await get('/version.json')).json()
+  assert.match(version, /^\d+\.\d+\.\d+/)
+  assert.equal(new Date(builtAt).toISOString(), builtAt)
+  assert.match(commit, /^[a-f0-9]{40}$/i, 'Missing clean release revision')
+  assert.equal(new URL(siteURL).origin, siteURL)
+  const el = (selector) => page.locator(selector)
+  const text = (selector) => el(selector).textContent()
+  const attr = (selector, name) => el(selector).getAttribute(name)
+
+  async function checkYear(year) {
+    assert.equal(await attr('html', 'data-year'), year)
+    assert.equal(await text('#sketch-year'), year)
+    assert.equal(await attr('.years [aria-pressed=true]', 'data-era'), year)
+    const photo = '.vista img[aria-hidden=false]'
+    assert.equal(await attr(photo, 'id'), year === '1926' ? 'past' : 'future')
+    assert.equal(await text('#era-status'), await attr(photo, 'alt'))
+    assert.equal(
+      await el('#future').evaluate((img) => getComputedStyle(img).opacity),
+      year === '2126' ? '1' : '0',
+    )
+  }
+
+  async function checkLayout(width, height) {
+    await page.setViewportSize({ width, height })
+    const problems = await page.evaluate(async () => {
+      await document.fonts.ready
+      const root = document.documentElement
+      const failures = root.scrollWidth > root.clientWidth ? ['document'] : []
+      for (const selector of [
+        '.word',
+        '#start',
+        '.film',
+        '.years',
+        '#sow',
+        '.plates',
+        '#build-status',
+        'footer .primary',
+      ]) {
+        const box = document.querySelector(selector).getBoundingClientRect()
+        if (!box.width || box.left < -1 || box.right > root.clientWidth + 1) failures.push(selector)
+      }
+      return failures
+    })
+    assert.deepEqual(problems, [], 'Layout at ' + width + '×' + height)
+  }
+
+  await page.goto('/')
+  for (const lang of ['de', 'en']) {
+    const en = lang === 'en'
+    if (en) await el('.locale a[lang=en]').click()
+    await el('html[lang=' + lang + '] #constellation').waitFor({ state: 'attached' })
+    await page.waitForLoadState('load')
+    assert.equal(await attr('.locale [aria-current]', 'lang'), lang)
+    assert.match(await page.title(), en ? /Two cats/ : /Zwei Katzen/)
+    assert.equal(await attr('link[rel=canonical]', 'href'), siteURL + '/')
+    for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      assert.equal(await attr(tag, 'content'), siteURL + '/media/share.jpg')
+    }
+    const play = en ? '/play/?lang=en' : '/play/'
+    assert.deepEqual(await el('a.primary').evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
+      play,
+      play,
+    ])
+    assert.match(await (await get(play)).text(), /<canvas[^>]*id="city"/)
+    await el('#build summary').click()
+    const label =
+      site.origin === siteURL ? (en ? 'Public version' : 'Öffentliche Version') : en ? 'Preview' : 'Vorschau'
+    const stamp = new Intl.DateTimeFormat(en ? 'en-GB' : 'de-DE', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(builtAt))
+    assert.equal(await text('#build-status'), label + ' ' + version + ' · Build ' + stamp + ' UTC')
+    assert.ok(await el('#build-revision').isVisible())
+    assert.equal(await text('#build-revision'), 'GitHub · ' + commit.slice(0, 9))
+    assert.equal(
+      await attr('#build-revision', 'href'),
+      'https://github.com/arnefranz-del/echoes-of-velora/commit/' + commit,
+    )
+    for (const [w, h] of [
+      [320, 568],
+      [844, 390],
+      [768, 1024],
+      [1440, 900],
+      [390, 844],
+    ])
+      await checkLayout(w, h)
+
+    await checkYear('1926')
+    await el('[data-era="2126"]').click()
+    await checkYear('2126')
+    await page.keyboard.press('ArrowLeft')
+    await checkYear('1926')
+    assert.equal(await el('#constellation use').count(), 15)
+    assert.equal(await el('#constellation .twinkle').count(), 0)
+    assert.match(await text('#local'), en ? /Every discovery/ : /Jede Entdeckung/)
+    const step = async (expected) => {
+      await el('#sow').click()
+      assert.match(await text('#sketch-status'), expected)
+    }
+    await step(en ? /soil is dry/ : /Erde ist trocken/)
+    await step(en ? /Rain falls/ : /Regen fällt/)
+    await step(en ? /branch joins/ : /Ast verbindet/)
+    await checkYear('2126')
+    assert.equal(await el('#tree').evaluate((tree) => getComputedStyle(tree).opacity), '1')
+    await step(en ? /alley is too wide/ : /Gasse ist zu breit/)
+    await checkYear('1926')
+    assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
+
+    await el('#cats').scrollIntoViewIfNeeded()
+    await el('.plates').click()
+    await el('#viewer[open] img').waitFor()
+    await page.keyboard.press('ArrowRight')
+    assert.match(await text('#viewer-title'), en ? /Glass Gardens/ : /Glasgärten/)
+    assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/glass.webp')
+    await el('#viewer img').evaluate((image) => image.decode())
+    await page.keyboard.press('Escape')
+    await el('#viewer').waitFor({ state: 'hidden' })
+    await el('.plates:focus').waitFor()
+    const photos = await el('main img').evaluateAll(async (images) =>
+      Promise.all(
+        images.map(async (img) => {
+          await img.decode()
+          return img.naturalWidth && img.naturalHeight && img.alt && new URL(img.currentSrc).pathname
+        }),
+      ),
+    )
+    assert.deepEqual(
+      photos,
+      ['past', 'future', 'tabby', 'blue', 'workshop', 'glass', 'stars'].map(
+        (name) => '/media/' + name + '.webp',
+      ),
+    )
+    assert.equal(await attr('.film', 'href'), '/media/velora.mp4')
+    assert.equal(await attr('video', 'src'), null)
+    assert.equal(
+      await page.evaluate(() =>
+        performance.getEntriesByType('resource').some((r) => r.name.endsWith('.mp4')),
+      ),
+      false,
+    )
+    console.log(lang, 'build, links, layout, puzzle, gallery and images passed')
+  }
+
+  assert.match((await get('/media/share.jpg')).headers()['content-type'], /^image\/jpeg/)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await el('.film').click()
+  const video = el('#viewer video')
+  await video.waitFor()
+  await page.waitForFunction(() => {
+    const clip = document.querySelector('video')
+    const quality = clip.getVideoPlaybackQuality()
+    return clip.error || (clip.currentTime > 0.25 && quality.totalVideoFrames > quality.droppedVideoFrames)
+  })
+  const clip = await video.evaluate((v) => ({
+    url: v.currentSrc,
+    width: v.videoWidth,
+    height: v.videoHeight,
+    duration: v.duration,
+    frames: v.getVideoPlaybackQuality().totalVideoFrames,
+    paused: v.paused,
+    error: v.error?.message,
+  }))
+  assert.ok(!clip.error && !clip.paused && clip.frames > 0, JSON.stringify(clip))
+  assert.equal(clip.url, site.origin + '/media/velora.mp4')
+  assert.ok(clip.width && clip.height && Number.isFinite(clip.duration) && clip.duration > 0)
+  await el('.viewer-header button').click()
+  await page.waitForFunction(() => {
+    const clip = document.querySelector('video')
+    return clip.paused && !clip.hasAttribute('src') && !document.querySelector('#viewer').open
+  })
+  assert.deepEqual(errors, [])
+  console.log('Release site passed', { version, commit, builtAt, clip })
+} finally {
+  await browser.close()
+}
