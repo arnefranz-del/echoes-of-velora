@@ -39,7 +39,7 @@ function section(y: number, k: number) {
   return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
 }
 const bell = (v: number, sd: number) => Math.exp(-((v / sd) ** 2))
-const eyeX = 0.0358
+const eyeX = 0.03435
 function profile(x: number, y: number, front: boolean) {
   const half = section(y, 1),
     a = section(y, 2),
@@ -321,14 +321,16 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const eye = model.joint(abs(eyeX * s, 0, -0.067), head)
     eyes.push(eye)
     const eyePoint = (q: number, w: number, r: number) => {
-      const x = eyeX + (tabby ? 0.01475 : 0.01428) * q
+      const x = eyeX + (tabby ? 0.01467 : 0.01437) * q
       const corners = (q * q) / Math.max(1, r * r)
+      // The temporal corner rises towards the ear. The upper lid flattens
+      // towards the nose, leaving a small tear well at the inner corner.
+      const duct = bell(q + 0.941, 0.193) * bell(w + 0.127, 0.47)
       const y =
-        (tabby ? 0.00205 : 0.00151) * q -
-        0.00043 * corners +
-        (tabby ? 0.01288 : 0.01415) *
-          w *
-          (1 - (tabby ? 0.137 : 0.092) * corners - (tabby ? 0.095 : 0.114) * w)
+        (tabby ? 0.00244 : 0.00213) * q -
+        0.00123 * duct -
+        0.00027 * corners +
+        (tabby ? 0.0124 : 0.01338) * w * (1 - (tabby ? 0.289 : 0.202) * corners - 0.085 * w - 0.065 * q * w)
       const z = -0.07029 + 0.00551 * q + 0.0007 * w - 0.00495 * (1 - r * r)
       return { x: s * x, y, z }
     }
@@ -342,7 +344,8 @@ export function sculptHead(model: Sculpt, col: Palette) {
           q = Math.cos(a) * r,
           w = Math.sin(a) * r
         const { x, y, z } = eyePoint(q, w, r)
-        return { p: abs(x, y, z), c: cornea, bone: eye, uv: [s * q, w] }
+        // Offset the two discs so the shader can recover the nasal side.
+        return { p: abs(x, y, z), c: cornea, bone: eye, uv: [s * (2 + q), w] }
       },
       true,
       s < 0,
@@ -365,18 +368,21 @@ export function sculptHead(model: Sculpt, col: Palette) {
             profile(Math.abs(x), y, true) - 0.00114 + 0.00131 * smooth(0.62, 1, v),
             smooth(0.09, 0.53, v),
           ) -
-          0.00176 * bell(v - 0.32, 0.223)
+          (0.00172 + 0.00096 * Math.sin(a)) * bell(v - 0.29, 0.198)
         const c = ink.clone().lerp(base, smooth(0.1, 0.45, v))
         // At the outer edge, match both the projection and normal of
         // the surrounding fur to hide the seam when the lid opens.
         const outer = smooth(0.33, 0.93, v)
         const patch = facePatch(x, y, zz)
         const inner = frontal(
-          s * (eyeX + 0.0157 * Math.cos(a) * (1.057 + v * 0.68)),
+          s * (0.0358 + 0.0157 * Math.cos(a) * (1.057 + v * 0.68)),
           0.0016 * Math.cos(a) + 0.0139 * Math.sin(a) * (1.122 + v * 0.76),
         )
         patch.a = [mix(inner[0], patch.a[0], outer), mix(inner[1], patch.a[1], outer)]
-        patch.gain = (0.146 + (tint - 0.146) * smooth(0, 0.264, v)) * (1 - 0.19 * bell(v - 0.32, 0.21))
+        const upperLid = smooth(-0.15, 0.54, Math.sin(a))
+        const rim = 0.103 + 0.116 * (1 - upperLid)
+        patch.gain =
+          mix(rim, tint, smooth(0.038, 0.296, v)) * (1 - (0.212 + 0.292 * upperLid) * bell(v - 0.325, 0.171))
         patch.coverage = 1
         const u0 = Math.abs(x),
           h = 0.00055
