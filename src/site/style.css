@@ -919,6 +919,19 @@ video::cue {
   margin-block: 0.9rem;
   color: var(--copy);
 }
+.film-status.loading {
+  position: absolute;
+  inset: 56% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: max-content;
+  max-width: 90%;
+  background: #051013ed;
+  color: var(--paper);
+  padding: 0.65rem 1rem;
+  border-radius: 4px;
+  pointer-events: none;
+}
 @media (max-width: 495px) {
   .viewer-header:has(#film-options:not([hidden])) {
     flex-wrap: wrap;

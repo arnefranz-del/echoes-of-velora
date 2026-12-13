@@ -95,36 +95,48 @@ export function setupGallery(t: (de: string, en: string) => string) {
     playRequested = true
   })
   function playClip(url: string) {
-    video.src = url
+    status.classList.remove('loading')
     status.hidden = true
+    video.controls = true
+    if (!video.childElementCount) attachText()
+    video.src = url
     if (!playRequested || document.hidden) return
     video.play().catch(() => {
-      // A user may still press the native Play control after an autoplay denial.
+      // The Play button remains available if the browser requires a fresh gesture.
     })
   }
 
   function cannotPlay() {
     filmOptions.hidden = true
+    status.classList.remove('loading')
     status.textContent = t('Der Film lässt sich hier nicht abspielen.', 'The film can’t play here.')
     status.hidden = fallback.hidden = false
   }
 
-  // Some media clients require byte ranges. Workers Static Assets sends a
-  // complete file. Only fetch a local, seekable copy if native playback fails.
-  async function recoverClip() {
-    if (!viewer.open || video.hidden || !video.hasAttribute('src') || transfer) return
-    if (localClip || !video.canPlayType('video/mp4') || video.error?.code === 1) {
-      cannotPlay()
-      return
-    }
+  // A 200 response to a range request can play but silently discard seeks while
+  // paused. Use that single response as a seekable blob. With 206, stream natively.
+  async function loadClip(probe: boolean) {
     const task = new AbortController()
     transfer = task
-    const timeout = window.setTimeout(() => task.abort(), 60000)
-    status.textContent = t('Film wird erneut geladen …', 'Reloading the film…')
+    const timeout = window.setTimeout(() => task.abort(), 120000)
+    video.controls = false
+    status.classList.add('loading')
+    status.textContent = probe
+      ? t('Film wird geladen …', 'Loading film…')
+      : t('Film wird erneut geladen …', 'Reloading the film…')
     status.hidden = false
     try {
-      const response = await fetch(film.href, { signal: task.signal })
-      if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
+      const response = await fetch(film.href, {
+        headers: probe ? { Range: 'bytes=0-1' } : {},
+        signal: task.signal,
+      })
+      if (transfer !== task || !viewer.open || video.hidden) return
+      if (probe && response.status === 206) {
+        await response.body?.cancel()
+        if (transfer === task && viewer.open && !video.hidden) playClip(film.href)
+        return
+      }
+      if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('video/mp4')) {
         throw Error('Unavailable recording')
       }
       const blob = await response.blob()
@@ -139,6 +151,12 @@ export function setupGallery(t: (de: string, en: string) => string) {
     }
   }
 
+  function recoverClip() {
+    if (!viewer.open || video.hidden || !video.hasAttribute('src') || transfer) return
+    if (localClip || !video.canPlayType('video/mp4') || video.error?.code === 1) cannotPlay()
+    else void loadClip(false)
+  }
+
   function show(clip: boolean, face = -1, autoplay = true) {
     portrait = face
     poster.hidden = controls.hidden = clip
@@ -150,10 +168,9 @@ export function setupGallery(t: (de: string, en: string) => string) {
       video.poster = photos[0].src
       title.textContent = filmTitle
       fallback.href = film.href
-      attachText()
     } else browse(0)
     viewer.showModal()
-    if (clip) playClip(film.href)
+    if (clip) void loadClip(true)
   }
 
   const direction = (event: KeyboardEvent) =>
@@ -219,7 +236,8 @@ export function setupGallery(t: (de: string, en: string) => string) {
     transfer = undefined
     portrait = -1
     status.hidden = fallback.hidden = filmOptions.hidden = true
-    if (video.hasAttribute('src')) {
+    status.classList.remove('loading')
+    if (video.hasAttribute('poster')) {
       video.pause()
       video.replaceChildren()
       video.removeAttribute('src')

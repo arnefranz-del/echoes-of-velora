@@ -199,7 +199,10 @@ try {
     error: v.error?.message,
   }))
   assert.ok(!clip.error && !clip.paused && clip.frames > 0, JSON.stringify(clip))
-  assert.equal(clip.url, site.origin + '/media/velora.mp4')
+  assert.ok(
+    clip.url === site.origin + '/media/velora.mp4' || clip.url.startsWith('blob:' + site.origin + '/'),
+  )
+  if (clip.url.startsWith('blob:')) clip.url = 'local copy of /media/velora.mp4'
   assert.ok(clip.width && clip.height && Number.isFinite(clip.duration) && clip.duration > 0)
   await el('.viewer-header button').click()
   await page.waitForFunction(() => {

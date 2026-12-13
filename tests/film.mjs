@@ -1,6 +1,7 @@
 /** Exercise the film recovery path with isolated responses in a disposable browser.
  * The application sees a failed stream followed by a normal, on-demand fetch. */
 import assert from 'node:assert/strict'
+import { readFile, stat } from 'node:fs/promises'
 import { chromium } from 'playwright'
 const site = new URL('/', process.env.SITE || 'http://127.0.0.1:4173')
 const browser = await chromium.launch({ channel: process.env.CHROME === '1' ? 'chrome' : 'chromium' })
@@ -9,15 +10,36 @@ try {
   page.setDefaultTimeout(75000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  const recording = new URL('../public/media/velora.mp4', import.meta.url)
+  const { size } = await stat(recording)
   let trial = 'play'
   let attempts = 0
+  let probes = 0,
+    streams = 0
   let release
   const hold = new Promise((resolve) => {
     release = resolve
   })
   await page.route('**/media/velora.mp4', async (route) => {
     if (route.request().resourceType() === 'media') {
+      streams++
       return route.fulfill({ contentType: 'video/mp4', body: 'Invalid media for recovery test' })
+    }
+    if (route.request().headers().range === 'bytes=0-1') {
+      probes++
+      if (trial === 'play')
+        return route.fulfill({
+          status: 206,
+          contentType: 'video/mp4',
+          headers: { 'Content-Range': 'bytes 0-1/' + size },
+          body: Buffer.alloc(2),
+        })
+      if (trial === 'whole')
+        return route.fulfill({
+          status: 200,
+          contentType: 'video/mp4',
+          body: await readFile(recording),
+        })
     }
     attempts++
     if (trial === 'cancel') {
@@ -43,6 +65,8 @@ try {
   })
   const film = page.locator('video')
   assert.equal(attempts, 1)
+  assert.equal(streams, 1)
+  assert.equal(probes, 1)
   await film.evaluate((v) => {
     v.currentTime = v.duration * 0.72
     return v.play()
@@ -71,14 +95,35 @@ try {
     url,
   )
   assert.ok(gone, 'Viewer leaked its local video URL')
+  trial = 'whole'
+  await page.goto(site.href + '#film')
+  await page.waitForFunction(() => {
+    const v = document.querySelector('video')
+    return v.currentSrc.startsWith('blob:') && v.readyState >= 1 && v.paused
+  })
+  await film.evaluate((v) => {
+    v.currentTime = 39.5
+  })
+  await page.waitForFunction(() => {
+    const v = document.querySelector('video')
+    return v.paused && !v.seeking && v.currentTime > 39 && v.textTracks[0].activeCues?.length
+  })
+  assert.equal(attempts, 1, 'A complete probe response must be reused')
+  assert.equal(streams, 1)
+  assert.equal(probes, 2)
+  await close()
+  console.log('PASS full response reused once, silent seek to final letter')
   trial = 'cancel'
   const requested = page.waitForRequest((r) => r.resourceType() === 'fetch' && r.url().endsWith('.mp4'))
   await page.click('.film')
   await requested
+  await page.locator('.film-status.loading').waitFor()
   await close()
   release()
   await page.click('.portrait')
   await page.locator('#viewer[open] img').waitFor()
+  assert.equal(await film.getAttribute('poster'), null)
+  assert.equal(await page.locator('track').count(), 0)
   assert.equal(await page.locator('video').getAttribute('src'), null)
   await close()
   trial = 'error'
