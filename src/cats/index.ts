@@ -20,6 +20,8 @@ export type CatPose = {
   attention?: {angle:number,tilt:number,strength:number}
   nestle?: number
   indoors?: boolean
+  /** Reach one paw up to the seed tray or cistern latch. */
+  swat?: boolean
 }
 
 /** Two-link inverse kinematics. The opposing sign on the hind limb puts
@@ -83,6 +85,7 @@ export function createCat(era: 1926 | 2126) {
     stretch = 0,
     search = 0,
     push = 0,
+    reach = 0,
     speak = 0,
     carry = 0,
     crouch = 0,
@@ -110,7 +113,10 @@ export function createCat(era: 1926 | 2126) {
     curl = damp(curl, pose('curl'), restRate)
     stretch = damp(stretch, pose('stretch'), restRate)
     search = damp(search, pose('sniff'), 12)
-    push = damp(push, pose('nudge') * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
+    const nudge=pose('nudge')
+    push = damp(push, state.swat?0:nudge * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
+    const bat=smooth(0,.202,elapsed)*(1-smooth(.249,.494,elapsed))
+    reach=damp(reach,state.swat?nudge*bat:0,37)
     speak = damp(speak, Math.max(state.reply??0,pose('meow') * (0.58 + 0.42 * Math.sin(time * 16))), 23)
     carry = damp(carry, pose('carry'), 13)
     crouch = damp(crouch, state.sneak || action === 'slip' ? 1 : 0)
@@ -161,7 +167,7 @@ export function createCat(era: 1926 | 2126) {
       const arch = Math.sin(Math.PI * t)
       const sway = motion * (0.011 * swing * (1 - 2 * t) + 0.004 * tilt * Math.sin(time * 6))
       const gait = running * 0.038 * swing * arch + bodyBeat
-      const x = sway + turn * (0.055 * arch - 0.035)
+      const x = sway + turn * (0.055 * arch - 0.035) + reach*shoulder*.019
       const drop = shoulder * tuck + crouch * (0.105 + 0.029 * shoulder)
       const nape = smooth(-0.188, -0.358, z)
       const belly = smooth(-0.21, -0.022, z) * smooth(0.15, 0.024, z) * (1 - curl) * (1 - sit) * (1 - stretch)
@@ -184,6 +190,8 @@ export function createCat(era: 1926 | 2126) {
         z * (0.8 - 0.245 * shoulder),
       )
       joint.position.lerp(target, sit)
+      joint.position.z-=reach*.049*shoulder
+      joint.position.y+=reach*.029*shoulder
       joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
       joint.position.x -= nape * groom * 0.053
       const a = mix(-1.54, 3.35, t)
@@ -215,10 +223,10 @@ export function createCat(era: 1926 | 2126) {
     glance=damp(glance,(state.attention?.angle??0)*weight,7)
     lookDown=damp(lookDown,(state.attention?.tilt??0)*weight,7)
     head.position.copy(skullCentre)
-    head.position.x = turn * -0.056 - groom * 0.058 + motion * 0.006 * swing
+    head.position.x = reach*.039 + turn * -0.056 - groom * 0.058 + motion * 0.006 * swing
     head.position.y +=
       (colors.tabby ? 0.004 : -0.018) +
-      high +
+      high + reach*.038 +
       bodyBeat * 0.61 +
       0.003 * Math.sin(time * 2.7) -
       crouch * 0.168 -
@@ -240,7 +248,7 @@ export function createCat(era: 1926 | 2126) {
     head.rotation.order = 'YXZ'
     head.rotation.y = mix(gaze*(1-.846*interest) + glance + turn * 0.42 + groom * 0.34 + search * 0.09 * Math.sin(time * 8), -0.43+(colors.tabby?.772:.912)*restClose, curl)
     head.rotation.x = mix(
-      0.032 * Math.sin(time * 2.5) - lookDown -
+      0.032 * Math.sin(time * 2.5) - lookDown - reach*.19 -
         search * 0.74 -
         push * 0.62 -
         stretch * 0.18 -
@@ -330,6 +338,11 @@ export function createCat(era: 1926 | 2126) {
       p.y += air * ((front ? 0.113 + 0.085 * lift - 0.054 * fall : 0.074 + 0.115 * fall) + lead * 0.013)
       p.z += air * ((front ? -0.144 + 0.081 * lift : 0.169 - 0.171 * fall) + lead * 0.034)
       p.z -= front ? 0.276 * stretch + 0.074 * search : 0.017 * stretch
+      if(front&&side<0){
+       p.z-=.218*reach
+       p.x+=.027*reach
+       p.y+=reach*(.339+.039*Math.cos(elapsed*8.9))
+      }
       if (front && side > 0) {
         p.z -= 0.148 * push
         p.y += 0.046 * push
@@ -349,9 +362,10 @@ export function createCat(era: 1926 | 2126) {
         0,
       )
       paw.rotation.y = mix(paw.rotation.y, front ? -0.65+.74*restClose : 1.04, curl)
-      paw.rotation.x += front && side < 0 ? groom * 0.83 : 0
+      paw.rotation.x += front && side < 0 ? groom * 0.83 + reach*.446 : 0
       end.copy(p)
       end.y += front ? 0.037 : 0.107
+      if(front&&side<0){end.y-=reach*.076; end.z+=reach*.047}
       end.z += front ? 0.016 : 0.061
       if (!front) {
         end.z += 0.086 * sit

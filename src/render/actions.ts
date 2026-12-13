@@ -44,11 +44,11 @@ export class Actions {
    rig.bud.rotation.z=.139*Math.sin(t*10.4)*(1-f)
   }
   if(rig.seed){
-   const u=clamp(this.age('seed')/.648,0,1)
-   const z=-11.486-.634*u
+   const u=clamp((this.age('seed')-.232)/.715,0,1)
+   const z=-11.345-.775*u
    // Ballistic trajectory from the crate to the soil in world metres.
-   rig.seed.position.set(1.37+.1*u,.963+.12*u+2.06*u*(1-u),z)
-   rig.seed.rotation.set(u*Math.PI*2,.41+u*Math.PI,.21)
+   rig.seed.position.set(1.38+.09*u,.732+.351*u+2.506*u*(1-u),z)
+   rig.seed.rotation.set(u*Math.PI*2,u*Math.PI,.21*u)
   }
  }
 }

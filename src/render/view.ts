@@ -3,7 +3,7 @@ import {createCat,type CatPose} from '../cats'
 import {carrying,clamp,deltaAngle,dist,inside,living,other,rng,type Era,type Position,type Quality,type Save} from '../core/types'
 import {detailLayer,depthLayer} from './depth'
 import {ChaseCamera} from './camera'
-import {floor,stations,type Plan} from '../world/plan'
+import {floor,stations,makePlan,closestStation,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
 import {sunlight} from './sun'
 import {Props} from './props'
@@ -254,6 +254,31 @@ export class View {
   }
   return target
  }
+ /** On desktop the two districts already share a cache until the next
+  * quality change. Build the first crossing's cold half behind the loading
+  * page. No gameplay, progression, audio, clock or saved data is advanced. */
+ prime(s:Save){
+  if(this.era!==undefined||this.quality==='low')return
+  const alternate={...s,era:other(s.era)}
+  const plan=makePlan(alternate)
+  const station=closestStation(s.place)
+  this.sky(alternate.era)
+  this.props.arrange(alternate)
+  buildScene(alternate,plan,this.city,this.props)
+  this.city.done(this.quality)
+  this.camera.position.set(station.x+1.09,station.y+1.94,station.z+3.16)
+  this.camera.lookAt(station.x,station.y+.31,station.z)
+  this.dome.position.copy(this.camera.position)
+  this.shadows(station)
+  this.key.shadow.needsUpdate=true
+  this.city.cull(this.camera.position,this.quality)
+  this.props.cull(this.camera.position,this.quality)
+  this.cat[1926].root.visible=this.cat[2126].root.visible=false
+  this.glow.visible=this.echo.visible=this.shimmer.visible=false
+  this.lens.render(this.world,this.camera,alternate.era,false,3,0)
+  // The actual arrival frame is rendered before the loading page closes.
+  this.era=undefined
+ }
  sync(s:Save,plan:Plan){
   this.state=s;this.plan=plan;this.shadowTime=-1
   this.breeze.sync(plan)
@@ -367,6 +392,7 @@ export class View {
    }
    const item=f.interest
    body.indoors=inside(p)
+   body.swat=this.actions.age('seed')<.58||this.actions.age('water')<.58
    if(item&&(item.kind==='relic'||item.kind==='shift')){
     const distance=dist(p,item)
     const direction=deltaAngle(f.angle,Math.atan2(p.x-item.x,p.z-item.z))

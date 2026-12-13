@@ -50,11 +50,25 @@ function rain(k:Kit,s:Save,props:Props) {
     k.tri('leaf',0xd67024,[x,.37,z],[X,.378,Z],[X-leaf*.51,.373,Z+leaf*.31])
    }
   }
- }else if(!leaf&&!living(s)){
-  if(!props.has('box'))k.box('plank',0xe8c593,1.51,.683,-11.51,.83,.642,.359)
-  for(let i=0;i<9;i++)k.blob('gold',0xf7a32a,1.31+k.random()*.4,.956,-11.47-k.random()*.16,.046,.039,.08)
+ }else if(!living(s)){
+  if(!props.has('box'))k.box('plank',0xe8c593,1.48,.521,-11.48,.83,.322,.406)
+  // The box and the loose husks remain after the largest seed is batted
+  // into the planter. Only the single moving grain changes ownership.
+  k.box('linen',0xc3ac77,1.463,.688,-11.49,.602,.012,.327,0,-.076)
+  for(let i=0;i<11;i++){
+   const x=1.485+k.random()*.232,z=-11.461-k.random()*.134
+   k.blob('plank',0xffc475,x,.707,z,.028,.017,.041,7,.31,k.random()*3)
+  }
+  if(!leaf)wingnut(k,1.38,.732,-11.345)
  }
  if(!props.has('planter'))k.ring('gold',brass,1.45,.87,-12.1,.493,.019)
+}
+function wingnut(k:Kit,x:number,y:number,z:number){
+ k.blob('gold',0xf7a32a,x,y,z,.048,.036,.076,12)
+ k.blob('bronze',0x754116,x,y+.011,z-.053,.052,.044,.039,9)
+ for(const dir of [-1,1]){
+  k.rod('plank',0xbd632f,[x+dir*.019,y+.025,z-.04],[x+dir*.038,y+.007,z+.109],.01,.003,6)
+ }
 }
 export function moon(k:Kit,x:number,y:number,z:number,future:boolean){
  const metal=future?0x668c80:0xab7146, glint=future?0x91f4e3:0xffe2a2
@@ -119,9 +133,8 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
  const pipe=moving('rain-collector',k=>tipping(k,wet,future),[5.03,1.575,-11.41],3.85,String(wet))
  const drip=wet?moving('falling-water',fallingWater,[1.54,1.397,-12.1],.6):undefined
  const seed=!future&&has(s,'seed')?moving('grain',k=>{
-  k.blob('gold',0xf0af42,0,0,0,.056,.049,.091,10)
-  k.blob('bronze',0x754116,0,.011,-.053,.052,.044,.039,9)
- },[1.47,1.083,-12.12],1):undefined
+  wingnut(k,0,0,0)
+ },[1.47,1.083,-12.12],1.7):undefined
  const bud=wet?moving('sprout',k=>{
   k.rod('plain',0x729747,[0,0,0],[-.036,.208,-.03],.019,.012)
   k.rod('plain',0x729747,[-.036,.208,-.03],[.022,.49,-.06],.014,.009)

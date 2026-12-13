@@ -28,8 +28,8 @@ The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A 
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             36,748 / 4 |              65,720 / 5 |
-| 2126 |             36,748 / 4 |              70,159 / 5 |
+| 1926 |             34,828 / 4 |              63,800 / 5 |
+| 2126 |             34,828 / 4 |              68,239 / 5 |
 
 The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. Parts of the coat contain baked shading. The eye surfaces have their own lighting model. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 

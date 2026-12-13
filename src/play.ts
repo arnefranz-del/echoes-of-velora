@@ -159,6 +159,7 @@ async function begin(saveData:Save,replace:boolean,intro:boolean){
   if(canvas.getContext('webgl2')?.isContextLost()){fail(true);return}
   view.qualityLevel(opts.quality);view.resize()
   by('focus-label').hidden=!view.cinematic
+  view.prime(saveData)
   view.scent.paths.clear()
   view.actions.reset()
   game=new Session(structuredClone(saveData),e=>{

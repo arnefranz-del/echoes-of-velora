@@ -132,6 +132,7 @@ export function makePlan(s: Save): Plan {
   block('lamp', -1.45, -7.77, 0.25, 0.25, 0.36, 2.24)
   block('lamp', -1.57, -27.47, 0.25, 0.25, 0.36, 2.34)
   block('bench', -5.52, -23.54, 1.48, 2.03, 0.36, 1.09)
+  block('gutter-post', 5.7135, -7.5445, .15,.15,.36,1.56)
   block('barrel', 5.38, -11.22, 1.22, 1.16, 0.36, 1.3)
   block('planter', 1.45, -12.1, 1.03, 1.05, 0.36, 0.72)
   if (grown(s) && awake) {
@@ -198,7 +199,7 @@ export function makePlan(s: Save): Plan {
   deck('laundry', 'roof', 'stone', 18, -6.1, 9, 10, 0.95)
   block('cistern', 20.85, -3.11, 1.68, 1.6, 0.95, 2.43)
   block('skylight', 15.74, -3.8, 1.8, 3.1, 0.95, 0.75)
-  if (!awake && !has(s, 'seed')) block('frame', 1.48, -11.48, 0.89, 0.42, 0.36, 0.59)
+  if (!awake) block('frame', 1.48, -11.48, 0.89, 0.42, 0.36, 0.327)
   block('can', 4.17, -12, 0.82, 0.62, 0.36, 0.58)
   if (awake) {
     block('bough', -3.34, -33, 0.51, 0.5, 0.36, 4)

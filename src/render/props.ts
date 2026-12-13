@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {type Quality,type Save,living,grown,has} from '../core/types'
+import {type Quality,type Save,living,grown} from '../core/types'
 import {pi,type Vec} from './kit'
 
 const catalog=['regulator','mantel','lamp','drawer','case','watch','shelf','alarm','books','planter','barrel','street','box','watering','bench','bush','ladder','basket','log'] as const
@@ -99,7 +99,7 @@ export class Props{
   this.place('box',5.32,.36,-7.75,.394,-.14)
   this.place('ladder',-5.73,.36,-3.27,1.66,1.4)
   this.place('basket',-5.01,.36,-9.6,.32,-1.23)
-  if(!future&&!has(s,'seed'))this.place('box',1.48,.36,-11.48,[.85,.58,.41],-.017)
+  if(!future)this.place('box',1.48,.36,-11.48,[.85,.322,.41],-.017)
   this.place('bench',-5.52,.36,-23.54,1.09,1.03,34)
   if(grown(s)&&future)this.place('log',0,-.344,-17.16,[9.38,.784,1.29],pi/2,54)
   if(future){
