@@ -95,7 +95,7 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
   for(const a of stations)if(districtAt(a)===district)moon(k,a.x,a.y,a.z,future)
   if(district!==0)return
   if(!props.has('street'))lamp(k,-1.42,.36,-7.77,1.27,future)
-  if(!props.has('street'))lamp(k,-1.41,.36,-26.74,1.55,future)
+  if(!props.has('street'))lamp(k,-1.41,.36,-27.47,1.55,future)
   planter(k,-5.22,.36,-11.72,.39)
   if(future){
    for(let j=0;j<5;j++)planter(k,6.43,.36,-4.7-j*1.18,.32+j*.041)
