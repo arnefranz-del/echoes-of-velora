@@ -174,7 +174,7 @@ function chart(page: Page, view: View, width: number, height: number) {
     // On a very dense close-up, the list still exposes every resting place.
     if (gap < 36 && !active) continue
     pins += `<path d="M${cx + 6} ${cy} L${width - 45} ${label}" stroke="${color}" opacity="${active ? 0.85 : 0.52}" stroke-dasharray="2 3"/>`
-    callouts += `<button type="button" class="va-pin" data-station="${i}" aria-label="${title}" title="${title}" aria-pressed="${active}" style="top:${label}px">${index(i)}</button>`
+    callouts += `<button type="button" class="va-pin" data-station="${i}" aria-label="${title}" title="${title}" aria-pressed="${active}" data-y="${label}">${index(i)}</button>`
   }
   if (view.mark) {
     const { point } = view.mark
@@ -309,6 +309,9 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
       ? (document.activeElement as HTMLElement)?.dataset.station
       : undefined
     map.innerHTML = chart(page, view, width, height)
+    for (const pin of map.querySelectorAll<HTMLButtonElement>('.va-pin[data-y]')) {
+      pin.style.top = pin.dataset.y + 'px'
+    }
     if (focus !== undefined)
       map.querySelector<HTMLElement>(`[data-station="${Number(focus)}"]`)?.focus({ preventScroll: true })
   }
