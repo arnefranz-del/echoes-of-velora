@@ -19,6 +19,7 @@ export type CatPose = {
   /** Look at a nearby object, with angle measured relative to the nose. */
   attention?: {angle:number,tilt:number,strength:number}
   nestle?: number
+  slowBlink?: number
   indoors?: boolean
   /** Reach one paw up to the seed tray or cistern latch. */
   swat?: boolean
@@ -261,7 +262,7 @@ export function createCat(era: 1926 | 2126) {
     )
     head.rotation.z =
       turn * 0.077 + 0.046 * Math.sin(time * 1.67) * (1 - motion) + groom * 0.16 + (0.115+(colors.tabby?-.197:.06)*restClose) * curl
-    const blink = Math.max(curl, groom * 0.85, smooth(0.135, 0.021, Math.abs(((time + 1.6) % 4.4) - 2.2)))
+    const blink = Math.max(curl, state.slowBlink??0, groom * 0.85, smooth(0.135, 0.021, Math.abs(((time + 1.6) % 4.4) - 2.2)))
     for (let i = 0; i < 2; ++i) {
       const s = i ? 1 : -1
       const flick = smooth(0.24, 0.02, Math.abs(((time + 0.69 * i) % 4.86) - 1.6))

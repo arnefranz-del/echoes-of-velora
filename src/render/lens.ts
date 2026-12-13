@@ -148,7 +148,17 @@ const finish=`
   vec3 warm=mix(vec3(1.08,1.01,.935),vec3(1.014,1.039,1.),future);
   c*=mix(cold,warm,smoothstep(.012,.67,y));
   c*=mix(1.,.98,indoors);
-  c*=mix(vec3(1.),vec3(1.192,1.035,.909),meet);
+  if(meet>0.){
+    // Let dusk draw in from the outer galleries. The two cats share the
+    // shaft of afternoon light even when the last visit was in 2126.
+    vec3 offset=(pose*vec4(p,1.)).xyz-vec3(7.,9.96,-134.);
+    float d=length(offset*vec3(1.,.51,1.));
+    float evening=smoothstep(.71,3.38,d);
+    vec3 dusk=mix(vec3(1.245,1.038,.882),vec3(.124,.229,.416),evening);
+    c*=mix(vec3(1.),dusk,meet);
+    float rim=exp(-4.3*abs(d-1.37))*(1.-smoothstep(.0,.06,abs(offset.y)));
+    c+=vec3(.073,.037,.009)*rim*meet;
+  }
   if(crossing>.0001){
    vec2 axis=vUv-vec2(.5,.455);
    vec2 scale=vec2(px.y/px.x,1.);

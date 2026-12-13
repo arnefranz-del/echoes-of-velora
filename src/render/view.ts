@@ -329,12 +329,16 @@ export class View {
   const progress=f.motion?clamp((t-1.06)/2.12,0,1):1
   const travel=progress*progress*(3-2*progress)
   const speed=.835*6*progress*(1-progress)/2.12
-  const gap=.236+.553*(1-travel)-.013*T.MathUtils.smoothstep(t,4.35,7.5)
+  const brush=T.MathUtils.smoothstep(t,2.1,2.97)*(1-T.MathUtils.smoothstep(t,3.01,3.89))
+  const gap=.236+.553*(1-travel)+.102*brush-.013*T.MathUtils.smoothstep(t,4.35,7.5)
   const sleeping=pose(t<.77?'sit':t<3.41?'idle':t<4.38?'sit':'curl')
   sleeping.speed=speed; sleeping.sneak=true
   sleeping.nestle=f.motion?T.MathUtils.smoothstep(t,4.35,7.5):1
   sleeping.elapsed=Math.max(0,t-4.38)
-  const facing=.725-.595*clamp((t-2.95)*1.76,0,1)
+  // They see each other before settling. The two slow blinks are a call and reply.
+  const glance=T.MathUtils.smoothstep(t,1.53,2.77)*(1-T.MathUtils.smoothstep(t,3.98,4.52))
+  sleeping.attention={angle:.553,tilt:.042,strength:glance}
+  const facing=.665-.535*T.MathUtils.smoothstep(t,2.963,3.88)
   const depth=z+.629*(1-travel)
   for(const [cat,sign,shade] of [[hero,1,this.contact],[otherCat,-1,this.companion]] as const) {
    cat.root.visible=true
@@ -342,6 +346,7 @@ export class View {
    cat.root.position.set(x+gap*sign,y,depth+zOffset)
    cat.root.scale.x=sign
    cat.root.rotation.y=sign*facing
+   sleeping.slowBlink=1-T.MathUtils.smoothstep(Math.abs(t-(cat===this.cat[1926]?3.14:3.89)),.082,.362)
    cat.update(f.dt,sleeping)
    shade.visible=true;shade.position.set(x+gap*sign,y+.006,depth+zOffset);shade.scale.set(.92,1.08,1)
   }

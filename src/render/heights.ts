@@ -241,6 +241,15 @@ export function rotunda(k:Kit,future:boolean){
  }
  k.box('iron',ink,x,y+3.42,z+7.647,3.334,.854,.214)
  k.panel('stars',0xffffff,x,y+3.42,z+7.761,3.26,.815,0)
+ // The reverse of the enamel sign faces the camera inside the dome.
+ for(const sign of [-1,1]){
+  k.box('gold',brass,x,y+3.42+.359*sign,z+7.532,3.24,.021,.027)
+  k.box('gold',brass,x+1.605*sign,y+3.42,z+7.532,.023,.738,.027)
+  k.box('gold',brass,x+.901*sign,y+3.42,z+7.532,.982,.021,.027)
+  symbol(k,2,x+1.418*sign,y+3.42,z+7.51,.086,true)
+ }
+ k.ring('gold',brass,x,y+3.42,z+7.506,.288,.018)
+ symbol(k,1,x,y+3.42,z+7.5,.195,true)
  k.lod(0)
  // Tall drum, actual windows and full-height buttresses.
  for(let j=0;j<20;j++){
