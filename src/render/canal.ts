@@ -5,7 +5,7 @@ import {flower,grass,ivy,spray,tree,planter} from './garden'
 import {flume} from './cistern'
 import {festoon} from './market'
 
-export const waterline=1.325
+export const waterline=1.515
 function fountain(k:Kit,x:number,y:number,z:number,filled:boolean,future:boolean){
  k.box('stone',0xb7af8f,x,y+.31,z,2.77,.62,3.21)
  for(const i of [-1,1]){
@@ -159,7 +159,8 @@ export function canal(k:Kit,s:Save){
     for(let j=0;j<9;j++){
      const x=18+(8.83+k.random()*.56)*sign,Y=waterline+.57+k.random()*.49
      k.rod('leaf',0x68883f,[x,waterline,z],[x+.065,Y,z+.161],.009,.005,4,true)
-     k.cyl('plank',0x814528,x+.065,Y,z+.161,.037,.235,.034,5)
+     k.blob('leaf',0x965934,x+.065,Y,z+.161,.033,.124,.038,7,.14,0,-.076)
+     k.rod('leaf',0xa28245,[x+.065,Y+.094,z+.161],[x+.075,Y+.194,z+.174],.008,.0038,4,true)
     }
    }
    k.lod(0)

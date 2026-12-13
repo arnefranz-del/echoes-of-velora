@@ -6,7 +6,7 @@ import type {Quality,Era} from '../core/types'
 
 const tiles={rug:1.75,linen:1.06,stone:2.6,plank:2.85,wall:3.72,bronze:1.524,brick:3.6,clay:2.65,slate:2.8,verdigris:3.6,bark:1.6,grass:2.3,paving:2.25}
 type Tile=keyof typeof tiles
-export type Paint=Tile|Sign|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'chalk'
+export type Paint=Tile|Sign|'lily'|'iron'|'metal'|'copper'|'plain'|'palazzo'|'window'|'glass'|'gold'|'light'|'water'|'leaf'|'foliage'|'frost'|'black'|'dial'|'mural'|'glow'|'ao'|'fabric'|'far'|'wet'|'dew'|'chalk'
 export const scaleOf=(p:Paint)=>p in tiles?tiles[p as Tile]:1
 const plane=(w:number,h:number,paint:(c:CanvasRenderingContext2D)=>void)=>{
  const el=document.createElement('canvas');el.width=w;el.height=h
@@ -67,7 +67,8 @@ export class Palette{
    iron:tinted('#ffffff',.59,.48),gold:tinted('#ffedc5',.26,.66),
    glass:tinted('#ceecea',.19,.44,{transparent:true,opacity:.38,side:T.DoubleSide,depthWrite:false,forceSinglePass:true}),
    window:tinted('#ffffff',.14,.4,{envMapIntensity:1.3}), wet:tinted('#ffffff',.09,.46,{transparent:true,opacity:.46,depthWrite:false}),
-   lily:tinted('#ffffff',.37,.05,{side:T.DoubleSide}),
+   lily:tinted('#ffffff',.45,.02,{side:T.DoubleSide}),
+   dew:tinted('#e3fceb',.098,.39,{transparent:true,opacity:.49,envMapIntensity:1.55,depthWrite:false}),
    water:tinted('#8fbec8',.125,.36,{envMapIntensity:1.42}),
    light:basic({toneMapped:false}),glow:basic({toneMapped:false,blending:T.AdditiveBlending,transparent:true,opacity:.45,depthWrite:false,side:T.DoubleSide}),
    frost:tinted('#ffffff',.25,.25,{side:T.DoubleSide}),black:basic(),far:tinted('#ffffff',.88),
@@ -101,6 +102,13 @@ export class Palette{
     vec3 oxide=mix(vec3(.014,.028,.026),vec3(.127,.207,.19),worn);
     diffuseColor.rgb*=mix(oxide,plate*.976,.26);
    #endif`)
+  }
+  this.get('dew').onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    diffuseColor.a=.213+.578*rim*rim;
+    outgoingLight=outgoingLight*vec3(.69,.86,.949)+.042;
+    #include <opaque_fragment>`)
   }
   this.get('leaf').onBeforeCompile=shader=>{
    shader.uniforms.uNow=this.time;shader.uniforms.uWind=this.strength

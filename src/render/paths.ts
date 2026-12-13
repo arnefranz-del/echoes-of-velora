@@ -3,38 +3,71 @@ import {Kit,pi,turn,type Vec} from './kit'
 import {iron,brass,ink,trim} from './architecture'
 import {flower,grass,ivy} from './garden'
 
+/** Raised edges of Victoria lilies curl back on themselves. Keep the centre
+ * level with the physical floor. Carry the last few millimetres of the
+ * radial texture round the lip so the fine copper veins remain continuous. */
 function giantLeaf(k:Kit,d:Deck){
  const {x,y,z}=d
- const n=54
- const edge=(i:number,u:number,dy=0):Vec=>{
-  const a=turn*i/n
-  const r=(1.02+.032*Math.sin(5*a)+.019*Math.sin(11*a))*u
-  return [x+Math.sin(a)*1.47*r,y+dy+.018*u*Math.cos(8*a),z+Math.cos(a)*1.39*r]
+ const n=120, phase=k.random()*turn
+ const point=(a:number,r:number,h=0):Vec=>{
+  const radius=(1.018+.016*Math.sin(5*a+phase)+.014*Math.sin(13*a)+.006*Math.sin(32*a-phase))*r
+  const lift=.007*Math.sin(6*a)*r+.013*r**5*Math.cos(11*a+phase)
+  return [x+Math.sin(a)*1.47*radius,y+lift+h,z+Math.cos(a)*1.39*radius]
  }
- const core:Vec=[x,y-.003,z]
+ const uv=(a:number,r:number)=>[.5+r*Math.sin(a+phase),.5+r*Math.cos(a+phase)]
+ const edge=(a:number)=>{
+  const crease=.075*Math.sin(24*a+phase)+.057*Math.sin(53*a)
+  const gap=Math.min(1,Math.abs(Math.sin(2*a+phase))*9)
+  const h=(.099+.018*Math.sin(9*a)+.021*Math.cos(3*a+phase)+.013*crease)*(.24+.76*gap)
+  return [
+   {p:point(a,.976),uv:uv(a,.468)},
+   {p:point(a,.995,.013),uv:uv(a,.476)},
+   {p:point(a,1+crease*.024,h*.765),uv:uv(a,.487)},
+   {p:point(a,.997+crease*.049,h),uv:uv(a,.4974)},
+   {p:point(a,.989+crease*.055,h-.009),uv:uv(a,.481)},
+   {p:point(a,1.005+crease*.028,h*.724),uv:uv(a,.494)},
+   {p:point(a,1.001,-.017),uv:uv(a,.48)},
+   {p:point(a,.87,-.085),uv:uv(a,.43)},
+   {p:point(a,.548,-.223),uv:uv(a,.27)},
+   {p:point(a,.29,-.392),uv:uv(a,.15)},
+  ]
+ }
+ const core:Vec=[x,y-.002,z]
+ let q=edge(0)
  for(let i=0;i<n;i++){
-  const a=edge(i,1),b=edge(i+1,1)
-  const c=edge(i,1,.1),e=edge(i+1,1,.1)
-  const u=(i+.5)*turn/n
-  const uv=(t:number)=>[.5+.498*Math.sin(t),.5+.498*Math.cos(t)]
-  k.tri('lily',k.tint(0xf8ffea,.94+.06*Math.cos(u*6)),core,a,b,[.5,.5,...uv(turn*i/n),...uv(turn*(i+1)/n)])
-  k.tri('leaf',0x719f37,a,c,b);k.tri('leaf',0x699437,c,e,b)
-  const down=edge(i,.83,-.25),next=edge(i+1,.83,-.25)
-  k.tri('leaf',0x7e5734,down,a,next);k.tri('leaf',0x7e5734,a,b,next)
+  const a=i*turn/n,b=(i+1)*turn/n,next=edge(b)
+  k.tri('lily',0xebffd9,core,q[0].p,next[0].p,[.5,.5,...q[0].uv,...next[0].uv])
+  for(let j=1;j<q.length;j++){
+    const u=q[j-1],v=q[j],w=next[j-1],s=next[j]
+    const lit=.94+.057*Math.cos(21*a+phase)
+    const c=j<4?k.tint(0xe9da98,lit):j===4?0xffddaa:j<6?0xd4af76:k.tint(0xb67542,lit*.64)
+    k.tri('lily',c,u.p,v.p,s.p,[...u.uv,...v.uv,...s.uv])
+    k.tri('lily',c,u.p,s.p,w.p,[...u.uv,...s.uv,...w.uv])
+  }
   k.lod(2)
-  if(i%3===0)k.rod('leaf',0x8aac42,edge(i,.03,.004),edge(i,.994,.009),.004,.003,4,true)
-  k.rod('leaf',0xdda05d,c,e,.01,.01,4,true)
+  if(i%5===0){
+   // Forked radial ribs are exposed to the water on the underside.
+   const angle=a-phase
+   const middle=point(angle,.81,-.128)
+   k.rod('leaf',0x945530,point(angle,.36,-.381),middle,.023,.014,5,true)
+   for(const sign of [-1,1])k.rod('leaf',0xa3613c,middle,point(angle+sign*.077,.996,-.016),.012,.005,4,true)
+  }
+  if(i%2===0){
+   const spine=q[5].p
+   k.rod('leaf',0xb8753b,spine,point(a,1.023,spine[1]-y+.01),.0032,.0007,4,true)
+  }
   k.lod(0)
+  q=next
  }
- k.cyl('leaf',0x628736,x,y-.41,z,.064,.83,.095,9)
+ k.cyl('leaf',0x628736,x,y-.456,z,.084,.832,.126,9)
  k.lod(1)
  for(let j=0;j<68;j++){
-  const p=edge(k.random()*n,k.random()*.86,.019)
-  const r=k.random()**3*.035+.012
-  k.blob('wet',0xd3f5ff,...p,r,r*.49,r,5)
+  const a=k.random()*turn,r=.008+k.random()**3*.025
+  const p=point(a,.085+.819*Math.sqrt(k.random()),r*.14+.002)
+  k.blob('dew',0xc2eceb,...p,r,r*(.6+k.random()*.23),r*.947,8)
  }
  for(let i=0;i<3;i++){
-  const p=edge(n*.28+i*.74,.82,.018)
+  const p=point(turn*.28+i*.094,.87,.008)
   flower(k,...p,.17+k.random()*.16,i===1?0xffbe87:0xffe6d5)
  }
  k.lod(0)

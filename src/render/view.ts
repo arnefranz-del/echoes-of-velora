@@ -348,7 +348,7 @@ export class View {
   this.scent.draw(s.era,p,this.plan,f.finale===undefined?f.sniff||0:0,f.motion)
   this.breeze.draw(s,this.camera.position,t,this.quality,f.motion)
   this.birds.update(t,f.motion,s,this.camera.position,this.quality)
-  this.pool.update(s,this.camera.position,this.quality,t)
+  this.pool.update(s,this.camera.position,this.quality,t,p,body.grounded,f.motion)
   this.dome.position.copy(this.camera.position)
   this.gl.info.reset()
   const focused=f.finale!==undefined?this.coord.set(7,10.085,-134.068):
