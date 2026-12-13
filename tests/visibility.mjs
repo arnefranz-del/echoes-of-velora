@@ -13,6 +13,9 @@ import { chromium } from 'playwright'
 
 const site = new URL('/play/', process.env.SITE || 'http://127.0.0.1:4173')
 const local = ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname)
+const software =
+  local ||
+  (process.env.SWIFTSHADER === '1' && site.origin === 'https://echoes-of-velora.kitchen-build.workers.dev')
 const installed = {
   darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   linux: 'google-chrome',
@@ -42,8 +45,8 @@ const browser = spawn(
     '--mute-audio',
     '--autoplay-policy=document-user-activation-required',
     '--window-size=740,530',
-    // The local preview can run on a host without hardware WebGL.
-    ...(local ? ['--use-angle=swiftshader'] : []),
+    // Headless CI can lack a hardware context. Never change a user's profile.
+    ...(software ? ['--use-angle=swiftshader'] : []),
     'about:blank',
   ],
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] },
@@ -138,7 +141,12 @@ async function check() {
   await until('hidden blank tab', (s) => s.visibility === 'hidden', 5000)
   await activate(active)
   await until('visible blank tab', (s) => s.visibility === 'visible', 5000)
-  console.log(product, site.origin, 'blank tab visibility passed')
+  console.log(
+    product,
+    site.origin,
+    software ? 'SwiftShader requested' : 'system graphics',
+    'blank tab visibility passed',
+  )
 
   const navigation = await tab('Page.navigate', { url: site.href })
   assert.equal(navigation.errorText, undefined)
@@ -149,7 +157,15 @@ async function check() {
     ({ game }) => game?.mode === 'play' && game.audio === 'running' && game.frames >= 3,
     180000,
   )
-  console.log('Playing', ready.version, 'at frame', ready.frames, 'audio', ready.audio)
+  console.log(
+    'Playing',
+    ready.version,
+    ready.commit || 'local',
+    'at frame',
+    ready.frames,
+    'audio',
+    ready.audio,
+  )
   await activate(other)
   const paused = await until(
     'automatic pause',
