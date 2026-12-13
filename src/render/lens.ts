@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {Quality,Era} from '../core/types'
+import { SunVeil } from './sun'
 
 const vertex=`varying vec2 vUv;
 void main(){
@@ -29,6 +30,8 @@ const finish=`
  uniform sampler2D image;
  uniform sampler2D depthTex;
  uniform sampler2D veil;
+ uniform sampler2D glints;
+ uniform float shine;
  uniform vec2 px;
  uniform float micro;
  uniform float future;
@@ -131,6 +134,10 @@ const finish=`
   c+=shafts(p);
   vec3 diffused=texture2D(veil,vUv).rgb;
   c+=diffused*mix(.124,.092,future);
+  if(shine>0.){
+    float haze=texture2D(glints,vUv).r*shine;
+    c+=mix(vec3(.23,.125,.048),vec3(.132,.125,.107),future)*haze;
+  }
   vec2 xy=(vUv-.5)*vec2(1.05,.95);
   float edge=smoothstep(.04,.53,dot(xy,xy));
   c*=1.-edge*.31;
@@ -166,6 +173,7 @@ function half(depth=false){
 }
 export class Lens{
  private main=half(true)
+ private sun=new SunVeil(vertex)
  private history=half()
  private hasImage=false
  private captured=false
@@ -175,7 +183,7 @@ export class Lens{
  private ortho=new T.OrthographicCamera(-1,1,1,-1,.1,2)
  private pass=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:downsample,depthTest:false,depthWrite:false,uniforms:{image:{value:null},spread:{value:new T.Vector2()},extract:{value:1}}})
  private finish=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:finish,depthTest:false,depthWrite:false,uniforms:{
-  image:{value:this.main.texture},past:{value:this.history.texture},crossing:{value:0},veil:{value:this.a.texture},depthTex:{value:this.main.depthTexture},px:{value:new T.Vector2()},micro:{value:1},dome:{value:0},meet:{value:0},pose:{value:new T.Matrix4()},future:{value:0},indoors:{value:0},aperture:{value:0},focus:{value:1},planes:{value:new T.Vector2()},focal:{value:new T.Vector2()}
+  image:{value:this.main.texture},past:{value:this.history.texture},crossing:{value:0},veil:{value:this.a.texture},glints:{value:null},shine:{value:0},depthTex:{value:this.main.depthTexture},px:{value:new T.Vector2()},micro:{value:1},dome:{value:0},meet:{value:0},pose:{value:new T.Matrix4()},future:{value:0},indoors:{value:0},aperture:{value:0},focus:{value:1},planes:{value:new T.Vector2()},focal:{value:new T.Vector2()}
  }})
  private quad=new T.Mesh(new T.PlaneGeometry(2,2),this.finish)
  private enabled=false
@@ -188,6 +196,7 @@ export class Lens{
   const w=this.gl.domElement.width,h=this.gl.domElement.height
   this.hasImage=this.captured=false
   this.enabled=q!=='low'&&this.capable
+  if(q!=='high')this.sun.target.setSize(1,1)
   if(!this.enabled){this.history.setSize(1,1);this.main.setSize(1,1);this.a.setSize(1,1);this.b.setSize(1,1);return}
   const samples=q==='high'?Math.min(this.gl.capabilities.maxSamples,4):0
   if(this.main.samples!==samples){this.main.dispose();this.main.samples=samples}
@@ -226,8 +235,15 @@ export class Lens{
   }
   blur(this.main,this.a,1,1);blur(this.a,this.b,1.125,0);blur(this.b,this.a,2.25,0)
   blur(this.a,this.b,3.8,0);blur(this.b,this.a,5.25,0)
-  this.quad.material=this.finish
   const u=this.finish.uniforms
+  u.shine.value=this.sun.update(camera,era,this.main,!!u.micro.value)
+  if(u.shine.value>0){
+    this.quad.material=this.sun.shader
+    renderer.setRenderTarget(this.sun.target)
+    renderer.render(this.screen,this.ortho)
+    u.glints.value=this.sun.target.texture
+  }
+  this.quad.material=this.finish
   u.indoors.value=Number(indoors);u.future.value=Number(era===2126)
   u.pose.value.copy(camera.matrixWorld)
   u.dome.value=Number(camera.position.z< -116&&Math.abs(camera.position.x-7)<17)
@@ -242,31 +258,43 @@ export class Lens{
   renderer.render(this.screen,this.ortho)
  }
  dispose(){
-  this.history.dispose();this.main.dispose();this.a.dispose();this.b.dispose()
+  this.sun.dispose();this.history.dispose();this.main.dispose();this.a.dispose();this.b.dispose()
   this.quad.geometry.dispose();this.finish.dispose();this.pass.dispose()
  }
 }
 export function panorama(){
  const mat=new T.ShaderMaterial({
-  uniforms:{image:{value:null},mist:{value:new T.Color()},exposure:{value:1},future:{value:0},yaw:{value:0}},
+  uniforms:{image:{value:null},weather:{value:null},solar:{value:new T.Vector3()},overcast:{value:0},mist:{value:new T.Color()},exposure:{value:1},future:{value:0},yaw:{value:0}},
   vertexShader:`varying vec3 direction;
   void main(){direction=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
   fragmentShader:`varying vec3 direction; uniform sampler2D image;uniform vec3 mist;
   uniform float exposure; uniform float future;uniform float yaw;
+  uniform sampler2D weather; uniform vec3 solar; uniform float overcast;
   void main(){
     vec3 n=normalize(direction);
     float h=asin(n.y)/3.14159265;
     vec2 uv=vec2(fract(atan(n.z,n.x)/6.2831853+.5+yaw),.5+h*(1.+future*.54*(1.-smoothstep(.04,.29,h))));
-    vec3 sky=texture2D(image,uv).rgb*exposure;
+    vec3 sky=min(vec3(3.43),texture2D(image,uv).rgb*exposure);
+    float arc=length(n-solar);
     if(future<.5){
      // Warm scattered light below the cloud bank, blue beyond the sunward haze.
-     float nearSun=pow(max(0.,dot(n,normalize(vec3(.644,.31,-.724)))),7.);
+     float nearSun=pow(max(0.,dot(n,solar)),7.);
      float air=1.-smoothstep(.005,.235,h);
      float light=dot(sky,vec3(.2126,.7152,.0722));
      float cloud=smoothstep(.35,1.33,light);
      sky*=mix(vec3(.84,.9,1.06),vec3(1.47,1.017,.687),clamp(.19*air+.61*cloud+.56*nearSun,0.,1.));
      sky+=vec3(.68,.27,.078)*nearSun*air;
+    }else if(overcast>.0){
+     // A thin second cloud layer above the mountain silhouettes.
+     vec2 layer=vec2(fract(uv.x+.351),.5+clamp(h+.038,.005,.5));
+     vec3 sheet=min(vec3(1.09),texture2D(weather,layer).rgb);
+     float cloud=smoothstep(.228,.87,sheet.r);
+     vec3 highAir=mix(vec3(.069,.213,.437),vec3(1.39,1.32,1.203),cloud);
+     sky=mix(sky,highAir,smoothstep(.063,.148,h)*overcast);
     }
+    vec3 sunColor=mix(vec3(1.,.693,.36),vec3(1.,.947,.786),future);
+    float disk=1.-smoothstep(.0044,.0068,arc);
+    sky+=sunColor*(38.*disk+2.42*exp(-arc*43.)+.433*exp(-arc*7.));
     float fog=mix(.49,.90,future)*(1.-smoothstep(.003,.143,h));
     sky=mix(sky,mist*1.22,fog);
     float below=1.-smoothstep(-.032,.009,h);

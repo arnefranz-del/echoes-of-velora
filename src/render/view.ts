@@ -5,6 +5,7 @@ import {detailLayer,depthLayer} from './depth'
 import {ChaseCamera} from './camera'
 import {floor,stations,type Plan} from '../world/plan'
 import {Lens,panorama} from './lens'
+import {sunlight} from './sun'
 import {Props} from './props'
 import {Palette,vignette} from './palette'
 import {pi} from './kit'
@@ -100,7 +101,7 @@ export class View {
   this.bounce.position.set(-2.32,1.68,1.75);this.indoor.position.set(.03,3.3,5.3)
   this.world.add(this.breeze.root,this.basins,this.scent.root,this.birds.root,this.dome,this.root,this.props.root,this.key,this.key.target,this.fill,this.indoor,this.bounce,this.contact,this.companion,this.echo,this.glow,this.halo,...this.beacons)
   this.halo.position.copy(this.bounce.position)
-  this.beacons[0].position.set(11.1,23.82,-124.39)
+  this.beacons[0].position.set(10.49,23.27,-125.99)
   this.beacons[1].position.set(7,23.4,-133.12)
   this.beacons[0].material.color.multiplyScalar(2.84)
   this.beacons[1].material.color.multiplyScalar(6.7)
@@ -137,6 +138,8 @@ export class View {
  qualityLevel(q:Quality){
   if(this.lastQuality===q)return
   this.quality=q
+  const atmosphere=this.dome.material.uniforms
+  atmosphere.overcast.value=q!=='low'&&atmosphere.weather.value ? .47 : 0
   this.city.done(q)
   this.palettes.setQuality(q)
   this.gl.shadowMap.enabled=q!=='low'
@@ -181,7 +184,10 @@ export class View {
   this.key.intensity=future?3.9:4.7
   this.fill.color.set(future?0xb9e8ff:0xf0f0ff);this.fill.groundColor.set(future?0x95b6a3:0xf1bc91)
   this.fill.intensity=(future?.84:.68)+(env?0:.65)
-  this.lightPos.set(future?-22:25,future?27:14,-29)
+  sunlight(era,this.lightPos)
+  sky.solar.value.copy(this.lightPos).normalize()
+  sky.weather.value=this.palettes.sky(1926)||null
+  sky.overcast.value=this.quality!=='low'&&sky.weather.value ? .47 : 0
   this.indoor.color.set(future?0xc8eeee:0xffb66a)
   this.shimmer.material.color.set(future?0x8be8ff:0xffd57f)
   this.glow.material.color.set(future?0x9cffee:0xffdfa1)
@@ -280,9 +286,9 @@ export class View {
   this.shimmer.visible=this.quality!=='low'
   this.shimmer.rotation.y=t*.024
   const haze=clamp(dist(p,{x:7,z:-134})/99,.148,1)
-  this.beacons[0].scale.setScalar(5.1+14.9*haze)
-  this.beacons[1].scale.setScalar(2.4+6.6*haze)
-  this.beacons[0].material.opacity=(.71+.14*Math.sin(t*1.74))*(.68+haze*.32)
+  this.beacons[0].scale.setScalar(3.43+16.3*haze)
+  this.beacons[1].scale.setScalar(2.04+6.82*haze)
+  this.beacons[0].material.opacity=(.66+.116*Math.sin(t*1.74))*(.24+haze*.76)
   this.beacons[1].material.opacity=.41+.217*haze
   this.halo.material.opacity=.52+.045*Math.sin(t*3.1)
   const high=p.z< -117
