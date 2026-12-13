@@ -1,0 +1,61 @@
+ECHOES OF VELORA
+Zwei Katzen. Eine Stadt. Zweihundert Jahre.
+Two cats. One city. Two hundred years.
+
+Konzept und Projektleitung / Concept and project direction
+Arne Franz
+
+Entwicklung mit / Developed with
+OpenAI Codex · TypeScript · Three.js · Web Audio · Vite
+Eigene 3D-Katzen, Stadt, Animation und Musik.
+Original 3D cats, city, animation and music.
+Some surface textures were created with OpenAI image generation.
+Das Spiel verwendet zur Laufzeit keine KI.
+The game makes no AI calls during play.
+
+Spiel und Quellcode / Play and source
+https://echoes-of-velora.kitchen-build.workers.dev/play/
+https://github.com/arnefranz-del/echoes-of-velora
+
+Herkunft und Rechte / Provenance and rights
+https://github.com/arnefranz-del/echoes-of-velora/blob/main/docs/assets.md
+https://github.com/arnefranz-del/echoes-of-velora/blob/main/THIRD_PARTY_NOTICES.md
+
+Original project code and documentation · MIT
+Copyright (c) 2026 Arne Franz and Echoes of Velora contributors
+/licenses/velora-MIT.txt
+
+Three.js and bundled Three.js utilities · MIT
+Copyright © 2010–2026 three.js authors
+/licenses/three-MIT.txt
+
+Vite · MIT
+Copyright (c) 2019-present, VoidZero Inc. and Vite contributors
+/licenses/vite-MIT.txt
+
+Rolldown · MIT
+Copyright (c) 2024-present VoidZero Inc. & Contributors
+/licenses/rolldown-MIT.txt
+
+Cormorant Garamond · SIL Open Font License 1.1
+Copyright 2015 the Cormorant Project Authors
+/fonts/cormorantgaramond-OFL.txt
+Manrope · SIL Open Font License 1.1
+Copyright 2018 The Manrope Project Authors
+/fonts/manrope-OFL.txt
+
+Photographs, scanned props and environment maps from Poly Haven · CC0 1.0
+https://polyhaven.com/license
+/licenses/CC0-1.0.txt
+See the asset register above for all artists and changes.
+
+Original art, SVG drawings, captures, film and its rendered soundtrack
+CC BY 4.0 to the extent rights are held. Credit Echoes of Velora · Arne Franz,
+link the source and license, and indicate any changes. Third-party materials
+retain their original licenses.
+https://creativecommons.org/licenses/by/4.0/
+/licenses/CC-BY-4.0.txt
+
+Spielstände und Optionen werden lokal im Browser gespeichert.
+Progress and settings stay in this browser. You can export your save.
+
