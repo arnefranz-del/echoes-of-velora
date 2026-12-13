@@ -227,7 +227,7 @@ function handle(command:Command){
 }
 function draw(s:Session,v:View,dt:number){
  v.draw({p:s.motion.p,angle:s.motion.angle,pose:s.pose,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom,dt,
-  photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,sniff:s.sniff,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
+  photo:mode==='photo',offset:mode==='photo'?pan.valueAsNumber*.01*Math.min(2,v.camera.aspect)*s.zoom:0,motion:!opts.reduced,sniff:s.sniff,answer:s.answer,crossing:s.shift/.91,aperture:lens.valueAsNumber,finale:s.finale})
  if((mode==='play'&&!cleanView)||mode==='end')hud.render(s,v,opts,controls.touched,controls.gamepad)
  if(shutter&&mode==='photo'){
   shutter=false
@@ -308,7 +308,7 @@ Object.defineProperty(window,'veloraStatus',{value:()=>{
  return structuredClone({version,commit,mode,menu:menu.card,frames:total,options:opts,issue,
    time:s?.time,position:m?.p,angle:m?.angle,velocity:m?[m.vx,m.vy,m.vz]:undefined,
    onGround:m?.ground,balance:m?.balance,pose:s?.action,yaw:s?.yaw,pitch:s?.pitch,zoom:s?.zoom,selected:s?.selected?.id,goal:s?.guide[0],
-   shift:s?.shift,fall:s?.fall,sniff:s?.sniff,finale:s?.finale,district:s?.district,save:s?.state,
+   shift:s?.shift,fall:s?.fall,sniff:s?.sniff,answer:s?.answer,finale:s?.finale,district:s?.district,save:s?.state,
    audio:audio.status,metrics:view?.metrics(),warnings:view?[...view.palettes.warnings]:[],touch:controls.touched})
 }})
 start()

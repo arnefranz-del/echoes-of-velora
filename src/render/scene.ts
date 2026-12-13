@@ -57,15 +57,39 @@ function rain(k:Kit,s:Save,props:Props) {
  if(!props.has('planter'))k.ring('gold',brass,1.45,.87,-12.1,.493,.019)
 }
 export function moon(k:Kit,x:number,y:number,z:number,future:boolean){
- k.cyl('metal',iron,x,y+.015,z,.996,.029,.996,48)
- k.cyl('water',future?0x668dad:0x42737a,x,y+.034,z,.881,.019,.88,48)
- k.ring('gold',brass,x,y+.047,z,.894,.041,-pi/2,0,50)
- k.ring('light',future?0x71fff1:0xffe399,x,y+.058,z,.814,.01,-pi/2,0,48)
- for(let i=0;i<32;i++){
-  const a=i/32*turn,C=Math.cos(a),S=Math.sin(a)
-  k.box(i%4?'gold':'light',i%4?brass:0xffe4ad,x+C*.959,y+.045,z+S*.959,i%4?.05:.133,.013,.024,0,-a)
+ const metal=future?0x668c80:0xab7146, glint=future?0x91f4e3:0xffe2a2
+ const before=k.lodLevel
+ k.lod(0).cyl('bronze',metal,x,y+.019,z,1.015,.035,.998,64)
+ k.cyl('water',future?0x487478:0x396470,x,y+.036,z,.849,.023,.852,64)
+ k.ring('gold',brass,x,y+.045,z,.866,.022,-pi/2,0,64)
+ k.ring('light',glint,x,y+.052,z,.835,.006,-pi/2,0,64)
+ k.shade(x,y,z,3.01,3.01)
+ // A clock dial scaled to the cat. The twelve studs and four longer arcs
+ // sit above a recessed enamel band polished along the waterline.
+ k.lod(2).ring('bronze',0xe8a361,x,y+.033,z,.999,.013,-pi/2,0,64)
+ k.ring('gold',0xeac88e,x,y+.049,z,.842,.011,-pi/2,0,64)
+ k.ring('metal',ink,x,y+.029,z,.929,.038,-pi/2,0,64)
+ k.ring('bronze',metal,x,y+.045,z,.973,.012,-pi/2,0,64)
+ for(let i=0;i<60;i++){
+  const a=i/60*turn,C=Math.cos(a),S=Math.sin(a),big=i%15===0
+  if(i%5){
+   k.box('gold',0xffd68c,x+C*.93,y+.066,z+S*.93,.039,.007,.009,0,-a)
+  }else{
+   const x0=x+C*.929,z0=z+S*.929
+   k.box('bronze',0xba895f,x0,y+.056,z0,.123,.032,big?.092:.068,0,-a)
+   k.cyl('gold',brass,x0,y+.072,z0,.031,.013,.027,12)
+   k.dome(big?'light':'metal',big?glint:0x95633b,x0,y+.078,z0,.02,.012,9)
+   if(big){
+    const R:Vec=[x+C*.811,y+.054,z+S*.811]
+    const L:Vec=[x+C*.696,y+.052,z+S*.696]
+    for(const sign of [-1,1]){
+     const I:Vec=[x+C*.782-S*.028*sign,y+.053,z+S*.782+C*.028*sign]
+     k.tri('gold',sign===1?0xffdda2:brass,...(sign===1?[R,L,I]:[L,R,I]) as [Vec,Vec,Vec])
+    }
+   }
+  }
  }
- k.shade(x,y,z,2.9,2.9)
+ k.lod(before)
 }
 export function buildScene(s:Save,plan:Plan,city:City,props:Props){
  const future=living(s)

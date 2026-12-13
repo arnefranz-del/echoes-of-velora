@@ -167,7 +167,13 @@ async function first(){
  await z(-4.45)
  await snap('02-workshop-roof')
  await z(-6.19,{run:false})
+ assert.equal((await read()).selected,'well')
+ const firstBasin=(await read()).save.flags
+ await press('m')
+ await wait(()=>window.veloraStatus().answer>0)
  await snap('03-reflection')
+ assert.deepEqual((await read()).save.flags,firstBasin)
+ await wait(()=>window.veloraStatus().answer===0)
  if(extras)await loft()
  await act('well','swap')
  if(extras){

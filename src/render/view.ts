@@ -19,7 +19,7 @@ import {buildScene} from './scene'
 
 export type Frame={
  p:Position,angle:number,pose:CatPose, yaw:number,pitch:number,zoom:number,dt:number,
- motion:boolean,sniff?:number,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
+ motion:boolean,sniff?:number,answer?:number,crossing?:number,aperture?:number,photo?:boolean,finale?:number,offset?:number
 }
 type Cat=ReturnType<typeof createCat>
 export const pose=(action:CatPose['action']='idle'):CatPose=>({grounded:true,speed:0,turn:0,vertical:0,sneak:false,balance:false,action,elapsed:0})
@@ -63,12 +63,17 @@ export class View {
  private readonly diffraction=beacon()
  private readonly beacons=[sprite(this.diffraction,0xffd26b,.87,20),sprite(this.diffraction,0xffddaa,.64,9)]
  private readonly reflections=new Map<Era,T.WebGLRenderTarget>()
- private readonly echo=new T.Mesh(new T.CircleGeometry(.7,48),new T.MeshBasicMaterial({transparent:true,opacity:.89,depthWrite:false,toneMapped:false,color:0xbbfffb}))
+ private readonly mirrorEye=new T.OrthographicCamera(-.459,.459,.492,-.426,.05,12)
+ private readonly mirrorScene=new T.Scene()
+ private readonly voice={value:0}
+ private readonly surfaceSize={value:new T.Vector2()}
+ private reflectedAt=-1
+ private readonly echo=new T.Mesh(new T.CircleGeometry(.7,48),new T.MeshBasicMaterial({transparent:true,opacity:.89,depthWrite:false,toneMapped:false,color:0xf3fffb}))
  private readonly halo=sprite(this.radial,0xffbb60,.42,2.4)
  private readonly glow=new T.Mesh(new T.RingGeometry(.768,.782,72),
   new T.MeshBasicMaterial({color:0xc0fff0,transparent:true,opacity:.37,blending:T.AdditiveBlending,depthWrite:false}))
  private readonly basins=new T.InstancedMesh(new T.PlaneGeometry(2.06,2.06).rotateX(-pi*.5),
-  new T.MeshBasicMaterial({map:this.radial,transparent:true,opacity:.36,blending:T.AdditiveBlending,depthWrite:false}),stations.length)
+  new T.MeshBasicMaterial({map:this.radial,transparent:true,opacity:.156,blending:T.AdditiveBlending,depthWrite:false}),stations.length)
  private readonly shimmer:T.Points<T.BufferGeometry,T.PointsMaterial>
  private readonly lightPos=new T.Vector3()
  private readonly chase=new ChaseCamera(this.camera)
@@ -107,18 +112,43 @@ export class View {
   this.beacons[0].material.color.multiplyScalar(2.84)
   this.beacons[1].material.color.multiplyScalar(6.7)
   for(const light of this.beacons)light.material.fog=false
+  this.mirrorEye.position.set(-.42,.96,-1.67);this.mirrorEye.lookAt(0,.27,-.1)
+  const lamp=new T.DirectionalLight(0xffe8be,3.2);lamp.position.set(-2,3,-3)
+  this.mirrorScene.add(lamp,new T.HemisphereLight(0xe4f6ff,0xdac6af,2.34))
   this.echo.material.onBeforeCompile=shader=>{
    shader.uniforms.uNow=this.palettes.time
-   shader.fragmentShader='uniform float uNow;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.uniforms.uVoice=this.voice
+   shader.uniforms.uSize=this.surfaceSize
+   shader.fragmentShader='uniform float uNow;uniform float uVoice;uniform vec2 uSize;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 reflectedUv=vMapUv;
+   float wetRadius=length((vMapUv-.5)*uSize);
+   diffuseColor.a*=1.-smoothstep(.73,.827,wetRadius);
    reflectedUv.x+=sin(reflectedUv.y*47.+uNow*2.)*.006+sin(reflectedUv.y*32.-uNow*1.72)*.007;
+   vec2 axis=vMapUv-.5;
+   float ring=length(axis)-(.917-uVoice)*.639;
+   float envelope=(1.-smoothstep(.0,.146,abs(ring)))*smoothstep(.08,.38,uVoice);
+   reflectedUv+=axis*(.064*sin(ring*131.)*envelope);
    vec4 mirror=texture2D(map,reflectedUv);
-   mirror.rgb*=1.33;
-   mirror.rgb+=vec3(.07,.17,.22)*smoothstep(.2,.82,mirror.a);
+   mirror.rgb*=.91;
+   mirror.rgb+=vec3(.012,.036,.053)*smoothstep(.2,.82,mirror.a);
    diffuseColor*=mirror;`)
   }
+  this.basins.material.onBeforeCompile=shader=>{
+   shader.uniforms.uNow=this.palettes.time
+   shader.fragmentShader='uniform float uNow;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 p=vMapUv-.5;
+    float radial=length(p);
+    float wave=sin(p.x*52.+sin(p.y*53.+uNow)*2.-uNow*.82);
+    float current=sin(p.y*94.+p.x*38.+uNow-.3*wave);
+    float line=sin(radial*89.+wave*.68+current*.83-uNow*2.);
+    float edge=smoothstep(.03,.38,radial)*(1.-smoothstep(.382,.406,radial));
+    float luster=pow(max(0.,line),6.)*pow(max(0.,wave*.43+current*.57),2.);
+    diffuseColor.a+=edge*(.031+.375*luster);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.983,1.),edge);
+   `)
+  }
   this.basins.renderOrder=3
-  stations.forEach((s,i)=>this.basins.setMatrixAt(i,new T.Matrix4().makeTranslation(s.x,s.y+.064,s.z)))
+  stations.forEach((s,i)=>this.basins.setMatrixAt(i,new T.Matrix4().makeTranslation(s.x,s.y+.055,s.z)))
   this.glow.renderOrder=4;this.glow.rotation.x=-pi/2
   this.echo.rotation.x=-pi/2;this.echo.renderOrder=5
   this.world.add(this.cat[1926].root,this.cat[2126].root)
@@ -195,26 +225,34 @@ export class View {
   this.basins.material.color.set(future?0x60dcbb:0xffb653)
   this.era=era
  }
- /** A small, real rendering of the other animal is caught in the water. */
- private reflected(era:Era){
-  const cached=this.reflections.get(era)
-  if(cached)return cached
-  const rt=new T.WebGLRenderTarget(384,384,{depthBuffer:true})
-  const scene=new T.Scene()
-  const cam=new T.OrthographicCamera(-.459,.459,.492,-.426,.05,12)
-  cam.position.set(-.42,.96,-1.67);cam.lookAt(0,.27,-.1)
+ /** The same rig that becomes playable after the crossing sits below
+  * the ripples. Render it only within sight, without a second city. */
+ private reflected(era:Era,dt=0,answer=0){
+  let target=this.reflections.get(era)
+  if(!target){
+   target=new T.WebGLRenderTarget(384,384,{depthBuffer:true})
+   this.reflections.set(era,target)
+  }else if(!dt)return target
+  const scene=this.mirrorScene
   const cat=this.cat[era]
-  scene.add(cat.root);cat.root.visible=true;cat.root.position.set(0,0,0);cat.root.rotation.set(0,0,0)
-  for(let i=0;i<22;i++)cat.update(.05,pose('sit'))
-  const key=new T.DirectionalLight(0xffe8be,3.2);key.position.set(-2,3,-3)
-  scene.add(key,new T.HemisphereLight(0xe4f6ff,0xdac6af,2.34))
-  const old=this.gl.getClearAlpha()
-  this.gl.setClearAlpha(0);this.gl.setRenderTarget(rt);this.gl.clear()
-  this.gl.render(scene,cam)
-  this.gl.setRenderTarget(null);this.gl.setClearAlpha(old)
-  this.world.add(cat.root);cat.root.visible=false
-  this.reflections.set(era,rt)
-  return rt
+  scene.add(cat.root);cat.root.visible=true;cat.root.position.set(0,0,0)
+  cat.root.rotation.set(0,-.076+.067*Math.sin(this.elapsed*.97),0)
+  cat.root.scale.x=1
+  const seated=pose('sit')
+  const age=Math.max(0,1.09-answer)
+  if(answer)seated.reply=Math.sin(pi*clamp(age/.821,0,1))**.61*(.74+.238*Math.sin(age*12.7))
+  if(!dt)for(let i=0;i<22;i++)cat.update(.05,seated)
+  else cat.update(dt,seated)
+  const old=this.gl.getClearAlpha(),prior=this.gl.getRenderTarget()
+  try{
+   this.gl.setClearAlpha(0)
+   this.gl.setRenderTarget(target);this.gl.clear()
+   this.gl.render(scene,this.mirrorEye)
+  }finally{
+   this.gl.setRenderTarget(prior);this.gl.setClearAlpha(old)
+   this.world.add(cat.root);cat.root.visible=false
+  }
+  return target
  }
  sync(s:Save,plan:Plan){
   this.state=s;this.plan=plan;this.shadowTime=-1
@@ -223,6 +261,7 @@ export class View {
    if(this.era!==undefined)this.lens.remember()
    this.actions.reset()
    this.sky(s.era)
+   this.reflectedAt=-1
    this.echo.material.map=this.reflected(other(s.era)).texture
    this.echo.material.needsUpdate=true
   }
@@ -337,18 +376,32 @@ export class View {
     this.contact.material.opacity=.88*Math.exp(-gap*1.59)
    }
   }
+  this.gl.info.reset()
   const station=stations.find(a=>dist(a,p)<6)
   this.echo.visible=this.glow.visible=!!station&&f.finale===undefined
   if(station){
    const a=station
-   this.echo.position.set(a.x,a.y+.081,a.z-.07)
-   this.echo.rotation.z=f.yaw
-   this.echo.scale.set(1.11,1.15+Math.cos(t*2.7)*.019,1)
+   const response=f.answer||0
+   const distance=dist(p,a)
+   this.voice.value=f.motion?response:0
+   const since=this.elapsed-this.reflectedAt
+   if(this.echo.visible&&dt>0&&distance>.097&&distance<4.96&&f.motion&&(this.quality!=='low'||response>0)&&since>(response?.041:.083)){
+    this.reflected(other(s.era),Math.min(since,.097),response)
+    this.reflectedAt=this.elapsed
+   }
+   this.echo.position.set(a.x,a.y+.064,a.z)
+   // Keep the apparition upright across the shoulder dolly. Compress the
+   // width at grazing angles so the two faces remain in proportion.
+   this.forward.set(0,0,1).applyQuaternion(this.camera.quaternion)
+   this.echo.rotation.z=Math.atan2(this.forward.x,this.forward.z)
+   const angle=Math.abs(this.camera.position.y-a.y)/Math.max(.001,this.camera.position.distanceTo(this.echo.position))
+   this.echo.scale.set(clamp(angle*1.41+.044,.652,1.21),1.428+Math.cos(t*2.7)*.019,1)
+   this.surfaceSize.value.set(this.echo.scale.x*1.4,this.echo.scale.y*1.4)
    this.echo.material.opacity=clamp((6-dist(p,a))*.48,.12,.94)*clamp((dist(p,a)-.076)/.73,.11,1)
-   this.glow.position.set(a.x,a.y+.068,a.z)
-   const phase=f.motion?t*.43%1:.606
+   this.glow.position.set(a.x,a.y+.057,a.z)
+   const phase=f.motion?(response>0?1.-response/1.09:t*.43%1):.606
    this.glow.scale.setScalar(.28+.756*phase)
-   this.glow.material.opacity=.356*Math.sin(pi*phase)**2
+   this.glow.material.opacity=response>0?.893*(f.motion?Math.sin(pi*phase):1):.356*Math.sin(pi*phase)**2
   }
   this.props.cull(this.camera.position,this.quality)
   this.city.cull(this.camera.position,this.quality)
@@ -357,7 +410,6 @@ export class View {
   this.birds.update(t,f.motion,s,this.camera.position,this.quality)
   this.pool.update(s,this.camera.position,this.quality,t,p,body.grounded,f.motion)
   this.dome.position.copy(this.camera.position)
-  this.gl.info.reset()
   const focused=f.finale!==undefined?this.coord.set(7,10.085,-134.068):
    f.photo?cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position,.119):this.coord.copy(cat.root.position)
   const focus=focused.sub(this.camera.position).dot(this.forward.set(0,0,-1).applyQuaternion(this.camera.quaternion))

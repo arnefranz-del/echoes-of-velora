@@ -15,6 +15,9 @@ export class Session{
  yaw=0;pitch=.302;zoom=2.82
  action:Pose='idle';actionTime=0
  sniff=0;shift=0;fall=0
+ answer=0
+ private calledAt?:Position
+ private answerAt=0
  message?:Text
  messageTime=0
  areaTime=0
@@ -55,7 +58,9 @@ export class Session{
   this.items=interactions(this.state);this.plan=makePlan(this.state)
   this.fire({kind:'refresh'})
  }
+ private hush(){this.calledAt=undefined;this.answer=0}
  recover(){
+  this.hush()
   // An explicit rescue must also work on side rooftops reached before
   // the first basin. Missed jumps still use the local landing in Motion.
   const place=(this.lastStation&&safe(this.plan,this.lastStation))?this.lastStation:start
@@ -67,8 +72,10 @@ export class Session{
  private respond(o:Outcome){
   this.sound(o.sound,o.note);this.toast(o.line)
   if(o.sound==='shift'){
+   this.hush()
    this.shift=.91;this.messageTime=0;this.delay=.91;this.animate('sit',.65)
   }else if(o.sound==='finale'){
+   this.hush()
    this.finale=0;this.messageTime=0;this.delay=1
   }else if(o.sound==='discovery')this.animate('sniff',.93)
   else this.animate(o.sound==='purr'?'sniff':'nudge',.54)
@@ -79,6 +86,11 @@ export class Session{
   if(which==='sniff'){this.sniff=5.8;this.sound('sniff');this.animate('sniff',1.04);return}
   if(which==='meow'){
    this.sound('meow')
+   const basin=closestStation(this.motion.p)
+   if(!this.calledAt&&this.answer===0&&dist(this.motion.p,basin)<3.54){
+    this.calledAt=basin
+    this.answerAt=this.time+.947
+   }
    if(this.selected?.id==='flock')this.do('interact')
    this.animate('meow',.74);return
   }
@@ -128,6 +140,14 @@ export class Session{
    this.messageTime=Math.max(0,this.messageTime-tick);this.delay=Math.max(0,this.delay-tick)
    this.fall=Math.max(0,this.fall-tick)
    if(this.shift>0){this.shift=Math.max(0,this.shift-tick);this.queued=false;continue}
+   this.answer=Math.max(0,this.answer-tick)
+   if(this.calledAt&&this.time>=this.answerAt){
+    if(dist(this.motion.p,this.calledAt)<4.4){
+     this.sound('reply')
+     this.answer=1.09
+    }
+    this.calledAt=undefined
+   }
    const area=this.district
    const m=this.motion
    m.tick(tick,{...input,jump:this.queued},this.yaw,this.plan,assist);this.queued=false

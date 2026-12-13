@@ -88,6 +88,7 @@ export function help(host:HTMLElement,lang:Language){
   list.append(title,el('dd',str(name)))
  }
  host.append(list)
+ host.append(el('p',str(['Miaue an einer Mondschale und lausche auf die Antwort.','Meow by a moon basin and listen for a reply.'])))
  host.append(el('h3','Touch'),el('p',str(['Links steuern, für Tempo weiter nach außen ziehen. Rechts den Blick ziehen, mit zwei Fingern zoomen. Pfeil zum Springen, Pfote zum Handeln, Nase zum Suchen, Katze zum Rufen und Mond zum Ausruhen.','Use the left dial, dragging farther to run. Drag to look and pinch to zoom. Arrow jumps, paw interacts, nose sniffs, cat calls and moon rests.'])))
  host.append(el('h3','Gamepad'),el('p',str(['Beide Sticks für Bewegung und Blick. A springt, X handelt, Y schnuppert und B miaut. LT schleicht, RT rennt. LB zum Ruhen, RB für Fotos.','Use both sticks to move and look. A jumps, X interacts, Y sniffs and B meows. LT sneaks, RT runs. LB to rest, RB for photos.'])))
 }

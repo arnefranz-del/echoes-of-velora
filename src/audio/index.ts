@@ -6,6 +6,7 @@ import { music } from './score'
 export type { Place, Mix, Surface }
 export type Cue =
   | 'meow'
+  | 'reply'
   | 'sniff'
   | 'purr'
   | 'nudge'
@@ -33,6 +34,7 @@ const contact = {
 // Avoid stacking a fresh voice on every frame of a held input.
 const spacing: Record<Cue, number> = {
   meow: 0.58,
+  reply: 1.08,
   sniff: 0.38,
   purr: 3,
   nudge: 0.11,
@@ -159,6 +161,13 @@ export class Soundscape {
           rate: range(0.94, 1.06),
         })
         break
+      case 'reply': {
+        const voice = future ? 'tabby' : 'blue'
+        const rate = future ? 1.053 : 0.97
+        mix.play(voice, 'effects', t, 0.163, 0.95, { rate, filter: 2360, pan: -0.079 })
+        mix.play(voice, 'effects', t + 0.14, 0.044, 0.91, { rate, filter: 1280, pan: 0.28 })
+        break
+      }
       case 'sniff':
         rub(2850, 0.153, 0.178, 0, 0.046)
         rub(3240, 0.124, 0.209, 0.147, 0.051)

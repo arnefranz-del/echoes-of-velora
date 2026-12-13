@@ -14,6 +14,8 @@ export type CatPose = {
   sneak: boolean
   action: 'idle' | 'sit' | 'curl' | 'stretch' | 'groom' | 'sniff' | 'meow' | 'nudge' | 'carry' | 'slip'
   elapsed: number
+  /** Mouth and head response independent of a seated body. */
+  reply?: number
 }
 
 /** Two-link inverse kinematics. The opposing sign on the hind limb puts
@@ -102,7 +104,7 @@ export function createCat(era: 1926 | 2126) {
     stretch = damp(stretch, pose('stretch'), restRate)
     search = damp(search, pose('sniff'), 12)
     push = damp(push, pose('nudge') * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
-    speak = damp(speak, pose('meow') * (0.58 + 0.42 * Math.sin(time * 16)), 23)
+    speak = damp(speak, Math.max(state.reply??0,pose('meow') * (0.58 + 0.42 * Math.sin(time * 16))), 23)
     carry = damp(carry, pose('carry'), 13)
     crouch = damp(crouch, state.sneak || action === 'slip' ? 1 : 0)
     motion = damp(motion, smooth(0.01, 0.5, speed), 21)

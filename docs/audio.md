@@ -17,7 +17,7 @@ The score, sound design and synthesizers were written for Echoes of Velora with 
 ## Integration
 
 - Construct one `Soundscape` per session. Set the four levels in the range 0–1 and the `muted` flag. Call `void sound.unlock()` from the actual [user gesture](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). Gameplay can continue if a browser refuses audio.
-- Feed `update` the simulation delta in seconds and a `Place`. Water and foliage proximity both range from 0 to 1. Call `step` on a grounded pawfall. For `cue('shift', era)`, use the destination year. Bell indices 0, 1 and 2 sound D, G and A.
+- Feed `update` the simulation delta in seconds and a `Place`. Water and foliage proximity both range from 0 to 1. Call `step` on a grounded pawfall. For `cue('shift', era)`, use the destination year. Near a time basin, a call invites a filtered, reflected reply in the other cat’s voice. This cue is scheduled in simulation time and cancelled if you shift or leave before the reply. Bell indices 0, 1 and 2 sound D, G and A.
 - Use `pause(true)` to [suspend the audio clock](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/suspend) while paused or hidden. Resume from a player gesture after an [OS interruption](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state). Call `dispose()` on teardown to stop the loops and close the context.
 
 ## Isolated audio checks

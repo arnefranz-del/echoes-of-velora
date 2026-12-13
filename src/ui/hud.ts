@@ -51,10 +51,14 @@ export class HUD{
   const input=touch?'yes':'no'
   if(this.hud.dataset.touch!==input)this.hud.dataset.touch=input
   line(this.location,str(labels[s.district]))
-  line(this.objective,show?str(objective):'')
+  const item=s.shift>0?undefined:s.selected
+  const prompt=item?.id==='well'&&!has(s.state,'gap')
+    ? touch?str([' · Ruf mit dem Katzensymbol',' · Tap the cat to call'])
+      : ' · '+str(['Mit '+(controller?'B':'M')+' miauen','Press '+(controller?'B':'M')+' to meow'])
+    : ''
+  line(this.objective,show?str(objective)+prompt:'')
   tell(this.area,s.areaTime>0?str(labels[s.district]):'')
   if(s.areaTime>0)this.area.style.opacity=String(Math.min(s.areaTime,(3.2-s.areaTime)*2,1))
-  const item=s.shift>0?undefined:s.selected
   this.near.hidden=!item
   if(item){
    this.key.hidden=touch

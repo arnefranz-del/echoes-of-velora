@@ -10,7 +10,7 @@ The cat moves relative to the camera. Drag the scene to look around a corner bef
 | Jump | Space | Up arrow | A |
 | Interact or change era | E | Paw | X |
 | Sniff | F | Whiskers | Y |
-| Meow | M | Calling cat | B |
+| Meow or call the other cat at a basin | M | Calling cat | B |
 | Change resting pose | R | Moon | LB |
 | Look | Drag the scene, Q and C turn | Drag outside the controls | Right stick |
 | Zoom | Wheel | Pinch the scene | LT and RT in photo mode |
