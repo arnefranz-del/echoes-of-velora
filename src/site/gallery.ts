@@ -17,7 +17,7 @@ export function setupGallery(t: (de: string, en: string) => string) {
   function display(photo: HTMLImageElement) {
     poster.src = photo.src
     poster.alt = photo.alt
-    title.textContent = poster.alt
+    title.textContent = photo.dataset.title || photo.alt
   }
 
   function browse(step: number) {
@@ -32,26 +32,76 @@ export function setupGallery(t: (de: string, en: string) => string) {
     frame = (index + photos.length) % photos.length
     districts.forEach((b, i) => b.setAttribute('aria-pressed', String(frame === i)))
     photos.forEach((photo, i) => photo.setAttribute('aria-hidden', String(frame !== i)))
-    plates.ariaLabel = t('Vergrößern', 'Enlarge') + ' · ' + photos[frame].alt
+    plates.ariaLabel = t('Vergrößern', 'Enlarge') + ' · ' + photos[frame].dataset.title
     if (viewer.open && !poster.hidden && portrait < 0) display(photos[frame])
   }
 
-  const filmTitle = t('Aufnahme aus dem Spiel', 'Gameplay recording')
+  const filmTitle = t('Der längste Sprung', 'The Longest Leap')
+  const filmOptions = viewer.querySelector<HTMLLabelElement>('#film-options')!
+  const filmText = viewer.querySelector<HTMLSelectElement>('#film-text')!
+  const status = viewer.querySelector<HTMLElement>('.film-status')!
+
+  // Use native timed text so the letter and captions follow seeks and full screen.
+  // Tracks are created only after the viewer has requested the film.
+  function setText() {
+    for (const track of video.querySelectorAll('track')) {
+      track.track.mode = track.dataset.text === filmText.value ? 'showing' : 'disabled'
+    }
+    status.hidden = true
+  }
+  function attachText() {
+    const lang = document.documentElement.lang
+    for (const option of filmText.options) {
+      if (option.value === 'off') continue
+      const track = document.createElement('track')
+      track.kind = option.value === 'letter' ? 'subtitles' : 'captions'
+      track.label = option.text
+      track.srclang = lang
+      track.default = option.value === filmText.value
+      track.dataset.text = option.value
+      track.src = `/media/${option.value}-${lang}.vtt`
+      option.disabled = false
+      track.addEventListener('error', () => {
+        if (!track.isConnected) return
+        option.disabled = true
+        if (track.dataset.text !== filmText.value || !fallback.hidden) return
+        status.textContent = t('Der Filmtext ist gerade nicht verfügbar.', 'Film text is unavailable.')
+        status.hidden = false
+        filmText.value = 'off'
+        track.track.mode = 'disabled'
+      })
+      video.append(track)
+    }
+  }
+  filmText.addEventListener('change', setText)
+  video.addEventListener('loadedmetadata', setText)
+  video.textTracks.addEventListener('change', () => {
+    if (!viewer.open || video.hidden || !video.childElementCount || !video.readyState) return
+    const shown = [...video.querySelectorAll('track')].filter((item) => item.track.mode === 'showing')
+    // Some browsers auto-select captions even when subtitles are already visible.
+    if (shown.length > 1) setText()
+    else filmText.value = shown[0]?.dataset.text || 'off'
+  })
   let transfer: AbortController | undefined
   let localClip: string | undefined
 
+  let playRequested = false
+  video.addEventListener('play', () => {
+    playRequested = true
+  })
   function playClip(url: string) {
-    title.textContent = filmTitle
     video.src = url
-    if (document.hidden) return
+    status.hidden = true
+    if (!playRequested || document.hidden) return
     video.play().catch(() => {
       // A user may still press the native Play control after an autoplay denial.
     })
   }
 
   function cannotPlay() {
-    title.textContent = t('Die Aufnahme konnte nicht geladen werden.', 'The recording could not be loaded.')
-    fallback.hidden = false
+    filmOptions.hidden = true
+    status.textContent = t('Der Film lässt sich hier nicht abspielen.', 'The film can’t play here.')
+    status.hidden = fallback.hidden = false
   }
 
   // Some media clients require byte ranges. Workers Static Assets sends a
@@ -65,7 +115,8 @@ export function setupGallery(t: (de: string, en: string) => string) {
     const task = new AbortController()
     transfer = task
     const timeout = window.setTimeout(() => task.abort(), 60000)
-    title.textContent = t('Film wird vollständig geladen …', 'Loading the full film…')
+    status.textContent = t('Film wird erneut geladen …', 'Reloading the film…')
+    status.hidden = false
     try {
       const response = await fetch(film.href, { signal: task.signal })
       if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
@@ -83,15 +134,21 @@ export function setupGallery(t: (de: string, en: string) => string) {
     }
   }
 
-  function show(clip: boolean, face = -1) {
+  function show(clip: boolean, face = -1, autoplay = true) {
     portrait = face
     poster.hidden = controls.hidden = clip
     video.hidden = !clip
-    viewer.showModal()
+    filmOptions.hidden = !clip
     if (clip) {
+      playRequested = autoplay
+      video.preload = 'metadata'
+      video.poster = photos[0].src
+      title.textContent = filmTitle
       fallback.href = film.href
-      playClip(film.href)
+      attachText()
     } else browse(0)
+    viewer.showModal()
+    if (clip) playClip(film.href)
   }
 
   const direction = (event: KeyboardEvent) =>
@@ -156,20 +213,31 @@ export function setupGallery(t: (de: string, en: string) => string) {
     transfer?.abort()
     transfer = undefined
     portrait = -1
-    fallback.hidden = true
+    status.hidden = fallback.hidden = filmOptions.hidden = true
     if (video.hasAttribute('src')) {
       video.pause()
+      video.replaceChildren()
       video.removeAttribute('src')
+      video.removeAttribute('poster')
+      video.preload = 'none'
       video.load()
     }
     if (localClip) URL.revokeObjectURL(localClip)
     localClip = undefined
+    if (location.hash === '#film')
+      history.replaceState(history.state, '', location.pathname + location.search)
     poster.removeAttribute('src')
     xStart = null
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !video.paused) video.pause()
   })
+  function filmLink() {
+    if (location.hash === '#film' && !viewer.open && typeof viewer.showModal === 'function')
+      show(true, -1, false)
+  }
+  window.addEventListener('hashchange', filmLink)
+  filmLink()
   window.addEventListener('pagehide', () => {
     if (viewer.open) viewer.close()
   })

@@ -62,8 +62,10 @@ The metal roofs use a green-blue tint over the plate map. The bells and the obse
 
 The files under `public/media` show the running game. `past.webp` and `future.webp` use matched camera settings at the workshop roof in each year. `tabby.webp` and `blue.webp` are portrait studies. `workshop.webp`, `glass.webp` and `stars.webp` are district views. The title image `menu.webp` and social preview `share.jpg` are also in-game stills. The images were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
 
+The tabby’s letter (`letter-de.vtt` and `letter-en.vtt`) is an original piece of writing timed to the film. The separate sound captions (`sound-de.vtt` and `sound-en.vtt`) describe the music and cues audible in each scene. The cats do not speak.
+
 ## Reuse
 
-The original art listed above, SVG drawings, game captures, film and its rendered soundtrack are offered under [CC BY 4.0](../public/licenses/CC-BY-4.0.txt) to the extent rights are held. Credit **Echoes of Velora · Arne Franz**, link the [source project](https://github.com/arnefranz-del/echoes-of-velora) and license and indicate any changes. This grant does not change the license of the third-party inputs. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
+The original art listed above, SVG drawings, game captures, film, timed text and rendered soundtrack are offered under [CC BY 4.0](../public/licenses/CC-BY-4.0.txt) to the extent rights are held. Credit **Echoes of Velora · Arne Franz**, link the [source project](https://github.com/arnefranz-del/echoes-of-velora) and license and indicate any changes. This grant does not change the license of the third-party inputs. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
 
 See [the website asset notes](site.md) for the self-hosted **Cormorant Garamond** and **Manrope** font credits, exact originals and separate OFL licenses. [Audio notes](audio.md) cover the synthesized score and effects.

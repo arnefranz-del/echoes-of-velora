@@ -5,9 +5,15 @@ The opening view is a pair of gameplay stills at the same camera angle. Choose a
 ## What changes on the page
 
 - **World pulse.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
-- **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and discovery count from `velora.save.v1` on this origin. A star lights up for each discovery. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
+- **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and memory count from `velora.save.v1` on this origin. A star lights up for each memory. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
 - **Build.** [The page controller](../src/site/site.ts) reads the version, UTC build time, canonical origin and revision from the Vite build. A full revision links to the corresponding GitHub commit. A matching origin and a clean source revision identify a public build. Other hosts display a preview, and a missing revision is labelled as development. The manifest is emitted during a production build.
 - **Media.** [The gallery](../src/site/gallery.ts) has separate portrait and district collections with arrow keys, touch swiping in the viewer, native dialog focus management and Escape to close. The video loads only on request, pauses when the page is hidden and releases its source when dismissed. A media client that cannot stream a complete MP4 response gets one retry with a local blob URL. Closing the viewer cancels the retry and frees that URL. The direct link remains available when playback fails. The landing page imports no game engine. Star animation pauses offscreen and follows the operating system’s reduced-motion preference.
+
+## The Longest Leap
+
+[Watch in German](https://echoes-of-velora.kitchen-build.workers.dev/#film) or [watch in English](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film). A direct link opens the viewer with playback paused. Press Play to start. On the main page, **Watch film** starts playback straight away.
+
+Choose **The tabby’s letter** to read her message as the pictures unfold, **Sound captions** for the music and effects, or **No text** for an unobstructed view. The viewer loads only the tracks for the chosen language and keeps them in sync when you skip ahead. The [text edition](film.md) includes the letter and a description of the scenes in both languages.
 
 ## Assets
 
@@ -24,8 +30,8 @@ Both typefaces are self-hosted. On 13 December 2026 we took the upright Latin va
 
 1. Open a clean browser context at the deployed root. Inspect the title, share image URL, language links, both play links and the build panel. Compare its revision and time with `/version.json`.
 2. Toggle years and try the drawing with both pointer and keyboard. Change the year partway through and return. The seed should still be there.
-3. Switch districts, open a screenshot, navigate the viewer and dismiss it. Confirm the capture plays on demand and stops on close. Check both portrait and landscape layouts.
-4. Save an actual discovery in the game and return. Check the lit star and local year. Try storage denial separately. The drawing should work in both cases.
+3. Switch districts, open a screenshot, navigate the viewer and dismiss it. Confirm the film plays on demand and stops on close. Check both tracks, switch them off and seek to the ending. Check both portrait and landscape layouts.
+4. Find a memory in the game and return. Check the lit star and local year. Try storage denial separately. The drawing should work in both cases.
 5. Check browser requests before starting the game. The landing page needs the two fonts and site media, and should load neither the game bundle nor its 3D assets until play.
 
 A development pass used the real 1920 × 1080 captures in desktop Headless Chrome through Playwright. Both languages passed layout checks at ten sizes, from 280 to 1920 CSS pixels wide, with touch emulation on the narrower layouts and reduced motion. A separate local production-mode test used missing media and the project content security policy to check error handling, storage events and keyboard focus. See [the release checks](testing.md) for reproduction and the distinction between emulation and devices.

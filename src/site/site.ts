@@ -10,7 +10,7 @@ if (english) {
   document.documentElement.lang = 'en'
   document.title = 'Echoes of Velora · Two cats. One city. Two hundred years.'
   document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content =
-    'Explore Velora’s rooftops as two cats living in 1926 and 2126. A peaceful 3D adventure in your browser.'
+    'In 1926, a cat meows. Another answers from 2126. Play as both cats and find your way across Velora’s rooftops to the observatory.'
   document.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
     el.textContent = el.dataset.en!
   })
@@ -19,8 +19,9 @@ if (english) {
   })
   document.querySelectorAll<HTMLImageElement>('[data-en-alt]').forEach((el) => {
     el.alt = el.dataset.enAlt!
+    if (el.dataset.enTitle) el.dataset.title = el.dataset.enTitle
   })
-  document.querySelectorAll<HTMLAnchorElement>('a[href="/play/"]').forEach((el) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href="/play/?lang=de"]').forEach((el) => {
     el.href = '/play/?lang=en'
   })
 }

@@ -56,6 +56,7 @@ async function verify(path) {
   const live = Buffer.from(await result.arrayBuffer()),
     local = await readFile('dist/' + path)
   assert.equal(digest(live), digest(local), 'Byte mismatch ' + url)
+  if (path.endsWith('.vtt')) assert.match(result.headers.get('content-type') || '', /^text\/vtt/, url)
   if (path.endsWith('.html')) {
     assert.match(result.headers.get('content-security-policy') || '', /script-src 'self'/)
     assert.equal(result.headers.get('x-content-type-options'), 'nosniff')

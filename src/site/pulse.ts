@@ -58,18 +58,23 @@ export function setupPulse(t: (de: string, en: string) => string) {
       if (phase === 'watered')
         return [
           t('Ein Ast verbindet die Dächer.', 'A branch joins the rooftops.'),
-          t('Noch einmal', 'Try again'),
+          t('Noch einmal', 'Play again'),
         ]
-      return [t('Hier wächst kein Baum.', 'No tree has grown here.'), t('Zurück nach 1926', 'Back to 1926')]
+      return [
+        phase === 'bare'
+          ? t('Der Kübel ist leer.', 'The planter is empty.')
+          : t('Die Erde ist ausgetrocknet.', 'The soil has dried out.'),
+        t('Zurück nach 1926', 'Back to 1926'),
+      ]
     }
     if (phase === 'watered')
-      return [
-        t('Regen fällt auf den Samen.', 'Rain falls on the seed.'),
-        t('Nach 2126 wechseln', 'Visit 2126'),
-      ]
+      return [t('Regen fällt auf das Korn.', 'Rain falls on the seed.'), t('Ins Jahr 2126', 'Visit 2126')]
     if (phase === 'sown')
       return [t('Die Erde ist trocken.', 'The soil is dry.'), t('Regenrinne kippen', 'Tip the gutter')]
-    return [t('Die Gasse ist zu breit.', 'The alley is too wide.'), t('Samen anstupsen', 'Nudge the seed')]
+    return [
+      t('Die Gasse ist zu breit.', 'The alley is too wide.'),
+      t('Samenkorn anstupsen', 'Nudge the seed'),
+    ]
   }
 
   function update() {
@@ -129,20 +134,23 @@ export function setupPulse(t: (de: string, en: string) => string) {
       const save = localVisit()
       count = save?.count ?? 0
       local.textContent = save
-        ? t('Dein lokaler Spielstand', 'Your local save') +
+        ? t('Spielstand in diesem Browser', 'Saved in this browser') +
           ' · ' +
           save.era +
           ' · ' +
           count +
-          '/' +
+          t(' von ', ' of ') +
           SKY.length +
-          t(' Entdeckungen', ' discoveries')
+          t(' Erinnerungen', ' memories')
         : t(
-            'Jede Entdeckung im Spiel lässt hier einen Stern aufleuchten.',
-            'Every discovery in your game lights up a star here.',
+            'Jede Erinnerung, die du im Spiel findest, lässt hier einen Stern aufleuchten.',
+            'Each memory you find in the game lights up a star here.',
           )
     } catch {
-      local.textContent = t('Lokaler Spielstand nicht lesbar.', 'Local save unavailable.')
+      local.textContent = t(
+        'Dein Spielstand lässt sich hier nicht anzeigen.',
+        'Your saved game can’t be shown here.',
+      )
     }
     sky.replaceChildren()
     const ns = 'http://www.w3.org/2000/svg'

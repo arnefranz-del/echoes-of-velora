@@ -51,6 +51,15 @@ try {
     const v = document.querySelector('video')
     return !v.paused && !v.seeking && v.currentTime > v.duration * 0.72 + 0.16
   })
+  await page.waitForFunction(() => {
+    const tracks = [...document.querySelector('video').textTracks]
+    return (
+      tracks.length === 2 &&
+      tracks[0].mode === 'showing' &&
+      tracks[0].cues?.length === 8 &&
+      tracks[1].mode === 'disabled'
+    )
+  })
   const url = await film.evaluate((v) => v.src)
   await close()
   const gone = await page.evaluate(
@@ -78,7 +87,20 @@ try {
   assert.equal(await page.locator('#media-fallback').getAttribute('href'), site.origin + '/media/velora.mp4')
   assert.equal(attempts, 3)
   await close()
+  await page.unroute('**/media/velora.mp4')
+  await page.route('**/media/letter-de.vtt', (route) => route.fulfill({ status: 404, body: 'Unavailable' }))
+  await page.goto(site.href)
+  await page.click('.film')
+  await page.locator('.film-status').filter({ hasText: 'Filmtext' }).waitFor()
+  await page.waitForFunction(() => document.querySelector('video').currentTime > 0.25)
+  assert.equal(await page.locator('#film-text').inputValue(), 'off')
+  assert.ok(await page.locator('#media-fallback').isHidden())
+  await page.locator('#film-text').selectOption('sound')
+  await page.waitForFunction(() => document.querySelector('video').textTracks[1].cues?.length === 17)
+  assert.ok(await page.locator('.film-status').isHidden())
+  await close()
   assert.deepEqual(errors, [])
+  console.log('PASS missing letter leaves the film and sound captions available')
   console.log(
     'PASS local film retry, seeking, release, cancellation and unavailable clip',
     browser.version(),

@@ -77,7 +77,7 @@ try {
     for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       assert.equal(await attr(tag, 'content'), siteURL + '/media/share.jpg')
     }
-    const play = en ? '/play/?lang=en' : '/play/'
+    const play = '/play/?lang=' + lang
     assert.deepEqual(await el('a.primary').evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
       play,
       play,
@@ -110,20 +110,25 @@ try {
     await checkYear('1926')
     await el('[data-era="2126"]').click()
     await checkYear('2126')
+    assert.match(await text('#sketch-status'), en ? /planter is empty/ : /Kübel ist leer/)
     await page.keyboard.press('ArrowLeft')
     await checkYear('1926')
     assert.equal(await el('#constellation use').count(), 15)
     assert.equal(await el('#constellation .twinkle').count(), 0)
-    assert.match(await text('#local'), en ? /Every discovery/ : /Jede Entdeckung/)
+    assert.match(await text('#local'), en ? /Each memory/ : /Jede Erinnerung/)
     const step = async (expected) => {
       await el('#sow').click()
       assert.match(await text('#sketch-status'), expected)
     }
     await step(en ? /soil is dry/ : /Erde ist trocken/)
+    await el('[data-era="2126"]').click()
+    assert.match(await text('#sketch-status'), en ? /dried out/ : /ausgetrocknet/)
+    await step(en ? /soil is dry/ : /Erde ist trocken/)
     await step(en ? /Rain falls/ : /Regen fällt/)
     await step(en ? /branch joins/ : /Ast verbindet/)
     await checkYear('2126')
     assert.equal(await el('#tree').evaluate((tree) => getComputedStyle(tree).opacity), '1')
+    assert.equal(await text('#sow span'), en ? 'Play again' : 'Noch einmal')
     await step(en ? /alley is too wide/ : /Gasse ist zu breit/)
     await checkYear('1926')
     assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
@@ -134,6 +139,8 @@ try {
     assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/tabby.webp')
     await page.keyboard.press('ArrowRight')
     assert.match(await text('#viewer-title'), /2126/)
+    assert.match(await attr('#viewer img', 'alt'), en ? /amber eyes/ : /bernsteinfarben/)
+    assert.notEqual(await text('#viewer-title'), await attr('#viewer img', 'alt'))
     assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/blue.webp')
     await el('#viewer img').evaluate((image) => image.decode())
     await page.keyboard.press('Escape')
@@ -199,6 +206,41 @@ try {
     const clip = document.querySelector('video')
     return clip.paused && !clip.hasAttribute('src') && !document.querySelector('#viewer').open
   })
+  for (const lang of ['de', 'en']) {
+    await page.goto('/?lang=' + lang + '#film')
+    await video.waitFor()
+    await page.waitForFunction(() => document.querySelector('video').readyState >= 1)
+    assert.equal(await video.evaluate((v) => v.paused), true, 'Shared links must open silently')
+    assert.equal(await text('#viewer-title'), lang === 'de' ? 'Der längste Sprung' : 'The Longest Leap')
+    const cues = async (choice, time, words) => {
+      await el('#film-text').selectOption(choice)
+      await video.evaluate((v, time) => {
+        v.currentTime = time
+      }, time)
+      await page.waitForFunction(() => {
+        const video = document.querySelector('video')
+        const tracks = [...video.textTracks].filter((track) => track.mode === 'showing')
+        return !video.seeking && tracks.length === 1 && tracks[0].activeCues?.length
+      })
+      const cue = await video.evaluate((v) => {
+        const track = [...v.textTracks].find((t) => t.mode === 'showing')
+        return [track.language, track.kind, track.activeCues[0].text]
+      })
+      assert.deepEqual(cue.slice(0, 2), [lang, choice === 'letter' ? 'subtitles' : 'captions'])
+      assert.match(cue[2], words)
+    }
+    await cues('letter', 10.1, lang === 'de' ? /zurückgemiaut/ : /meowed back/)
+    await cues('sound', 10.1, lang === 'de' ? /tieferer Ruf/ : /lower meow/)
+    await cues('letter', 39.5, lang === 'de' ? /neben dir frei/ : /beside you/)
+    await el('#film-text').selectOption('off')
+    assert.equal(await video.evaluate((v) => [...v.textTracks].every((t) => t.mode === 'disabled')), true)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(
+      () => !document.querySelector('video').hasAttribute('src') && location.hash === '',
+    )
+    assert.equal(await el('track').count(), 0)
+    console.log(lang, 'shared film, letter, sound captions, seeking and silent opening passed')
+  }
   assert.deepEqual(errors, [])
   console.log('Release site passed', { version, commit, builtAt, clip })
 } finally {
