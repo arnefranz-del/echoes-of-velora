@@ -1,0 +1,1 @@
+body{background:#09191c;color:#fff3da;margin:0;font:1rem system-ui;min-height:100svh;display:grid;place-items:center}main{padding:1.75rem}p:first-child{color:#efc079;letter-spacing:.2em;font-size:.8rem}h1{font:400 clamp(2.6rem,6vw,5rem) Georgia,serif;margin:1rem 0}nav{display:flex;gap:2rem;flex-wrap:wrap;margin-top:3rem}a{color:#8addcf;text-underline-offset:.45em}

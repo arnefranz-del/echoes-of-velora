@@ -1,0 +1,32 @@
+{
+  "name": "echoes-of-velora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two cats explore one rooftop city, two hundred years apart.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build": "npm run typecheck && vite build && node tools/audit-dist.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "playwright": "1.66.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "wrangler": "4.173.1"
+  }
+}
