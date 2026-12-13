@@ -74,7 +74,10 @@ export function blocked(plan: Plan, p: Position, r = 0.2, h = 0.46) {
   )
 }
 export function safe(plan: Plan, p: Position) {
-  const f = floor(plan, p.x, p.z, p.y + 0.1, -0.16)
+  // The rotunda is made from overlapping slices. Its interior seams are
+  // solid floor, so only the outer rim needs an inset for safe placement.
+  const inner = p.z < -126 && Math.hypot(p.x - 7, p.z + 134) < 7.01
+  const f = floor(plan, p.x, p.z, p.y + 0.1, inner ? 0 : -0.16)
   return f.deck && f.deck.kind !== 'perch' && Math.abs(f.y - p.y) < 0.06 && !blocked(plan, p)
     ? f.deck
     : undefined

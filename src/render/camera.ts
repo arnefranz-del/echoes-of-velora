@@ -48,7 +48,7 @@ export class ChaseCamera {
   const ceiling=1.527
   const rise=()=>{
    let best=path(pitch),result=0
-   if(best*zoom<1.91){
+   if(best*zoom<(f.photo?Math.min(.94,zoom*.97):1.91)){
     for(let i=1;i<=9;i++){
      const amount=(ceiling-pitch)*i/9
      const sample=path(pitch+amount)
@@ -60,7 +60,7 @@ export class ChaseCamera {
   }
   const automatic=!f.photo&&tunnel<.35
   this.anchor.copy(this.aim)
-  const immediate=automatic?rise():0
+  const immediate=automatic||f.photo?rise():0
   let want=immediate
   // Probe a short distance along the current line of travel. At a door
   // frame the camera can begin to rise before the present orbit is blocked.
@@ -76,7 +76,7 @@ export class ChaseCamera {
   }
   const vx=p.x-this.last.x,vz=p.z-this.last.z
   this.last.set(p.x,p.y,p.z)
-  this.lift=automatic?clamp(cut?want:mix(this.lift,want,1-Math.exp(-dt*(want>this.lift?13.5:6.5))),0,ceiling-pitch):0
+  this.lift=f.photo?want:automatic?clamp(cut?want:mix(this.lift,want,1-Math.exp(-dt*(want>this.lift?13.5:6.5))),0,ceiling-pitch):0
   let amount=path(pitch+this.lift)
   if(amount*zoom<.69&&immediate>this.lift){
    this.lift=immediate
@@ -99,8 +99,10 @@ export class ChaseCamera {
   this.center.copy(this.aim)
   this.center.x+=side*shoulder*.29;this.center.z+=front*shoulder*.29
   this.center.y+=((f.photo?0:.28*(1-tunnel)-.31*shoulder)+Math.max(0,-pitch)*zoom*.57)*this.free*zoom/3.3
-  this.center.x-=side*(f.offset||0)
-  this.center.z-=front*(f.offset||0)
+  // Scale framing with the collision-resolved boom so a wall cannot
+  // move the animal completely out of a wide photo.
+  this.center.x-=side*(f.offset||0)*this.free
+  this.center.z-=front*(f.offset||0)*this.free
   this.camera.lookAt(this.center)
  }
 }

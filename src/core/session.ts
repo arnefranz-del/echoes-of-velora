@@ -1,5 +1,5 @@
 import {Motion,type Stick} from './motion'
-import {carrying,dist,has,labels,districtAt,inside,clamp,type Text,type Save,type Pose,type Position,type Surface} from './types'
+import {carrying,dist,has,labels,districtAt,inside,start,clamp,type Text,type Save,type Pose,type Position,type Surface} from './types'
 import {interactions,interact,nearby,ok,target,type Outcome} from './story'
 import {makePlan,safe,stations,closestStation} from '../world/plan'
 import type {Cue} from '../audio'
@@ -56,7 +56,10 @@ export class Session{
   this.fire({kind:'refresh'})
  }
  recover(){
-  const place=(this.lastStation&&safe(this.plan,this.lastStation))?this.lastStation:this.motion.safeSpot
+  // An explicit rescue must also work on side rooftops reached before
+  // the first basin. Missed jumps still use the local landing in Motion.
+  const place=(this.lastStation&&safe(this.plan,this.lastStation))?this.lastStation:start
+  this.rest=-1;this.still=0;this.forced=undefined;this.queued=false;this.sniff=0
   this.motion.warp({x:place.x,y:place.y,z:place.z})
   this.motion.angle=this.yaw=0;this.pitch=.31;this.zoom=2.82
   this.fire({kind:'snap'});this.sound('reset');this.persist()

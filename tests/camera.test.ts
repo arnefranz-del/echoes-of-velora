@@ -53,3 +53,16 @@ test('Camera clears both door jambs without snapping on a continuous traverse',(
  assert.ok(game.motion.p.x<29)
 })
 
+test('A photo facing away from the sun bell clears the casting and keeps the cat in frame',()=>{
+ const rig=chase(),p=at(6.8,5.54,-112)
+ rig.follow({p,angle:-.68,yaw:.176,pitch:-.165,dt:0,zoom:2.51,offset:-.93,motion:true,photo:true,
+ pose:{speed:0,turn:0,vertical:0,grounded:true,balance:false,sneak:false,action:'sit',elapsed:0}
+ },world)
+ const eye=rig.camera.position
+ assert.ok(rig.aim.distanceTo(eye)>.83,'the camera entered the cat')
+ assert.ok(!world.blocks.some(b=>on(b,eye.x,eye.z)&&eye.y>b.y&&eye.y<b.y+b.h))
+ rig.camera.updateMatrixWorld()
+ const centre=rig.aim.clone().project(rig.camera)
+ assert.ok(Math.abs(centre.x)<.88&&Math.abs(centre.y)<.9)
+})
+

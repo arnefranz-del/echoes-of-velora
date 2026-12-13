@@ -257,3 +257,19 @@ test('Jumping at short props and glazing permits a stable landing and an exit', 
     assert.ok(!blocked(plan, m.p) && dist(start, m.p) > 1)
   }
 })
+test('Manual rescue before the first basin always returns to the workshop',()=>{
+ for(const place of [at(-27.17,1.89,-7.19),at(20.25,.95,-8.84)]){
+  const game=new Session(parseSave(JSON.stringify({...fresh(),place})),()=>{})
+  game.advance(.05,still(),true)
+  game.do('reset')
+  assert.deepEqual(game.motion.p,fresh().place)
+  assert.deepEqual(game.state.place,fresh().place)
+  assert.equal(game.motion.ground,true)
+ }
+})
+test('Interior seams of the observatory floor allow safe saves on both sides',()=>{
+ const plan=makePlan({...fresh(),flags:[...flags]})
+ for(let z=-140.74;z<=-127;z+=.07)assert.ok(safe(plan,at(7,9.96,z)),String(z))
+ assert.ok(!safe(plan,at(7,9.96,-140.9))) // last column
+ assert.ok(!safe(plan,at(7,9.96,-142)))
+})
