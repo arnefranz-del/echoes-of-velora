@@ -20,6 +20,8 @@ export type CatPose = {
   attention?: { angle: number; tilt: number; strength: number }
   /** Local-space position of the portrait camera. Only used while time is frozen. */
   portrait?: Vector3
+  /** In a paired portrait the tail curls away from the neighbouring cat. */
+  portraitSide?: number
   nestle?: number
   slowBlink?: number
   indoors?: boolean
@@ -343,7 +345,12 @@ export function createCat(era: 1926 | 2126) {
       const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + 0.049))
       head.rotation.y = mix(head.rotation.y, aimY, eyeContact)
       head.rotation.x = mix(head.rotation.x, aimX, eyeContact)
-      head.rotation.z = mix(head.rotation.z, colors.tabby ? -0.014 : 0.034, eyeContact)
+      const cant = state.portraitSide
+        ? state.portraitSide * (colors.tabby ? 0.089 : 0.047)
+        : colors.tabby
+          ? -0.014
+          : 0.034
+      head.rotation.z = mix(head.rotation.z, cant, eyeContact)
       view.look.x = mix(regard.x, -0.42 * (yaw - aimY), eyeContact)
       view.look.y = mix(regard.y, 0.38 * (pitch - aimX), eyeContact)
       view.look.z = mix(regard.z, shade ? 0.624 : colors.tabby ? 0.479 : 0.503, eyeContact)
@@ -357,10 +364,13 @@ export function createCat(era: 1926 | 2126) {
     for (let i = 0; i < 2; ++i) {
       const s = i ? 1 : -1
       const flick = smooth(0.24, 0.02, Math.abs(((time + 0.69 * i) % 4.86) - 1.6))
+      const relaxed = state.portraitSide
+        ? (colors.tabby ? 0.117 : 0.079) * (state.portraitSide === s ? 1 : 0.42)
+        : 0
       ears[i].rotation.set(
         -0.51 * running - 0.32 * air - 0.22 * search + 0.19 * flick,
         -s * (0.53 * flick + 0.13 * Math.sin(time * 2.82) + search * 0.36) + turn * 0.51,
-        -s * (0.16 * curl + 0.14 * flick + 0.1 * running),
+        -s * (0.16 * curl + 0.14 * flick + 0.1 * running + relaxed),
       )
       eyes[i].scale.y = 1 - 0.976 * blink
       eyes[i].position.z = eyes[i].rest.z - skullCentre.z + 0.011 * blink
@@ -557,7 +567,8 @@ export function createCat(era: 1926 | 2126) {
       // forepaws. The last third gives a small twitch during a long sit.
       pitch = mix(pitch, -1.084 * (1 - smooth(0.149, 0.39, t)), sit)
       const twitch = 0.12 * Math.sin(time * 1.65 - 4 * t) * smooth(0.69, 0.98, t)
-      yaw = mix(yaw, -(1.27 + 1.701 * smooth(0.0, 0.53, t) + 1.39 * smooth(0.69, 1, t)) + twitch, sit)
+      const wrap = -(1.27 + 1.701 * smooth(0.0, 0.53, t) + 1.39 * smooth(0.69, 1, t)) + twitch
+      yaw = mix(yaw, state.portraitSide === 1 ? -wrap : wrap, sit)
       pitch = mix(pitch, -1.16 + 1.16 * smooth(0.168, 0.36, t), curl)
       yaw = mix(yaw, -1.82 - t * 3.21, curl)
       bone.rotation.set(-pitch, yaw, 0, 'YXZ')
@@ -578,6 +589,11 @@ export function createCat(era: 1926 | 2126) {
     ...view,
     mouth,
     update,
+    /** Settle a parked rig for a photograph without advancing its clock. */
+    settle(state: CatPose) {
+      first = true
+      update(0, state)
+    },
     dispose() {
       releaseWhiskers()
       contacts.dispose()

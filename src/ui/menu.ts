@@ -194,8 +194,8 @@ export class Menu {
         el(
           'p',
           str([
-            'Du kannst die Dächer weiter erkunden und jederzeit zur Sternwarte zurückkehren.',
-            'Keep exploring the rooftops and return to the observatory whenever you like.',
+            'Die Stadt bleibt dir offen. Auf freien Flächen kannst du die beiden jetzt zusammen fotografieren. Wähle im Fotomodus „Zu zweit“.',
+            'The city is yours to explore. Find an open space and choose “Both cats” in photo mode for a portrait together.',
           ]),
         ),
       )

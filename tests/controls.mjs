@@ -164,6 +164,7 @@ async function desktop(page) {
   await key.press('p')
   await page.locator('#portrait').waitFor()
   const frozen = await read(page)
+  assert.equal(await page.locator('#duet').isVisible(), false, 'The first portrait belongs to one cat')
   assert.equal(await page.getAttribute('#portrait', 'aria-pressed'), 'false')
   await page.locator('#portrait').press('Enter')
   assert.equal(await page.getAttribute('#portrait', 'aria-pressed'), 'true')

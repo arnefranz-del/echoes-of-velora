@@ -215,6 +215,29 @@ for (const era of [1926, 2126] as const) {
       assert.ok(bottom > 0.024 && bottom < 0.108, 'chin lost contact with resting paws at ' + bottom)
     }
 
+    // The guest may have just been asleep. Place it in one frozen draw,
+    // with its tail on the outside of either arrangement and paws grounded.
+    for (const side of [-1, 1]) {
+      const guest: CatPose = { ...portrait, action: 'sit', portraitSide: side }
+      cat.settle(guest)
+      scene.updateMatrixWorld(true)
+      let ground = Infinity,
+        outward = 0,
+        inward = 0
+      for (let i = 0; i < points.count; i++) {
+        skin.getVertexPosition(i, point)
+        ground = Math.min(ground, point.y)
+        if (point.y > 0.085) continue
+        outward = Math.max(outward, side * point.x)
+        inward = Math.max(inward, -side * point.x)
+      }
+      assert.ok(Math.abs(ground) < 0.002)
+      assert.ok(outward > inward + 0.024 && inward < 0.16)
+      const held = gaze.quaternion.clone()
+      cat.settle(guest)
+      assert.ok(held.angleTo(gaze.quaternion) < 1e-6)
+    }
+
     // Test a yaw outside the default Euler decomposition range. A planted
     // paw should remain still in world space while the body moves above it.
     const facing = 2.41

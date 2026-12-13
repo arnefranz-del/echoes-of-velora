@@ -8,6 +8,7 @@ import { Controls, type Command } from './ui/input'
 import { by, el, line, tell, translate, download, warning } from './ui/dom'
 import { Menu } from './ui/menu'
 import { HUD } from './ui/hud'
+import { PhotoTools } from './ui/photo'
 import type { View } from './render/view'
 
 type Mode = 'home' | 'loading' | 'play' | 'photo' | 'pause' | 'end' | 'failed'
@@ -19,14 +20,7 @@ const audio = new Soundscape()
 const canvas = by<HTMLCanvasElement>('city')
 const controls = new Controls(canvas, by('touch'), handle)
 const progress = by<HTMLProgressElement>('progress')
-const lens = by<HTMLInputElement>('focus')
-const pan = by<HTMLInputElement>('pan')
-const portrait = by<HTMLButtonElement>('portrait')
-portrait.onclick = () => {
-  const enabled = portrait.getAttribute('aria-pressed') !== 'true'
-  portrait.setAttribute('aria-pressed', String(enabled))
-  canvas.focus({ preventScroll: true })
-}
+const photos = new PhotoTools(canvas)
 const menu = new Menu(opts, {
   changed: apply,
   returnHome: home,
@@ -45,7 +39,6 @@ let frameToken = 0,
   previous = 0,
   total = 0
 
-let photoAngles: { yaw: number; pitch: number; zoom: number } | undefined
 let hiddenUI = false,
   shutter = false,
   stopped = false,
@@ -101,7 +94,7 @@ function home() {
     if (issue !== 'disabled') saved = latest.save
   }
   game = undefined
-  photoAngles = undefined
+  photos.leave()
   hiddenUI = false
   by('continue').hidden = !saved
   by('start').className = saved ? 'soft' : 'gold'
@@ -143,7 +136,7 @@ function finished() {
 function fail(context = false) {
   if (mode === 'failed' || stopped) return
   if (game && mode !== 'loading') {
-    if (mode === 'photo' && photoAngles) Object.assign(game, photoAngles)
+    photos.leave()
     game.persist()
   }
   menu.close()
@@ -198,7 +191,7 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
   void audio.unlock()
   changeMode('loading')
   hiddenUI = false
-  photoAngles = undefined
+  photos.leave()
   line(by('load-status'), str(['Die Stadt erwacht', 'The city wakes']))
   line(by('load-text'), str(['Himmel, Dächer und Fell werden geladen …', 'Loading skies, rooftops and fur…']))
   progress.value = 0.025
@@ -278,11 +271,9 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
   }
 }
 function leavePhoto() {
-  if (photoAngles && game) Object.assign(game, photoAngles)
-  photoAngles = undefined
+  photos.leave()
   hiddenUI = false
   shutter = false
-  view?.snap()
   changeMode('play')
 }
 function handle(command: Command) {
@@ -303,17 +294,11 @@ function handle(command: Command) {
           break
         }
         if (game.shift || game.fall) break
-        photoAngles = { yaw: game.yaw, pitch: game.pitch, zoom: game.zoom }
-        portrait.setAttribute('aria-pressed', 'false')
-        portrait.hidden = !(
-          game.motion.ground &&
-          game.motion.speed < 0.02 &&
-          ['idle', 'sit'].includes(game.action)
-        )
+        photos.enter(game, view)
         changeMode('photo')
         break
       case 'homeView':
-        pan.value = '0'
+        photos.center()
         game.yaw = 0
         game.pitch = 0.302
         game.zoom = 2.82
@@ -354,15 +339,12 @@ function draw(s: Session, v: View, dt: number) {
     pitch: s.pitch,
     zoom: s.zoom,
     dt,
-    photo: mode === 'photo',
-    portrait: portrait.getAttribute('aria-pressed') === 'true',
-    offset: mode === 'photo' ? pan.valueAsNumber * 0.01 * Math.min(2, v.camera.aspect) * s.zoom : 0,
+    ...photos.frame(),
     motion: !opts.reduced,
     sniff: s.sniff,
     interest: s.selected,
     answer: s.answer,
     crossing: s.shift / 0.91,
-    aperture: lens.valueAsNumber,
     finale: s.finale,
   })
   if ((mode === 'play' && !cleanView) || mode === 'end')

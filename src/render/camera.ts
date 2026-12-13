@@ -61,7 +61,7 @@ export class ChaseCamera {
     const lower = f.photo
       ? restHeight * clamp((2.61 - f.zoom) / 1.31, 0, 1) * clamp(pose.elapsed * 5.6, 0, 1)
       : 0
-    this.aim.set(p.x, this.y + 0.41 - 0.168 * tunnel - lower, p.z)
+    this.aim.set(p.x, this.y + 0.41 - 0.168 * tunnel - lower - (f.guest ? 0.084 : 0), p.z)
 
     const path = (elevation: number) => {
       const radius = zoom * Math.cos(elevation)

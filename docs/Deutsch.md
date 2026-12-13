@@ -16,7 +16,8 @@ Wähle **Neue Reise**. Lauf durchs offene Fenster und such das erste Wasserbecke
 - Zieh die Maus zum Umsehen. **Q** und **C** drehen die Kamera, das Mausrad zoomt. **Pos 1** richtet den Blick neu aus.
 - **E** bewegt Gegenstände, nimmt besondere Dinge auf oder wechselt am Becken die Zeit. **F** hilft beim Schnuppern, **M** beim Miauen. Mit **R** wechselst du die Ruhehaltung.
 - **J** öffnet das Journal mit Karte und Hinweisen. **Esc** pausiert. Die **Rücktaste** bringt dich zum letzten sicheren Ruheplatz.
-- **P** öffnet den Fotomodus. Setz dich mit **R** hin, dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert ein PNG.
+- Für ein Porträt setzt du dich mit **R** hin und öffnest mit **P** den Fotomodus. Dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert ein PNG.
+- Nach dem Ende gibt es im Fotomodus **Zu zweit**. Bleib dafür auf einer ebenen, freien Fläche stehen oder sitzen. Beim zweiten Klick kehrt die Kamera zum Einzelporträt zurück.
 - Auf dem Touchscreen steuerst du links, siehst dich durch Ziehen um und zoomst mit zwei Fingern. Im Querformat hast du mehr Platz. [Alle Eingaben einschließlich Gamepad](input.md)
 
 Unter **Einstellungen** findest du drei Grafikstufen, Sprunghilfe, Orientierung, reduzierte Bewegung, Empfindlichkeit, vertikale Blickrichtung, Touch-Bedienung sowie Gesamtlautstärke, Musik, Umgebung, Effekte und Stummschaltung. Deutsch ist voreingestellt. Auf Wunsch kannst du auf Englisch spielen.

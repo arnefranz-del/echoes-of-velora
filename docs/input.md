@@ -27,6 +27,8 @@ The cat moves relative to the camera. Drag the scene to look around a corner bef
 
 For a portrait, sit down, wait for the movement to settle and enter Photo mode. Choose **Look at lens**. Swing the camera to the front and zoom in. The cat turns its head within a natural range and relaxes its gaze if the camera moves behind it. The toggle resets when Photo mode closes. Time and the simulation stay still while you frame a picture.
 
+After the ending, stop on a broad, flat roof or inside the workshop. Sit or stand still, open Photo mode and select **Both cats**. The second cat sits down beside you and the camera turns towards both faces. You can still orbit, frame, zoom and change the gaze. Select the same button again to restore the single portrait, or exit to return to the original view. Try another spot if you are near an edge, a basin or a piece of furniture.
+
 Use **X** with W A S D if your browser reserves Ctrl+W to close a tab. Gamepad labels follow the standard Xbox-style layout. Press a button to let the browser detect the pad. Gameplay accepts the first connected device with a standard mapping. Use the on-screen interface or keyboard for menu navigation.
 
 ## Input lifecycle

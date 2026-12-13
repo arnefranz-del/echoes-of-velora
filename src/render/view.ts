@@ -18,6 +18,7 @@ import { RooftopRain } from './rain'
 import { detailLayer, depthLayer, rainLayer } from './depth'
 import { ChaseCamera } from './camera'
 import { floor, stations, makePlan, closestStation, type Plan } from '../world/plan'
+import type { Guest } from '../world/portrait'
 import { Lens, panorama } from './lens'
 import { sunlight } from './sun'
 import { Props } from './props'
@@ -47,9 +48,11 @@ export type Frame = {
   aperture?: number
   photo?: boolean
   portrait?: boolean
+  guest?: Guest
   finale?: number
   offset?: number
 }
+const onRug = (p: Position) => Math.abs(p.x) < 1.86 && Math.abs(p.z - 5.96) < 1.59
 type Cat = ReturnType<typeof createCat>
 export const pose = (action: CatPose['action'] = 'idle'): CatPose => ({
   grounded: true,
@@ -176,6 +179,7 @@ export class View {
   private state!: Save
   private elapsed = 0
   private shadowTime = -1
+  private lastLook?: { yaw: number; pitch: number; zoom: number }
   private forward = new T.Vector3()
   private era?: Era
   private lastQuality?: Quality
@@ -554,6 +558,40 @@ export class View {
     )
     this.camera.lookAt(x, y + 0.14 + 0.18 * (1 - a), depth)
   }
+  private compose(f: Frame, partner: Cat) {
+    const { guest, p } = f
+    partner.root.visible = this.companion.visible = !!guest
+    if (!guest) {
+      this.chase.follow(f, this.plan)
+      return
+    }
+    const { seat, angle } = guest
+    const middle = { x: (seat.x + p.x) / 2, y: p.y, z: (seat.z + p.z) / 2 }
+    this.chase.follow({ ...f, p: middle }, this.plan)
+    // A soft, off-axis bounce keeps a dark coat legible against a bright sky.
+    // Reuse the local fill, leaving the sun and its shadows in world space.
+    const facing = f.yaw + (living(this.state) ? 0.39 : -0.39)
+    const direct =
+      (this.lightPos.x * Math.sin(f.yaw) + this.lightPos.z * Math.cos(f.yaw)) / this.lightPos.length()
+    this.bounce.position.set(
+      middle.x + Math.sin(facing) * 1.53,
+      middle.y + 1.26,
+      middle.z + Math.cos(facing) * 1.53,
+    )
+    this.bounce.color.set(living(this.state) ? 0xfff0d7 : 0xe9f3ff)
+    this.bounce.intensity = inside(p) || p.z < -117 ? 2.67 : 2.52 - clamp(direct, -0.83, 0.83) * 1.93
+    const y = seat.y + (onRug(seat) ? 0.019 : 0)
+    partner.root.position.set(seat.x, y + 0.002, seat.z)
+    partner.root.rotation.set(0, angle, 0, 'YXZ')
+    const restingCat = pose('sit')
+    restingCat.indoors = inside(seat)
+    restingCat.portraitSide = guest.side
+    if (f.portrait) restingCat.portrait = partner.root.worldToLocal(this.camera.position.clone())
+    partner.settle(restingCat)
+    this.companion.position.set(seat.x, y + 0.008, seat.z)
+    this.companion.rotation.set(-pi / 2, angle, 0, 'YXZ')
+    this.companion.scale.set(0.84, 1.26, 1)
+  }
   draw(f: Frame) {
     const { dt, p, pose: body } = f
     const s = this.state,
@@ -563,6 +601,18 @@ export class View {
     const t = f.motion ? this.elapsed : 0
     this.palettes.time.value = t
     this.palettes.strength.value = f.motion ? 1 : 0
+    // A change of gaze can move both heads while the simulation is frozen.
+    const gaze = f.photo && f.portrait
+    if (
+      gaze &&
+      (f.yaw !== this.lastLook?.yaw || f.pitch !== this.lastLook.pitch || f.zoom !== this.lastLook.zoom)
+    ) {
+      this.lastLook = { yaw: f.yaw, pitch: f.pitch, zoom: f.zoom }
+      this.shadowTime = -1
+    } else if (!gaze && this.lastLook) {
+      this.lastLook = undefined
+      this.shadowTime = -1
+    }
     // Refresh moving shadows every frame. A stationary pose still changes
     // (breathing, ears and tail) but can share a map for two 60 Hz frames.
     if (
@@ -610,17 +660,18 @@ export class View {
     else this.bounce.position.set(-2.32, 1.68, 1.75)
     if (f.finale !== undefined) this.reunion(f, cat, partner)
     else {
-      this.chase.follow(f, this.plan)
       cat.root.scale.x = partner.root.scale.x = 1
-      partner.root.visible = false
-      this.companion.visible = false
+      this.compose(f, partner)
       cat.root.visible = true
       const { y, deck } = floor(this.plan, p.x, p.z, p.y + 0.1)
-      const rug = Math.abs(p.x) < 1.86 && Math.abs(p.z - 5.96) < 1.59
+      const rug = onRug(p)
       const basin = stations.some((a) => dist(a, p) < 0.96)
       const rise = rug ? 0.019 : basin ? 0.053 : 0
       cat.root.position.set(p.x, p.y + 0.002 + rise, p.z)
-      cat.root.rotation.set(0, f.angle, 0, 'YXZ')
+      const turnIn = (f.guest?.side || 0) * (body.action === 'sit' ? 0.257 : 0.099)
+      const facing = f.angle - turnIn
+      if (f.guest) body.portraitSide = -f.guest.side
+      cat.root.rotation.set(0, facing, 0, 'YXZ')
       if (deck && body.grounded && (deck.riseX || deck.riseZ)) {
         cat.root.quaternion.premultiply(
           new T.Quaternion().setFromUnitVectors(
@@ -649,7 +700,7 @@ export class View {
       this.contact.visible = !!deck && gap < 1.6
       if (deck) {
         this.contact.position.set(p.x, y + 0.008 + rise, p.z)
-        this.contact.rotation.set(-pi / 2, f.angle, 0, 'YXZ')
+        this.contact.rotation.set(-pi / 2, facing, 0, 'YXZ')
         if (deck.riseX || deck.riseZ) {
           this.contact.quaternion.setFromUnitVectors(
             new T.Vector3(0, 0, 1),
@@ -662,7 +713,7 @@ export class View {
     }
     this.gl.info.reset()
     const station = stations.find((a) => dist(a, p) < 6)
-    this.echo.visible = this.glow.visible = !!station && f.finale === undefined
+    this.echo.visible = this.glow.visible = !!station && f.finale === undefined && !f.guest
     if (station) {
       const a = station
       const response = f.answer || 0
@@ -723,6 +774,8 @@ export class View {
         : f.photo
           ? cat.mouth.getWorldPosition(this.coord).lerp(cat.root.position, 0.119)
           : this.coord.copy(cat.root.position)
+    if (f.guest)
+      focused.lerp(partner.mouth.getWorldPosition(new T.Vector3()).lerp(partner.root.position, 0.119), 0.5)
     const focus = focused
       .sub(this.camera.position)
       .dot(this.forward.set(0, 0, -1).applyQuaternion(this.camera.quaternion))
