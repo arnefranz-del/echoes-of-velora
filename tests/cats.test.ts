@@ -30,9 +30,35 @@ for (const era of [1926, 2126] as const) {
     const contact = cat.root.getObjectByName('Paw contact')
     assert.ok(contact instanceof Mesh)
     assert.ok(contact.visible)
+    const whiskers = cat.root.getObjectByName('Whiskers')
+    assert.ok(whiskers instanceof Mesh)
+    assert.equal(whiskers.parent, cat.mouth.parent)
+    const guard = cat.root.getObjectByName('Guard hairs')
+    assert.ok(guard instanceof SkinnedMesh)
+    for (const layer of [guard, whiskers]) {
+      assert.equal(layer.material.transparent, true)
+      assert.equal(layer.material.depthWrite, false)
+      assert.equal(layer.material.depthTest, true)
+    }
+    // Both sides of the strip start on its centre line. The vertex shader
+    // expands them in target pixels, using the local tangent and radius.
+    const strands = whiskers.geometry.getAttribute('position')
+    const axes = whiskers.geometry.getAttribute('whiskerAxis')
+    const radii = whiskers.geometry.getAttribute('signedRadius')
+    assert.ok(strands.count > 0 && strands.count % 2 === 0)
+    assert.equal(strands.count, axes.count)
+    assert.equal(strands.count, radii.count)
+    const strand = new Vector3()
+    const neighbour = new Vector3()
+    for (let i = 0; i < strands.count; i += 2) {
+      assert.ok(strand.fromBufferAttribute(strands, i).equals(neighbour.fromBufferAttribute(strands, i + 1)))
+      assert.ok(Math.abs(strand.fromBufferAttribute(axes, i).length() - 1) < 0.00001)
+      assert.ok(radii.getX(i) < 0)
+      assert.equal(radii.getX(i), -radii.getX(i + 1))
+    }
     const shadow = contact.geometry.getAttribute('color')
     const stride = shadow.count / paws.length
-    const triangles = [...meshes, contact].reduce((sum, mesh) => {
+    const triangles = [...meshes, contact, whiskers].reduce((sum, mesh) => {
       const { geometry } = mesh
       return sum + (geometry.index?.count ?? geometry.getAttribute('position').count) / 3
     }, 0)
@@ -40,6 +66,9 @@ for (const era of [1926, 2126] as const) {
     const point = new Vector3()
     let released = 0
     contact.geometry.addEventListener('dispose', () => {
+      released++
+    })
+    whiskers.geometry.addEventListener('dispose', () => {
       released++
     })
     for (const mesh of meshes) {
@@ -105,6 +134,10 @@ for (const era of [1926, 2126] as const) {
       let floor = Infinity
       const anchor = skin.getVertexPosition(chin[0], new Vector3())
       for (const i of chin) assert.ok(skin.getVertexPosition(i, point).distanceTo(anchor) < 0.003, action)
+      for (let i = 0; i < strands.count; i += 2) {
+        const centre = strand.fromBufferAttribute(strands, i).applyMatrix4(whiskers.matrixWorld)
+        assert.ok(centre.y > Math.abs(radii.getX(i)), action + ' moved a whisker through the floor')
+      }
       for (let i = 0; i < points.count; i++) {
         skin.getVertexPosition(i, point)
         if (!Number.isFinite(point.lengthSq())) assert.fail('Non-finite vertex in ' + action)
@@ -145,7 +178,7 @@ for (const era of [1926, 2126] as const) {
     assert.ok(!contact.visible)
     assert.ok(Number.isFinite(cat.mouth.getWorldPosition(point).lengthSq()))
     cat.dispose()
-    assert.equal(released, meshes.length + 1)
+    assert.equal(released, meshes.length + 2)
     assert.equal(scene.children.length, 0)
     assert.equal(await cat.loadCoat(), false)
   })

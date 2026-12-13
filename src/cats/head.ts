@@ -1,4 +1,5 @@
 import { Object3D } from 'three'
+import { addWhiskers, type Whisker } from './whiskers'
 import { TAU, V, rgb, mix, smooth, sat, type Sculpt, type Joint } from './sculpt'
 import type { Palette } from './paint'
 import type { Patch } from './coat'
@@ -81,6 +82,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
   const ink = rgb(0x261d1a)
   const lip = rgb(tabby ? 0x41231d : 0x211c22)
   const leather = rgb(tabby ? 0x8e5140 : 0x50484f)
+  const whiskers: Whisker[] = []
   const whisker = rgb(tabby ? 0xe8dbc4 : 0xd9dfe1)
   const tint = tabby ? 1.01 : 0.95
 
@@ -409,29 +411,45 @@ export function sculptHead(model: Sculpt, col: Palette) {
       const y = -0.042 - 0.0044 * row + 0.001 * col + 0.002 * model.random()
       const start = face(s * x, y, 0.0004)
       if (i % 5 === 0) continue
-      const span = 0.061 + 0.058 * model.random()
-      const mid = start.clone().add(V(s * 0.051, 0.01 + 0.008 * model.random() - 0.008 * row, -0.017))
+      // Slightly different arcs keep neighbouring follicles from reading
+      // as parallel lines, including when the muzzle turns away.
+      const fan = Math.sin(i * 3.82 + s * 1.17)
+      const span = 0.064 + 0.051 * model.random()
+      const mid = start
+        .clone()
+        .add(
+          V(
+            s * span * 0.501,
+            0.009 + 0.009 * model.random() - 0.007 * row + 0.0034 * fan,
+            -0.016 + 0.0045 * fan,
+          ),
+        )
       const end = start
         .clone()
-        .add(V(s * span, 0.016 - 0.018 * row - 0.0049 * col, 0.001 + 0.032 * model.random()))
-      pelt.filament(
-        head,
+        .add(
+          V(
+            s * span,
+            0.017 - 0.017 * row - 0.0048 * col + 0.0047 * fan,
+            -0.01 + 0.021 * model.random() + 0.0021 * col,
+          ),
+        )
+      whiskers.push([
         start,
         mid,
         end,
-        0.00024,
-        whisker.clone().multiplyScalar((tabby ? 0.36 : 0.18) + 0.27 * model.random()),
-      )
+        (tabby ? 0.000261 : 0.000234) + 0.000047 * fan,
+        whisker.clone().multiplyScalar((tabby ? 0.47 : 0.235) + 0.31 * model.random()),
+      ])
     }
     for (let i = 0; i < 4; i++) {
-      pelt.filament(
-        head,
+      const curl = 0.0042 * Math.sin(5.41 * i + 1.1 * s)
+      whiskers.push([
         face(s * (0.031 + i * 0.003), 0.028),
-        abs(s * (0.039 + 0.005 * i), 0.055, -0.095),
-        abs(s * (0.031 + i * 0.01), 0.086 - i * 0.007, -0.067),
-        0.0002,
-        whisker.clone().multiplyScalar(0.185 + 0.32 * model.random()),
-      )
+        abs(s * (0.038 + 0.005 * i), 0.058 + curl, -0.095 + curl),
+        abs(s * (0.035 + i * 0.0095 + curl), 0.084 - i * 0.006 - curl, -0.068 + curl),
+        0.00014,
+        whisker.clone().multiplyScalar(0.18 + 0.18 * model.random()),
+      ])
     }
   }
 
@@ -467,5 +485,6 @@ export function sculptHead(model: Sculpt, col: Palette) {
   mouth.name = 'Mouth attachment'
   mouth.position.set(0, -0.062, -0.115)
   head.add(mouth)
-  return { head, ears, eyes, jaw: jaw.flat(), tongue, mouth, crease, lids }
+  const releaseWhiskers = addWhiskers(head, whiskers)
+  return { head, ears, eyes, jaw: jaw.flat(), tongue, mouth, crease, lids, releaseWhiskers }
 }

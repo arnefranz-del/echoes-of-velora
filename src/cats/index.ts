@@ -50,7 +50,7 @@ export function createCat(era: 1926 | 2126) {
   const sculpt = new Sculpt()
   const colors = palette(era === 1926)
   const { spine, tail, legs } = sculptBody(sculpt, colors)
-  const { head, ears, eyes, jaw, tongue, mouth, crease, lids } = sculptHead(sculpt, colors)
+  const { head, ears, eyes, jaw, tongue, mouth, crease, lids, releaseWhiskers } = sculptHead(sculpt, colors)
   const view = sculpt.bind(era)
   const { root } = view
   const contacts = pawShadows(
@@ -427,6 +427,7 @@ export function createCat(era: 1926 | 2126) {
     mouth,
     update,
     dispose() {
+      releaseWhiskers()
       contacts.dispose()
       view.dispose()
     },

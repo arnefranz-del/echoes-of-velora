@@ -401,10 +401,17 @@ export class Sculpt {
     )
     hair.color.setScalar(1.235)
     const skin = this.pelt.pack()
-    const body = attach(skin, hair, 'Coat, pads and whiskers')
+    const body = attach(skin, hair, 'Coat and pads')
     body.castShadow = true
     body.receiveShadow = true
-    const fibres = attach(this.pelt.coat(skin, this.random), hair, 'Guard hairs')
+    // A subpixel hair can cover only one MSAA sample. Keep the opaque coat
+    // as the depth surface for ambient occlusion and photographic focus.
+    const tips = plate.mount(hair.clone())
+    tips.transparent = true
+    tips.opacity = 0.8
+    tips.depthWrite = false
+    const fibres = attach(this.pelt.coat(skin, this.random), tips, 'Guard hairs')
+    fibres.renderOrder = 1
     fibres.receiveShadow = true
     attach(
       this.iris.pack(),

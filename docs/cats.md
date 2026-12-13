@@ -24,12 +24,12 @@ The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A 
 
 ## Cost and limits
 
-`setDetail('low')` hides the guard hairs. `setDetail('high')` restores them. Counts are for one visible, grounded cat before shadow map, reflection and other scene passes. The coat, eyes and paw shadows use indexed geometry. The guard hairs use independent triangles. The four soft contact shadows share one mesh of 144 triangles. They follow the toes, fade as the paws lift and disappear together while the cat is airborne.
+`setDetail('low')` hides the guard hairs. `setDetail('high')` restores them. Counts are for one visible, grounded cat before shadow map, reflection and other scene passes. The coat, eyes and paw shadows use indexed geometry. The guard hairs use independent triangles. They do not write into the lens depth buffer, so tiny strands do not produce false dark points in screen-space ambient occlusion. The head carries 24 tapered muzzle whiskers and eight brow whiskers. Their transparent ribbons follow a projected tangent with coverage adjusted to the screen resolution. The four soft contact shadows share one mesh of 144 triangles. They follow the toes, fade as the paws lift and disappear together while the cat is airborne.
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             37,772 / 3 |              66,850 / 4 |
-| 2126 |             37,772 / 3 |              71,275 / 4 |
+| 1926 |             36,748 / 4 |              65,826 / 5 |
+| 2126 |             36,748 / 4 |              70,251 / 5 |
 
 The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. The texture plates include some baked shading and eye highlights. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 
