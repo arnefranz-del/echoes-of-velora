@@ -6,7 +6,7 @@ import {fresh} from '../src/core/types'
 import {Session} from '../src/core/session'
 
 const near=(x:number,y:number)=>assert.ok(Math.abs(x-y)<.00001,`${x} differs from ${y}`)
-const makeRig=()=>({resonators:[new Group(),new Group(),new Group()],west:new Group(),east:new Group(),bud:new Group(),seed:new Group(),pipe:new Group(),drip:new Group()})
+const makeRig=()=>({resonators:[new Group(),new Group(),new Group()],west:new Group(),east:new Group(),bud:new Group(),seed:new Group(),ring:new Group(),pipe:new Group(),drip:new Group()})
 
 test('Water flows after the pipe turns. The seed takes a ballistic path. Saving does not depend on either animation.',()=>{
  const s=fresh()
@@ -30,15 +30,18 @@ test('Water flows after the pipe turns. The seed takes a ballistic path. Saving 
  near(rig.seed.position.z,-12.12)
  near(rig.seed.position.y,1.083)
  near(rig.pipe.rotation.y,-.52)
+ near(rig.ring.rotation.x,0)
  s.flags.push('water')
  actions.start('water')
  actions.advance(.231,true)
  actions.pose(rig,s)
+ assert.ok(rig.ring.rotation.x<0&&rig.ring.rotation.x>-.735)
  assert.ok(rig.pipe.rotation.y<0&&rig.pipe.rotation.y>-.52)
  assert.ok(rig.bud.scale.y<.01&&rig.drip.scale.y<.01)
  actions.advance(.47,true)
  actions.pose(rig,s)
  near(rig.pipe.rotation.y,0)
+ near(rig.ring.rotation.x,-.735)
  near(rig.drip.scale.y,1)
  assert.ok(rig.bud.scale.y<.01)
  actions.advance(1.2,true)

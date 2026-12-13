@@ -3,7 +3,7 @@ import {canal,intake,mill,spout} from './canal'
 import {glasshouse,grove,optical} from './glasshouse'
 import {melody} from '../core/story'
 import {bells,ridge,rotunda,belfries,casting} from './heights'
-import {gutter,fallingWater,tipping} from './cistern'
+import {catchRing,gutter,fallingWater,tipping} from './cistern'
 import type {City} from './city'
 import {link} from './paths'
 import {districtAt} from '../core/types'
@@ -20,13 +20,13 @@ import {observatory,vista} from './skyline'
 import {horizon} from './horizon'
 
 function rain(k:Kit,s:Save,props:Props) {
- const wet=has(s,'water')&&!living(s),leaf=has(s,'seed')
+ const leaf=has(s,'seed')
  const old=grown(s)&&living(s)
  if(!props.has('barrel')){
  k.cyl('plank',0xb48353,5.38,.98,-11.22,.55,1.26,.567,14)
  for(const y of [.5,1.36,1.59])k.cyl('iron',ink,5.38,y,-11.22,.58,.066,.58,14)
  }
- gutter(k,wet,living(s),old)
+ gutter(k,living(s))
  if(!props.has('planter'))planter(k,1.45,.36,-12.1,.535,false,old?0x765d4c:0xb45e3b)
  else k.cyl('plain',0x3c291f,1.45,1.037,-12.1,.461,.058,.452,22)
  if(old){
@@ -130,6 +130,7 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
  const west=moving('west-spout',k=>spout(k,future),[10.26,1.64,-48.52],2.52)
  const east=moving('east-spout',k=>spout(k,future),[25.74,1.64,-48.52],2.52)
  const wet=has(s,'water')&&!future
+ const ring=moving('cistern-catch',k=>catchRing(k,future),[4.72,1.26,-11.04],.86)
  const pipe=moving('rain-collector',k=>tipping(k,wet,future),[5.03,1.575,-11.41],3.85,String(wet))
  const drip=wet?moving('falling-water',fallingWater,[1.54,1.397,-12.1],.6):undefined
  const seed=!future&&has(s,'seed')?moving('grain',k=>{
@@ -184,6 +185,6 @@ export function buildScene(s:Save,plan:Plan,city:City,props:Props){
   if(a.id==='watch'&&(props.has('watch')||s.found.includes('watch')))continue
   make('item-'+a.id,k=>{k.lod(1);curio(k,a)})
  }
- return {resonators,west,east,pipe,drip,seed,bud}
+ return {resonators,west,east,ring,pipe,drip,seed,bud}
 }
 

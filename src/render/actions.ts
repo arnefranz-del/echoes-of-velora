@@ -12,10 +12,12 @@ const curve=(u:number)=>{const a=clamp(u,0,1);return a*a*(3-2*a)}
  * the correct final pose and cannot apply the move a second time. */
 export class Actions {
  private readonly active=new Map<string,number>()
+ private phase=0
  reset(){this.active.clear()}
  start(id:string){if(timed.includes(id))this.active.set(id,0)}
  advance(dt:number,motion:boolean){
   if(!motion)this.reset()
+  this.phase=motion?(this.phase+dt)%(Math.PI*2):0
   for(const [id,t] of this.active){
    if(t+dt>=4)this.active.delete(id)
    else this.active.set(id,t+dt)
@@ -35,9 +37,15 @@ export class Actions {
   rig.west.rotation.y=this.turn('west',s.west)
   rig.east.rotation.y=this.turn('east',s.east)
   const t=this.age('water')
-  const tipped=has(s,'water')?curve(t/.582):0
+  const tipped=has(s,'water')?curve((t-.141)/.481):0
+  rig.ring.rotation.x=has(s,'water')?-.735*curve((t-.152)/.286):0
   rig.pipe.rotation.set(0,-.52*(1-tipped),.064*(1-tipped),'YXZ')
-  if(rig.drip)rig.drip.scale.setScalar(Math.max(.001,curve((t-.496)/.186)))
+  if(rig.drip){
+   const flow=Math.max(.001,curve((t-.509)/.187))
+   const width=flow*(1+.118*Math.sin(this.phase*17))
+   rig.drip.scale.set(width,flow,width)
+   rig.drip.rotation.y=.23*Math.sin(this.phase*9)
+  }
   if(rig.bud){
    const f=Math.max(.001,curve((t-.764)/.911))
    rig.bud.scale.set(f,f*(1+.072*Math.sin(t*7.6)*(1-f)),f)

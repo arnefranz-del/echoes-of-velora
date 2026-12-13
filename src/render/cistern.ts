@@ -42,7 +42,13 @@ export function tipping(k:Kit,water:boolean,future:boolean){
  flume(k,[0,0,0],end,.127,water,future)
  k.rod('iron',iron,[-.07,-.681,.09],lerp([0,-.13,0],end,.406),.038,.029)
 }
-export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
+export function catchRing(k:Kit,future:boolean){
+ const handle:Vec=[-.085,-.47,.27]
+ k.rod('metal',iron,[0,0,0],handle,.042,.053)
+ k.ring('gold',brass,...handle,.109,.024,0,.24)
+ k.ring('metal',future?0x92b5ab:0xb22f1c,...handle,.084,.025,0,.24)
+}
+export function gutter(k:Kit,future:boolean){
  const paint=future?0x4c766b:0x996547
  k.cyl('water',0x71928c,5.38,1.622,-11.22,.536,.012)
  flume(k,[5.86,2.26,-4.57],[5.49,1.87,-11.18],.125,false,future)
@@ -59,11 +65,7 @@ export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
  k.cyl('copper',paint,4.866,1.393,-11.45,.077,.32,.068)
  k.ring('gold',brass,4.866,1.56,-11.45,.076,.019)
  // A separate rotating assembly carries the open channel and brace.
- const handle:Vec=[4.635,water||grown?1.13:.79,-10.77]
  k.rod('metal',iron,[4.97,1.472,-11.25],[4.72,1.26,-11.04],.078,.045)
- k.rod('metal',iron,[4.72,1.26,-11.04],handle,.042,.053)
- k.ring('gold',brass,...handle,.109,.024,0,.24)
- k.ring('metal',water?0x92b5ab:0xb22f1c,...handle,.084,.025,0,.24)
  for(const m of [.15,.58,.96]){
   const p=lerp([4.97,1.472,-11.25],[4.72,1.26,-11.04],m)
   k.cyl('gold',brass,...p,.073,.042,.073,8)
@@ -71,10 +73,14 @@ export function gutter(k:Kit,water:boolean,future:boolean,grown:boolean){
 }
 
 export function fallingWater(k:Kit){
- k.rod('water',0x85e2ef,[0,0,0],[-.03,-.343,-.02],.051,.023,8)
+ k.rod('glass',0xc6f3fa,[0,0,0],[-.03,-.343,-.02],.05,.018,12)
+ for(let i=0;i<5;i++){
+  const a=i*pi*.4,x=.033*Math.cos(a),z=.033*Math.sin(a)
+  k.rod('dew',0xb7e5ec,[x,-.018,z],[-.03+x*.83,-.317,-.02+z*.91],.019,.008,7)
+ }
  for(let i=0;i<32;i++){
   const h=k.random(),a=i*2.39
-  k.blob('glass',0x9ac4bb,-.03+Math.sin(a)*h*.16,-.329+(1-h)*k.random()*.15,-.02+Math.cos(a)*h*.16,.011,.021,.011,4)
+  k.blob('dew',0x9ac4bb,-.03+Math.sin(a)*h*.16,-.329+(1-h)*k.random()*.15,-.02+Math.cos(a)*h*.16,.011,.021,.011,4)
  }
 }
 
