@@ -753,6 +753,7 @@ kbd {
 }
 #menu-content > p,
 #menu-content .files > p {
+  text-wrap: pretty;
   margin: 8px 0 15px;
 }
 #menu-content h3,
@@ -866,13 +867,55 @@ input[type='checkbox'] {
   font: italic 500 26px/1.21 var(--face);
   text-wrap: balance;
 }
+.guide-choice {
+  display: flex;
+  gap: 1.1rem;
+  margin: -0.5rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.guide-choice button {
+  padding: 5px 0;
+  border-bottom: 2px solid transparent;
+  color: #c2d0cb;
+  font-size: clamp(0.75rem, 3.65vw, 0.94rem);
+}
+.guide-choice button[aria-pressed='true'],
+.guide-choice button:hover {
+  color: #ffdd9d;
+  border-bottom-color: var(--honey);
+}
+#menu-content > p.guide-note {
+  text-wrap: balance;
+  margin-top: 20px;
+  padding-top: 14px;
+  color: #ffdd9d;
+  border-top: 1px solid var(--line);
+}
+.bindings .gesture {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ffdd9d;
+  font-weight: 650;
+}
+.gesture svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
 .bindings {
   display: grid;
+  align-items: center;
   grid-template-columns: max-content auto;
   gap: 10px 20px;
   margin-top: 22px;
 }
 .bindings dd {
+  text-wrap: pretty;
   margin: 0;
 }
 .bindings kbd {
@@ -1097,8 +1140,20 @@ input[type='checkbox'] {
   .sheet {
     padding-inline: 13px;
   }
-  .slider output {
-    display: none;
+  .setting:has(.slider) {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .slider {
+    flex: 1 0 130px;
+    max-width: 100%;
+  }
+  .slider input {
+    flex: 1;
+  }
+  .guide-choice {
+    justify-content: space-between;
+    gap: 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

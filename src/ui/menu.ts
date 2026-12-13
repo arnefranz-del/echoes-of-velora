@@ -154,7 +154,7 @@ export class Menu {
     if (which === 'journal' && s) {
       drawAtlas(host, { ...s.state, yaw: s.yaw }, s.motion.p, this.opts.lang)
     } else if (which === 'help') {
-      help(host, this.opts.lang)
+      help(host, this.opts)
       actions.append(this.button('done', ['Zurück', 'Back'], () => this.back()))
     } else if (which === 'settings') {
       preferences(host, this.opts, (key) => {

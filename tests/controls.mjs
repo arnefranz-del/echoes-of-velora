@@ -192,6 +192,13 @@ async function desktop(page) {
   for (const name of ['help', 'settings', 'journal']) {
     await page.click(name === 'journal' ? '#paused-journal' : '#' + name)
     await panel(page, name)
+    if (name === 'help') {
+      assert.equal(await page.locator('[data-guide=keyboard]').getAttribute('aria-pressed'), 'true')
+      await page.click('[data-guide=gamepad]')
+      assert.match(await page.locator('.bindings').innerText(), /LB/)
+      await page.click('[data-guide=touch]')
+      assert.equal(await page.locator('.bindings .gesture svg').count(), 5)
+    }
     await key.press('p')
     await key.press('m')
     await key.press('Escape')
@@ -324,6 +331,11 @@ async function landscape(page) {
   await page.tap('#pause')
   await panel(page, 'pause')
   await wait(page, () => window.veloraStatus().audio === 'suspended')
+  await page.tap('#help')
+  await panel(page, 'help')
+  assert.equal(await page.locator('[data-guide=touch]').getAttribute('aria-pressed'), 'true')
+  await page.tap('#close-panel')
+  await panel(page, 'pause')
   await page.tap('#resume')
   await playing(page)
 }

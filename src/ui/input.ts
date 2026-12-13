@@ -95,6 +95,7 @@ const icons = {
 }
 type TouchButton = keyof typeof icons
 const face = (shape: string) => `<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">${shape}</svg>`
+export const touchIcon = (id: TouchButton) => face(icons[id])
 const plate = `
   <div class="v-stick" data-control="move" role="group">
     <svg viewBox="0 0 120 120" class="v-dial" aria-hidden="true" focusable="false">
@@ -106,7 +107,7 @@ const plate = `
     <span class="v-pace" aria-hidden="true"></span>
   </div>
   <div class="v-paws">
-    ${(Object.keys(icons) as TouchButton[]).map((id) => `<button type="button" class="v-paw" data-control="${id}">${face(icons[id])}</button>`).join('')}
+    ${(Object.keys(icons) as TouchButton[]).map((id) => `<button type="button" class="v-paw" data-control="${id}">${touchIcon(id)}</button>`).join('')}
   </div>`
 
 /** Ignore drift without losing the full reach of a circular thumbstick. */

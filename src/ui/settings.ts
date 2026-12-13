@@ -1,6 +1,7 @@
 import type { Options } from '../core/storage'
 import { t, type Text, type Language } from '../core/types'
 import { el } from './dom'
+import { touchIcon } from './input'
 type Switch = 'assist' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
 export function preferences(host: HTMLElement, s: Options, change: (key: keyof Options) => void) {
@@ -112,74 +113,122 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
   range(sound, ['Umgebung', 'Ambience'], 'ambience')
   range(sound, ['Musik', 'Music'], 'music')
 }
-const keys: [string, Text][] = [
-  ['W A S D · ↑ ↓ ← →', ['Bewegen', 'Move']],
-  ['X · Shift', ['Schleichen · Rennen', 'Sneak · Run']],
-  ['Space', ['Springen', 'Jump']],
-  ['E', ['Interagieren oder Zeit wechseln', 'Interact or change time']],
-  ['F', ['Schnuppern und Spuren sehen', 'Sniff and see trails']],
+type Guide = 'keyboard' | 'touch' | 'gamepad'
+type Binding = [string | Text, Text]
+const move: Text = ['Bewegen', 'Move']
+const interact: Text = ['Interagieren oder die Katze wechseln', 'Interact or switch cats']
+const sniff: Text = ['Schnuppern und Spuren sehen', 'Sniff to see trails']
+const rest: Text = ['Ruhepose wechseln', 'Change resting pose']
+const jump: Text = ['Springen', 'Jump']
+const meow: Text = ['Miauen', 'Meow']
+const speed: Text = ['Schleichen · Rennen', 'Sneak · Run']
+const keyboard: Binding[] = [
+  ['W A S D · ↑ ↓ ← →', move],
+  [['X · Umschalt', 'X · Shift'], speed],
+  [['Leertaste', 'Space'], jump],
+  ['E', interact],
+  ['F', sniff],
   ['M · R', ['Miauen · Ruhepose wechseln', 'Meow · Change resting pose']],
-  ['Q · C · Home', ['Kamera drehen · Zurücksetzen', 'Rotate camera · Reset view']],
+  ['Q · C', ['Kamera nach links oder rechts drehen', 'Turn the camera left or right']],
+  [
+    ['Pos1', 'Home'],
+    ['Kamera zurücksetzen', 'Reset view'],
+  ],
   ['J · P · Esc', ['Karte und Journal · Fotomodus · Pause', 'Map and journal · Photo mode · Pause']],
-  ['H · Enter', ['Anzeige umschalten · Im Fotomodus speichern', 'Toggle interface · Save in photo mode']],
-  ['Backspace', ['Zurück in Sicherheit', 'Return to safety']],
+  ['H · Enter', ['Anzeige umschalten · Foto speichern', 'Toggle interface · Save photo']],
+  [
+    ['Rücktaste', 'Backspace'],
+    ['Zurück in Sicherheit', 'Return to safety'],
+  ],
 ]
-export function help(host: HTMLElement, lang: Language) {
-  const str = (v: Text) => t(lang, v)
-  host.append(
-    el(
-      'p',
-      str([
-        'Zieh mit gedrückter Maustaste, um dich umzusehen. Mit dem Mausrad zoomst du. Lauf für einen Sprung auf die Kante zu und drück die Leertaste.',
-        'Drag to look around. Scroll to zoom. Move towards a ledge and tap Space to jump.',
-      ]),
-    ),
-  )
+const gamepad: Binding[] = [
+  [['Linker Stick', 'Left stick'], move],
+  [
+    ['Rechter Stick', 'Right stick'],
+    ['Umsehen · Drücken zum Zurücksetzen', 'Look around · Press to reset view'],
+  ],
+  ['LT · RT', speed],
+  ['A', jump],
+  ['X', interact],
+  ['Y', sniff],
+  ['B', meow],
+  ['LB', rest],
+  ['RB', ['Fotomodus öffnen oder schließen', 'Enter or exit photo mode']],
+  ['View · Menu', ['Karte und Journal · Pause', 'Map and journal · Pause']],
+  ['A · B', ['Foto speichern · Zurück', 'Save photo · Back']],
+]
+const fingers: [Parameters<typeof touchIcon>[0], Text, Text][] = [
+  ['interact', ['Pfote', 'Paw'], interact],
+  ['jump', ['Pfeil', 'Arrow'], jump],
+  ['sniff', ['Nase', 'Nose'], sniff],
+  ['meow', ['Katze', 'Cat'], meow],
+  ['rest', ['Mond', 'Moon'], rest],
+]
+const headings: Record<Guide, Text> = {
+  keyboard: ['Tastatur', 'Keyboard'],
+  touch: ['Touch', 'Touch'],
+  gamepad: ['Gamepad', 'Gamepad'],
+}
+const intros: Record<Guide, Text> = {
+  keyboard: [
+    'Zieh mit gedrückter Maustaste, um dich umzusehen. Mit dem Mausrad zoomst du. Lauf auf eine Kante zu und spring mit der Leertaste ab.',
+    'Drag to look around. Scroll to zoom. Move towards a ledge and tap Space to jump.',
+  ],
+  touch: [
+    'Zieh links zum Laufen und rechts zum Umsehen. Am äußeren Ring rennst du. Mit zwei Fingern zoomst du.',
+    'Drag on the left to move and on the right to look around. Drag to the outer ring to run. Pinch to zoom.',
+  ],
+  gamepad: [
+    'Drück eine Taste, damit der Browser dein Gamepad erkennt. In den Menüs brauchst du Maus, Tastatur oder Touch.',
+    'Press a button so the browser can detect your gamepad. Use a mouse, keyboard or touchscreen for the menus.',
+  ],
+}
+export function help(host: HTMLElement, options: Options) {
+  const str = (v: Text) => t(options.lang, v)
+  const switcher = el('div', undefined, 'guide-choice')
+  switcher.setAttribute('role', 'group')
+  switcher.setAttribute('aria-label', str(['Anleitung für', 'Show controls for']))
+  const intro = el('p')
   const list = el('dl', undefined, 'bindings')
-  for (const [key, name] of keys) {
-    const title = el('dt')
-    title.append(
-      el(
-        'kbd',
-        lang === 'de'
-          ? key
-              .replace('Space', 'Leertaste')
-              .replace('Home', 'Pos1')
-              .replace('Shift', 'Umschalt')
-              .replace('Backspace', 'Rücktaste')
-          : key,
-      ),
-    )
-    list.append(title, el('dd', str(name)))
+  const note = el(
+    'p',
+    str([
+      'Miaue an einer Mondschale und warte auf die Antwort.',
+      'Meow by a moon basin and listen for a reply.',
+    ]),
+    'guide-note',
+  )
+  function show(guide: Guide) {
+    for (const button of switcher.querySelectorAll('button'))
+      button.setAttribute('aria-pressed', String(button.dataset.guide === guide))
+    intro.textContent = str(intros[guide])
+    list.replaceChildren()
+    if (guide === 'touch') {
+      for (const [id, title, action] of fingers) {
+        const glyph = el('dt', undefined, 'gesture')
+        glyph.innerHTML = touchIcon(id)
+        glyph.append(str(title))
+        list.append(glyph, el('dd', str(action)))
+      }
+    } else {
+      for (const [key, action] of guide === 'gamepad' ? gamepad : keyboard) {
+        const label = el('dt')
+        label.append(el('kbd', typeof key === 'string' ? key : str(key)))
+        list.append(label, el('dd', str(action)))
+      }
+    }
   }
-  host.append(list)
-  host.append(
-    el(
-      'p',
-      str([
-        'An jedem Ruheplatz findest du eine Mondschale. Dort wechselst du zwischen den Katzen. Miaue einmal und warte auf die Antwort.',
-        'Each resting place has a moon basin where you can switch cats. Meow once and listen for a reply.',
-      ]),
-    ),
-  )
-  host.append(
-    el('h3', 'Touch'),
-    el(
-      'p',
-      str([
-        'Zieh links zum Laufen und rechts zum Umsehen. Je weiter du links nach außen ziehst, desto schneller läufst du. Mit zwei Fingern zoomst du. Tippe auf den Pfeil zum Springen und auf die Pfote für Aktionen. Mit der Nase schnupperst du, mit der Katze miaust du. Der Mond wechselt die Ruhepose.',
-        'Drag on the left to move, farther out to run. Drag on the right to look around. Pinch to zoom. Tap the arrow to jump, the paw to interact, the nose to sniff, the cat to meow and the moon to change resting pose.',
-      ]),
-    ),
-  )
-  host.append(
-    el('h3', 'Gamepad'),
-    el(
-      'p',
-      str([
-        'Linker Stick zum Laufen, rechter Stick zum Umsehen. A zum Springen, X für Aktionen, Y zum Schnuppern und B zum Miauen. Halte LT zum Schleichen oder RT zum Rennen. Mit LB wechselst du die Ruhepose, mit RB öffnest du den Fotomodus.',
-        'Move with the left stick and look around with the right. Press A to jump, X to interact, Y to sniff and B to meow. Hold LT to sneak or RT to run. Press LB to change resting pose or RB to open photo mode.',
-      ]),
-    ),
+  for (const id of ['keyboard', 'touch', 'gamepad'] as const) {
+    const button = el('button', str(headings[id]))
+    button.type = 'button'
+    button.dataset.guide = id
+    button.onclick = () => show(id)
+    switcher.append(button)
+  }
+  host.append(switcher, intro, list, note)
+  show(
+    options.touch === 'on' || (options.touch === 'auto' && matchMedia('(pointer: coarse)').matches)
+      ? 'touch'
+      : 'keyboard',
   )
 }
