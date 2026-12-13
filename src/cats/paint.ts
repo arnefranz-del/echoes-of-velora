@@ -2,11 +2,11 @@ import { rgb, smooth } from './sculpt'
 
 /** Pattern coordinates are in the undeformed coat so stripes follow the skin. */
 export function palette(tabby: boolean) {
-  const cream = rgb(tabby ? 0xffead1 : 0xbfcbd1)
-  const base = rgb(tabby ? 0xb37347 : 0x788699)
-  const dark = rgb(tabby ? 0x3f281e : 0x465269)
-  const light = rgb(tabby ? 0xe0a362 : 0x9caab9)
-  const boot = rgb(tabby ? 0xfff0d7 : 0x617187)
+  const cream = rgb(tabby ? 0xe2c9b0 : 0x8692a3)
+  const base = rgb(tabby ? 0x896243 : 0x566278)
+  const dark = rgb(tabby ? 0x342119 : 0x30374b)
+  const light = rgb(tabby ? 0xaf8861 : 0x69758b)
+  const boot = rgb(tabby ? 0xefe5d6 : 0x4d596f)
   const stripe = (phase: number, width = 0.32) =>
     smooth(width + 0.23, width - 0.17, Math.abs(Math.sin(phase)))
   const band = (phase: number) => smooth(-0.02, 0.52, Math.cos(phase))

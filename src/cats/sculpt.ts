@@ -1,6 +1,8 @@
 import {
   Bone,
+  BufferAttribute,
   BufferGeometry,
+  Int16BufferAttribute,
   Color,
   DataTexture,
   Float32BufferAttribute,
@@ -51,6 +53,7 @@ interface Point {
   hair?: Vector3
   uv?: [number, number]
   patch?: Patch
+  shade?: { direction: Vector3; weight: number }
 }
 
 /** One indexed buffer per finish instead of one object per muscle, hair, etc. */
@@ -65,6 +68,7 @@ export class Surface {
   coords: number[] = []
   tint: number[] = []
   indices: number[] = []
+  private shades: { vertex: number; direction: Vector3; weight: number }[] = []
   grid(
     n: number,
     m: number,
@@ -76,7 +80,8 @@ export class Surface {
       width = closed ? n : n + 1
     for (let j = 0; j <= m; ++j) {
       for (let i = 0; i < width; ++i) {
-        const { p, c, bone, hair, uv, patch } = sample(i / n, j / m, i, j)
+        const { p, c, bone, hair, uv, patch, shade } = sample(i / n, j / m, i, j)
+        if (shade) this.shades.push({ vertex: this.pos.length / 3, ...shade })
         this.pos.push(p.x, p.y, p.z)
         this.col.push(c.r, c.g, c.b)
         this.uv.push(uv?.[0] ?? 0.5, uv?.[1] ?? 0.5)
@@ -163,6 +168,14 @@ export class Surface {
     )
     geo.setIndex(this.indices)
     geo.computeVertexNormals()
+    // Where the ruff joins the nape, the layers share the surrounding
+    // neck's shading direction, even as the head swivels above it.
+    const normal = geo.getAttribute('normal'),
+      n = V()
+    for (const { vertex, direction, weight } of this.shades) {
+      n.fromBufferAttribute(normal, vertex).lerp(direction.normalize(), weight).normalize()
+      normal.setXYZ(vertex, n.x, n.y, n.z)
+    }
     return geo
   }
 
@@ -171,9 +184,7 @@ export class Surface {
    * the root and keep them constant along each fibre to avoid broken strands.
    */
   coat(geo: BufferGeometry, random: () => number) {
-    const result = new Surface()
     const normals = geo.getAttribute('normal')
-    const shading: number[] = []
     const a = V(),
       b = V(),
       c = V(),
@@ -184,6 +195,11 @@ export class Surface {
       tmp = V()
     const tone = new Color(),
       part = new Color()
+    // Count before allocating. Independent triangles need no index or
+    // normal rebuild, and packed attributes avoid transient JS arrays
+    // proportional to the number of guard hairs.
+    const counts = new Uint16Array(this.indices.length / 3)
+    let vertices = 0
     for (let f = 0; f < this.indices.length; f += 3) {
       const i = this.indices[f],
         j = this.indices[f + 1],
@@ -193,6 +209,32 @@ export class Surface {
       b.fromArray(this.pos, 3 * j).sub(a)
       c.fromArray(this.pos, 3 * k).sub(a)
       const count = Math.floor(tmp.crossVectors(b, c).length() * 11400 + random())
+      vertices += count * 3
+      counts[f / 3] = count
+    }
+    const attributes = {
+      position: new Float32BufferAttribute(vertices * 3, 3),
+      normal: new Int16BufferAttribute(vertices * 3, 3, true),
+      color: new Uint8BufferAttribute(vertices * 3, 3, true),
+      uv: new Uint16BufferAttribute(vertices * 2, 2, true),
+      skinIndex: new Uint16BufferAttribute(vertices * 4, 4),
+      skinWeight: new Uint16BufferAttribute(vertices * 4, 4, true),
+      furBack: new Uint16BufferAttribute(vertices * 2, 2, true),
+      furPatch: new Uint16BufferAttribute(vertices * 4, 4, true),
+      furMix: new Uint8BufferAttribute(vertices * 4, 4, true),
+    }
+    const { position, normal, color, uv, skinIndex, skinWeight, furBack, furPatch, furMix } = attributes
+    uv.array.fill(32768)
+    let vertex = 0
+    for (let f = 0; f < this.indices.length; f += 3) {
+      const count = counts[f / 3]
+      if (!count) continue
+      const i = this.indices[f],
+        j = this.indices[f + 1],
+        k = this.indices[f + 2]
+      a.fromArray(this.pos, 3 * i)
+      b.fromArray(this.pos, 3 * j).sub(a)
+      c.fromArray(this.pos, 3 * k).sub(a)
       for (let h = 0; h < count; ++h) {
         let s = random(),
           t = random()
@@ -227,38 +269,49 @@ export class Surface {
           .add(part.fromArray(this.col, 3 * k).multiplyScalar(t))
           .multiplyScalar(0.66 + random() * 0.72)
         const shimmer = 0.68 + random() * 0.72
-        const base = result.pos.length / 3
-        result.indices.push(base, base + 1, base + 2)
-        for (let l = 0; l < 3; l++) {
+        // Quantize the barycentric weights as a unit so the sum stays one.
+        const first = Math.round(65535 * r),
+          second = Math.min(65535 - first, Math.round(65535 * s))
+        for (let l = 0; l < 3; ++l, ++vertex) {
           tmp.copy(p)
           if (l === 2) tmp.add(dir)
           else tmp.addScaledVector(side, l === 0 ? 1 : -1)
-          result.pos.push(tmp.x, tmp.y, tmp.z)
-          result.uv.push(0.5, 0.5)
+          position.setXYZ(vertex, tmp.x, tmp.y, tmp.z)
+          normal.setXYZ(vertex, n.x, n.y, n.z)
+          const light = l === 2 ? 1.2 : 0.88
+          color.setXYZ(vertex, sat(tone.r * light), sat(tone.g * light), sat(tone.b * light))
+          skinIndex.setXYZW(vertex, this.bones[4 * i], this.bones[4 * j], this.bones[4 * k], 0)
+          skinWeight.array[vertex * 4] = first
+          skinWeight.array[vertex * 4 + 1] = second
+          skinWeight.array[vertex * 4 + 2] = 65535 - first - second
           for (let index = 0; index < 4; ++index) {
             if (index < 2)
-              result.back.push(
-                this.back[2 * i + index] * r + this.back[2 * j + index] * s + this.back[2 * k + index] * t,
+              furBack.array[vertex * 2 + index] = Math.round(
+                65535 *
+                  sat(
+                    this.back[2 * i + index] * r +
+                      this.back[2 * j + index] * s +
+                      this.back[2 * k + index] * t,
+                  ),
               )
-            result.coords.push(
-              this.coords[4 * i + index] * r +
-                this.coords[4 * j + index] * s +
-                this.coords[4 * k + index] * t,
-            )
+            const coord =
+              this.coords[4 * i + index] * r + this.coords[4 * j + index] * s + this.coords[4 * k + index] * t
             const mix =
               this.tint[4 * i + index] * r + this.tint[4 * j + index] * s + this.tint[4 * k + index] * t
-            result.tint.push(index === 2 ? mix * shimmer * (l === 2 ? 1.32 : 0.93) : mix)
+            furPatch.array[vertex * 4 + index] = Math.round(65535 * sat(coord))
+            furMix.array[vertex * 4 + index] = Math.round(
+              255 * sat(index === 2 ? mix * shimmer * (l === 2 ? 1.32 : 0.93) : mix),
+            )
           }
-          shading.push(n.x, n.y, n.z)
-          const light = l === 2 ? 1.2 : 0.88
-          result.col.push(tone.r * light, tone.g * light, tone.b * light)
-          result.bones.push(this.bones[4 * i], this.bones[4 * j], this.bones[4 * k], 0)
-          result.weights.push(r, s, t, 0)
         }
       }
     }
-    const guard = result.pack()
-    guard.setAttribute('normal', new Float32BufferAttribute(shading, 3))
+    // Trim any zero-length roots skipped around the eyes and muzzle.
+    const guard = new BufferGeometry()
+    for (const [name, attr] of Object.entries(attributes)) {
+      const buffer = attr.array.subarray(0, vertex * attr.itemSize)
+      guard.setAttribute(name, new BufferAttribute(buffer, attr.itemSize, attr.normalized))
+    }
     return guard
   }
 }

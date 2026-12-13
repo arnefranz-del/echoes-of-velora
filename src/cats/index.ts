@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import { along, sculptBody, type Limb } from './body'
 import { sculptHead, skullCentre } from './head'
 import { palette } from './paint'
@@ -56,7 +56,7 @@ export function createCat(era: 1926 | 2126) {
   root.name = colors.tabby ? 'Tabby · 1926' : 'Blue · 2126'
 
   const fwd = V(),
-    lateral = V(),
+    inverseRoot = new Quaternion(),
     target = V(),
     delta = V(),
     previous = V(),
@@ -122,7 +122,7 @@ export function createCat(era: 1926 | 2126) {
     fwd.set(0, 0, -1).applyQuaternion(root.quaternion)
     fwd.setY(0).normalize()
     const yaw = Math.atan2(-fwd.x, -fwd.z)
-    lateral.set(-fwd.z, 0, fwd.x)
+    inverseRoot.copy(root.quaternion).invert()
     delta.copy(root.position).sub(lastRoot)
     delta.y = 0
     const distance = delta.length()
@@ -167,17 +167,18 @@ export function createCat(era: 1926 | 2126) {
         z * (0.8 - 0.18 * shoulder),
       )
       joint.position.lerp(target, sit)
-      joint.position.y -= nape * (groom * 0.091 + search * 0.097 + push * 0.058 + stretch * 0.022)
+      joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
       joint.position.x -= nape * groom * 0.053
-      const a = mix(-1.54, 2.94, t)
+      const a = mix(-1.54, 3.35, t)
       target.set(
-        0.145 * Math.cos(a) - 0.012,
-        (colors.tabby ? 0.108 : 0.122) + 0.002 * Math.sin(time * 3),
-        0.148 * Math.sin(a),
+        0.118 * Math.cos(a) - 0.022,
+        (colors.tabby ? 0.109 : 0.127) + 0.0015 * Math.sin(time * 3),
+        0.117 * Math.sin(a) + 0.002 - 0.043 * smooth(0.71, 0.93, t),
       )
       joint.position.lerp(target, curl)
       joint.rotation.set(0, 0, (-turn * 0.09 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
-      joint.scale.y = 1 + 0.016 * Math.sin(time * 3) * shoulder - 0.13 * curl
+      joint.scale.x = 1 + 0.22 * curl * (0.74 + 0.26 * arch)
+      joint.scale.y = 1 + 0.016 * Math.sin(time * 3) * shoulder - 0.105 * curl
     }
     for (let i = 0; i < spine.length; ++i) {
       const joint = spine[i].joint
@@ -206,7 +207,7 @@ export function createCat(era: 1926 | 2126) {
       groom * (0.132 + 0.011 * lick) +
       air * 0.05 * (lift - fall)
     head.position.z -= 0.002 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.132 * sit + 0.017 * carry
-    head.position.lerp(target.set(-0.088, colors.tabby ? 0.123 : 0.132, -0.17), curl)
+    head.position.lerp(target.set(-0.081, colors.tabby ? 0.124 : 0.135, -0.132), curl)
     const gaze = (0.21 * Math.sin(time * 1.07) + 0.13 * Math.sin(time * 0.49)) * (1 - motion) * (1 - search)
     head.rotation.order = 'YXZ'
     head.rotation.y = mix(gaze + turn * 0.42 + groom * 0.34 + search * 0.09 * Math.sin(time * 8), -0.43, curl)
@@ -246,11 +247,14 @@ export function createCat(era: 1926 | 2126) {
       }
     }
     crease.position.z = 0.006 * (1 - blink)
-    for (const { bone, weight } of jaw)
-      bone.rotation.x = (-0.414 * speak - 0.195 * carry - 0.19 * groom - 0.26 * lick) * weight
-    tongue.position.z = -0.051 - 0.016 * lick
+    const gape = 0.355 * speak + 0.171 * carry + 0.183 * groom + 0.23 * lick
+    for (const { bone, weight, cavity } of jaw) {
+      bone.rotation.x = -gape * weight
+      bone.position.z = bone.rest.z - skullCentre.z + 0.016 * cavity * smooth(0.0, 0.14, gape)
+    }
+    tongue.position.z = -0.044 - 0.022 * lick
     tongue.scale.setScalar(0.05 + 0.95 * Math.max(groom, speak))
-    tongue.position.y = -0.014 + 0.01 * Math.max(groom, speak) + 0.002 * lick
+    tongue.position.y = -0.016 + 0.004 * groom + 0.002 * speak + 0.002 * lick
 
     function driveLeg(leg: Limb) {
       const { front, side, origin, end, bend, paw, rings } = leg
@@ -267,8 +271,11 @@ export function createCat(era: 1926 | 2126) {
       const t = (stride + offset + timing) % 1
       const planted = t < duty
       const flight = sat((t - duty) / (1 - duty))
-      const toe = Math.sin(Math.PI * flight)
-      const path = planted ? t - duty * 0.5 : duty * (0.5 - smooth(0, 1, flight))
+      const toe = Math.sin(Math.PI * flight) ** 1.16
+      // The Hermite swing matches the support velocity at both ends.
+      const path = planted
+        ? t - duty * 0.5
+        : duty * (0.5 - smooth(0, 1, flight)) + (1 - duty) * flight * (1 - flight) * (1 - 2 * flight)
       p.copy(paw.rest)
       p.z += side * (front ? 0.026 : -0.042) * (1 - motion) * (1 - air)
       p.z += path * step * motion * (1 - air)
@@ -276,23 +283,24 @@ export function createCat(era: 1926 | 2126) {
       p.x += side * toe * 0.007 * motion
       p.x *= 1 - 0.4 * tilt
       if (planted && realWalk && state.grounded && motion > 0.22) {
-        if (!leg.planted)
-          leg.local.copy(root.position).addScaledVector(lateral, p.x).addScaledVector(fwd, -p.z)
-        delta.copy(leg.local).sub(root.position)
-        const x = delta.dot(lateral),
-          z = -delta.dot(fwd)
-        if (Math.abs(x - p.x) < 0.051 && Math.abs(z - p.z) < 0.119) {
-          p.x = x
-          p.z = z
-        } else {
-          // A tight turn can move the locked paw out of reach.
-          leg.local.copy(root.position).addScaledVector(lateral, p.x).addScaledVector(fwd, -p.z)
-        }
+        // Rigid transforms preserve the contact on ramps as well as flats.
+        // Replant if a tight turn or a grade change breaks the reach limit.
+        delta.copy(leg.lock).sub(root.position).applyQuaternion(inverseRoot)
+        if (
+          leg.planted &&
+          Math.abs(delta.x - p.x) < 0.051 &&
+          Math.abs(delta.z - p.z) < 0.119 &&
+          Math.abs(delta.y - p.y) < 0.017
+        ) {
+          p.x = delta.x
+          p.z = delta.z
+        } else leg.lock.copy(p).applyQuaternion(root.quaternion).add(root.position)
       }
       leg.planted = planted && realWalk && state.grounded && motion > 0.22
 
-      p.y += air * (front ? 0.113 + 0.085 * lift : 0.074 + 0.122 * fall)
-      p.z += air * (front ? -0.14 + 0.081 * lift : 0.173 - 0.165 * fall)
+      const lead = side * (front ? 1 : -1)
+      p.y += air * ((front ? 0.113 + 0.085 * lift - 0.054 * fall : 0.074 + 0.115 * fall) + lead * 0.013)
+      p.z += air * ((front ? -0.144 + 0.081 * lift : 0.169 - 0.171 * fall) + lead * 0.034)
       p.z -= front ? 0.276 * stretch + 0.074 * search : 0.017 * stretch
       if (front && side > 0) {
         p.z -= 0.148 * push
@@ -300,10 +308,18 @@ export function createCat(era: 1926 | 2126) {
       }
       p.lerp(target.set(paw.rest.x, 0.024, front ? -0.143 : -0.005), sit)
       if (front && side < 0) p.lerp(target.set(-0.085, 0.191 + 0.009 * lick, -0.31), groom)
-      p.lerp(target.set(front ? -0.025 + side * 0.036 : -0.035, 0.024, front ? -0.206 : 0.055), curl)
+      p.lerp(
+        target.set(front ? -0.05 + side * 0.033 : -0.064, 0.024, front ? -0.173 + side * 0.007 : 0.099),
+        curl,
+      )
 
       paw.position.copy(p)
-      paw.rotation.set(motion * toe * 0.43 * (1 - air) - air * (front ? -0.31 : 0.61), -0.062 * side, 0)
+      const flex = 0.12 + 0.48 * Math.sin((flight - 0.5) * Math.PI)
+      paw.rotation.set(
+        motion * toe * flex * (1 - air) - air * (front ? -0.14 + 0.29 * fall : 0.58 + 0.25 * lift),
+        -0.062 * side,
+        0,
+      )
       paw.rotation.y = mix(paw.rotation.y, front ? -0.65 : 1.04, curl)
       paw.rotation.x += front && side < 0 ? groom * 0.83 : 0
       end.copy(p)
@@ -313,20 +329,25 @@ export function createCat(era: 1926 | 2126) {
         end.z += 0.086 * sit
         end.y -= 0.077 * sit
       }
-      end.lerp(target.set(front ? -0.01 : 0.058, 0.051, front ? -0.146 : 0.141), curl)
+      end.lerp(
+        target.set(front ? -0.015 + side * 0.029 : -0.024, front ? 0.038 : 0.047, front ? -0.149 : 0.086),
+        curl,
+      )
       hinge(origin, end, bend, front, colors.tabby ? 1 : 0.934)
       if (!front) bend.z += 0.012 * motion
       bend.y = Math.max(0.052, bend.y)
       if (!front && sit > 0.001) bend.lerp(target.set(paw.rest.x, 0.13, 0.073), sit)
-      bend.lerp(target.set(0.018, 0.087, front ? -0.138 : 0.128), curl)
+      bend.lerp(target.set(front ? 0.018 : -0.038 + side * 0.028, 0.087, front ? -0.138 : 0.028), curl)
       for (let i = 0; i < rings.length; ++i) {
         const { bone, t } = rings[i]
         along(t, origin, bend, end, p, bone.position)
         if (t < 0) bone.position.y += t * 0.129 * curl
-        if (!front && t > 0 && t < 1) bone.position.z += 0.036 * Math.sin(Math.PI * t)
+        if (!front && t > 0 && t < 1) bone.position.z += 0.018 * Math.sin(Math.PI * t)
         const fold = front ? curl : Math.max(curl, sit * 0.28)
-        bone.scale.z = 1 - 0.39 * fold - 0.22 * curl
-        bone.scale.x = 1 - 0.56 * curl
+        const tucked = curl * smooth(1.81, 0.58, t)
+        bone.scale.z =
+          1 - 0.39 * fold - 0.22 * curl + (front ? 0.45 * curl * smooth(0.3, 1.3, t) : 0.49 * tucked)
+        bone.scale.x = 1 - 0.56 * curl + (front ? 0.41 * curl * smooth(0.1, 1.2, t) : 0.91 * tucked)
         if (!front && sit > 0.001) {
           // The folded thigh wraps the shank in a sit. A compressed
           // silhouette avoids putting a sharp bend through the fur.
@@ -357,11 +378,10 @@ export function createCat(era: 1926 | 2126) {
     // Propagate tangents along a fixed-length chain. At rest the tip hooks
     // over the back. On narrow ledges it sweeps across the direction of travel.
     const base = spine[41].joint
-    previous.copy(base.position)
+    previous.copy(base.position).lerp(spine[37].joint.position, curl)
     previous.y += 0.05
     for (let i = 0; i < tail.length; ++i) {
-      const t = i / (tail.length - 1),
-        bone = tail[i]
+      const { t, bone } = tail[i]
       const rest =
         0.46 +
         0.64 * Math.sin(Math.PI * t) +
@@ -378,9 +398,13 @@ export function createCat(era: 1926 | 2126) {
       pitch = mix(pitch, -1.26 + 1.26 * smooth(0.115, 0.36, t), sit)
       yaw = mix(yaw, 0.57 + 2.74 * smooth(0.08, 0.72, t), sit)
       pitch = mix(pitch, -1.16 + 1.16 * smooth(0.168, 0.36, t), curl)
-      yaw = mix(yaw, -1.63 - t * 2.68, curl)
+      yaw = mix(yaw, -1.82 - t * 3.21, curl)
       bone.rotation.set(-pitch, yaw, 0, 'YXZ')
-      if (i) previous.addScaledVector(delta.set(0, 0, 1).applyQuaternion(bone.quaternion), 0.023)
+      if (i)
+        previous.addScaledVector(
+          delta.set(0, 0, 1).applyQuaternion(bone.quaternion),
+          bone.rest.z - tail[i - 1].bone.rest.z,
+        )
       previous.y = Math.max(colors.tabby ? 0.027 : 0.034, previous.y)
       bone.position.copy(previous)
     }

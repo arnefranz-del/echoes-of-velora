@@ -76,13 +76,18 @@ export function sculptBody(model: Sculpt, col: Palette) {
       uv: [Math.acos(y) * 0.59 - z * 1.35 + 0.049 * Math.sin(z * 16), z * 3.86],
     }
   })
-  const tail = Array.from({ length: 27 }, (_, j) => model.joint(V(0, 0.343, 0.285 + 0.023 * j)))
-  model.pelt.grid(16, tail.length - 1, (u, t, _i, j) => {
-    const bone = tail[j]
+  // Shorter intervals at the end round off the tip while preserving
+  // the rest length of the chain.
+  const tail = Array.from({ length: 30 }, (_, j) => {
+    const t = (j < 24 ? j : 24 + (j - 24) * 0.4) / 26
+    return { t, bone: model.joint(V(0, 0.343, 0.285 + 0.598 * t)) }
+  })
+  model.pelt.grid(16, tail.length - 1, (u, _v, _i, j) => {
+    const { bone, t } = tail[j]
     const x = Math.cos(TAU * u),
       y = Math.sin(TAU * u)
     const diameter =
-      (col.tabby ? 0.027 : 0.036) * (1 - 0.31 * t) * (0.001 + 0.999 * smooth(1, 0.933, t) ** 0.28)
+      (col.tabby ? 0.027 : 0.036) * (1 - 0.31 * t) * (0.001 + 0.999 * Math.sqrt(1 - smooth(0.94, 1, t) ** 2))
     const p = V(x * diameter, y * diameter, 0).add(bone.rest)
     const stripe = col.band(t * 48 + 0.46 * x + 0.3 * y)
     const c = col.base
@@ -127,8 +132,8 @@ const hindleg = [
   [-0.43, 0.033, 0.062],
   [-0.25, 0.047, 0.091],
   [0.02, 0.052, 0.1],
-  [0.26, 0.054, 0.104],
-  [0.51, 0.052, 0.095],
+  [0.26, 0.054, 0.1],
+  [0.51, 0.052, 0.091],
   [0.77, 0.047, 0.08],
   [1, 0.041, 0.067],
   [1.2, 0.036, 0.055],
@@ -243,6 +248,6 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
       hair: V(dx * 0.001, -0.003, -0.003),
     }
   })
-  return { side, front, rings, paw, origin, bend, end, target: paw.rest.clone(), planted: false, local: V() }
+  return { side, front, rings, paw, origin, bend, end, target: paw.rest.clone(), planted: false, lock: V() }
 }
 export type Limb = ReturnType<typeof sculptLeg>

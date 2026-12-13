@@ -1,0 +1,38 @@
+# The two cats
+
+The 1926 tabby has a narrow torso, pale socks, green eyes and a dark stripe along the spine. The 2126 tom has a wider skull, deeper chest, heavier paws, a thicker tail, silver-blue fur and amber eyes. Both use a shared arrangement of articulated cross sections. The geometry, rig and motion were authored for this project in [TypeScript](../src/cats/).
+
+## Coat artwork and rendering
+
+The three 1254 × 1254 source studies were generated for this project with ChatGPT image generation. Each cat has a frontal portrait, profile and full side view on one plate. A third plate shows both cats from above. The only image conversion for distribution was PNG to WebP using Sharp with quality 95, effort 6 and smart subsampling.
+
+| Local file                            | Role                              |   Bytes |
+| ------------------------------------- | --------------------------------- | ------: |
+| [1926.webp](../public/cats/1926.webp) | Tabby portrait, profile and flank | 416,900 |
+| [2126.webp](../public/cats/2126.webp) | Blue portrait, profile and flank  | 473,206 |
+| [back.webp](../public/cats/back.webp) | Shared dorsal studies             | 250,306 |
+
+The game samples the images as colour on a deforming 3D surface. Hand-placed coordinates follow the eye corners, bridge, muzzle, ears, shoulder blades, legs and toes in the rest pose. The material blends overlapping projections in linear colour space, then applies the scene lighting. Tapered guard hairs inherit the colour and skin weights under each root. Both detail levels also use a generated, mipmapped undercoat. The rig uses no third-party animal models, texture packs or motion capture. No image generation or external image service runs during play.
+
+## Integration
+
+Call `createCat(1926)` or `createCat(2126)` and add its `root` to the scene. Await `loadCoat()` during scene loading. It resolves to `true` when both the cat's own plate and the shared dorsal plate are available. If just the dorsal image fails, the other projections remain. If the main image fails, a generated coat and iris colours remain available. The two cats share the dorsal texture until the last rig is disposed.
+
+Apply the player position and rotation before each `update(dt, pose)`. The rest plane is local Y = 0. Forward is local −Z. Distances are in metres, time is in seconds and turn rate is in radians per second. Feed actual ground speed so a blocked player stays planted. Attach a carried item to `mouth` and remove it before disposing of the cat.
+
+The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A distance clock drives footfalls. During the support portion of each step, the rig retains the paw's world position within the leg's reach. Inverse kinematics bends elbows and knees in opposing directions. Sitting, grooming, stretching and curling reshape the spine and limbs as a group. The tail follows a chain of tangents with a different sweep for narrow ledges. The head includes curved eyes, closing eyelids, movable ears and jaw, whiskers and a tongue.
+
+## Cost and limits
+
+`setDetail('low')` hides the guard hairs. `setDetail('high')` restores them. Counts are for one visible cat before shadow, reflection and other scene passes. The two meshes for coat and eyes use indices. The guard hairs use independent triangles.
+
+| Cat  | Low triangles / meshes | High triangles / meshes |
+| ---- | ---------------------: | ----------------------: |
+| 1926 |             37,628 / 2 |              64,191 / 3 |
+| 2126 |             37,628 / 2 |              68,230 / 3 |
+
+The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. The texture plates include some baked shading and eye highlights. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
+
+## Validation
+
+Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, deformed ground contact in ten settled actions, stance locking on a level plane and two inclines, lifted feet when airborne, the mouth attachment and geometry disposal. World collisions and camera framing require the separate game walkthrough.

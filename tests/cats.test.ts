@@ -15,8 +15,10 @@ const rest: CatPose = {
 }
 
 for (const era of [1926, 2126] as const) {
-  test(era + ' cat rests on its paws, locks planted steps and releases its resources', () => {
+  test(era + ' cat rests on its paws, locks planted steps and releases its resources', async () => {
     const cat = createCat(era)
+    // A renderer or network connection is optional for the procedural coat.
+    assert.equal(await cat.loadCoat(), false)
     const scene = new Scene()
     scene.add(cat.root)
     const meshes = cat.root.children.filter((obj): obj is SkinnedMesh => obj instanceof SkinnedMesh)
@@ -32,6 +34,21 @@ for (const era of [1926, 2126] as const) {
       })
       const weights = mesh.geometry.getAttribute('skinWeight')
       const indices = mesh.geometry.getAttribute('skinIndex')
+      for (const [name, size] of [
+        ['furPatch', 4],
+        ['furBack', 2],
+        ['furMix', 4],
+      ] as const) {
+        const attr = mesh.geometry.getAttribute(name)
+        assert.equal(attr.itemSize, size)
+        assert.equal(attr.count, weights.count)
+        assert.ok(attr.normalized)
+        if (mesh === skin)
+          assert.ok(
+            attr.array.some((value) => value !== attr.array[0]),
+            name + ' has no variation',
+          )
+      }
       for (let i = 0; i < weights.count; i++) {
         const total = weights.getX(i) + weights.getY(i) + weights.getZ(i) + weights.getW(i)
         if (Math.abs(total - 1) > 0.00001 || !Number.isFinite(total)) assert.fail('Unbound vertex ' + i)
@@ -74,29 +91,33 @@ for (const era of [1926, 2126] as const) {
     // Test a yaw outside the default Euler decomposition range. A planted
     // paw should remain still in world space while the body moves above it.
     const facing = 2.41
-    cat.root.quaternion.copy(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), facing))
-    const step = new Vector3(0, 0, -1).applyQuaternion(cat.root.quaternion).multiplyScalar(2.15 / 60)
-    const last = paws.map(() => new Vector3())
-    const locked = paws.map(() => 0)
-    for (let n = 0; n < 96; n++) {
-      cat.root.position.add(step)
-      cat.update(1 / 60, { ...rest, speed: 2.15 })
-      scene.updateMatrixWorld(true)
-      for (const [j, paw] of paws.entries()) {
-        point.setFromMatrixPosition(paw.matrixWorld)
-        if (n > 24 && point.distanceTo(last[j]) < 0.00001) locked[j]++
-        last[j].copy(point)
+    for (const slope of [0, 0.19, -0.19]) {
+      cat.root.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), facing)
+      cat.root.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.atan(slope)))
+      const step = new Vector3(0, 0, -1).applyQuaternion(cat.root.quaternion).multiplyScalar(2.15 / 60)
+      const last = paws.map(() => new Vector3())
+      const locked = paws.map(() => 0)
+      for (let n = 0; n < 96; n++) {
+        cat.root.position.add(step)
+        cat.update(1 / 60, { ...rest, speed: 2.15 })
+        scene.updateMatrixWorld(true)
+        for (const [j, paw] of paws.entries()) {
+          point.setFromMatrixPosition(paw.matrixWorld)
+          if (n > 24 && point.distanceTo(last[j]) < 0.00001) locked[j]++
+          last[j].copy(point)
+        }
       }
+      assert.ok(
+        locked.every((n) => n > 16),
+        'Insufficient locked frames per paw at slope ' + slope + ' ' + locked.join(', '),
+      )
     }
-    assert.ok(
-      locked.every((n) => n > 16),
-      'Insufficient locked frames per paw ' + locked.join(', '),
-    )
     for (let n = 0; n < 24; n++) cat.update(1 / 60, { ...rest, grounded: false, vertical: 3, speed: 2.15 })
     assert.ok(paws.every((paw) => paw.position.y > 0.064))
     assert.ok(Number.isFinite(cat.mouth.getWorldPosition(point).lengthSq()))
     cat.dispose()
     assert.equal(released, meshes.length)
     assert.equal(scene.children.length, 0)
+    assert.equal(await cat.loadCoat(), false)
   })
 }
