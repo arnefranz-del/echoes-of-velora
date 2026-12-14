@@ -69,7 +69,7 @@ export function translate(lang: Language) {
     node.title = t(lang, title)
     node.setAttribute('aria-label', node.title)
   }
-  const path = de ? '/?lang=de' : '/?lang=en'
+  const path = de ? '/' : '/en/'
   for (const id of ['home', 'leave-load']) by<HTMLAnchorElement>(id).href = path
   line(by('language'), de ? 'EN' : 'DE')
   line(by('build'), 'v' + version)

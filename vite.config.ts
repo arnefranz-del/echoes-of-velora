@@ -1,3 +1,4 @@
+import { edition, discovery } from './tools/editions'
 import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -23,13 +24,29 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rolldownOptions: {
-      input: { home: resolve('index.html'), play: resolve('play/index.html'), missing: resolve('404.html') },
+      input: {
+        home: resolve('index.html'),
+        english: resolve('en/index.html'),
+        play: resolve('play/index.html'),
+        missing: resolve('404.html'),
+      },
     },
   },
   plugins: [
     {
       name: 'velora-provenance',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html, ctx) {
+          if (ctx.filename === resolve('en/index.html'))
+            return edition(readFileSync('index.html', 'utf8'), true, siteURL)
+          if (ctx.filename === resolve('index.html')) return edition(html, false, siteURL)
+        },
+      },
       generateBundle() {
+        for (const [fileName, source] of Object.entries(discovery(siteURL))) {
+          this.emitFile({ type: 'asset', fileName, source })
+        }
         this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(info, null, 2) })
       },
     },

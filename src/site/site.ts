@@ -2,29 +2,19 @@ import { version, commit, builtAt, siteURL } from '../build'
 import { setupPulse } from './pulse'
 import { setupGallery } from './gallery'
 
-const english = new URLSearchParams(location.search).get('lang') === 'en'
+const english = document.documentElement.lang === 'en'
 const t = (de: string, en: string) => (english ? en : de)
 
-// German content lives in the document so links and copy survive script failures.
-if (english) {
-  document.documentElement.lang = 'en'
-  document.title = 'Echoes of Velora · Two cats. One city. Two hundred years.'
-  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content =
-    'Feli meows on the workshop roof. Tayo answers from the year 2126. Play as both cats and find a way across Velora’s rooftops to the observatory.'
-  document.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
-    el.textContent = el.dataset.en!
-  })
-  document.querySelectorAll<HTMLElement>('[data-en-label]').forEach((el) => {
-    el.ariaLabel = el.dataset.enLabel!
-  })
-  document.querySelectorAll<HTMLImageElement>('[data-en-alt]').forEach((el) => {
-    el.alt = el.dataset.enAlt!
-    if (el.dataset.enTitle) el.dataset.title = el.dataset.enTitle
-  })
-  document.querySelectorAll<HTMLAnchorElement>('a[href="/play/?lang=de"]').forEach((el) => {
-    el.href = '/play/?lang=en'
-  })
+// Continue to honour existing project links, including their section.
+const link = new URL(location.href)
+const oldLanguage = link.searchParams.get('lang')
+if (oldLanguage === 'en' || oldLanguage === 'de') {
+  link.searchParams.delete('lang')
+  link.pathname = oldLanguage === 'en' ? '/en/' : '/'
+  if (english !== (oldLanguage === 'en')) location.replace(link)
+  else history.replaceState(history.state, '', link)
 }
+
 for (const link of document.querySelectorAll<HTMLAnchorElement>('.locale a')) {
   if (link.lang === document.documentElement.lang) link.setAttribute('aria-current', 'true')
   else link.removeAttribute('aria-current')

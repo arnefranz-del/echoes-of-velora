@@ -15,3 +15,5 @@
 /velora.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: no-cache
+/en/
+  Cache-Control: no-cache

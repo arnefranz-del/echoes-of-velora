@@ -104,8 +104,8 @@ try {
       false,
       'The site should work without fetching data from GitHub',
     )
-    assert.match(await page.title(), en ? /Two cats/ : /Zwei Katzen/)
-    assert.equal(await attr('link[rel=canonical]', 'href'), siteURL + '/')
+    assert.match(await page.title(), en ? /3D cat adventure/ : /3D-Katzenspiel/)
+    assert.equal(await attr('link[rel=canonical]', 'href'), siteURL + (en ? '/en/' : '/'))
     for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       assert.equal(await attr(tag, 'content'), siteURL + '/media/share.jpg')
     }

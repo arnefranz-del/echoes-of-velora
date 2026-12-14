@@ -17,11 +17,13 @@ const paths = (await readdir('dist', { recursive: true, withFileTypes: true }))
 const route = (path) =>
   path === 'index.html'
     ? '/'
-    : path === 'play/index.html'
-      ? '/play/'
-      : path === '404.html'
-        ? '/lost-in-velora/missing-page'
-        : '/' + path
+    : path === 'en/index.html'
+      ? '/en/'
+      : path === 'play/index.html'
+        ? '/play/'
+        : path === '404.html'
+          ? '/lost-in-velora/missing-page'
+          : '/' + path
 const request = (url, headers = {}) =>
   fetch(origin + url, {
     headers: { 'accept-encoding': 'identity', ...headers },
@@ -77,13 +79,15 @@ async function verify(path) {
 const deliver = paths.filter((path) => path !== '_headers')
 for (let index = 0; index < deliver.length; index += 4)
   await Promise.all(deliver.slice(index, index + 4).map(verify))
-for (const url of ['/play', '/play?lang=en', '/play/index.html', '/index.html']) {
+for (const url of ['/play', '/play?lang=en', '/play/index.html', '/index.html', '/en', '/en/index.html']) {
   const r = await request(url)
   assert([301, 302, 307, 308].includes(r.status), 'No canonical redirect for ' + url)
   const target = new URL(r.headers.get('location'), origin + url)
   assert.equal(
     target.href,
-    origin + (url.includes('play') ? '/play/' : '/') + (url.includes('?') ? '?lang=en' : ''),
+    origin +
+      (url.includes('play') ? '/play/' : url.startsWith('/en') ? '/en/' : '/') +
+      (url.includes('?') ? '?lang=en' : ''),
   )
   await r.body?.cancel()
 }
@@ -103,7 +107,7 @@ console.log(
       checkedAt: new Date().toISOString(),
       anonymousPaths: results.length,
       matchedBytes: results.reduce((n, r) => n + r.bytes, 0),
-      redirects: 4,
+      redirects: 6,
       retired: retired.length,
       retries,
     },
