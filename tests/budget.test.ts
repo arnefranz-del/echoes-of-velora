@@ -51,3 +51,22 @@ test('Ignore a single hitch, reduce sustained load, hold near 30 Hz, then restor
   b.configure('high', false)
   assert.equal(b.pixels, 3840000)
 })
+
+test('The automatic preset distinguishes steady 30 Hz from a stuttering 30 fps average', () => {
+  const b = new FrameBudget()
+  b.configure('medium', true)
+  for (let i = 0; i < 240; i++) assert.equal(b.observe(1 / 30), false)
+  for (let i = 0; i < 180; i++) b.observe(i % 2 ? 1 / 60 : 3 / 60)
+  assert.equal(b.reduction, 1)
+  assert.equal(b.ratio(1920, 1080, 1), Math.sqrt(1036800 / (1920 * 1080)))
+  b.photo(true)
+  assert.ok(b.ratio(1920, 1080, 1) > 0.9)
+})
+test('High supports real Full HD in the browser without forcing it on a small screen', () => {
+  const b = new FrameBudget()
+  b.configure('high', false)
+  assert.equal(b.ratio(1920, 1080, 1), 1)
+  assert.equal(b.ratio(960, 540, 2), 2)
+  assert.equal(b.ratio(1280, 720, 1), 1)
+  assert.ok(b.ratio(3840, 2160, 1) < 1)
+})

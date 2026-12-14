@@ -393,10 +393,7 @@ export class View {
   resize(w = innerWidth, h = innerHeight) {
     this.w = w
     this.h = h
-    const px = this.budget.pixels
-    const density = Math.min(devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35)
-    const scale = w * h >= 640 * 480 ? 1 - this.budget.reduction * 0.105 : 1
-    const ratio = Math.min(density * scale, Math.sqrt(px / (w * h)))
+    const ratio = this.budget.ratio(w, h, devicePixelRatio)
     this.gl.setDrawingBufferSize(w, h, ratio)
     this.lens.resize(this.quality)
     this.camera.aspect = w / h
