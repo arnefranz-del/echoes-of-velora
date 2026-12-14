@@ -32,9 +32,11 @@ import { Palette, vignette, beacon } from './palette'
 import { pi } from './kit'
 import { City } from './city'
 import { Breeze } from './breeze'
+import type { CounterVisit } from '../core/counter'
 import { Actions } from './actions'
 import { Pool } from './reflections'
 import { Scent } from './traces'
+import { GuideLights } from './guidelights'
 import { Swallows } from './swallows'
 import { Neighbours } from './neighbours'
 import { buildScene } from './scene'
@@ -52,9 +54,11 @@ export type Frame = {
   yarn?: Position
   spools?: readonly Spool[]
   mouse?: ClockMouse
+  counter?: CounterVisit
   flight?: { id: string; age: number }
   motion: boolean
   sniff?: number
+  trail?: readonly Position[]
   answer?: number
   crossing?: number
   aperture?: number
@@ -115,6 +119,7 @@ export class View {
   private lens: Lens
   private pool: Pool
   readonly scent = new Scent()
+  private readonly lights = new GuideLights()
   readonly actions = new Actions()
   private mechanics!: ReturnType<typeof buildScene>
   private birds = new Swallows()
@@ -239,6 +244,7 @@ export class View {
       this.breeze.root,
       this.basins,
       this.scent.root,
+      this.lights.root,
       this.birds.root,
       this.neighbours.root,
       this.dome,
@@ -685,10 +691,23 @@ export class View {
     this.bounce.color.set(high ? 0xffdfb1 : 0xffb35d)
     if (high) this.bounce.position.set(7.11, 10.702, -134.71)
     else this.bounce.position.set(-2.32, 1.68, 1.75)
-    if (f.finale !== undefined) this.reunion(f, cat, partner)
-    else {
+    const detail = this.budget.reduction > 0 ? 'low' : this.quality
+    if (f.finale !== undefined) {
+      this.reunion(f, cat, partner)
+      this.neighbours.update(t, f.motion, s, this.camera, detail, p, false)
+    } else {
       cat.root.scale.x = partner.root.scale.x = 1
       this.compose(f, partner)
+      const gift = this.neighbours.update(
+        t,
+        f.motion,
+        s,
+        this.camera,
+        detail,
+        p,
+        body.action === 'meow',
+        f.counter,
+      )
       cat.root.visible = true
       const { y, deck } = floor(this.plan, p.x, p.z, p.y + 0.1)
       const rug = onRug(p)
@@ -699,14 +718,6 @@ export class View {
       const facing = f.angle - turnIn
       if (f.guest) body.portraitSide = -f.guest.side
       cat.root.rotation.set(0, facing, 0, 'YXZ')
-      if (deck && body.grounded && (deck.riseX || deck.riseZ)) {
-        cat.root.quaternion.premultiply(
-          new T.Quaternion().setFromUnitVectors(
-            new T.Vector3(0, 1, 0),
-            new T.Vector3(-deck.riseX / deck.w, 1, -deck.riseZ / deck.d).normalize(),
-          ),
-        )
-      }
       body.indoors = inside(p)
       body.swat =
         this.actions.age('seed') < 0.58 ||
@@ -715,6 +726,7 @@ export class View {
         this.actions.age('spool') < 0.58 ||
         this.actions.age('clockwork') < 0.58 ||
         (f.flight?.age ?? 1) < 0.58 ||
+        (f.counter?.swat ?? 1) < 0.58 ||
         this.actions.age('chimes') < 0.58 ||
         this.actions.age('yarn') < 0.58
       const { seed, bud } = this.mechanics
@@ -722,7 +734,7 @@ export class View {
       // The seed rolls off the left paw. Hook the catch from the other side.
       body.rightPaw = waterAge < 0.61
       body.attention = attention(f, {
-        plane,
+        plane: plane ?? gift,
         seed: this.actions.age('seed') < 1.3 ? seed?.position : undefined,
         leaf:
           bud && waterAge > 0.61 && waterAge < 2.45
@@ -731,7 +743,7 @@ export class View {
         yarn: this.actions.age('yarn') < 1.93,
       })
       body.portrait = f.photo && f.portrait ? cat.root.worldToLocal(this.camera.position.clone()) : undefined
-      cat.update(dt, body)
+      cat.update(dt, body, this.plan)
       const gap = p.y - y
       this.contact.visible = !!deck && gap < 1.6
       if (deck) {
@@ -786,14 +798,13 @@ export class View {
       this.glow.material.opacity =
         response > 0 ? 0.893 * (f.motion ? Math.sin(pi * phase) : 1) : 0.356 * Math.sin(pi * phase) ** 2
     }
-    const detail = this.budget.reduction > 0 ? 'low' : this.quality
     this.props.cull(this.camera.position, detail)
     this.city.sunlight(this.gl, this.quality)
     this.city.cull(this.camera.position, detail, this.camera)
+    this.lights.draw(f.trail, p, this.camera, s.era, t, f.sniff || 0)
     this.scent.draw(s.era, p, this.plan, f.finale === undefined ? f.sniff || 0 : 0, f.motion)
     this.breeze.draw(s, this.camera.position, t, detail, f.motion)
     this.birds.update(t, f.motion, s, this.camera.position, detail)
-    this.neighbours.update(t, f.motion, s, this.camera, detail, p, body.action === 'meow')
     this.pool.update(s, this.camera.position, detail, t, p, body.grounded, f.motion)
     this.dome.position.copy(this.camera.position)
     this.rain.render(
@@ -883,6 +894,7 @@ export class View {
     this.birds.dispose()
     this.neighbours.dispose()
     this.scent.dispose()
+    this.lights.dispose()
     this.breeze.dispose()
     this.world.clear()
     this.gl.dispose()

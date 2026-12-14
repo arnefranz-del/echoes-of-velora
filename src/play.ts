@@ -374,6 +374,7 @@ function draw(s: Session, v: View, dt: number) {
     ...photos.frame(),
     motion: !opts.reduced,
     sniff: s.sniff,
+    trail: opts.guide && mode === 'play' && !cleanView ? s.path : undefined,
     interest: s.interest,
     frameAction: opts.follow && follow.framing,
     yarn: s.yarn,
