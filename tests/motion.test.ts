@@ -48,8 +48,7 @@ test('The step through the window, collisions and a missed jump return to solid 
   assert.ok(m.p.z > -13)
 })
 test('A complete fixed-step route reaches both banks, restores a carried item and explores after the reunion', () => {
-  let failures = 0,
-    steps = 0,
+  let steps = 0,
     slipped = false,
     finish = false,
     game: Session
@@ -59,7 +58,6 @@ test('A complete fixed-step route reaches both banks, restores a carried item an
         parseSave(JSON.stringify(s))
         steps++
       }
-      if (e.kind === 'sound' && e.cue === 'reset') failures++
       if (e.kind === 'finish') finish = true
     })
   }
@@ -67,6 +65,7 @@ test('A complete fixed-step route reaches both banks, restores a carried item an
   function advance(n: number, control: Partial<Stick> = {}) {
     for (let i = 0; i < n; i++) {
       game.advance(1 / 60, { ...still(), ...control, jump: i === 0 && !!control.jump }, true)
+      assert.equal(game.fall, 0, 'Unintended recovery at ' + JSON.stringify(game.motion.p))
       if (game.motion.p.z < -74 && game.action === 'slip') slipped = true
     }
   }
@@ -75,17 +74,15 @@ test('A complete fixed-step route reaches both banks, restores a carried item an
     const gap = n - pos()[axis]
     if (Math.abs(gap) < 0.12) return
     const sign = Math.sign(gap)
-    const before = failures
     const input = { x: axis === 'x' ? sign : 0, forward: axis === 'z' ? -sign : 0, run: false }
     let count = 0
     while ((n - pos()[axis]) * sign > 0.081 && ++count < 1200) {
       advance(1, { ...input, jump: jump && count === 1 })
-      if (failures > before) break
     }
     advance(22)
     assert.ok(
-      Math.abs(pos()[axis] - n) < 0.17 && failures === before,
-      `Cannot reach ${axis}=${n}, stopped at ${JSON.stringify(pos())}, failures ${failures}`,
+      Math.abs(pos()[axis] - n) < 0.17,
+      `Cannot reach ${axis}=${n}, stopped at ${JSON.stringify(pos())}`,
     )
     assert.ok(!blocked(game.plan, pos()))
   }
@@ -197,7 +194,6 @@ test('A complete fixed-step route reaches both banks, restores a carried item an
   assert.ok(has(game.state, 'together'))
   assert.ok(slipped)
   assert.ok(steps > 24)
-  assert.equal(failures, 0)
 })
 test('All puzzle stations remain walkable and the assisted route works both ways', () => {
   const s = fresh()

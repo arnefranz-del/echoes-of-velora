@@ -156,6 +156,9 @@ export class Motion {
   jumped = false
   extended = false
   paw = false
+  // A stride down to an awning takes several ticks. Continue protecting the
+  // exposed edge until the paws meet it or the player deliberately jumps.
+  private steppingFrom?: number
   private hang = 0.105
   private buffered = 0
   private settle = 0
@@ -184,6 +187,7 @@ export class Motion {
     this.ground = true
     this.speed = this.vx = this.vy = this.vz = this.buffered = this.turn = this.settle = 0
     this.hang = 0.1
+    this.steppingFrom = undefined
     this.air = undefined
     this.takeoff = undefined
     this.surge = 0
@@ -246,6 +250,7 @@ export class Motion {
     }
     if (this.buffered > 0 && this.hang > 0 && !this.air) {
       this.jumped = true
+      this.steppingFrom = undefined
       this.hang = 0
       this.buffered = 0
       const x = mag > 0.1 ? dx : -Math.sin(this.angle),
@@ -302,7 +307,10 @@ export class Motion {
         )
         // An ordinary stride may leave an eave for a lower roof, but an
         // open stretch of sky calls for a deliberate jump.
-        const edge = assist && this.ground && (!f.deck || f.y < p.y - 2.65)
+        const edge =
+          assist &&
+          (this.ground || this.steppingFrom !== undefined) &&
+          (!f.deck || f.y < (this.steppingFrom ?? p.y) - 2.65)
         if (edge || ledge || blocked(plan, { ...p, y: target })) {
           p[axis] = before[axis]
           if (axis === 'x') this.vx = 0
@@ -322,7 +330,10 @@ export class Motion {
         this.ground = true
         this.vy = 0
         this.surface = floorHere.deck.surface
-      } else this.ground = false
+      } else {
+        if (this.ground && assist) this.steppingFrom = before.y
+        this.ground = false
+      }
       p.y = y
       this.p = p
     }
@@ -341,6 +352,7 @@ export class Motion {
       this.angle += this.turn * dt
     }
     if (this.ground) {
+      this.steppingFrom = undefined
       this.takeoff = undefined
       if (this.surge) {
         this.surge = 0

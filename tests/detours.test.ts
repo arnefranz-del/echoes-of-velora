@@ -224,3 +224,43 @@ test('At an unsolved crossing a deliberate running double tap can never land acr
     }
   }
 })
+
+for (const era of years) {
+  const cases = [
+    [at(13.18, 0.84, -27.62), 'tea'],
+    [at(20.15, 6.42, -105.435), 'east-chime'],
+  ] as const
+  const drops: (readonly [Position, string])[] = [...cases]
+  if (era === 2126) drops.push([at(3.4, 0.36, -11.7), 'east-valance'])
+  for (const [from, to] of drops)
+    test('A diagonal sprint down to ' + to + ' stays on the lower roof in ' + era, () => {
+      const world = makePlan(journey(era, true))
+      const m = new Motion(from)
+      let landed = false
+      for (let i = 0; i < 240; i++) {
+        m.tick(dt, { ...still(), run: true, x: -1, forward: 1 }, 0, world, true)
+        assert.ok(!m.fell, 'lost the edge at ' + i + ' ' + JSON.stringify(m.p))
+        if (m.landed) landed = true
+      }
+      assert.ok(landed && m.ground)
+      assert.ok(m.p.y < from.y)
+      assert.ok(!blocked(world, m.p))
+    })
+}
+test('Stepping off and then deliberately jumping still releases the edge guard', () => {
+  const plan = makePlan(journey(2126, true))
+  // Isolate a gap with no assisting branch in range.
+  plan.decks = plan.decks.filter((d) => d.id !== 'living-wood')
+  const m = new Motion(at(3.4, 0.36, -11.7))
+  const run = { ...still(), run: true, x: -1, forward: 1 }
+  for (let i = 0; i < 59; i++) m.tick(dt, run, 0, plan, true)
+  assert.ok(!m.ground)
+  m.tick(dt, { ...run, jump: true }, 0, plan, true)
+  assert.ok(m.jumped && m.vy > 0)
+  let beyond = false
+  for (let i = 0; i < 120; i++) {
+    m.tick(dt, run, 0, plan, true)
+    if (m.p.z < -14.9 && !m.ground) beyond = true
+  }
+  assert.ok(beyond)
+})
