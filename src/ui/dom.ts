@@ -53,8 +53,8 @@ export function translate(lang: Language) {
   document.documentElement.lang = lang
   document.title = de ? 'Spielen · Echoes of Velora' : 'Play · Echoes of Velora'
   document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = de
-    ? 'Erkunde mit Motte und Juri die Dächer von Velora. Wechsle zwischen 1926 und 2126 und löse die Rätsel auf dem Weg zur Sternwarte.'
-    : 'Explore Velora’s rooftops with Motte and Juri. Switch between 1926 and 2126 and solve the puzzles on the way to the observatory.'
+    ? 'Erkunde mit Feli und Tayo die Dächer von Velora. Wechsle zwischen 1926 und 2126 und löse die Rätsel auf dem Weg zur Sternwarte.'
+    : 'Explore Velora’s rooftops with Feli and Tayo. Switch between 1926 and 2126 and solve the puzzles on the way to the observatory.'
   for (const e of document.querySelectorAll<HTMLElement>('[data-de][data-en]')) line(e, e.dataset[lang]!)
   for (const [id, title] of Object.entries({
     journal: ['Karte und Journal (J)', 'Map and journal (J)'],

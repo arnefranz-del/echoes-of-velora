@@ -91,13 +91,13 @@ try {
     const repo = 'https://github.com/arnefranz-del/echoes-of-velora'
     assert.equal(await attr('footer .repository', 'href'), repo)
     assert.equal(await el('a[href*="/fork"],a[href*="/issues"],#community').count(), 0)
-    assert.deepEqual(await el('.cat-copy h3').allTextContents(), ['Motte', 'Juri'])
+    assert.deepEqual(await el('.cat-copy h3').allTextContents(), ['Feli', 'Tayo'])
     await page.setViewportSize({ width: 390, height: 844 })
     await el('.menu').click()
     await puzzle.click()
     assert.equal(new URL(page.url()).hash, '#pulse')
     assert.equal(await attr('.menu', 'aria-expanded'), 'false')
-    assert.match(await text('#pulse-title'), /Juri/)
+    assert.match(await text('#pulse-title'), /Tayo/)
     assert.equal(
       await page.evaluate(() =>
         performance.getEntriesByType('resource').some((r) => new URL(r.name).hostname === 'github.com'),

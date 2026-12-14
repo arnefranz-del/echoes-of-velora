@@ -55,7 +55,7 @@ This frame shows the two 3D models in Photo mode after the story ends. Try **Bot
 
 [Watch the film and read the letter](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Film mit deutschem Brief](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Text and scene descriptions](../film.md)
 
-This 41-second film follows Motte through the workshop window and Juri up to the observatory. You can read her letter as you watch, choose sound captions or turn off the text. There is no spoken dialogue.
+This 41-second film follows Feli through the workshop window and Tayo up to the observatory. You can read her letter as you watch, choose sound captions or turn off the text. There is no spoken dialogue.
 
 We recorded 16 shots of the running game with the interface hidden. We used the normal controls, starting with a new journey or a staged save. A local recording tool advanced the browser clock at 30 frames per second of game time and captured each WebGL frame. The game’s own Web Audio mixer rendered the same timeline in stereo. The edit layers phrases from the score over footsteps, calls and ambient sound. We recorded all 16 shots again for the revised city, retaining the original mix and timings.
 

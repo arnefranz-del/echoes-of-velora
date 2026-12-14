@@ -231,7 +231,7 @@ test('The camera clears the low workshop door and both veranda steps in either d
         }
 })
 
-test('The gutter leads the eye to the new leaves when Motte reaches it from the seed', () => {
+test('The gutter leads the eye to the new leaves when Feli reaches it from the seed', () => {
   for (const [x, z] of [
     [4.33, -10.71],
     [5.7, -10.2],

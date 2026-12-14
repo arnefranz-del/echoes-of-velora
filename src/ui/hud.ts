@@ -165,7 +165,7 @@ export class HUD {
     if (s.finale !== undefined) {
       const c = by('endword')
       c.style.opacity = String(clamp(Math.min(s.finale - 6.1, 13.12 - s.finale), 0, 1))
-      line(c, str(['Juri hat ihr einen Platz freigehalten.', 'Juri saved her a spot.']))
+      line(c, str(['Tayo hat ihr einen Platz freigehalten.', 'Tayo saved her a spot.']))
       return
     }
     const accent = era === 1926 ? '#ffd18d' : '#9af2dd'
@@ -179,7 +179,7 @@ export class HUD {
     if (!touch) this.feedback(s.time, controller)
     line(
       this.location,
-      (era === 1926 ? 'Motte' : 'Juri') + (width > 550 ? ' · ' + str(labels[s.district]) : ''),
+      (era === 1926 ? 'Feli' : 'Tayo') + (width > 550 ? ' · ' + str(labels[s.district]) : ''),
     )
     const item = s.shift > 0 ? undefined : s.selected
     const message = s.messageTime > 0 && s.message

@@ -4,11 +4,11 @@
 
 [Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Film ansehen](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
-Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Motte macht sich lieber durch das offene Fenster davon. Draußen auf dem Dach schaut sie in eine Schale mit Wasser und miaut. Ein grauer Kater antwortet ihr. Er heißt Juri und sitzt auf demselben Dach. Nur ist es bei ihm schon 2126.
+Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Feli macht sich lieber durch das offene Fenster davon. Draußen auf dem Dach schaut sie in eine Schale mit Wasser und miaut. Ein grauer Kater antwortet ihr. Er heißt Tayo und sitzt auf demselben Dach. Nur ist es bei ihm schon 2126.
 
-Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Juri gelegentlich Hilfe aus dem Jahr 1926. Für den ersten Weg über die Gasse genügt ein Samenkorn. Wenn es jemand gießt.
+Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich Hilfe aus dem Jahr 1926. Für den ersten Weg über die Gasse genügt ein Samenkorn. Wenn es jemand gießt.
 
-![Juri auf dem Dach am Kupfermarkt. Hinter ihm fährt die Hochbahn.](../public/media/future.webp)
+![Tayo auf dem Dach am Kupfermarkt. Hinter ihm fährt die Hochbahn.](../public/media/future.webp)
 
 ## Der erste Wechsel
 
@@ -16,7 +16,7 @@ Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus s
 
 Rechts am Regal kannst du mit **E** eine Garnspule herunterschubsen. Schau ihr nach, dann kannst du sie gleich noch mal anstupsen. Hinter der Katzenklappe wartet eine Aufziehmaus.
 
-Durchs Fenster kommst du zur Mondschale. Drück dort **M** und warte auf die Antwort. Mit **E** wechselst du zu Juri. Du kannst auch erst mit Motte das Samenkorn anstupsen und die Regenrinne kippen. Schau dir danach mit Juri an, was aus dem kleinen Pflänzchen geworden ist.
+Durchs Fenster kommst du zur Mondschale. Drück dort **M** und warte auf die Antwort. Mit **E** wechselst du zu Tayo. Du kannst auch erst mit Feli das Samenkorn anstupsen und die Regenrinne kippen. Schau dir danach mit Tayo an, was aus dem kleinen Pflänzchen geworden ist.
 
 Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Sternenhöhe. In den drei Vierteln liegen vier Haupträtsel, zwei optionale Rätsel, zehn Mondschalen und 15 Erinnerungen. Du kannst dir Zeit lassen und nach dem Ende weiter über die Dächer streifen. Alle Rätsel lassen sich auch ohne Ton lösen.
 

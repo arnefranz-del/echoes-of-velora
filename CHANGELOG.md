@@ -2,8 +2,8 @@
 
 ## In development
 
-- Play as Motte in 1926 and Juri in 2126. The elevated train circles Copper Market, and planted towers rise behind the old roofs.
-- Nudge the seed on the first visit to the roof or let Juri find the empty pot first. Both routes lead to the same tree.
+- Play as Feli in 1926 and Tayo in 2126. The elevated train circles Copper Market, and planted towers rise behind the old roofs.
+- Nudge the seed on the first visit to the roof or let Tayo find the empty pot first. Both routes lead to the same tree.
 - Press Jump again in the air to reach a distant roof. Step down onto awnings and walk around the workshop to the cat flap. Missed jumps return the cat to a nearby ledge.
 - Knock spools off the shelf, wind up the mouse, launch paper planes and greet the neighbours. Ring the wind chimes again in either year.
 - The camera clears both steps at the back door. Automatic graphics respond to uneven frames. Settings show the 3D resolution and offer full screen on supported devices.

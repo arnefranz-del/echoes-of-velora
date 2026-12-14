@@ -15,7 +15,7 @@ The opening illustrations show Copper Market from the same rooftop in 1926 and 2
 
 [Watch in German](https://echoes-of-velora.kitchen-build.workers.dev/#film) or [watch in English](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film). A direct link opens the viewer with playback paused. Press Play to start. On the main page, **Watch film** starts playback as soon as the file is ready. Some browsers require a second tap on Play.
 
-Choose **Motte’s letter** to read her message as the pictures unfold, **Sound captions** for the music and effects, or **No text** for an unobstructed view. The viewer loads only the tracks for the chosen language and keeps them in sync when you skip ahead. The [text edition](film.md) includes the letter and a description of the scenes in both languages.
+Choose **Feli’s letter** to read her message as the pictures unfold, **Sound captions** for the music and effects, or **No text** for an unobstructed view. The viewer loads only the tracks for the chosen language and keeps them in sync when you skip ahead. The [text edition](film.md) includes the letter and a description of the scenes in both languages.
 
 ## Assets
 

@@ -19,8 +19,8 @@ function postcard(lang: Language) {
   const link = el('a', undefined, 'postcard')
   const picture = el('img')
   picture.alt = t(lang, [
-    'Juri und Motte sitzen im Abendlicht auf dem Dach, Schulter an Schulter.',
-    'Juri and Motte sit shoulder to shoulder on the roof in the evening light.',
+    'Tayo und Feli sitzen im Abendlicht auf dem Dach, Schulter an Schulter.',
+    'Tayo and Feli sit shoulder to shoulder on the roof in the evening light.',
   ])
   picture.width = 1672
   picture.height = 941
@@ -223,8 +223,8 @@ export class Menu {
         el(
           'p',
           str([
-            'Motte schließt die Augen. Neben ihr schnurrt Juri.',
-            'Motte closes her eyes. Juri purrs beside her.',
+            'Feli schließt die Augen. Neben ihr schnurrt Tayo.',
+            'Feli closes her eyes. Tayo purrs beside her.',
           ]),
           'closing',
         ),

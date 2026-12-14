@@ -6,13 +6,13 @@
 
 [![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
-Motte wakes up in a clockmaker’s workshop in 1926. There’s a spool missing from the shelf again. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers. His name is Juri. He’s on the same roof, two hundred years later.
+Feli wakes up in a clockmaker’s workshop in 1926. There’s a spool missing from the shelf again. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers. His name is Tayo. He’s on the same roof, two hundred years later.
 
-Play as both cats and find a way to the light on the observatory dome. Take a detour if you like. A flower seller knows Motte by name, and someone’s been folding old letters into paper planes.
+Play as both cats and find a way to the light on the observatory dome. Take a detour if you like. A flower seller knows Feli by name, and someone’s been folding old letters into paper planes.
 
-| 1926 · Motte | 2126 · Juri |
+| 1926 · Feli | 2126 · Tayo |
 | --- | --- |
-| ![Motte at the workshop window](public/media/tabby.webp) | ![Juri above Copper Market](public/media/blue.webp) |
+| ![Feli at the workshop window](public/media/tabby.webp) | ![Tayo above Copper Market](public/media/blue.webp) |
 
 ## Your first crossing
 
@@ -45,7 +45,7 @@ Want a shortcut? Open the game and use your browser’s **Add to Dock** or **Ins
 
 | Across the canal in 1926 | The same view in 2126 |
 | --- | --- |
-| ![Motte looks across the dry canal](public/media/glass-1926.webp) | ![Juri stands by giant lily pads across from the glasshouse](public/media/glass.webp) |
+| ![Feli looks across the dry canal](public/media/glass-1926.webp) | ![Tayo stands by giant lily pads across from the glasshouse](public/media/glass.webp) |
 
 [Compare all three districts](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#city)
 

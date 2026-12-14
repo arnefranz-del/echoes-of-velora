@@ -38,7 +38,7 @@ The [rear veranda and side roofs](../src/world/detours.ts) share a plan with the
 | Western balcony, optional | Read the wind and free the vane | Call the swallows back and find a feather |
 | Tram stop, optional | Secure the last tram | Ring its bell to reach the hanging garden |
 
-Motte can plant the seed on her very first visit to the roof. If she waters it before Juri has seen the gap, the first sight of the branch also satisfies the gap discovery. A player who first visits 2126 gets the original empty-pot clue. Both orders converge on the same saved state.
+Feli can plant the seed on her very first visit to the roof. If she waters it before Tayo has seen the gap, the first sight of the branch also satisfies the gap discovery. A player who first visits 2126 gets the original empty-pot clue. Both orders converge on the same saved state.
 
 The prism belongs to one era at a time. Possession is derived from pickup, deposit, retrieval and installation flags. Crossing early cannot duplicate it. A wrong bell restarts the phrase or keeps a matching prefix. Backtracking after the last scene leaves all solved paths available.
 

@@ -340,19 +340,19 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       if (living(s))
         return grown(s)
           ? ok(
-              '„Juri, du kennst doch den Ast. Immer den Blättern nach!“',
-              '“Follow the leaves, Juri. You know the way.”',
+              '„Tayo, du kennst doch den Ast. Immer den Blättern nach!“',
+              '“Follow the leaves, Tayo. You know the way.”',
               'greet',
             )
           : ok(
-              '„Na, Juri? Der Kübel ist schon ewig leer.“',
-              '“Hello, Juri. That pot’s been empty for ages.”',
+              '„Na, Tayo? Der Kübel ist schon ewig leer.“',
+              '“Hello, Tayo. That pot’s been empty for ages.”',
               'greet',
             )
       return has(s, 'water')
         ? ok(
-            '„Motte, wenn das ein Baum wird, gehört er dir.“',
-            '“Motte, if that grows into a tree, it’s yours.”',
+            '„Feli, wenn das ein Baum wird, gehört er dir.“',
+            '“Feli, if that grows into a tree, it’s yours.”',
             'greet',
           )
         : has(s, 'seed')
@@ -362,13 +362,13 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
               'greet',
             )
           : ok(
-              '„Motte! Hast du mein letztes Samenkorn gesehen?“',
-              '“Motte! Have you seen my last seed?”',
+              '„Feli! Hast du mein letztes Samenkorn gesehen?“',
+              '“Feli! Have you seen my last seed?”',
               'greet',
             )
     case 'tickets':
       return living(s)
-        ? ok('„Schon wieder ohne Fahrkarte, Juri?“', '“No ticket again, Juri?”', 'greet')
+        ? ok('„Schon wieder ohne Fahrkarte, Tayo?“', '“No ticket again, Tayo?”', 'greet')
         : ok(
             '„Katzen fahren umsonst. Aber nicht auf dem Dach!“',
             '“Cats ride free. Just stay off the roof!”',
@@ -377,8 +377,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'observer':
       return living(s)
         ? ok(
-            '„Siehst du den kleinen Stern? Wir nennen ihn Motte.“',
-            '“See that little star? We call it Motte.”',
+            '„Siehst du den kleinen Stern? Wir nennen ihn Feli.“',
+            '“See that little star? We call it Feli.”',
             'greet',
           )
         : ok('„He, dein Schwanz hängt vor dem Mond.“', '“Your tail’s blocking the moon.”', 'greet')
@@ -505,8 +505,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'retrieved':
       if (!has(s, 'cached'))
         return ok(
-          'Ein leeres Nest. Was könnte Motte hier verstecken?',
-          'An empty nest. What could Motte hide here?',
+          'Ein leeres Nest. Was könnte Feli hier verstecken?',
+          'An empty nest. What could Feli hide here?',
           'purr',
         )
       add(s, 'retrieved')
@@ -518,8 +518,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'light':
       if (!living(s) && has(s, 'retrieved'))
         return ok(
-          'Juri hat das Prisma. Wechsle ins Jahr 2126.',
-          'Juri has the prism. Return to 2126.',
+          'Tayo hat das Prisma. Wechsle ins Jahr 2126.',
+          'Tayo has the prism. Return to 2126.',
           'purr',
         )
       if (!living(s) && has(s, 'prism') && !has(s, 'cached'))
@@ -698,12 +698,12 @@ export function target(s: Save, p: Position): [string, Text] {
     if (living(s) && has(s, 'prism') && !has(s, 'cached'))
       return [
         closestStation(p).id,
-        ['Motte trägt das Prisma. Zurück nach 1926.', 'Motte has the prism. Return to 1926.'],
+        ['Feli trägt das Prisma. Zurück nach 1926.', 'Feli has the prism. Return to 1926.'],
       ]
     if (!living(s) && has(s, 'retrieved'))
       return [
         closestStation(p).id,
-        ['Juri trägt das Prisma. Zurück nach 2126.', 'Juri has the prism. Return to 2126.'],
+        ['Tayo trägt das Prisma. Zurück nach 2126.', 'Tayo has the prism. Return to 2126.'],
       ]
     if (!has(s, 'cached')) {
       if (living(s))

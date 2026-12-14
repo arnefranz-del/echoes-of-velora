@@ -240,7 +240,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
         </div>
         <div class="va-chart" role="group" aria-label="${l('Dächer und Ruheplätze. Norden ist oben.', 'Rooftops and resting places. North is up.')}"></div>
         <div class="va-key">
-          <span>${icon('cat')}${s.era === 1926 ? 'Motte' : 'Juri'}</span>
+          <span>${icon('cat')}${s.era === 1926 ? 'Feli' : 'Tayo'}</span>
           <span><i></i>${l('Ruheplatz', 'Resting place')}</span>
           <span><i class="va-used"></i>${l('Besucht', 'Visited')}</span>
           <span><i class="va-lower"></i>${l('Nebenwege', 'Side paths')}</span>

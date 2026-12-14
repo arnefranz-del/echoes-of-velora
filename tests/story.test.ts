@@ -286,7 +286,7 @@ test('The carrier waits on the other side of the nearest basin after an early sw
     const p = stations.find((a) => a.id === id)!
     const [where, text] = target(s, p)
     assert.equal(where, id)
-    assert.match(text[1], /Motte.*1926/)
+    assert.match(text[1], /Feli.*1926/)
     use(s, id)
     assert.ok(carrying(s))
     use(s, id)
@@ -296,7 +296,7 @@ test('The carrier waits on the other side of the nearest basin after an early sw
     const p = stations.find((a) => a.id === id)!
     const [where, text] = target(s, p)
     assert.equal(where, id)
-    assert.match(text[1], /Juri.*2126/)
+    assert.match(text[1], /Tayo.*2126/)
     use(s, id)
     assert.ok(carrying(s))
     use(s, id)

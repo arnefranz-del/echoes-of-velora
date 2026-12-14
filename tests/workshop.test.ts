@@ -95,7 +95,7 @@ test('Talking with the neighbours uses the same meow as the dedicated key, with 
   assert.equal(game.selected?.id, 'flowers')
   game.do('meow')
   assert.equal(game.pose.action, 'meow')
-  assert.match(game.message![0], /Motte/)
+  assert.match(game.message![0], /Feli/)
   assert.deepEqual(game.state.flags, [])
   for (let i = 0; i < 241; i++) game.advance(tick, still(), true)
   game.do('interact')

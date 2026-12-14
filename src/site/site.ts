@@ -10,7 +10,7 @@ if (english) {
   document.documentElement.lang = 'en'
   document.title = 'Echoes of Velora · Two cats. One city. Two hundred years.'
   document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content =
-    'Motte meows on the workshop roof. Juri answers from the year 2126. Play as both cats and find a way across Velora’s rooftops to the observatory.'
+    'Feli meows on the workshop roof. Tayo answers from the year 2126. Play as both cats and find a way across Velora’s rooftops to the observatory.'
   document.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
     el.textContent = el.dataset.en!
   })

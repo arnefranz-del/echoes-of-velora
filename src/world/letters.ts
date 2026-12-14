@@ -10,8 +10,8 @@ export const letters: Letter[] = [
     id: 'letter-ink',
     ...at(11.86, 0.13, -4.75),
     past: [
-      '„Liebe Motte, bitte lauf nicht über die frische Tinte.“',
-      '“Dear Motte, please keep off the wet ink.”',
+      '„Liebe Feli, bitte lauf nicht über die frische Tinte.“',
+      '“Dear Feli, please keep off the wet ink.”',
     ],
     future: [
       'Unter dem letzten Wort ist ein Pfotenabdruck.',

@@ -67,10 +67,10 @@ The six still illustrations below were created for Echoes of Velora with OpenAI 
 | File in `public/media` | Use |
 | --- | --- |
 | `past.webp` | Copper Market in 1926 with the tabby |
-| `future.webp` | Revised 2126 view with Juri, a solar lantern, the elevated train and planted towers based on the new 3D skyline |
+| `future.webp` | Revised 2126 view with Tayo, a solar lantern, the elevated train and planted towers based on the new 3D skyline |
 | `tabby.webp` | Portrait at the workshop window |
 | `blue.webp` | Portrait on the roof |
-| `menu.webp` | Motte and Juri at sunset. Adjusted the seated tom’s outline and coat to match the reference photographs |
+| `menu.webp` | Feli and Tayo at sunset. Adjusted the seated tom’s outline and coat to match the reference photographs |
 | `share.jpg` | Cover and end postcard. Regenerated the centred portrait with the revised tom and original tabby in the same evening light |
 
 The existing GitHub repository preview pairs the previous edition of `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
