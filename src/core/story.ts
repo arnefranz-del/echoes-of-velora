@@ -1,4 +1,5 @@
 import { add, at, dist, grown, has, living, other, type Position, type Save, type Text } from './types'
+import { letters } from '../world/letters'
 import { alarm, closestStation, stations } from '../world/plan'
 export type Interaction = Position & {
   id: string
@@ -8,7 +9,20 @@ export type Interaction = Position & {
 }
 export type Outcome = {
   line: Text
-  sound: 'solve' | 'discovery' | 'nudge' | 'take' | 'shift' | 'water' | 'bell' | 'alarm' | 'finale' | 'purr'
+  sound:
+    | 'paper'
+    | 'greet'
+    | 'chimes'
+    | 'solve'
+    | 'discovery'
+    | 'nudge'
+    | 'take'
+    | 'shift'
+    | 'water'
+    | 'bell'
+    | 'alarm'
+    | 'finale'
+    | 'purr'
   note?: number
 }
 export type Relic = Position & {
@@ -169,6 +183,22 @@ export function interactions(s: Save): Interaction[] {
   function put(id: string, p: Position, action: Text, range = 1.42, kind: Interaction['kind'] = 'puzzle') {
     all.push({ ...p, id, kind, action, range })
   }
+  for (const note of letters)
+    if (!note.after || has(s, note.after))
+      put(
+        note.id,
+        at(note.x, note.y, note.z),
+        ['Papierflieger starten', 'Launch the paper plane'],
+        1.23,
+        'play',
+      )
+  put('flowers', at(-2.28, 0.36, -12.91), ['Am Blumenstand miauen', 'Meow at the flower stall'], 1.65, 'play')
+  if (has(s, 'water'))
+    put('tickets', at(19.74, 1.64, -30.74), ['Am Schalter miauen', 'Meow at the ticket window'], 1.54, 'play')
+  if (has(s, 'light'))
+    put('observer', at(-14.55, 8.94, -124.94), ['Am Fernrohr miauen', 'Meow by the telescope'], 1.97, 'play')
+  if (living(s) || s.found.includes('chimes'))
+    put('ribbon', at(-23.35, 1.36, -3.13), ['Am roten Band ziehen', 'Tug the red ribbon'], 1.26, 'play')
   put('alarm', alarm, ['Wecker anstupsen', 'Tap the alarm clock'], 1.13, 'play')
   for (const a of stations)
     put(
@@ -259,7 +289,13 @@ export function interactions(s: Save): Interaction[] {
     )
   for (const a of relics)
     if (a.era === s.era && !s.found.includes(a.id) && (!a.require || a.require(s)))
-      put(a.id, a, a.title, 1.26, 'relic')
+      put(
+        a.id,
+        a,
+        a.id === 'chimes' ? ['Am roten Band ziehen', 'Tug the red ribbon'] : a.title,
+        1.26,
+        'relic',
+      )
   return all
 }
 export function nearby(all: Interaction[], p: Position) {
@@ -292,9 +328,61 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
   if (a.kind === 'relic') {
     const r = relics.find((i) => i.id === id)!
     s.found.push(r.id)
-    return { line: r.detail, sound: 'discovery' }
+    return { line: r.detail, sound: id === 'chimes' ? 'chimes' : 'discovery' }
   }
+  const letter = letters.find((it) => it.id === id)
+  if (letter) return { line: living(s) ? letter.future : letter.past, sound: 'paper' }
   switch (id) {
+    case 'flowers':
+      if (living(s))
+        return grown(s)
+          ? ok(
+              '„Juri, du kennst doch den Ast. Immer den Blättern nach!“',
+              '“Follow the leaves, Juri. You know the way.”',
+              'greet',
+            )
+          : ok(
+              '„Na, Juri? Der Kübel ist schon ewig leer.“',
+              '“Hello, Juri. That pot’s been empty for ages.”',
+              'greet',
+            )
+      return has(s, 'water')
+        ? ok(
+            '„Motte, wenn das ein Baum wird, gehört er dir.“',
+            '“Motte, if that grows into a tree, it’s yours.”',
+            'greet',
+          )
+        : has(s, 'seed')
+          ? ok(
+              '„Jetzt fehlt noch ein Schluck aus der Regentonne.“',
+              '“Now for a drop of water from the rain barrel.”',
+              'greet',
+            )
+          : ok(
+              '„Motte! Hast du mein letztes Samenkorn gesehen?“',
+              '“Motte! Have you seen my last seed?”',
+              'greet',
+            )
+    case 'tickets':
+      return living(s)
+        ? ok('„Schon wieder ohne Fahrkarte, Juri?“', '“No ticket again, Juri?”', 'greet')
+        : ok(
+            '„Katzen fahren umsonst. Aber nicht auf dem Dach!“',
+            '“Cats ride free. Just stay off the roof!”',
+            'greet',
+          )
+    case 'observer':
+      return living(s)
+        ? ok(
+            '„Siehst du den kleinen Stern? Wir nennen ihn Motte.“',
+            '“See that little star? We call it Motte.”',
+            'greet',
+          )
+        : ok('„He, dein Schwanz hängt vor dem Mond.“', '“Your tail’s blocking the moon.”', 'greet')
+    case 'ribbon':
+      return living(s)
+        ? ok('Die tiefste Röhre klingt noch lange nach.', 'The lowest note hangs in the air.', 'chimes')
+        : ok('Der Wind kommt von Westen.', 'The wind is blowing from the west.', 'chimes')
     case 'alarm':
       return living(s)
         ? ok('Zweihundert Jahre zu spät.', 'Two hundred years late.', 'alarm')
@@ -414,8 +502,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'retrieved':
       if (!has(s, 'cached'))
         return ok(
-          'Ein leeres Nest. Was könnte die Getigerte hier verstecken?',
-          'An empty nest. What could the tabby hide here?',
+          'Ein leeres Nest. Was könnte Motte hier verstecken?',
+          'An empty nest. What could Motte hide here?',
           'purr',
         )
       add(s, 'retrieved')
@@ -427,8 +515,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     case 'light':
       if (!living(s) && has(s, 'retrieved'))
         return ok(
-          'Der Kater hat das Prisma. Wechsle ins Jahr 2126.',
-          'The tom has the prism. Return to 2126.',
+          'Juri hat das Prisma. Wechsle ins Jahr 2126.',
+          'Juri has the prism. Return to 2126.',
           'purr',
         )
       if (!living(s) && has(s, 'prism') && !has(s, 'cached'))
@@ -511,7 +599,10 @@ export function target(s: Save, p: Position): [string, Text] {
     ]
   if (p.x < -11 && p.z < -21 && p.z > -35 && !has(s, 'tram')) {
     if (living(s) && !has(s, 'brake'))
-      return ['depot', ['Die letzte Bahn fuhr 1926.', 'The last tram ran in 1926.']]
+      return [
+        'depot',
+        ['Die letzte Straßenbahn hielt hier 1926.', 'The last streetcar stopped here in 1926.'],
+      ]
     return living(s)
       ? ['tram', ['Läute die Glocke an der alten Bahn.', 'Ring the bell on the old tram.']]
       : has(s, 'brake')
@@ -537,15 +628,18 @@ export function target(s: Save, p: Position): [string, Text] {
     ]
   }
 
-  if (p.z > -14 && Math.abs(p.x) > 10)
+  if (p.z > 10 || (p.z > 0 && Math.abs(p.x) > 4))
     return [
       'well',
-      ['Zurück zur Mondschale vor der Werkstatt.', 'Return to the moon basin outside the workshop.'],
+      ['Die Katzenklappe führt in die Werkstatt.', 'The cat flap leads back into the workshop.'],
     ]
+  if (p.z > -14 && Math.abs(p.x) > 10)
+    return ['well', ['Vom Nachbardach sieht man die Werkstatt.', 'The workshop is just across the way.']]
   if (!has(s, 'gap') && !grown(s)) {
     if (living(s))
       return ['gap', ['Untersuche den Kübel an der Dachkante.', 'Inspect the planter at the roof edge.']]
-    if (p.z > 0) return ['well', ['Schlüpf durchs offene Fenster.', 'Slip through the open window.']]
+    if (p.z > 0 && !has(s, 'seed'))
+      return ['well', ['Schlüpf durchs offene Fenster.', 'Slip through the open window.']]
     if (!has(s, 'seed') && p.z > -9.65)
       return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
   }
@@ -601,12 +695,12 @@ export function target(s: Save, p: Position): [string, Text] {
     if (living(s) && has(s, 'prism') && !has(s, 'cached'))
       return [
         closestStation(p).id,
-        ['Die Getigerte trägt das Prisma. Zurück nach 1926.', 'The tabby has the prism. Return to 1926.'],
+        ['Motte trägt das Prisma. Zurück nach 1926.', 'Motte has the prism. Return to 1926.'],
       ]
     if (!living(s) && has(s, 'retrieved'))
       return [
         closestStation(p).id,
-        ['Der Kater trägt das Prisma. Zurück nach 2126.', 'The tom has the prism. Return to 2126.'],
+        ['Juri trägt das Prisma. Zurück nach 2126.', 'Juri has the prism. Return to 2126.'],
       ]
     if (!has(s, 'cached')) {
       if (living(s))

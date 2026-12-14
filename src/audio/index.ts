@@ -12,6 +12,7 @@ export type Cue =
   | 'nudge'
   | 'take'
   | 'jump'
+  | 'reach'
   | 'land'
   | 'shift'
   | 'discovery'
@@ -20,6 +21,11 @@ export type Cue =
   | 'bell'
   | 'alarm'
   | 'wool'
+  | 'windup'
+  | 'paper'
+  | 'spool'
+  | 'greet'
+  | 'chimes'
   | 'wake'
   | 'finale'
   | 'reset'
@@ -42,6 +48,7 @@ const spacing: Record<Cue, number> = {
   nudge: 0.11,
   take: 0.12,
   jump: 0.13,
+  reach: 0.55,
   land: 0.13,
   shift: 0.55,
   discovery: 0.37,
@@ -50,6 +57,11 @@ const spacing: Record<Cue, number> = {
   bell: 0.065,
   alarm: 1.03,
   wool: 0.24,
+  windup: 0.51,
+  paper: 0.73,
+  spool: 0.09,
+  greet: 1.8,
+  chimes: 0.62,
   wake: 3,
   finale: 21,
   reset: 0.47,
@@ -160,6 +172,24 @@ export class Soundscape {
     const rub = (frequency: number, gain: number, duration: number, offset = 0, attack = 0.009) =>
       mix.play('noise', 'effects', t + offset, gain, duration, { filter: frequency, attack })
     switch (name) {
+      case 'greet':
+        this.cue('meow', era)
+        // The two quiet taps answer the cat as the hand reaches the counter.
+        rub(840, 0.071, 0.147, 0.62)
+        mix.play(354, 'effects', t + 0.67, 0.046, 0.12, { slide: 307 })
+        mix.play(412, 'effects', t + 0.81, 0.042, 0.16, { slide: 335 })
+        break
+      case 'chimes':
+        rub(2570, 0.067, 0.42, 0.135, 0.064)
+        for (let i = 0; i < 5; i++) {
+          const pick = future ? 4 - i : i
+          const hz = [659.26, 739.99, 880, 987.77, 1108.73][pick]
+          const at = t + 0.219 + i * 0.094
+          const pan = (pick - 2) * 0.18
+          mix.play(hz, 'effects', at, 0.065, 1.78, { pan, attack: 0.003 })
+          mix.play(hz * 2.72, 'effects', at + 0.006, 0.015, 0.52, { pan, attack: 0.002 })
+        }
+        break
       case 'meow':
         mix.play(future ? 'blue' : 'tabby', 'effects', t, future ? 0.214 : 0.232, 0.93, {
           rate: range(0.94, 1.06),
@@ -183,6 +213,26 @@ export class Soundscape {
         rub(640, 0.087, 0.082)
         rub(1100, 0.058, 0.176, 0.05, 0.034)
         break
+      case 'windup':
+        for (let i = 0; i < 7; i++) {
+          const start = 0.14 + i * 0.057
+          rub(3750, 0.07, 0.033, start, 0.002)
+          mix.play(530 + i * 17, 'effects', t + start, 0.042, 0.047, { slide: 310 + i * 16 })
+        }
+        mix.play(future ? 1319 : 1175, 'effects', t + 0.573, 0.064, 0.317, { slide: 988 })
+        break
+      case 'paper':
+        rub(2070, 0.133, 0.164, 0.16, 0.014)
+        rub(3680, 0.101, 0.255, 0.27, 0.063)
+        rub(1520, 0.056, 0.52, 0.51, 0.168)
+        break
+      case 'spool': {
+        const f = 297 + 39 * note
+        rub(1345, 0.105, 0.075, 0, 0.003)
+        mix.play(f, 'effects', t, 0.133, 0.108, { slide: f * 0.81 })
+        mix.play(f * 2.45, 'effects', t + 0.023, 0.058, 0.062)
+        break
+      }
       case 'nudge':
         rub(831, 0.161, 0.27)
         mix.play(344, 'effects', t, 0.084, 0.18, { slide: 280 })
@@ -191,6 +241,10 @@ export class Soundscape {
       case 'take':
         rub(1320, 0.13, 0.23)
         mix.play('bronze', 'effects', t + 0.045, 0.081, 0.49, { rate: 1.5 })
+        break
+      case 'reach':
+        rub(936, 0.118, 0.36, 0, 0.051)
+        rub(1430, 0.067, 0.37, 0.06, 0.13)
         break
       case 'jump':
         rub(547, 0.185, 0.36, 0, 0.058)

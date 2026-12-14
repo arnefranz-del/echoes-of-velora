@@ -12,6 +12,10 @@ import { grown, has, living, type Save } from '../core/types'
 import { type Plan, stations } from '../world/plan'
 import { relics } from '../core/story'
 import { curio } from './curios'
+import { windChimes } from './chimes'
+import { clockwork } from './clockwork'
+import { airmail } from './letters'
+import { spindles } from './spools'
 import { Kit, pi, turn, type Vec } from './kit'
 import {
   brass,
@@ -281,7 +285,7 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
   )
   make('seed', (k) => rain(k, s, props), [has(s, 'seed'), has(s, 'water')].join())
   for (const a of relics) {
-    if (a.era !== s.era || (a.require && !a.require(s))) continue
+    if (a.id === 'chimes' || a.era !== s.era || (a.require && !a.require(s))) continue
     if (a.id === 'watch' && (props.has('watch') || s.found.includes('watch'))) continue
     make('item-' + a.id, (k) => {
       k.lod(1)
@@ -297,5 +301,9 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
     drip,
     seed,
     bud,
+    chimes: windChimes(city, future),
+    spools: spindles(city),
+    mouse: clockwork(city, future),
+    letters: airmail(city, future),
   }
 }

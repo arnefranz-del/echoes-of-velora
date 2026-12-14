@@ -42,6 +42,7 @@ export class HUD {
   private touch = by('touch')
   private layout = ''
   private clockSeen?: Session['state']
+  private longJump?: Session['state']
   private nextCheck = 0
   private perch?: ReturnType<typeof perchAhead>
   private lastPlan?: Session['plan']
@@ -176,7 +177,10 @@ export class HUD {
     }
     this.bindings(opts.lang, touch, controller)
     if (!touch) this.feedback(s.time, controller)
-    line(this.location, str(labels[s.district]))
+    line(
+      this.location,
+      (era === 1926 ? 'Motte' : 'Juri') + (width > 550 ? ' · ' + str(labels[s.district]) : ''),
+    )
     const item = s.shift > 0 ? undefined : s.selected
     const message = s.messageTime > 0 && s.message
     line(this.objective, guide ? str(objective) : '')
@@ -192,6 +196,7 @@ export class HUD {
     caption(this.toast, message ? str(message) : '')
     let intro = ''
     let cue = ''
+    if (s.motion.stretching) this.longJump = s.state
     if (guide && !message && !s.shift && !s.fall && s.motion.ground) {
       // Highlight the optional call without stacking a second prompt on the basin.
       if (item?.id === 'well' && era === 1926 && !has(s.state, 'gap') && !s.answer) cue = 'meow'
@@ -201,11 +206,26 @@ export class HUD {
           intro = str(jumps[perch])
           cue = 'jump'
         } else if (
+          s.state !== this.longJump &&
+          Math.abs(p.x) > 5.52 &&
+          Math.abs(p.x) < 9.41 &&
+          ((p.x > 0 && p.z < -1.44 && p.z > -7.25) || (p.x < 0 && p.z < -8.51 && p.z > -12.47))
+        ) {
+          const key = touch ? str(['Sprung', 'Jump']) : controller ? 'A' : str(['Leertaste', 'Space'])
+          intro = touch
+            ? str(['Tipp im Sprung noch mal auf den Pfeil.', 'Tap the arrow again in midair.'])
+            : str([
+                controller ? 'Drück im Sprung noch mal A.' : 'Drück im Sprung noch mal die Leertaste.',
+                `Press ${key} again in midair to go farther.`,
+              ])
+          cue = 'jump'
+        } else if (
           era === 1926 &&
           this.clockSeen !== s.state &&
           !s.state.visited.length &&
           s.time < 13 &&
           p.z > 3 &&
+          p.z < 8.93 &&
           p.y < 0.2 &&
           Math.abs(p.x) < 1.9
         ) {
@@ -219,11 +239,11 @@ export class HUD {
     const panel = touch ? this.touch : this.keys
     if (panel.dataset.cue !== cue) panel.dataset.cue = cue
     line(this.intro, intro)
-    show(this.wash, !!(s.shift || s.fall) && !opts.reduced)
+    show(this.wash, !!s.shift && !opts.reduced)
     show(this.date, !!s.shift)
-    if (s.shift || s.fall) {
-      const f = s.shift ? s.shift / 0.91 : s.fall / 0.6
-      const ripple = view.cinematic && !!s.shift
+    if (s.shift) {
+      const f = s.shift / 0.91
+      const ripple = view.cinematic
       this.wash.style.opacity = String(f ** 1.25 * (ripple ? 0.075 : 1))
       this.date.classList.toggle('crossing', ripple)
       this.date.style.color = opts.reduced || ripple ? 'var(--accent)' : '#152b30'
@@ -240,6 +260,7 @@ export class HUD {
       .filter(
         (i) =>
           i.id !== item?.id &&
+          i.id !== s.flight?.id &&
           ((scents && (dist(p, i) < 15 || i.id === goal)) || (i.id === goal && guide && dist(p, i) < 13)),
       )
       .sort((a, b) => (a.id === goal ? -1 : b.id === goal ? 1 : dist(p, a) - dist(p, b)))

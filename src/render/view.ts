@@ -19,6 +19,8 @@ import { RooftopRain } from './rain'
 import { detailLayer, depthLayer, rainLayer } from './depth'
 import { ChaseCamera } from './camera'
 import { FrameBudget, preset } from './budget'
+import type { ClockMouse } from '../core/clockwork'
+import type { Spool } from '../core/spools'
 import { YarnModel } from './yarn'
 import { onRug } from '../core/yarn'
 import { floor, stations, makePlan, closestStation, type Plan } from '../world/plan'
@@ -48,6 +50,9 @@ export type Frame = {
   interest?: Position & { kind: string; id?: string }
   frameAction?: boolean
   yarn?: Position
+  spools?: readonly Spool[]
+  mouse?: ClockMouse
+  flight?: { id: string; age: number }
   motion: boolean
   sniff?: number
   answer?: number
@@ -649,7 +654,10 @@ export class View {
     this.actions.pose(this.mechanics, s)
     this.props.ringAlarm(this.actions.age('alarm') - 0.2)
     this.toy.update(f.yarn, p)
-
+    this.mechanics.spools(f.spools)
+    this.mechanics.mouse(f.mouse, f.motion)
+    this.mechanics.letters(f.flight, f.motion)
+    this.mechanics.chimes(this.actions.age('chimes'), t, f.motion)
     this.shimmer.position.set(
       Math.floor(p.x / 8) * 8 + Math.sin(t * 0.3),
       p.y + Math.cos(t * 0.26) * 0.51,
@@ -708,6 +716,10 @@ export class View {
         this.actions.age('seed') < 0.58 ||
         this.actions.age('water') < 0.58 ||
         this.actions.age('alarm') < 0.58 ||
+        this.actions.age('spool') < 0.58 ||
+        this.actions.age('clockwork') < 0.58 ||
+        (f.flight?.age ?? 1) < 0.58 ||
+        this.actions.age('chimes') < 0.58 ||
         this.actions.age('yarn') < 0.58
       if (
         item &&

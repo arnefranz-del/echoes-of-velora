@@ -96,25 +96,6 @@ export function curio(k: Kit, a: Relic) {
       }
       break
     }
-    case 'chimes': {
-      // Five small pipes hang from the bar on the gable, each tuned to a different length.
-      for (let j = 0; j < 5; j++) {
-        const X = -23.95 + j * 0.28,
-          Y = 3.324 + j * 0.03,
-          Z = -2.64
-        const h = 0.68 - j * 0.085
-        k.rod('metal', iron, [X, 4.114, Z], [X, Y, Z], 0.009, 0.007, 4)
-        k.cyl('gold', j % 2 ? 0xaacccd : brass, X, Y - h * 0.5, Z, 0.057, h, 0.057, 12)
-        for (const H of [Y - 0.056, Y - h + 0.032]) k.ring('copper', brass, X, H, Z, 0.057, 0.009)
-        k.cyl('plain', ink, X, Y - h - 0.002, Z, 0.044, 0.005, 0.044, 9)
-        k.rod('metal', ink, [X, Y - h, Z], [X, Y - h - 0.119, Z], 0.006)
-        k.blob('gold', brass, X, Y - h - 0.125, Z, 0.045, 0.071, 0.044)
-      }
-      k.rod('metal', iron, [-23.392, 3.83, -2.681], p(-0.041, 0.578, 0.163), 0.008)
-      k.ring('gold', brass, ...p(-0.041, 0.53, 0.163), 0.08, 0.014, 0)
-      k.box('linen', 0xb23b21, ...p(-0.041, 0.353, 0.176), 0.097, 0.25, 0.016, 0.06, -0.25)
-      break
-    }
     case 'feather': {
       const quill = (u: number, d = 0): Vec =>
         p((u - 0.5) * 0.49 + d * 0.83, 0.028 + 0.185 * u ** 2, 0.345 - u * 0.72 + d * 0.56)

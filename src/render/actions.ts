@@ -1,10 +1,13 @@
 import { clamp, has, type Save } from '../core/types'
 import type { buildScene } from './scene'
 
-type MovingParts = ReturnType<typeof buildScene>
+type MovingParts = Pick<
+  ReturnType<typeof buildScene>,
+  'resonators' | 'west' | 'east' | 'ring' | 'pipe' | 'drip' | 'seed' | 'bud'
+>
 const halfTurn = Math.PI * 0.5
 const names = ['moonbell', 'sunbell', 'starbell']
-const timed = [...names, 'west', 'east', 'water', 'seed', 'alarm', 'yarn']
+const timed = [...names, 'west', 'east', 'water', 'seed', 'alarm', 'yarn', 'chimes', 'clockwork']
 const curve = (u: number) => {
   const a = clamp(u, 0, 1)
   return a * a * (3 - 2 * a)
@@ -20,6 +23,8 @@ export class Actions {
     this.active.clear()
   }
   start(id: string) {
+    if (id === 'ribbon') this.active.set('chimes', 0)
+    if (id.startsWith('spool-')) this.active.set('spool', 0)
     if (timed.includes(id)) this.active.set(id, 0)
   }
   advance(dt: number, motion: boolean) {

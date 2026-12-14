@@ -286,7 +286,7 @@ test('The carrier waits on the other side of the nearest basin after an early sw
     const p = stations.find((a) => a.id === id)!
     const [where, text] = target(s, p)
     assert.equal(where, id)
-    assert.match(text[1], /tabby.*1926/)
+    assert.match(text[1], /Motte.*1926/)
     use(s, id)
     assert.ok(carrying(s))
     use(s, id)
@@ -296,7 +296,7 @@ test('The carrier waits on the other side of the nearest basin after an early sw
     const p = stations.find((a) => a.id === id)!
     const [where, text] = target(s, p)
     assert.equal(where, id)
-    assert.match(text[1], /tom.*2126/)
+    assert.match(text[1], /Juri.*2126/)
     use(s, id)
     assert.ok(carrying(s))
     use(s, id)
@@ -309,8 +309,12 @@ test('The chimes reveal the vane clue without gating the mechanism', () => {
   const s = fresh(),
     roof = at(-19.1, 1.36, -7.41)
   assert.equal(target(s, roof)[0], 'chimes')
-  use(s, 'chimes')
+  assert.equal(use(s, 'chimes').sound, 'chimes')
   assert.equal(target(s, roof)[0], 'vane')
+  assert.equal(use(s, 'ribbon').sound, 'chimes')
+  use(s, 'well')
+  assert.equal(use(s, 'ribbon').sound, 'chimes')
+  assert.deepEqual(s.found,['chimes'])
   const independent = series(fresh(), 'vane vane vane')
   assert.equal(has(independent, 'vane'), true)
 })

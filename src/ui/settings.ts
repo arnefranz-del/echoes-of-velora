@@ -87,8 +87,8 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
           ]
         : s.quality === 'high'
           ? [
-              'Feine Schatten, Umgebungsverdeckung, Lichtschein und höhere Auflösung.',
-              'Fine shadows, ambient occlusion, bloom and higher resolution.',
+              'Für schnelle Grafikkarten. Feine Schatten und weiches Licht, auch in Full HD. Die Auflösung richtet sich nach dem Fenster.',
+              'For faster graphics cards. Fine shadows and soft light, including at Full HD. Resolution follows the window size.',
             ]
           : s.quality === 'medium'
             ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
@@ -123,7 +123,11 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
 type Guide = 'keyboard' | 'touch' | 'gamepad'
 type Binding = [string | Text, Text]
 const move: Text = ['Bewegen', 'Move']
-const { interact, rest, jump, meow } = controlLabels
+const { interact, rest, meow } = controlLabels
+const jump: Text = [
+  'Springen · In der Luft noch einmal drücken für mehr Weite',
+  'Jump · Press again in midair to go farther',
+]
 const sniff: Text = ['Schnuppern und Spuren sehen', 'Sniff to see trails']
 const speed: Text = ['Schleichen · Rennen', 'Sneak · Run']
 const keyboard: Binding[] = [
@@ -163,7 +167,11 @@ const gamepad: Binding[] = [
 ]
 const fingers: [Parameters<typeof touchIcon>[0], Text, Text][] = [
   ['interact', ['Pfote', 'Paw'], interact],
-  ['jump', ['Pfeil', 'Arrow'], jump],
+  [
+    'jump',
+    ['Pfeil', 'Arrow'],
+    ['Springen · In der Luft erneut tippen für mehr Weite', 'Jump · Tap again in midair to go farther'],
+  ],
   ['sniff', ['Nase', 'Nose'], sniff],
   ['meow', ['Katze', 'Cat'], meow],
   ['rest', ['Mond', 'Moon'], rest],

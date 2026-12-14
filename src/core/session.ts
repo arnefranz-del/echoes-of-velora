@@ -1,5 +1,8 @@
 import { Motion, type Stick } from './motion'
-import { Yarn } from './yarn'
+import { Roller, Yarn } from './yarn'
+import { ClockMouse } from './clockwork'
+import { flightTime } from '../world/letters'
+import { shelf, Spool } from './spools'
 import {
   carrying,
   dist,
@@ -15,7 +18,7 @@ import {
   type Position,
   type Surface,
 } from './types'
-import { interactions, interact, nearby, ok, target, type Outcome } from './story'
+import { interactions, interact, nearby, ok, target, type Outcome, type Interaction } from './story'
 import { makePlan, safe, stations, closestStation } from '../world/plan'
 import type { Cue } from '../audio'
 export const tick = 1 / 120
@@ -28,7 +31,11 @@ const rests: Pose[] = ['sit', 'curl', 'stretch', 'groom', 'idle']
 const idlePoses: Pose[] = ['idle', 'sit', 'groom', 'stretch', 'idle', 'sit', 'curl']
 export class Session {
   readonly motion: Motion
+  private readonly mice = { 1926: new ClockMouse(), 2126: new ClockMouse() }
+  private framed?: { site: Interaction; until: number; from: Position }
+  flight?: { id: string; age: number }
   private readonly toys
+  private readonly spindles
   plan: ReturnType<typeof makePlan>
   items: ReturnType<typeof interactions>
   time = 0
@@ -54,6 +61,9 @@ export class Session {
   private delay = 0
   private lastSave = 0
   private queued = false
+  private heldJump = false
+  private impact = 0
+  private touchedDown = -1
   private bank = 0
   private lastStation?: Position
   private waking = 0
@@ -63,6 +73,8 @@ export class Session {
   ) {
     this.plan = makePlan(state)
     this.toys = { 1926: new Yarn(this.plan), 2126: new Yarn(this.plan) }
+    const reels = () => shelf.map((_, i) => new Spool(this.plan, i))
+    this.spindles = { 1926: reels(), 2126: reels() }
     this.items = interactions(state)
     this.motion = new Motion(state.place)
     this.yaw = this.motion.angle = state.yaw
@@ -74,10 +86,27 @@ export class Session {
   get yarn() {
     return this.toys[this.state.era]
   }
+  get spools() {
+    return this.spindles[this.state.era]
+  }
+  get mouse() {
+    return this.mice[this.state.era]
+  }
+  get interest() {
+    // When the prompt disappears, keep the arc of the seed and the first leaves
+    // in the shot. A step away always hands the view back to the player.
+    return this.framed?.site ?? this.selected
+  }
   get selected() {
     if (!this.motion.ground) return
-    // Collectibles and the crossing always win over the loose toy.
-    return nearby(this.items, this.motion.p) ?? (this.yarn.target(this.motion.p) ? this.yarn : undefined)
+    const p = this.motion.p
+    const site = nearby(this.items, p)
+    if (site && site.id === this.flight?.id) return
+    if (!site && p.z > 10 && this.mouse.target(p)) return this.mouse
+    if (site || p.z < 0 || p.y > 0.12) return site
+    let best: Roller | undefined = this.yarn.target(p) ? this.yarn : undefined
+    for (const o of this.spools) if (o.target(p) && (!best || dist(o, p) < dist(best, p))) best = o
+    return best
   }
   get guide() {
     return target(this.state, this.motion.p)
@@ -114,6 +143,7 @@ export class Session {
   }
   private hush() {
     this.calledAt = undefined
+    this.framed = this.flight = undefined
     this.answer = 0
   }
   recover() {
@@ -124,8 +154,8 @@ export class Session {
     this.rest = -1
     this.still = 0
     this.forced = undefined
-    this.queued = false
-    this.sniff = 0
+    this.queued = this.heldJump = false
+    this.impact = this.sniff = 0
     this.motion.warp({ x: place.x, y: place.y, z: place.z })
     this.motion.angle = this.yaw = 0
     this.pitch = 0.31
@@ -137,7 +167,9 @@ export class Session {
   private respond(o: Outcome) {
     this.sound(o.sound, o.note)
     this.toast(o.line)
-    if (o.sound === 'shift') {
+    if (o.sound === 'greet') {
+      this.animate('meow', 0.74)
+    } else if (o.sound === 'shift') {
       this.hush()
       this.shift = 0.91
       this.messageTime = 0
@@ -164,6 +196,10 @@ export class Session {
       return
     }
     if (which === 'meow') {
+      if (['flowers', 'tickets', 'observer'].includes(this.selected?.id ?? '')) {
+        this.do('interact')
+        return
+      }
       this.sound('meow')
       const basin = closestStation(this.motion.p)
       if (!this.calledAt && this.answer === 0 && dist(this.motion.p, basin) < 3.54) {
@@ -189,8 +225,11 @@ export class Session {
       this.sound('sniff')
       return
     }
-    if (site === this.yarn) {
-      this.yarn.swat()
+    if (site instanceof Roller || site instanceof ClockMouse) {
+      if (site instanceof ClockMouse) {
+        site.wind(this.motion.p)
+        this.sound('windup')
+      } else site.swat()
       this.rest = -1
       this.still = this.sniff = 0
       this.delay = 0.45
@@ -202,7 +241,7 @@ export class Session {
     const before = JSON.stringify(this.state)
     const o = interact(this.state, site.id, this.motion.p)
     if (!o) return
-    this.delay = o.sound === 'alarm' ? 1.05 : 0.33
+    this.delay = o.sound === 'greet' ? 1.95 : o.sound === 'alarm' ? 1.05 : o.sound === 'chimes' ? 0.69 : 0.33
     this.rest = -1
     this.still = 0
     this.sniff = 0
@@ -213,8 +252,15 @@ export class Session {
     } else if (dist(this.motion.p, site) > 0.1) {
       this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z)
     }
-    this.respond(o)
     const changed = JSON.stringify(this.state) !== before
+    if (site.id.startsWith('letter-')) this.flight = { id: site.id, age: 0 }
+    if ((changed && (site.id === 'seed' || site.id === 'water')) || o.sound === 'paper')
+      this.framed = {
+        site,
+        until: this.time + (site.id === 'water' ? 1.91 : 1.24),
+        from: { ...this.motion.p },
+      }
+    this.respond(o)
     if (changed || o.sound === 'bell' || site.kind === 'play') this.fire({ kind: 'gesture', id: site.id })
     if (changed) {
       this.rebuild()
@@ -227,6 +273,9 @@ export class Session {
       speed: m.speed,
       grounded: m.ground,
       vertical: m.vy,
+      longLeap: m.stretching,
+      impact: this.impact,
+      sinceLanding: this.time - this.touchedDown,
       turn: m.turn,
       balance: m.balance,
       sneak: m.sneak,
@@ -241,7 +290,8 @@ export class Session {
       return
     }
     this.bank += Math.min(0.2, dt)
-    if (input.jump) this.queued = true
+    if (input.jump && !this.heldJump) this.queued = true
+    this.heldJump = input.jump
     while (this.bank >= tick) {
       this.bank -= tick
       this.time += tick
@@ -266,17 +316,38 @@ export class Session {
       }
       const area = this.district
       const m = this.motion
+      const down = -m.vy
       m.tick(tick, { ...input, jump: this.queued }, steering, this.plan, assist)
+      if (this.framed && (this.time > this.framed.until || dist(m.p, this.framed.from) > 0.21 || !m.ground))
+        this.framed = undefined
+      if (this.flight && (this.flight.age += tick) >= flightTime) this.flight = undefined
+      if (this.mouse.running) {
+        const reaction = this.mouse.tick(tick, m.p)
+        if (reaction && dist(m.p, this.mouse) < 10) {
+          if (reaction === 'caught') {
+            this.toast(['Erwischt!', 'Got it!'], 1.32)
+            this.sound('purr')
+            this.animate('nudge', 0.46)
+            this.delay = 0.36
+          } else this.sound('spool', reaction === 'turn' ? 2 : 0)
+        }
+      }
       if (this.yarn.tick(tick, m)) this.sound('wool')
+      for (const spool of this.spools) if (spool.tick(tick, m)) this.sound('spool', spool.index)
       this.queued = false
       if (m.fell) {
         this.fall = 0.6
-        this.sound('reset')
+        this.sound('land')
         this.fire({ kind: 'snap' })
-        this.toast(['Wieder festen Boden unter den Pfoten.', 'All four paws on solid ground.'], 2.3)
-      } else if (m.jumped) this.sound('jump')
-      else if (m.landed) this.sound('land')
-      else if (m.paw) this.fire({ kind: 'paw', surface: m.surface, speed: m.speed })
+        this.toast(['Gerade noch die Kante erwischt.', 'Caught the edge just in time.'], 1.9)
+      } else if (m.jumped) {
+        this.impact = 0
+        this.sound(m.extended ? 'reach' : 'jump')
+      } else if (m.landed) {
+        this.impact = clamp(down * 0.172, 0.31, 1)
+        this.touchedDown = this.time
+        this.sound('land')
+      } else if (m.paw) this.fire({ kind: 'paw', surface: m.surface, speed: m.speed })
       if (area !== this.district) this.areaTime = 3.2
       if (m.speed > 0.07 || !m.ground) {
         this.still = 0
@@ -293,6 +364,7 @@ export class Session {
       if (this.forced) pose = this.forced
       else if (
         (Math.abs(m.p.x) < 1.02 && Math.abs(m.p.z) < 0.83) ||
+        (Math.abs(m.p.x) < 0.68 && Math.abs(m.p.z - 10) < 0.96) ||
         (Math.abs(m.p.x - 36) < 0.54 && Math.abs(m.p.z + 75.31) < 0.96)
       )
         pose = 'slip'
