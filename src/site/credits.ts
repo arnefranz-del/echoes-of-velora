@@ -61,6 +61,9 @@ export function setupCredits(t: (de: string, en: string) => string) {
     a.addEventListener('click', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       e.preventDefault()
+      // WebKit can leave the body focused after a tap. Give the native
+      // dialog a valid return target even when opened without the keyboard.
+      a.focus({ preventScroll: true })
       picker.value = a.pathname
       dialog.showModal()
       void display()

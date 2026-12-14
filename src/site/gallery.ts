@@ -73,6 +73,8 @@ export function setupGallery(t: (de: string, en: string) => string) {
     portrait = face
     changeYear.hidden = face >= 0
     display(portrait < 0 ? chosen() : faces[portrait])
+    const trigger = face < 0 ? plates : portraits[face]
+    trigger.focus({ preventScroll: true })
     viewer.showModal()
   }
 

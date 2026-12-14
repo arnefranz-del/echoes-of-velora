@@ -1369,10 +1369,17 @@ dialog::backdrop {
   margin: 0;
 }
 #notice-doc {
+  appearance: none;
   color: var(--paper);
-  background: var(--ink);
+  background:
+    linear-gradient(45deg, transparent 47%, currentColor 50% 65%, transparent 68%) right 1.16rem center /
+      0.4rem 0.4rem no-repeat,
+    linear-gradient(135deg, transparent 47%, currentColor 50% 65%, transparent 68%) right 0.84rem center /
+      0.4rem 0.4rem no-repeat,
+    var(--ink);
   border: 1px solid var(--rule);
-  padding: 0.75rem;
+  border-radius: 0;
+  padding: 0.7rem 2rem 0.7rem 0.75rem;
   font:
     570 1rem/1.4 Manrope,
     sans-serif;
@@ -1401,8 +1408,7 @@ dialog::backdrop {
 }
 @media (max-width: 420px) {
   #notice-doc {
-    padding-inline: 0.5rem;
-    font-size: 0.9rem;
+    padding-inline-start: 0.5rem;
   }
 }
 #notice-open {
@@ -1431,9 +1437,8 @@ dialog::backdrop {
     font-size: 1.4rem;
   }
   #notice-doc {
-    font-size: 0.875rem;
-    padding: 0.45rem;
-    min-height: 2.3rem;
+    padding-block: 0.45rem;
+    min-height: 2.5rem;
   }
 }
 dialog img {
@@ -1461,6 +1466,14 @@ dialog button {
 dialog button svg {
   width: 24px;
   height: 24px;
+}
+dialog button:focus-visible {
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  #notice-doc {
+    appearance: auto;
+  }
 }
 dialog button:hover {
   color: var(--brass);
@@ -2088,5 +2101,34 @@ dialog button:hover {
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Keep the story, both portraits, the first pair of views and the credit
+   links readable when scripts are disabled. Don't offer inert controls. */
+@media (scripting: none) {
+  .menu,
+  .clock,
+  .call,
+  .pulse .caption,
+  .sketch,
+  .compare-hint,
+  .districts,
+  .comparison > :not(.city-views) {
+    display: none;
+  }
+  .hero-base noscript {
+    padding: 0.6rem 1rem;
+    color: var(--paper);
+    background: var(--ink);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .pulse {
+    display: block;
+    text-align: center;
+  }
+  .pulse-copy {
+    margin: auto;
   }
 }
