@@ -469,6 +469,7 @@ async function first() {
   }
   await x(4.33)
   await act('water', 'water')
+  await wait((t) => window.veloraStatus().time >= t + 1.28, (await read()).time)
   await snap('05-sprout')
   await x(0)
   await z(-7.35)

@@ -28,6 +28,22 @@ export class Follow {
     this.elapsed = this.grace = 0
   }
 
+  /** Follow the water from the barrel to the planter. The view and the
+   * heading used for the next step stay together. The normal finish path
+   * yields immediately to a key, a thumb or a manual look. */
+  gutter(s: Session, opts: Preferences) {
+    if (!opts.follow || opts.reduced || this.manual || this.grace) return
+    // Approaching from the seed leaves the planter behind the camera.
+    // Look back along the gutter without swinging through the barrel.
+    const facing = deltaAngle(0, s.yaw)
+    if (facing > -0.33 || facing < -2.35) return
+    const p = s.motion.p
+    const target = clamp(Math.atan2(p.x - 3.14, p.z + 11.83), 0, 0.84)
+    this.elapsed = 0
+    this.finish = target
+    this.settle = 1.86
+  }
+
   /** Manual orbit has already been applied to the camera. Return the separate
    * movement heading for the simulation. Never change the cat's position. */
   steer(s: Session, input: Frame, dt: number, opts: Preferences, drag: boolean) {

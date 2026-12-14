@@ -232,6 +232,7 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
           break
         case 'gesture':
           view?.actions.start(e.id)
+          if (e.id === 'water') follow.gutter(game, opts)
           break
         case 'paw':
           view?.paw(game.state.era, game.motion.p, game.motion.angle)

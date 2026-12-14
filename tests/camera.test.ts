@@ -230,3 +230,59 @@ test('The camera clears the low workshop door and both veranda steps in either d
           assert.ok(arrived)
         }
 })
+
+test('The gutter leads the eye to the new leaves when Motte reaches it from the seed', () => {
+  for (const [x, z] of [
+    [4.33, -10.71],
+    [5.7, -10.2],
+    [3.1, -11.13],
+    [4.66, -9.6],
+  ]) {
+    const follow = new Follow(),
+      rig = chase(),
+      opts = { follow: true, reduced: false, assist: true }
+    const game = new Session(
+      { ...fresh(), flags: ['seed'], yaw: -Math.PI / 2, place: at(x, 0.36, z) },
+      (e) => {
+        if (e.kind === 'gesture' && e.id === 'water') follow.gutter(game, opts)
+      },
+    )
+    const last = new Vector3()
+    const keys = { ...still(), yaw: 0, pitch: 0 },
+      dt = 1 / 60
+    for (let i = -48; i < 122; i++) {
+      if (!i) game.do('interact')
+      game.advance(dt, keys, true, follow.steer(game, keys, dt, opts, false))
+      const p = game.motion.p
+      rig.follow(
+        {
+          p,
+          angle: game.motion.angle,
+          yaw: game.yaw,
+          pitch: game.pitch,
+          dt,
+          zoom: game.zoom,
+          motion: true,
+          frameAction: follow.framing,
+          pose: game.pose,
+          interest: game.interest,
+        },
+        game.plan,
+      )
+      const eye = rig.camera.position
+      if (i >= 0) assert.ok(eye.distanceTo(last) < 0.39, 'the camera jumped on the way to the plant')
+      last.copy(eye)
+      if (i < 78) continue
+      rig.camera.updateMatrixWorld()
+      for (const point of [
+        new Vector3(1.47, 1.32, -12.1),
+        new Vector3(4.79, 1.21, -11.33),
+        new Vector3(x, 0.77, z),
+      ]) {
+        point.project(rig.camera)
+        assert.ok(Math.abs(point.x) < 0.88 && Math.abs(point.y) < 0.88 && Math.abs(point.z) < 1)
+      }
+    }
+    assert.ok(game.state.flags.includes('water'))
+  }
+})

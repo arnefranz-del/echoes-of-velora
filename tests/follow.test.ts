@@ -151,3 +151,19 @@ test('Crossing mid-turn preserves the heading at the instant of the paw tap', ()
     assert.equal(game.state.era, 2126)
   }
 })
+
+test('Manual look, reduced motion and a step away all take priority over following the water', () => {
+  for (const option of ['manual', 'reduced', 'fixed', 'walk', 'centre'] as const) {
+    const { game, camera, frame, settings } = journey()
+    game.motion.warp({ x: 4.33, y: 0.36, z: -10.71 })
+    game.yaw = -Math.PI / 2
+    if (option === 'manual') frame(0, 0, 0, true)
+    settings.follow = option !== 'fixed'
+    settings.reduced = option === 'reduced'
+    camera.gutter(game, settings)
+    if (option === 'centre') camera.reset()
+    const yaw = game.yaw
+    for (let i = 0; i < 101; i++) frame(0, option === 'walk' && i < 6 ? 1 : 0)
+    assert.equal(game.yaw, yaw, option)
+  }
+})
