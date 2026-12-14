@@ -185,7 +185,7 @@ const jump: Text = [
   'Springen · Zweimal drücken für einen weiten Sprung',
   'Jump · Press twice to leap farther',
 ]
-const sniff: Text = ['Schnuppern und Spuren sehen', 'Sniff to see trails']
+const sniff: Text = ['Schnuppern und den Weg finden', 'Sniff to find your way']
 const speed: Text = ['Schleichen · Rennen', 'Sneak · Run']
 const keyboard: Binding[] = [
   ['W A S D · ↑ ↓ ← →', move],

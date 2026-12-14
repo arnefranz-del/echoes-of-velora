@@ -245,6 +245,9 @@ export class HUD {
             'Ob der Wecker auf der Werkbank noch klingelt?',
             'Does the alarm clock on the workbench still ring?',
           ])
+        } else if (s.lost && goal) {
+          intro = str(['Schnuppere, dann siehst du den Weg.', 'Sniff to see the way ahead.'])
+          cue = 'sniff'
         }
       }
     }
@@ -300,7 +303,9 @@ export class HUD {
       let x = proj.x,
         y = proj.y
       if (outer) {
-        const direction = bearing(p, a, s.yaw)
+        const route = guide ? s.path : undefined
+        const turn = route?.find((pt) => dist(p, pt) > 1.65)
+        const direction = bearing(p, turn ?? a, s.yaw)
         x = width * (0.5 + 0.43 * direction.x)
         y = height * (0.45 + 0.29 * direction.y)
         pin.style.setProperty('--angle', `${direction.rotation}rad`)

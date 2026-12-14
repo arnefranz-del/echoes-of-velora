@@ -1,3 +1,4 @@
+import { ScentGuide } from './trail'
 import { Motion, type Stick } from './motion'
 import { radius, Roller, Yarn } from './yarn'
 import { offer, handover, type Offering } from './counter'
@@ -33,6 +34,7 @@ const rests: Pose[] = ['sit', 'curl', 'stretch', 'groom', 'idle']
 const idlePoses: Pose[] = ['idle', 'sit', 'groom', 'stretch', 'idle', 'sit', 'curl']
 export class Session {
   readonly motion: Motion
+  private readonly route = new ScentGuide()
   private readonly mice = { 1926: new ClockMouse(), 2126: new ClockMouse() }
   private framed?: { site: Interaction; until: number; from: Position }
   counter?: Offering
@@ -142,6 +144,19 @@ export class Session {
   }
   get guide() {
     return target(this.state, this.motion.p)
+  }
+  get path() {
+    if (!this.sniff || this.finale !== undefined || this.shift || this.fall) return
+    const [goal] = this.guide
+    return this.route.read(
+      this.plan,
+      this.motion.p,
+      this.items.find((site) => site.id === goal),
+      this.time,
+    )
+  }
+  get lost() {
+    return this.still > 8 && this.still < 15 && this.rest < 0 && !this.forced
   }
   private sound(cue: Cue, note?: number) {
     this.fire({ kind: 'sound', cue, note })

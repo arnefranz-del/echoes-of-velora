@@ -300,7 +300,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
                 <span>${t(lang, item.detail)}</span></button>`,
                     )
                     .join('')
-                : `<p class="va-foot">${l('Schnuppere, um Spuren zu sehen. Untersuche Fundstücke für dein Journal.', 'Sniff to see trails. Inspect the objects you find to add memories to your journal.')}</p>`
+                : `<p class="va-foot">${l('Eine Lichtspur zeigt dir beim Schnuppern den Weg. Pfotenabdrücke stammen von der anderen Katze.', 'Sniff to light up the path ahead. Paw prints belong to the other cat.')}</p>`
             }
           </div>
         </details>

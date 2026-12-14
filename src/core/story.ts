@@ -642,9 +642,18 @@ export function target(s: Save, p: Position): [string, Text] {
     if (living(s))
       return ['gap', ['Untersuche den Kübel an der Dachkante.', 'Inspect the planter at the roof edge.']]
     if (p.z > 0 && !has(s, 'seed'))
-      return ['well', ['Schlüpf durchs offene Fenster.', 'Slip through the open window.']]
+      return [
+        'well',
+        ['Draußen miaut jemand. Schlüpf durchs Fenster.', 'A meow outside. Slip through the window.'],
+      ]
     if (!has(s, 'seed') && p.z > -9.65)
-      return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
+      return [
+        'well',
+        [
+          'Das Miauen kommt aus der Mondschale. Sieh hinein.',
+          'The meow came from the moon basin. Look inside.',
+        ],
+      ]
   }
   if (!grown(s)) {
     if (living(s))
@@ -658,15 +667,42 @@ export function target(s: Save, p: Position): [string, Text] {
   }
   if (s.era === 1926 && p.z > -17)
     return ['well', ['Wechsle an der Mondschale ins Jahr 2126.', 'Visit 2126 at the moon basin.']]
-  if (p.z > -21) return ['market', ['Balanciere über den Ast.', 'Balance along the branch.']]
+  if (p.z > -21)
+    return [
+      'market',
+      [
+        'Der Ast reicht bis zur Marktuhr. Balanciere hinüber.',
+        'The branch reaches the market clock. Walk across.',
+      ],
+    ]
 
   if (p.x < -11 && p.z > -63) {
     if (p.z < -35)
       return ['depot', ['Über den Steg zurück zur Haltestelle.', 'Cross the walkway back to the tram stop.']]
     return ['market', ['Über die Marktuhr zur Zisterne.', 'Cross the market clock to reach the cistern.']]
   }
-  if (p.z > -36)
-    return ['cistern', ['Über den Oststeg in die Glasgärten.', 'Take the east walkway to the Glass Gardens.']]
+  if (p.z > -38) {
+    if (p.x < 7)
+      return [
+        'cistern',
+        ['Such den Steg hinter den Marktständen.', 'Look for the walkway behind the market stalls.'],
+      ]
+    if (p.x < 14)
+      return [
+        'cistern',
+        [
+          'Am anderen Ende des Stegs ist der Fahrkartenschalter.',
+          'There’s a ticket window across the walkway.',
+        ],
+      ]
+    return [
+      'cistern',
+      [
+        'Geh am Schalter vorbei durch den Bogen zur Zisterne.',
+        'Go past the booth and under the arch to the cistern.',
+      ],
+    ]
+  }
   if (!has(s, 'sluice')) {
     if (living(s)) {
       if (!has(s, 'mark'))

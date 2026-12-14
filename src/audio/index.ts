@@ -313,6 +313,10 @@ export class Soundscape {
       case 'wake':
       case 'finale':
         music(mix, name, future)
+        if (name === 'wake') {
+          // A distant voice outside the open window, heard only on a fresh start.
+          mix.play('blue', 'effects', t + 1.36, 0.102, 0.96, { filter: 1950, rate: 0.97, pan: -0.07 })
+        }
         if (name === 'finale') {
           this.quietUntil = t + 23
           mix.play('purr', 'effects', t + 2.17, 0.157, 3.6, { pan: -0.22 })
