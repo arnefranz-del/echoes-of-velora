@@ -1,6 +1,6 @@
 import { add, at, dist, grown, has, living, other, type Position, type Save, type Text } from './types'
 import { letters } from '../world/letters'
-import { alarm, closestStation, stations } from '../world/plan'
+import { alarm, closestStation, rainPull, stations } from '../world/plan'
 export type Interaction = Position & {
   id: string
   action: Text
@@ -219,7 +219,7 @@ export function interactions(s: Save): Interaction[] {
     if (!has(s, 'water'))
       put(
         'water',
-        at(4.62, 0.36, -11.05),
+        rainPull,
         has(s, 'seed')
           ? ['Regenrinne kippen', 'Tip the gutter']
           : ['Regenrinne ansehen', 'Inspect the gutter'],

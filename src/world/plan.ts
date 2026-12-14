@@ -38,6 +38,8 @@ export type Plan = { decks: Deck[]; blocks: Block[] }
 // Top face of the walnut slab, shared by the landing, clock and workbench.
 export const worktop = 1.0675
 export const alarm = at(-3.36, worktop, 5.28)
+// The pull ring hangs directly above the focus point for the watering action.
+export const rainPull = at(4.62, 0.36, -11.05)
 
 export const stations: Station[] = [
   { id: 'well', ...at(0, 0.36, -7.2), title: ['Mondschale', 'Moon basin'] },

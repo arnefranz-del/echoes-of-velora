@@ -3,7 +3,7 @@ import { canal, intake, mill, spout } from './canal'
 import { glasshouse, grove, optical } from './glasshouse'
 import { melody } from '../core/story'
 import { bells, ridge, rotunda, belfries, casting } from './heights'
-import { catchRing, gutter, fallingWater, tipping } from './cistern'
+import { catchRing, gutter, fallingWater, latch, tipping } from './cistern'
 import type { City } from './city'
 import { link } from './paths'
 import { districtAt } from '../core/types'
@@ -180,7 +180,7 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
   const west = moving('west-spout', (k) => spout(k, future), [10.26, 1.64, -48.52], 2.52)
   const east = moving('east-spout', (k) => spout(k, future), [25.74, 1.64, -48.52], 2.52)
   const wet = has(s, 'water') && !future
-  const ring = moving('cistern-catch', (k) => catchRing(k, future), [4.72, 1.26, -11.04], 0.86)
+  const ring = moving('cistern-catch', (k) => catchRing(k, future), latch, 0.86)
   const pipe = moving(
     'rain-collector',
     (k) => tipping(k, wet, future),

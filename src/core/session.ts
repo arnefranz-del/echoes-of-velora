@@ -1,5 +1,5 @@
 import { Motion, type Stick } from './motion'
-import { Roller, Yarn } from './yarn'
+import { radius, Roller, Yarn } from './yarn'
 import { ClockMouse } from './clockwork'
 import { flightTime } from '../world/letters'
 import { shelf, Spool } from './spools'
@@ -57,6 +57,7 @@ export class Session {
   private rest = -1
   private still = 0
   private forced?: Pose
+  private contactHeight?: number
   private until = 0
   // Debounce the object that answered. A different prompt must work on its
   // first press, even when the previous greeting or animation is still playing.
@@ -134,7 +135,8 @@ export class Session {
     this.message = line
     this.messageTime = duration
   }
-  private animate(p: Pose, duration: number) {
+  private animate(p: Pose, duration: number, contactHeight?: number) {
+    this.contactHeight = contactHeight
     this.action = p
     this.actionTime = 0
     this.forced = p
@@ -196,7 +198,12 @@ export class Session {
       this.finale = 0
       this.messageTime = 0
     } else if (o.sound === 'discovery') this.animate('sniff', 0.93)
-    else this.animate(o.sound === 'purr' ? 'sniff' : 'nudge', 0.54)
+    else
+      this.animate(
+        o.sound === 'purr' ? 'sniff' : 'nudge',
+        0.54,
+        o.sound === 'paper' ? 0.11 : o.sound === 'alarm' ? 0.298 : undefined,
+      )
   }
   do(which: 'meow' | 'sniff' | 'interact' | 'rest' | 'reset') {
     if (this.finale !== undefined || this.shift > 0) return
@@ -253,7 +260,8 @@ export class Session {
       this.still = this.sniff = 0
       this.nextUse.set(key, this.time + 0.45)
       this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z)
-      this.animate('nudge', 0.54)
+      // Aim at the original height even once the reel has left its shelf.
+      this.animate('nudge', 0.54, site instanceof ClockMouse ? 0.23 : site.y + radius)
       this.fire({ kind: 'gesture', id: site.id })
       return
     }
@@ -302,6 +310,7 @@ export class Session {
       sneak: m.sneak,
       action: this.action,
       elapsed: this.actionTime,
+      contactHeight: this.action === 'nudge' ? this.contactHeight : undefined,
     }
   }
   advance(dt: number, input: Stick, assist: boolean, steering = this.yaw) {

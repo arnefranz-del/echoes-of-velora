@@ -52,8 +52,10 @@ for (const era of [1926, 2126] as const) {
       game.do('interact')
       game.advance(0.13, still(), true)
       assert.ok(spool.shelved)
+      assert.equal(game.pose.contactHeight, spool.y + radius)
       game.advance(0.15, still(), true)
       assert.ok(!spool.shelved && spool.y > 0.17 && spool.x < 2.74)
+      assert.equal(game.pose.contactHeight, 0.173 + radius)
       for (let f = 0; f < 490; f++) {
         game.advance(tick, still(), true)
         assert.ok(spool.y >= 0)
@@ -65,6 +67,7 @@ for (const era of [1926, 2126] as const) {
       game.motion.warp(at(spool.x - 0.44, 0, spool.z))
       assert.equal(game.selected, spool)
       game.do('interact')
+      assert.equal(game.pose.contactHeight, radius)
       game.advance(0.2, still(), true)
       game.advance(0.18, still(), true)
       assert.ok(spool.x > before + 0.35)

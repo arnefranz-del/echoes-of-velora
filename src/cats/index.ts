@@ -30,6 +30,8 @@ export type CatPose = {
   indoors?: boolean
   /** Reach one paw up to the seed tray or cistern latch. */
   swat?: boolean
+  /** Item centre relative to the cat's resting plane, in metres. */
+  contactHeight?: number
 }
 
 /** Two-link inverse kinematics. The opposing sign on the hind limb puts
@@ -125,6 +127,7 @@ export function createCat(era: 1926 | 2126) {
     search = damp(search, pose('sniff'), 12)
     const nudge = pose('nudge')
     push = damp(push, state.swat ? 0 : nudge * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
+    const heightRatio = sat(((state.contactHeight ?? 0.363) - 0.024) / 0.339)
     const bat = smooth(0, 0.202, elapsed) * (1 - smooth(0.249, 0.494, elapsed))
     reach = damp(reach, state.swat ? nudge * bat : 0, 37)
     speak = damp(speak, Math.max(state.reply ?? 0, pose('meow') * (0.58 + 0.42 * Math.sin(time * 16))), 23)
@@ -485,7 +488,10 @@ export function createCat(era: 1926 | 2126) {
       if (front && side < 0) {
         p.z -= 0.218 * reach
         p.x += 0.027 * reach
-        p.y += reach * (0.339 + 0.039 * Math.cos(elapsed * 8.9))
+        // A low swat traces a shallow arc over the floor before it touches the toy.
+        p.y +=
+          reach *
+          (heightRatio * (0.339 + 0.039 * Math.cos(elapsed * 8.9)) + 0.147 * (1 - heightRatio) * (1 - reach))
       }
       if (front && side > 0) {
         p.z -= 0.148 * push
@@ -518,7 +524,7 @@ export function createCat(era: 1926 | 2126) {
       end.copy(p)
       end.y += front ? 0.037 : 0.107
       if (front && side < 0) {
-        end.y -= reach * 0.076
+        end.y -= reach * 0.076 * heightRatio
         end.z += reach * 0.047
       }
       end.z += front ? 0.016 : 0.061

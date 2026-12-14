@@ -302,6 +302,15 @@ for (const era of [1926, 2126] as const) {
       }
     }
 
+    const paw = paws.find((bone) => bone.name === 'Fore left paw')!
+    for (const contactHeight of [0.11, 0.23, 0.285, 0.363]) {
+      cat.settle({ ...rest, action: 'nudge', elapsed: 0.21, swat: true, contactHeight })
+      scene.updateMatrixWorld(true)
+      assert.ok(Math.abs(paw.position.y - contactHeight) < 0.017)
+      assert.ok(paw.position.z < -0.417)
+      assert.ok(paws.filter((p) => p !== paw).every((p) => p.position.y < 0.033))
+    }
+
     // The pupils are animated on the eye mesh, independently of the
     // colour plates, and stay in the same position while taking a photo.
     const gaze = skin.skeleton.bones.find((bone) => bone === cat.mouth.parent)!

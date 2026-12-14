@@ -1,5 +1,9 @@
 import { Kit, pi, type Vec } from './kit'
 import { brass, ink, iron } from './architecture'
+import { rainPull } from '../world/plan'
+
+const handle: Vec = [-0.085, -0.47, 0.27]
+export const latch: Vec = [rainPull.x - handle[0], rainPull.y + 0.9, rainPull.z - handle[2]]
 
 const lerp = (a: Vec, b: Vec, u: number): Vec => [
   a[0] + u * (b[0] - a[0]),
@@ -71,7 +75,6 @@ export function tipping(k: Kit, water: boolean, future: boolean) {
   k.rod('iron', iron, [-0.07, -0.681, 0.09], lerp([0, -0.13, 0], end, 0.406), 0.038, 0.029)
 }
 export function catchRing(k: Kit, future: boolean) {
-  const handle: Vec = [-0.085, -0.47, 0.27]
   k.rod('metal', iron, [0, 0, 0], handle, 0.042, 0.053)
   k.ring('gold', brass, ...handle, 0.109, 0.024, 0, 0.24)
   k.ring('metal', future ? 0x92b5ab : 0xb22f1c, ...handle, 0.084, 0.025, 0, 0.24)
@@ -95,9 +98,9 @@ export function gutter(k: Kit, future: boolean) {
   k.cyl('copper', paint, 4.866, 1.393, -11.45, 0.077, 0.32, 0.068)
   k.ring('gold', brass, 4.866, 1.56, -11.45, 0.076, 0.019)
   // A separate rotating assembly carries the open channel and brace.
-  k.rod('metal', iron, [4.97, 1.472, -11.25], [4.72, 1.26, -11.04], 0.078, 0.045)
+  k.rod('metal', iron, [4.97, 1.472, -11.25], latch, 0.078, 0.045)
   for (const m of [0.15, 0.58, 0.96]) {
-    const p = lerp([4.97, 1.472, -11.25], [4.72, 1.26, -11.04], m)
+    const p = lerp([4.97, 1.472, -11.25], latch, m)
     k.cyl('gold', brass, ...p, 0.073, 0.042, 0.073, 8)
   }
 }
