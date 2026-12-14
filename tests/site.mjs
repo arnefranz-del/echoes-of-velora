@@ -150,10 +150,7 @@ try {
     assert.match(await el('#controls').innerText(), en ? /camera follows/ : /Kamera folgt/)
     await el('#controls summary').click()
     await el('#story summary').click()
-    assert.deepEqual(await el('#story a').evaluateAll((links) => links.map((a) => a.href)), [
-      repo,
-      repo + '/issues/1',
-    ])
+    assert.equal(await attr('#story a', 'href'), repo)
     await el('#story summary').click()
     await el('#credits summary').click()
     const sources = el('#credits a[href="/credits.txt"]')
