@@ -1,7 +1,9 @@
-import { Quaternion, type Material } from 'three'
+import { MathUtils, Quaternion, type Material } from 'three'
 import { portrait, type Costume, type Trade } from './folkFace'
 import { Pattern, v, type Joint } from './folkSculpt'
 import { mix } from '../core/types'
+import type { CounterVisit } from '../core/counter'
+import { slideHand } from './folkGifts'
 
 const gold = 0xffc984,
   dark = 0x26303a,
@@ -28,6 +30,7 @@ function sleeve(p: Pattern, torso: Joint, side: number, s: Costume) {
   const shoulder = p.joint(torso, x, 1368, 0),
     elbow = p.joint(torso, x, 1075, 0),
     wrist = p.joint(torso, x, 817, 0)
+  wrist.name = side < 0 ? 'Right wrist' : 'Left wrist'
   const rolled = s.trade === 'flowers' && !s.future
   const coat = rolled ? linen : s.fabric
   p.cut(
@@ -423,14 +426,26 @@ export function neighbour(trade: Trade, future: boolean, material: Material) {
     detail(close: boolean) {
       mesh.geometry.setDrawRange(close ? 0 : fine, close ? fine : coarse)
     },
-    pose(t: number, yaw: number, pitch: number, greet: number, wave: number, attention: number, tap: number) {
+    pose(
+      t: number,
+      yaw: number,
+      pitch: number,
+      greet: number,
+      wave: number,
+      attention: number,
+      tap: number,
+      visit?: CounterVisit,
+    ) {
       const beat = t + phase
       const breath = sin(beat * 1.78),
         idle = sin(beat * 0.92)
       const study = trade === 'stars'
+      const age = visit?.age ?? -1
+      const reach = MathUtils.smoothstep(age, 0.06, 0.37) * (1 - MathUtils.smoothstep(age, 0.83, 1.302))
+      const slide = slideHand(age)
       const lean = study
         ? mix(0.742, 0.127, attention)
-        : 0.106 + 0.035 * idle + 0.074 * attention - 0.122 * greet
+        : mix(0.106 + 0.035 * idle + 0.074 * attention - 0.122 * greet, 0.187 + slide * 0.226, reach)
       torso.rotation.set(lean, 0.26 * yaw, 0.016 * idle - 0.026 * greet, 'YXZ')
       torso.position.y = 960 + 3.46 * breath
       head.rotation.set(pitch - lean, 0.74 * yaw, -0.053 * idle + 0.102 * greet, 'YXZ')
@@ -462,39 +477,40 @@ export function neighbour(trade: Trade, future: boolean, material: Material) {
           1.314,
         )
       } else if (trade === 'tickets') {
-        // A ticket agent tips a hand to the edge of the peak.
+        // Two punches on the ticket, then ease it across the sill.
         aim(
           right,
-          -215 + work * 94,
-          867 + work * 11 + tap * 19,
-          208 + work * 31,
-          -1.521 - tap * 0.064,
-          0.071,
-          -0.42,
+          mix(-215 + work * 94, -139, reach),
+          mix(867 + work * 11, 892 + 72 * slide, reach) + tap * 30,
+          mix(208 + work * 31, 233 + 296 * slide, reach),
+          mix(-1.521, -1.283 - 0.056 * slide, reach) - tap * 0.064,
+          0.071 * (1 - reach),
+          mix(-0.42, -0.043, reach),
         )
         aim(
           left,
-          mix(231, 192, greet),
-          mix(885, 1449, greet),
-          mix(218, 245, greet),
+          mix(231, 218, greet),
+          mix(885, 1473, greet),
+          mix(218, 231 + 236 * reach * slide, greet),
           -1.486 - 1.485 * greet,
-          greet * 0.707,
+          greet * 0.584,
           0.21 - 0.64 * greet,
         )
       } else {
+        // The florist rests both palms on the open ledger above the wood.
         aim(
           right,
-          -218 - 77 * work,
-          923 + work * 12 + tap * 19,
-          266 + work * 24,
-          -1.553 - tap * 0.064,
+          mix(-218 - 77 * work, -198, reach),
+          mix(954 + work * 12, 971 + 98 * slide, reach) + tap * 19,
+          mix(266 + work * 24, 335 + 195 * slide, reach),
+          mix(-1.553, -1.518 - 0.51 * slide, reach) - tap * 0.064,
           0.094,
-          -0.274,
+          mix(-0.274, 0.02, reach),
         )
         aim(
           left,
           mix(156 + idle * 31, 339 + wave * 63, greet),
-          mix(926, 1513 + 23 * wave, greet),
+          mix(945, 1513 + 23 * wave, greet),
           mix(263, 214 + 42 * wave, greet),
           -1.555 - greet * 1.407,
           greet * (-0.195 - wave * 0.47),
