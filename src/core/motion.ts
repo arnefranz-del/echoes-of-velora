@@ -10,6 +10,7 @@ const gravity = 15.4,
   settleTime = 0.24,
   longReach = 4.8,
   secondTap = 0.46,
+  airLimit = 7.85,
   airResponse = 4.4
 type Perch = 'bench' | 'rugbox' | 'box' | 'skylight'
 type Leap = {
@@ -113,15 +114,26 @@ function landing(map: Plan, p: Position, dx: number, dz: number, source?: Deck):
     // At the foot of a parapet the paws must rise before reaching across.
     const gapToLip = Math.max(0, Math.abs(p.x - d.x) - d.w / 2, Math.abs(p.z - d.z) - d.d / 2)
     const lift = Math.max(0, (y - p.y) / 3.6 - gapToLip / (2 * r))
+    // A lower awning across a gap should not pull the cat down early.
+    // Keep the normal takeoff and gravity so a second tap still has time.
     const leap = { from: { ...p }, to: at(x, y, z), time: 0, total: 0.45 + r * 0.074, lift }
+    if (y < p.y - step && gapAlong(map, p, dx, dz, r)) {
+      const total = (launch + Math.sqrt(launch ** 2 + 2 * gravity * (p.y - y))) / gravity
+      const dropLeap = { ...leap, total, ballistic: true }
+      if (clear(map, dropLeap)) return dropLeap
+    }
     if (clear(map, leap)) return leap
   }
 }
 
-function gapAlong(map: Plan, p: Position, dx: number, dz: number, range: number) {
+function firstGap(map: Plan, p: Position, dx: number, dz: number, range: number) {
   for (let r = 0.06; r < range; r += 0.06)
-    if (!supported(map, p.x + dx * r, p.z + dz * r, p.y - drop)) return true
-  return false
+    if (!supported(map, p.x + dx * r, p.z + dz * r, p.y - drop)) return r
+  return Infinity
+}
+
+function gapAlong(map: Plan, p: Position, dx: number, dz: number, range: number) {
+  return firstGap(map, p, dx, dz, range) < range
 }
 
 /** Free jumps use the same launch, gravity and air control as the simulation.
@@ -150,7 +162,7 @@ function preview(map: Plan, p: Position, dx: number, dz: number, speed: number, 
   // still need a genuine descending crossing with a finite travel time.
   if (square < 1.6) return false
   total = (up + Math.sqrt(square)) / gravity
-  if (r > longReach || r > total * 7.85) return false
+  if (r > longReach || r > total * airLimit) return false
   const leap = { from: p, to: at(x, y, z), time: 0, total, ballistic: true }
   return clear(map, leap) ? leap : false
 }
@@ -158,20 +170,41 @@ function preview(map: Plan, p: Position, dx: number, dz: number, speed: number, 
 /** A second push lengthens this jump. Solve the descending intersection
  * with the next roof from the *current* height and velocity. Distance is
  * measured from takeoff, so a late tap cannot skip a locked crossing. */
-function stretch(map: Plan, takeoff: Takeoff, p: Position, vy: number, dx: number, dz: number) {
-  const up = Math.min(6.55 - 10 * takeoff.time, vy + 1.6 + 3 * takeoff.time)
-  if (up < 0.55) return
+function stretch(
+  map: Plan,
+  takeoff: Takeoff,
+  p: Position,
+  vy: number,
+  dx: number,
+  dz: number,
+  assist = false,
+) {
+  const boost = Math.min(6.55 - 10 * takeoff.time, vy + 1.6 + 3 * takeoff.time)
+  if (boost < 0.55) return
   const travelled = dist(takeoff.p, p)
+  const extra = Math.sqrt(2 * gravity * step)
+  const straight = assist && takeoff.time > 0 && takeoff.dx * dx + takeoff.dz * dz > 0.98
+  const gap = straight && boost < extra ? firstGap(map, takeoff.p, dx, dz, longReach) : Infinity
   for (let r = longReach - travelled; r > 1.2 && r + travelled > 2.45; r -= 0.075) {
     const x = p.x + r * dx,
       z = p.z + r * dz
     const { deck, y } = floor(map, x, z, takeoff.p.y + 1.15)
     if (!deck || deck.kind === 'perch' || !on(deck, x, z, -0.29)) continue
     const delta = y - takeoff.p.y
+    if (delta > 1.15 || delta < -2.35) continue
+    // A late tap on a straight crossing can otherwise stop on the cloth
+    // just below the intended roof. Allow at most a step of extra lift.
+    // Keep the original bounds on distance, speed and clearance.
+    let up = boost
+    if (Math.abs(delta) <= step && travelled + r > gap) {
+      const t = r / airLimit
+      const required = (y - p.y) / t + gravity * t * 0.5
+      up = Math.max(up, Math.min(required, extra))
+    }
     const square = up * up + 2 * gravity * (p.y - y)
-    if (delta > 1.15 || delta < -2.35 || square < 1.6) continue
+    if (square < 1.6) continue
     const total = (up + Math.sqrt(square)) / gravity
-    if (r > total * 7.85) continue
+    if (r > total * airLimit + 1e-8) continue
     const jump = { from: p, to: at(x, y, z), time: 0, total, ballistic: true }
     if (clear(map, jump)) return { jump, up, speed: r / total }
   }
@@ -292,7 +325,7 @@ export class Motion {
       const start = pending ? { ...pending, p: before, time: 0 } : basis
       const x = mag > 0.1 ? dx : start.dx,
         z = mag > 0.1 ? dz : start.dz
-      const push = stretch(plan, start, before, pending ? launch : this.vy, x, z)
+      const push = stretch(plan, start, before, pending ? launch : this.vy, x, z, assist)
       this.takeoff = undefined
       if (pending) pending.extend = false
       this.buffered = 0

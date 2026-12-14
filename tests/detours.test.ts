@@ -33,12 +33,16 @@ function walk(m: Motion, plan: Plan, axis: 'x' | 'z', goal: number, assist = tru
 
 function hop(m: Motion, plan: Plan, x: number, forward: number, tap = -1, assist = true) {
   const start = { ...m.p }
+  // With no short landing the cat may still be approaching the rim
+  // between presses. Measure the leap from the last point on the roof.
+  let takeoff: Position | undefined
   let pushes = 0
   for (let i = 0; i < 160; i++) {
     const before = m.p,
       vy = m.vy
     m.tick(dt, { ...still(), x, forward, jump: i === 0 || i === tap }, 0, plan, assist)
     assert.ok(!m.fell && !blocked(plan, m.p), JSON.stringify({ start, x, forward, tap, p: m.p }))
+    if (m.jumped && !takeoff) takeoff = before
     if (m.extended) {
       pushes++
       assert.ok(m.jumped && m.stretching)
@@ -47,6 +51,7 @@ function hop(m: Motion, plan: Plan, x: number, forward: number, tap = -1, assist
     if (m.landed) break
   }
   assert.equal(pushes, Number(tap >= 0))
+  if (pushes) assert.ok(takeoff && dist(takeoff, m.p) <= 4.8 + 1e-8)
   assert.ok(m.ground && !m.stretching)
   return safe(plan, m.p)?.id
 }
@@ -115,6 +120,22 @@ test('A second push reaches the two neighbouring roofs. Short jumps using the aw
           assert.ok(dist(start, m.p) > 4.27 && dist(start, m.p) < 4.88)
           assert.equal(hop(m, plan, -side, 0, 22, assist), 'atelier')
         }
+      }
+    }
+  }
+})
+
+test('A quick second tap can cross the workshop gap at either end of the input window', () => {
+  for (const era of years) {
+    const plan = makePlan(journey(era))
+    for (const side of [-1, 1]) {
+      const z = side < 0 ? -10.05 : -2.61
+      const start = at(side * 6.525, 0.36, z)
+      for (const tap of [2, 19, 28, 38, 48, 55]) {
+        const m = new Motion(start)
+        const roof = side < 0 ? 'detour-cooper' : 'detour-study'
+        assert.equal(hop(m, plan, side, 0, tap), roof, 'outbound tap ' + tap)
+        assert.equal(hop(m, plan, -side, 0, tap), 'atelier', 'return tap ' + tap)
       }
     }
   }
