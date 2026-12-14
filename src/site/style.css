@@ -259,6 +259,12 @@ nav a:hover,
     radial-gradient(ellipse at 45% 100%, #041215b8, transparent 29%),
     linear-gradient(90deg, #071619e6, #071619be 34%, #09191c94 48%, transparent 67%);
 }
+@media (min-width: 901px) and (min-aspect-ratio: 5/4) {
+  /* Let the railway and clock catch the light between navigation and wordmark. */
+  [data-year='2126'] .vista::before {
+    mask-image: radial-gradient(ellipse 29% 13% at 24% 14%, #0008 33%, #000 100%);
+  }
+}
 #future {
   opacity: 0;
   transition: opacity 0.65s ease;
@@ -1369,6 +1375,9 @@ dialog button:hover {
   .districts button,
   .districts li:last-child button {
     display: grid;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    height: 100%;
     justify-items: center;
     border: 0;
     border-bottom: 1px solid var(--rule);
