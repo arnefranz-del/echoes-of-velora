@@ -81,7 +81,7 @@ The [ball of yarn](../src/render/yarn.ts) is original geometry. Six bands of nin
 
 ## Screenshots and film
 
-The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
+The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. In 1.1.0 we took a new workshop photograph and recorded the two opening shots again. The later shots, the glasshouses and the observatory photographs and the soundtrack are from the 1.0.2 build. See the [capture notes](showcase/README.md) for details.
 
 The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
 
