@@ -25,13 +25,15 @@ function fold(k: Kit, tint: number) {
 }
 export function airmail(city: City, future: boolean) {
   const sheets = letters.map((letter, i) => {
-    const [chunk] = city.make(letter.id, (k) => fold(k, future ? 0x138dbb : 0xe8351a))
-    chunk.bounds.center.copy(letter)
-    chunk.bounds.radius = 4.9
+    const root = city.mount(
+      letter.id,
+      (k) => fold(k, future ? 0x138dbb : 0xe8351a),
+      [letter.x, letter.y + 0.013, letter.z],
+      4.9,
+    )
     const yaw = letter.x > 0 ? -0.43 : 0.43
-    chunk.root.position.set(letter.x, letter.y + 0.013, letter.z)
-    chunk.root.rotation.set(0, yaw, 0, 'YXZ')
-    return { letter, root: chunk.root, yaw, sign: i % 2 === 0 ? 1 : -1 }
+    root.rotation.set(0, yaw, 0, 'YXZ')
+    return { letter, root, yaw, sign: i % 2 === 0 ? 1 : -1 }
   })
   let last = ''
   return (flight?: { id: string; age: number }, motion = true) => {

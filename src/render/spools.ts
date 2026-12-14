@@ -23,12 +23,7 @@ function spool(k: Kit, i: number) {
 }
 
 export function spindles(city: City) {
-  const reels = shelf.map((z, i) => {
-    const [chunk] = city.make('bobbin-' + i, (k) => spool(k, i), '', true)
-    chunk.bounds.center.set(1, 0.23, z)
-    chunk.bounds.radius = 5
-    return chunk.root
-  })
+  const reels = shelf.map((z, i) => city.mount('bobbin-' + i, (k) => spool(k, i), [1, 0.23, z], 5, '', true))
   return (objects?: readonly Spool[]) => {
     for (let i = 0; i < reels.length; i++) {
       const o = objects?.[i],

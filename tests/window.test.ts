@@ -1,6 +1,22 @@
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
-import { Box3, BoxGeometry, Group, Mesh, Object3D, PerspectiveCamera, Sphere, Vector3 } from 'three'
+import {
+  Box3,
+  BoxGeometry,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  PerspectiveCamera,
+  Sphere,
+  Vector3,
+} from 'three'
+import { City } from '../src/render/city'
+import { airmail } from '../src/render/letters'
+import { windChimes } from '../src/render/chimes'
+import { spindles } from '../src/render/spools'
+import { clockwork } from '../src/render/clockwork'
+import type { Palette } from '../src/render/palette'
 import { cull, type Chunk } from '../src/render/kit'
 import { canalLayer, depthLayer, detailLayer, rainLayer } from '../src/render/depth'
 
@@ -97,4 +113,43 @@ test('Turning on a narrow roof culls individual stamps but preserves their sun, 
     c.root.children.map((m) => m.layers.mask),
     masks,
   )
+})
+
+test('looking away from the city origin keeps the moving toys and wind chimes in the picture', (t) => {
+  const material = new MeshStandardMaterial()
+  const parent = new Group()
+  const city = new City(parent, {
+    get: () => material,
+    time: { value: 0 },
+    strength: { value: 1 },
+  } as unknown as Palette)
+  t.after(() => {
+    city.dispose()
+    material.dispose()
+  })
+  city.begin(1926)
+  airmail(city, false)()
+  windChimes(city, false)(0.65, 5, true)
+  spindles(city)()
+  clockwork(city, false)()
+  city.done('high')
+  const view = new PerspectiveCamera(65, 1.77, 0.024, 141)
+  view.layers.enable(detailLayer)
+  const missing: string[] = []
+  for (const id of ['letter-ink', 'clock-key', 'clock-mouse', 'bobbin-1', 'chime-1']) {
+    const group = parent.getObjectByName(id + '/0')
+    assert.ok(group, id)
+    for (const side of [-0.6, 0, 0.6]) {
+      view.position.copy(group.position).multiplyScalar(0.72)
+      view.position.y += 0.46
+      view.position.x += side
+      view.lookAt(group.position)
+      city.cull(view.position, 'high', view)
+      if (!group.visible || !group.children.some((mesh) => mesh.layers.test(view.layers))) {
+        missing.push(id)
+        break
+      }
+    }
+  }
+  assert.deepEqual(missing, [])
 })

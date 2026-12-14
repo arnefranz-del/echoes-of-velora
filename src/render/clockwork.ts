@@ -33,27 +33,24 @@ function shell(k: Kit, future: boolean) {
   k.rod('plain', ink, [0, 0.187, 0.064], [0, 0.232, 0.064], 0.032)
 }
 export function clockwork(city: City, future: boolean) {
-  const [mouse] = city.make('clock-mouse', (k) => shell(k, future))
-  const [key] = city.make(
+  const root = city.mount('clock-mouse', (k) => shell(k, future), [0, -0.21, 12], 5.1)
+  const key = city.mount(
     'clock-key',
     (k) => {
       k.rod('plain', gilt, [0, 0, 0], [0, 0.085, 0], 0.013)
       for (const s of [-1, 1]) k.ring('plain', gilt, s * 0.046, 0.084, 0, 0.046, 0.011, 0, 0, 12)
     },
+    [0, -0.21, 12],
+    5.1,
     '',
     true,
   )
-  for (const c of [mouse, key]) {
-    c.bounds.center.set(0, -0.21, 12)
-    c.bounds.radius = 5.1
-  }
   const rest = new ClockMouse()
   return (toy = rest, motion = true) => {
     const bump = motion && toy.running ? 0.009 * Math.sin(toy.wheels) : 0
-    const root = mouse.root
     root.position.set(toy.x, toy.y + 0.007, toy.z)
     root.rotation.set(bump, toy.yaw, 0, 'YXZ')
-    key.root.position.set(0, 0.226, 0.064).applyEuler(root.rotation).add(root.position)
-    key.root.rotation.set(bump, toy.yaw + toy.key, 0, 'YXZ')
+    key.position.set(0, 0.226, 0.064).applyEuler(root.rotation).add(root.position)
+    key.rotation.set(bump, toy.yaw + toy.key, 0, 'YXZ')
   }
 }

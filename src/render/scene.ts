@@ -172,16 +172,7 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
   })
   make('ridge', (k) => ridge(k, future))
   make('bells', (k) => bells(k, s), [has(s, 'score'), s.bells].join())
-  // Mechanisms have one local-space batch per material and rotate around
-  // their own mount. Room visibility is measured at that mount in world space.
-  const moving = (name: string, draw: (k: Kit) => void, at: Vec, radius: number, revision = '') => {
-    const [piece] = make(name, draw, revision)
-    piece.moving = true
-    piece.root.position.set(...at)
-    piece.bounds.center.copy(piece.root.position)
-    piece.bounds.radius = radius
-    return piece.root
-  }
+  const moving = city.mount
   const resonators = belfries.map(([x, y, z], i) => {
     const active = melody.slice(0, s.bells).some((note) => note === i)
     return moving('casting-' + i, (k) => casting(k, i, active), [x, y + 2.477, z], 2.2, String(active))

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Kit, cull, disposeChunks, type Chunk } from './kit'
+import { Kit, cull, disposeChunks, type Chunk, type Vec } from './kit'
 import type { Palette } from './palette'
 import { CanalExpress } from './futureTransit'
 import { gardenWindows } from './futureGardens'
@@ -60,6 +60,16 @@ export class City {
     piece.used = true
     this.visible.push(...piece.chunks)
     return piece.chunks
+  }
+  // Geometry on a pivot has local coordinates. Its room-scale visibility
+  // sphere stays in world space, even when the object rolls or flies away.
+  mount = (name: string, draw: (k: Kit) => void, at: Vec, radius: number, revision = '', shared = false) => {
+    const [piece] = this.make(name, draw, revision, shared)
+    piece.moving = true
+    piece.root.position.set(...at)
+    piece.bounds.center.copy(piece.root.position)
+    piece.bounds.radius = radius
+    return piece.root
   }
   done(quality: Quality) {
     for (const [key, p] of this.parts) {
