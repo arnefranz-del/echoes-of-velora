@@ -122,12 +122,33 @@ a:focus-visible {
   outline: 2px solid var(--sea);
   outline-offset: 4px;
 }
-#titles {
+.title-scene,
+.title-scene::after,
+.title-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.title-scene {
+  z-index: -1;
+  overflow: hidden;
+}
+.title-scene img {
+  object-fit: cover;
+  object-position: 66% 45%;
+}
+.title-scene::after {
+  content: '';
+  z-index: 1;
   background:
     linear-gradient(90deg, #051418ed, #051418b8 31%, transparent 65%),
-    linear-gradient(0deg, #031014ae, transparent 23%, transparent 75%, #04161b59),
-    url('/media/menu.webp') 66% 45% / cover,
-    radial-gradient(ellipse at 75% 30%, #655640, #0e2b30 65%);
+    linear-gradient(0deg, #031014ae, transparent 23%, transparent 75%, #04161b59);
+}
+#titles {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 75% 30%, #655640, #0e2b30 65%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1396,12 +1417,17 @@ input[type='checkbox'] {
 @media (max-aspect-ratio: 11/10) {
   #titles {
     --scene-height: max(266px, 64dvh);
-    background:
-      linear-gradient(#051418a1, transparent 26%, transparent 57%, var(--ink)) center top / 100%
-        var(--scene-height) no-repeat,
-      url('/media/menu.webp') max(100%, calc(70% - 20vw)) top / auto var(--scene-height) no-repeat,
-      var(--ink);
+    background: var(--ink);
     justify-content: flex-start;
+  }
+  .title-scene {
+    height: var(--scene-height);
+  }
+  .title-scene img {
+    object-position: max(100%, calc(70% - 20vw)) top;
+  }
+  .title-scene::after {
+    background: linear-gradient(#051418a1, transparent 26%, transparent 57%, var(--ink));
   }
   .topline {
     min-height: calc(var(--scene-height) * 0.72);

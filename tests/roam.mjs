@@ -89,6 +89,7 @@ try {
   await page.click('#start')
   await wait(() => ['play', 'failed'].includes(window.veloraStatus().mode), undefined, 150000)
   assert.equal((await read()).mode, 'play')
+  assert.equal(await page.locator('.greeting').count(), 0, 'The title animation must leave before play')
   await delay(1.3)
   const start = await snap('start')
   assert.ok(start.options.follow)

@@ -2,6 +2,7 @@ import { version, commit, builtAt, siteURL } from '../build'
 import { setupCredits } from './credits'
 import { setupVoices } from './voices'
 import { setupPulse } from './pulse'
+import { setupGreeting } from '../ui/greeting'
 import { setupGallery } from './gallery'
 
 const english = document.documentElement.lang === 'en'
@@ -77,3 +78,5 @@ setupPulse(t)
 setupGallery(t)
 setupVoices(t)
 setupCredits(t)
+
+setupGreeting(document.getElementById('top')!, document.querySelector<HTMLElement>('.vista')!)
