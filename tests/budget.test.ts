@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
-import { FrameBudget, preset } from '../src/render/budget'
+import { FrameBudget, PlayRate, preset } from '../src/render/budget'
 
 test('Automatic rendering starts with the lighter mobile preset and leaves fixed presets alone', () => {
   assert.equal(preset('auto', true), 'low')
@@ -69,4 +69,21 @@ test('High supports real Full HD in the browser without forcing it on a small sc
   assert.equal(b.ratio(960, 540, 2), 2)
   assert.equal(b.ratio(1280, 720, 1), 1)
   assert.ok(b.ratio(3840, 2160, 1) < 1)
+})
+
+test('The settings sample counts real play frames and includes the full cost of a long stall', () => {
+  const meter = new PlayRate()
+  for (let i = 0; i < 199; i++) meter.frame(20)
+  assert.equal(meter.fps, undefined)
+  meter.frame(20)
+  assert.equal(meter.fps, 50)
+  for (let i = 0; i < 149; i++) meter.frame(20)
+  assert.equal(meter.fps, 50)
+  meter.frame(1020)
+  assert.equal(meter.fps, 37.5)
+  meter.reset()
+  for (const ms of [0, NaN, -2, Infinity, 3900]) meter.frame(ms)
+  assert.equal(meter.fps, undefined)
+  meter.frame(1100)
+  assert.equal(meter.fps, 0.4)
 })

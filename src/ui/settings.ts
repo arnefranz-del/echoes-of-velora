@@ -7,7 +7,7 @@ type Switch = 'assist' | 'follow' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
 // The title has no WebGL context. Only estimate the initial buffer there.
 // In the pause menu report the exact current adaptive size instead.
-export function syncDisplay(s: Options, playing: boolean) {
+export function syncDisplay(s: Options, playing: boolean, fps?: number) {
   const size = by('quality-size')
   if (!size || !innerWidth || !innerHeight) return
   const screen = by<HTMLInputElement>('pref-fullscreen')
@@ -25,6 +25,16 @@ export function syncDisplay(s: Options, playing: boolean) {
   const caption = playing
     ? (['3D-Auflösung', '3D resolution'] as const)
     : (['Zum Spielstart', 'At launch'] as const)
+  const rate = by('quality-rate')
+  rate.hidden = !playing || fps === undefined
+  if (playing && fps !== undefined) {
+    const n = Math.round(fps)
+    const result = t(
+      s.lang,
+      fps < 1 ? ['unter 1 Bild/s', 'under 1 fps'] : [n + ' ' + (n === 1 ? 'Bild/s' : 'Bilder/s'), n + ' fps'],
+    )
+    line(rate, t(s.lang, ['Zuletzt im Spiel', 'Recent gameplay']) + ' · ' + result)
+  } else line(rate, '')
   line(size, t(s.lang, caption) + ' · ' + w + ' × ' + h + (w === 1920 && h === 1080 ? ' · Full HD' : ''))
 }
 
@@ -33,6 +43,7 @@ export function preferences(
   s: Options,
   change: (key: keyof Options) => void,
   playing: boolean,
+  rate: () => number | undefined,
 ) {
   const str = (v: Text) => t(s.lang, v)
   const section = (title: Text) => {
@@ -109,10 +120,12 @@ export function preferences(
   const note = el('p', undefined, 'fine')
   const size = el('span')
   size.id = 'quality-size'
-  graphics.querySelector('#pref-quality')!.setAttribute('aria-describedby', 'quality-size')
-  graphics.append(size)
+  const recent = el('span')
+  recent.id = 'quality-rate'
+  graphics.querySelector('#pref-quality')!.setAttribute('aria-describedby', 'quality-size quality-rate')
+  graphics.append(size, recent)
   const info = () => {
-    syncDisplay(s, playing)
+    syncDisplay(s, playing, rate())
     note.textContent = str(
       s.quality === 'auto'
         ? [

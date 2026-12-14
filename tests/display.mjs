@@ -16,6 +16,8 @@ try {
   await page.goto(site.href)
   await page.click('[data-open=settings]')
   const size = page.locator('#quality-size')
+  assert.equal(await page.isVisible('#quality-rate'), false)
+  assert.equal(await page.textContent('#quality-rate'), '')
   assert.match(await size.textContent(), /1600 × 900/)
   await page.selectOption('#pref-quality', 'high')
   assert.match(await size.textContent(), /1920 × 1080 · Full HD/)

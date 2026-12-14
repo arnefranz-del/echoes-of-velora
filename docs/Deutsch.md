@@ -46,7 +46,7 @@ Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen
 
 ## Bild, Ton und Bedienung
 
-Unter **Einstellungen → Grafik** siehst du die Auflösung, mit der Velora die Stadt zeichnet. **Automatisch** passt sie beim Spielen an. Wenn es ruckelt, probier **Sparsam**. Auf **Hoch** spiegeln sich die Dächer in den Pfützen. Bei 1920 × 1080 Pixeln spielst du in Full HD. Die Grafikstufe bleibt gespeichert. Den Vollbildmodus kannst du in unterstützten Browsern bei jedem Start neu einschalten.
+Spiel ein paar Sekunden, drück **Esc** und öffne die **Einstellungen**. Unter **Grafik** siehst du die Auflösung und die zuletzt gemessene Bildrate. **Automatisch** passt die Auflösung beim Spielen an. Wenn es ruckelt, probier **Sparsam**. Auf **Hoch** spiegeln sich die Dächer in den Pfützen. Bei 1920 × 1080 Pixeln spielst du in Full HD. Die Grafikstufe bleibt gespeichert. Den Vollbildmodus kannst du in unterstützten Browsern bei jedem Start neu einschalten.
 
 Unter **Bedienung** kannst du **Kamera folgt der Katze** und die **Sprung- und Balancehilfe** ausschalten. Du kannst auch die Touch-Tasten einblenden, Bewegungen reduzieren oder Zielhinweise ausblenden. Neben der Gesamtlautstärke regelst du Musik, Umgebung und Geräusche einzeln. Deutsch ist voreingestellt. Du kannst jederzeit auf Englisch wechseln.
 

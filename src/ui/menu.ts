@@ -7,6 +7,7 @@ import { preferences, help, syncDisplay } from './settings'
 import { drawAtlas } from './atlas'
 type Card = 'pause' | 'journal' | 'settings' | 'help' | 'finish' | 'restart' | 'replace'
 type Action = {
+  rate: () => number | undefined
   changed: (prop: keyof Options) => void
   returnHome: () => void
   resume: () => void
@@ -94,7 +95,7 @@ export class Menu {
     }
   }
   refreshDisplay() {
-    if (this.card === 'settings') syncDisplay(this.opts, !!this.s)
+    if (this.card === 'settings') syncDisplay(this.opts, !!this.s, this.a.rate())
   }
   get card() {
     return this.dialog.open ? this.current : undefined
@@ -188,6 +189,7 @@ export class Menu {
           }
         },
         !!s,
+        this.a.rate,
       )
       if (!s) this.files()
       actions.append(this.button('done', ['Fertig', 'Done'], () => this.back(), 'gold'))

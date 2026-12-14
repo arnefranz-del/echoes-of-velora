@@ -82,3 +82,30 @@ export class FrameBudget {
     return true
   }
 }
+
+/** A short, local reading for the pause menu. Use the actual time between
+ * rendered play frames, including hitches. Motion uses its own capped step. */
+export class PlayRate {
+  private elapsed = 0
+  private count = 0
+  private last?: number
+
+  frame(milliseconds: number) {
+    if (!(milliseconds > 0) || !Number.isFinite(milliseconds)) return
+    this.elapsed += milliseconds
+    this.count++
+    if (this.elapsed >= 4000) {
+      this.last = (this.count * 1000) / this.elapsed
+      this.elapsed = this.count = 0
+    }
+  }
+
+  get fps() {
+    return this.last
+  }
+
+  reset() {
+    this.elapsed = this.count = 0
+    this.last = undefined
+  }
+}

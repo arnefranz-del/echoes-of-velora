@@ -68,51 +68,58 @@ async function cross() {
   assert.deepEqual(s.warnings, [])
   return s
 }
-async function sample(scene, rotate = false) {
+async function sample(scene, key) {
   await wait((t) => window.veloraStatus().frames > t + 15, (await read()).frames)
-  if (rotate) await page.keyboard.down('q')
-  const sample = await page.evaluate(
-    (ms) =>
-      new Promise((resolve) => {
-        let start, previous, initial
-        const bins = []
-        function run(now) {
-          if (previous === undefined) {
-            initial = window.veloraStatus().frames
-            previous = start = now
-          } else {
-            bins.push(now - previous)
-            previous = now
+  if (key) await page.keyboard.down(key)
+  let sample
+  try {
+    sample = await page.evaluate(
+      ({ ms, moving }) =>
+        new Promise((resolve) => {
+          let start, previous, initial
+          const bins = []
+          function run(now) {
+            if (previous === undefined) {
+              initial = window.veloraStatus().frames
+              previous = start = now
+            } else {
+              bins.push(now - previous)
+              previous = now
+            }
+            // The workshop route has a fixed destination, not a fixed duration.
+            const keepGoing = moving
+              ? now - start < 90000 && window.veloraStatus().position.z > -6.42
+              : now - start < ms
+            if (keepGoing) {
+              requestAnimationFrame(run)
+              return
+            }
+            const status = window.veloraStatus()
+            const frames = status.frames - initial
+            bins.sort((a, b) => a - b)
+            const perc = (n) => bins[Math.floor(n * (bins.length - 1))]
+            const round = (n) => Number(n.toFixed(2))
+            resolve({
+              quality: status.options.quality,
+              era: status.save.era,
+              frames,
+              durationMs: round(now - start),
+              fps: round((frames * 1000) / (now - start)),
+              medianMs: round(perc(0.5)),
+              p95Ms: round(perc(0.95)),
+              maxMs: round(bins.at(-1)),
+              metrics: status.metrics,
+            })
           }
-          if (now - start < ms) {
-            requestAnimationFrame(run)
-            return
-          }
-          const status = window.veloraStatus()
-          const frames = status.frames - initial
-          bins.sort((a, b) => a - b)
-          const perc = (n) => bins[Math.floor(n * (bins.length - 1))]
-          const round = (n) => Number(n.toFixed(2))
-          resolve({
-            quality: status.options.quality,
-            era: status.save.era,
-            frames,
-            durationMs: round(now - start),
-            fps: round((frames * 1000) / (now - start)),
-            medianMs: round(perc(0.5)),
-            p95Ms: round(perc(0.95)),
-            maxMs: round(bins.at(-1)),
-            metrics: status.metrics,
-          })
-        }
-        requestAnimationFrame(run)
-      }),
-    Number(opts.MS || 6000),
-  )
-  if (rotate) {
-    await page.keyboard.up('q')
-    await press('Home')
+          requestAnimationFrame(run)
+        }),
+      { ms: Number(opts.MS || 6000), moving: key === 'w' },
+    )
+  } finally {
+    if (key) await page.keyboard.up(key)
   }
+  if (key === 'q') await press('Home')
+  if (key === 'w') await idle()
   assert.ok(sample.frames > 0)
   console.log(scene, sample.quality, sample.era, sample.fps, 'fps', sample.p95Ms, 'p95 ms')
   log.timings.push({ scene, ...sample })
@@ -120,7 +127,14 @@ async function sample(scene, rotate = false) {
 async function changeQuality(quality) {
   await press('Escape')
   await page.click('#settings')
+  const size = await page.textContent('#quality-size')
+  assert.ok(size.includes((await read()).metrics.resolution.join(' × ')))
+  const measured = page.locator('#quality-rate')
+  assert.match(await measured.innerText(), /Bild(?:er)?\/s/)
+  await shot('settings-' + (await read()).options.quality)
   await page.selectOption('#pref-quality', quality)
+  assert.equal(await measured.isVisible(), false)
+  assert.equal(await measured.textContent(), '')
   await page.click('#done')
   await page.click('#resume')
   await idle()
@@ -139,6 +153,11 @@ async function walk(key, condition) {
 try {
   await page.goto(origin.href)
   await page.waitForSelector('#start')
+  if (opts.START_Q) {
+    await page.click('[data-open=settings]')
+    await page.selectOption('#pref-quality', opts.START_Q)
+    await page.click('#done')
+  }
   const start = Date.now()
   await page.click('#start')
   await idle()
@@ -157,7 +176,7 @@ try {
   })
   console.log('Started', log.startToPlayMs, 'ms', log.renderer)
   await sample('workshop')
-  await walk('w', () => window.veloraStatus().position.z < -6.42)
+  await sample('workshop to basin', 'w')
   assert.equal((await read()).selected, 'well')
   await cross()
   await press('f')
@@ -193,7 +212,7 @@ try {
     await cross()
     await shot(quality + '-future')
     await sample('rooftop')
-    await sample('turn', true)
+    await sample('turn', 'q')
     await cross()
   }
   // Step over the roof onto the new awning first. Only the gap beyond

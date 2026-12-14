@@ -39,7 +39,7 @@ Across **three districts**, you’ll find **four main puzzles**, **two optional 
 
 [See both cats in the game](docs/showcase/at-the-market.webp) · [Open the illustrated postcard](public/media/share.jpg)
 
-**Automatic** adjusts the 3D resolution as you play. Choose **Low** if movement still feels uneven. **High** adds detailed shadows and reflections. Settings shows the render size, including Full HD at 1920 × 1080, and a full-screen option on supported browsers. Save data stays in this browser. You can export a copy from the pause menu.
+**Automatic** adjusts the 3D resolution as you play. Choose **Low** if movement still feels uneven. **High** adds detailed shadows and reflections. After a few seconds of play, pause and open Settings to see the resolution and recent frame rate. High supports Full HD at 1920 × 1080. You can play in full screen where the browser allows it. Save data stays in this browser. You can export a copy from the pause menu.
 
 | Across the canal in 1926 | The same view in 2126 |
 | --- | --- |

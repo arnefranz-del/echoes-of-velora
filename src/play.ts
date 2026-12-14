@@ -11,6 +11,7 @@ import { Menu } from './ui/menu'
 import { HUD } from './ui/hud'
 import { PhotoTools } from './ui/photo'
 import type { View } from './render/view'
+import { PlayRate } from './render/budget'
 
 type Mode = 'home' | 'loading' | 'play' | 'photo' | 'pause' | 'end' | 'failed'
 const opts = readOptions()
@@ -21,10 +22,12 @@ const audio = new Soundscape()
 const canvas = by<HTMLCanvasElement>('city')
 const controls = new Controls(canvas, by('touch'), handle)
 const follow = new Follow()
+const rate = new PlayRate()
 const progress = by<HTMLProgressElement>('progress')
 const photos = new PhotoTools(canvas)
 const menu = new Menu(opts, {
   changed: apply,
+  rate: () => rate.fps,
   returnHome: home,
   resume,
   play: (save) => void begin(save ?? fresh(), true, !save),
@@ -61,12 +64,16 @@ function apply(key?: keyof Options) {
     }
     tell(by('save-alert'), warning(opts.lang, issue))
   }
-  if (key === 'quality') view?.qualityLevel(opts.quality)
+  if (key === 'quality') {
+    rate.reset()
+    view?.qualityLevel(opts.quality)
+  }
   by('focus-label').hidden = opts.quality === 'low' || view?.cinematic === false
   if (key) writeOptions(opts)
 }
 function changeMode(next: Mode) {
   mode = next
+  if (next === 'play' || next === 'home') rate.reset()
   follow.reset()
   const on = next === 'play' || next === 'photo' || next === 'end'
   controls.mode(next === 'play' || next === 'photo' ? next : 'off', opts.touch)
@@ -186,6 +193,7 @@ function fail(context = false) {
   } else reload.focus()
 }
 function resize() {
+  rate.reset()
   if (innerWidth > 0 && innerHeight > 0 && view && mode !== 'loading') view.resize()
   menu.refreshDisplay()
 }
@@ -383,7 +391,8 @@ function loop(now: number) {
   try {
     // A long rendering stall must not become a metre-long step on a beam.
     // Use the same time limit as the stick and keyboard orbit.
-    const dt = previous ? clamp((now - previous) / 1000, 0, 0.1) : 1 / 60
+    const interval = previous ? now - previous : 0
+    const dt = previous ? clamp(interval / 1000, 0, 0.1) : 1 / 60
     previous = now
     const phase = mode,
       input = controls.sample(dt)
@@ -409,6 +418,7 @@ function loop(now: number) {
       leaves: s.state.era === 2126 ? 0.84 : s.district === 1 ? 0.56 : 0.13,
     })
     draw(s, v, mode === 'photo' ? 0 : dt)
+    if (mode === 'play' && phase === 'play') rate.frame(interval)
     request()
   } catch (err) {
     console.warn('Velora rendering failed', err)

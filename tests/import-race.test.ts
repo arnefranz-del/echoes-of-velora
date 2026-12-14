@@ -88,6 +88,7 @@ test('Only the most recent file selected in the same open menu may replace a jou
   const imported: (Save | undefined)[] = []
   const menu = new Menu({ lang: 'de' } as import('../src/core/storage').Options, {
     save: () => s.state,
+    rate: () => undefined,
     play: (save) => imported.push(save),
     notice: () => undefined,
     resume() {},
