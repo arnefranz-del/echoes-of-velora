@@ -908,9 +908,37 @@ input[type='checkbox'] {
   [data-page='finish'] .choices {
     margin-top: 12px;
   }
+  [data-page='finish'] .choices button {
+    padding-inline: 8px;
+  }
   [data-page='finish'] .postcard {
     width: min(100%, clamp(208px, 46dvh, 286px));
     margin-bottom: 0.6rem;
+  }
+}
+@media (min-width: 550px) and (max-height: 530px) {
+  #panel[data-page='finish']:has(.postcard) {
+    width: min(810px, 96vw);
+  }
+  [data-page='finish'] #menu-content:has(.postcard) {
+    display: grid;
+    grid-template-columns: 39% minmax(0, 1fr);
+    column-gap: clamp(14px, 3vw, 26px);
+    align-items: center;
+  }
+  [data-page='finish'] .postcard {
+    grid-row: 1 / span 4;
+    width: 100%;
+    margin: 0;
+  }
+  [data-page='finish'] #menu-content > p {
+    margin: 0 0 8px;
+  }
+  [data-page='finish'] .closing {
+    font-size: clamp(20px, 3vw, 25px);
+  }
+  [data-page='finish'] .choices {
+    margin-top: 4px;
   }
 }
 .guide-choice {
