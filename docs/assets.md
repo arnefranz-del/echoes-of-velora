@@ -69,7 +69,7 @@ The six still illustrations below were created for Echoes of Velora with OpenAI 
 | `tabby.webp` | Portrait at the workshop window |
 | `blue.webp` | Portrait on the roof |
 | `menu.webp` | Motte and Juri at sunset. Adjusted the seated tom’s outline and coat to match the reference photographs |
-| `share.jpg` | Cover, link preview and the postcard after the final scene |
+| `share.jpg` | Cover and end postcard. Regenerated the centred portrait with the revised tom and original tabby in the same evening light |
 
 The existing GitHub repository preview pairs the previous edition of `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
 
