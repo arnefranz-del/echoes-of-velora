@@ -189,6 +189,17 @@ export function createCat(era: 1926 | 2126) {
     lastRoot.copy(root.position)
     lastYaw = yaw
 
+    const weight =
+      (state.attention?.strength ?? 0) *
+      (1 - motion * 0.77) *
+      (1 - groom) *
+      (1 - push) *
+      (1 - search) *
+      (1 - stretch)
+    interest = damp(interest, weight, 7)
+    glance = damp(glance, (state.attention?.angle ?? 0) * weight, 7)
+    lookDown = damp(lookDown, (state.attention?.tilt ?? 0) * weight, 7)
+
     // A soft spine travelling from the occiput to the sacrum. Shape changes
     // are blended in joint space so stopping, carrying and jumping can overlap.
     for (const { joint } of spine) {
@@ -234,7 +245,7 @@ export function createCat(era: 1926 | 2126) {
       joint.position.z -= reach * 0.049 * shoulder
       joint.position.y += reach * 0.029 * shoulder
       joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
-      joint.position.x -= nape * groom * 0.053
+      joint.position.x -= nape * (groom * 0.053 + glance * 0.021)
       const a = mix(-1.54, 3.35, t)
       target.set(
         0.118 * Math.cos(a) - 0.022,
@@ -267,18 +278,8 @@ export function createCat(era: 1926 | 2126) {
     }
 
     const restClose = state.nestle ?? 0
-    const weight =
-      (state.attention?.strength ?? 0) *
-      (1 - motion * 0.77) *
-      (1 - groom) *
-      (1 - push) *
-      (1 - search) *
-      (1 - stretch)
-    interest = damp(interest, weight, 7)
-    glance = damp(glance, (state.attention?.angle ?? 0) * weight, 7)
-    lookDown = damp(lookDown, (state.attention?.tilt ?? 0) * weight, 7)
     head.position.copy(skullCentre)
-    head.position.x = reach * 0.039 + turn * -0.056 - groom * 0.058 + motion * 0.006 * swing
+    head.position.x = reach * 0.039 - turn * 0.056 - groom * 0.058 + motion * 0.006 * swing - glance * 0.036
     head.position.y +=
       (colors.tabby ? 0.004 : -0.018) +
       high +
@@ -405,7 +406,7 @@ export function createCat(era: 1926 | 2126) {
         : 0
       ears[i].rotation.set(
         -0.51 * running - 0.32 * air - 0.22 * search + 0.19 * flick,
-        -s * (0.53 * flick + 0.13 * Math.sin(time * 2.82) + search * 0.36) + turn * 0.51,
+        -s * (0.53 * flick + 0.13 * Math.sin(time * 2.82) + search * 0.36) + turn * 0.51 + glance * 0.21,
         -s * (0.16 * curl + 0.14 * flick + 0.1 * running + relaxed),
       )
       eyes[i].scale.y = 1 - 0.976 * blink

@@ -1,6 +1,6 @@
 import type { City } from './city'
 import type { Kit, Vec } from './kit'
-import { clamp } from '../core/types'
+import { clamp, type Position } from '../core/types'
 import { flightTime, letters } from '../world/letters'
 
 /** One folded sheet. The central pleat sits on the stone and catches a
@@ -38,6 +38,7 @@ export function airmail(city: City, future: boolean) {
   let last = ''
   return (flight?: { id: string; age: number }, motion = true) => {
     if (!last && !flight) return
+    let airborne: Position | undefined
     for (const { letter, root, yaw, sign } of sheets) {
       const active = flight?.id === letter.id && motion
       if (!active && letter.id !== last) continue
@@ -53,6 +54,7 @@ export function airmail(city: City, future: boolean) {
         letter.y + 0.013 + 1.71 * lift * (1.45 - 0.9 * u),
         letter.z + dz * Math.cos(yaw) - dx * Math.sin(yaw),
       )
+      if (active) airborne = root.position
       root.rotation.set(
         0.54 * Math.sin(2 * a) * Math.min(1, lift * 4),
         yaw + angle,
@@ -61,5 +63,6 @@ export function airmail(city: City, future: boolean) {
       )
     }
     last = motion && flight ? flight.id : ''
+    return airborne
   }
 }

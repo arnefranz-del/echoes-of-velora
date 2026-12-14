@@ -1,9 +1,9 @@
 import * as T from 'three'
+import { attention } from './attention'
 import { createCat, type CatPose } from '../cats'
 import {
   carrying,
   clamp,
-  deltaAngle,
   dist,
   inside,
   living,
@@ -653,7 +653,7 @@ export class View {
     this.toy.update(f.yarn, p)
     this.mechanics.spools(f.spools)
     this.mechanics.mouse(f.mouse, f.motion)
-    this.mechanics.letters(f.flight, f.motion)
+    const plane = this.mechanics.letters(f.flight, f.motion)
     this.mechanics.chimes(this.actions.age('chimes'), t, f.motion)
     this.shimmer.position.set(
       Math.floor(p.x / 8) * 8 + Math.sin(t * 0.3),
@@ -707,7 +707,6 @@ export class View {
           ),
         )
       }
-      const item = f.interest
       body.indoors = inside(p)
       body.swat =
         this.actions.age('seed') < 0.58 ||
@@ -718,24 +717,17 @@ export class View {
         (f.flight?.age ?? 1) < 0.58 ||
         this.actions.age('chimes') < 0.58 ||
         this.actions.age('yarn') < 0.58
-      if (
-        item &&
-        (item.id === 'water' ||
-          item.id === 'seed' ||
-          item.kind === 'relic' ||
-          item.kind === 'shift' ||
-          item.kind === 'play')
-      ) {
-        const distance = dist(p, item)
-        const direction = deltaAngle(f.angle, Math.atan2(p.x - item.x, p.z - item.z))
-        const strength =
-          clamp((1.29 - Math.abs(direction)) / 0.53, 0, 1) * clamp((distance - 0.31) / 0.36, 0, 1)
-        body.attention = {
-          angle: clamp(direction, -0.62, 0.62),
-          strength,
-          tilt: clamp(Math.atan2(0.32 + p.y - item.y, distance - 0.237), 0, 0.486),
-        }
-      }
+      const { seed, bud } = this.mechanics
+      const waterAge = this.actions.age('water')
+      body.attention = attention(f, {
+        plane,
+        seed: this.actions.age('seed') < 1.3 ? seed?.position : undefined,
+        leaf:
+          bud && waterAge > 0.61 && waterAge < 2.45
+            ? { x: bud.position.x, y: bud.position.y + bud.scale.y * 0.52, z: bud.position.z }
+            : undefined,
+        yarn: this.actions.age('yarn') < 1.93,
+      })
       body.portrait = f.photo && f.portrait ? cat.root.worldToLocal(this.camera.position.clone()) : undefined
       cat.update(dt, body)
       const gap = p.y - y

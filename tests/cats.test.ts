@@ -309,6 +309,17 @@ for (const era of [1926, 2126] as const) {
     for (let n = 0; n < 68; n++) cat.update(1 / 60, neutral)
     const noon = cat.look.z
     assert.ok(noon > 0.23 && noon < 0.45)
+    // Looking from a high branch to a rolling reel must leave the neck
+    // attached, even at the outer limits of the permitted range.
+    for (const sign of [-1, 1]) {
+      const attention = { angle: sign * 0.88, strength: 1, tilt: sign < 0 ? -0.46 : 0.486 }
+      for (let i = 0; i < 32; i++) {
+        cat.update(1 / 30, { ...neutral, attention })
+        assert.ok(headJoint.position.distanceTo(nape.position) < 0.09)
+      }
+      assert.ok(gaze.rotation.y * sign > 0.7 && Math.abs(gaze.rotation.y) < 1)
+      assert.ok(gaze.rotation.x * sign < -0.36)
+    }
     const study = { ...rest, indoors: true, attention: { angle: -0.45, strength: 1, tilt: 0.44 } }
     for (let n = 0; n < 68; n++) cat.update(1 / 60, study)
     assert.ok(gaze.rotation.y < -0.31 && gaze.rotation.x < -0.33)
