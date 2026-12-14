@@ -193,6 +193,10 @@ async function desktop(page) {
   for (const name of ['help', 'settings', 'journal']) {
     await page.click(name === 'journal' ? '#paused-journal' : '#' + name)
     await panel(page, name)
+    if (name === 'settings') {
+      const expected = stopped.metrics.resolution.join(' × ')
+      assert.equal(await page.textContent('#quality-size'), '3D resolution · ' + expected)
+    }
     if (name === 'help') {
       assert.equal(await page.locator('[data-guide=keyboard]').getAttribute('aria-pressed'), 'true')
       await page.click('[data-guide=gamepad]')

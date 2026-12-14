@@ -1,10 +1,39 @@
 import type { Options } from '../core/storage'
 import { t, type Text, type Language } from '../core/types'
-import { el } from './dom'
+import { by, el, line } from './dom'
+import { FrameBudget, preset } from '../render/budget'
 import { controlLabels, touchIcon } from './input'
 type Switch = 'assist' | 'follow' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
-export function preferences(host: HTMLElement, s: Options, change: (key: keyof Options) => void) {
+// The title has no WebGL context. Only estimate the initial buffer there.
+// In the pause menu report the exact current adaptive size instead.
+export function syncDisplay(s: Options, playing: boolean) {
+  const size = by('quality-size')
+  if (!size || !innerWidth || !innerHeight) return
+  const screen = by<HTMLInputElement>('pref-fullscreen')
+  if (screen) screen.checked = !!document.fullscreenElement
+  const canvas = by<HTMLCanvasElement>('city')
+  let w = canvas.width,
+    h = canvas.height
+  if (!playing) {
+    const preview = new FrameBudget()
+    preview.configure(preset(s.quality, matchMedia('(pointer: coarse)').matches), s.quality === 'auto')
+    const ratio = preview.ratio(innerWidth, innerHeight, devicePixelRatio)
+    w = Math.floor(innerWidth * ratio)
+    h = Math.floor(innerHeight * ratio)
+  }
+  const caption = playing
+    ? (['3D-Auflösung', '3D resolution'] as const)
+    : (['Zum Spielstart', 'At launch'] as const)
+  line(size, t(s.lang, caption) + ' · ' + w + ' × ' + h + (w === 1920 && h === 1080 ? ' · Full HD' : ''))
+}
+
+export function preferences(
+  host: HTMLElement,
+  s: Options,
+  change: (key: keyof Options) => void,
+  playing: boolean,
+) {
   const str = (v: Text) => t(s.lang, v)
   const section = (title: Text) => {
     const area = el('fieldset')
@@ -12,7 +41,7 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
     host.append(area)
     return area
   }
-  const row = (area: HTMLElement, title: Text, node: HTMLElement, key: keyof Options) => {
+  const row = (area: HTMLElement, title: Text, node: HTMLElement, key: keyof Options | 'fullscreen') => {
     const label = el('label', undefined, 'setting')
     node.id = 'pref-' + key
     label.append(el('span', str(title)), node)
@@ -78,7 +107,12 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
     ['high', ['Hoch', 'High']],
   ])
   const note = el('p', undefined, 'fine')
+  const size = el('span')
+  size.id = 'quality-size'
+  graphics.querySelector('#pref-quality')!.setAttribute('aria-describedby', 'quality-size')
+  graphics.append(size)
   const info = () => {
+    syncDisplay(s, playing)
     note.textContent = str(
       s.quality === 'auto'
         ? [
@@ -87,8 +121,8 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
           ]
         : s.quality === 'high'
           ? [
-              'Für schnelle Grafikkarten. Feine Schatten und weiches Licht, auch in Full HD. Die Auflösung richtet sich nach dem Fenster.',
-              'For faster graphics cards. Fine shadows and soft light, including at Full HD. Resolution follows the window size.',
+              'Feinere Schatten und Spiegelungen auf nassen Dächern. Für schnelle Grafikkarten.',
+              'Finer shadows and reflections on wet rooftops. Best on faster graphics cards.',
             ]
           : s.quality === 'medium'
             ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
@@ -101,6 +135,32 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
   graphics.querySelector('#pref-quality')?.addEventListener('change', info)
   info()
   graphics.append(note)
+  if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function') {
+    const screen = el('input')
+    screen.type = 'checkbox'
+    screen.checked = !!document.fullscreenElement
+    row(graphics, ['Vollbild', 'Full screen'], screen, 'fullscreen')
+    const notice = el('p', undefined, 'fine')
+    notice.setAttribute('role', 'status')
+    notice.hidden = true
+    graphics.append(notice)
+    // Only the player can request full screen. Never persist this preference.
+    screen.onchange = async () => {
+      notice.hidden = true
+      try {
+        if (screen.checked) await document.documentElement.requestFullscreen()
+        else if (document.fullscreenElement) await document.exitFullscreen()
+      } catch {
+        notice.textContent = str([
+          'Der Browser lässt den Wechsel gerade nicht zu.',
+          'Your browser couldn’t switch display modes.',
+        ])
+        notice.hidden = false
+      } finally {
+        screen.checked = !!document.fullscreenElement
+      }
+    }
+  }
   toggle(graphics, ['Bewegung reduzieren', 'Reduce motion'], 'reduced')
   toggle(graphics, ['Zielhinweise', 'Show objectives'], 'guide')
   const input = section(['Bedienung', 'Controls'])

@@ -923,6 +923,13 @@ kbd {
 #panel fieldset legend {
   margin-top: 4px;
 }
+#quality-size {
+  display: block;
+  margin-top: 9px;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
 .fine {
   color: #d0dfd6;
   font-size: 0.82rem;

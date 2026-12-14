@@ -3,7 +3,7 @@ import { t, has, labels, districtAt, type Language, type Text, type Save } from 
 import { limit, parseSave, SaveFault, type Options, type Problem } from '../core/storage'
 import { relics } from '../core/story'
 import { by, download, el, line, warning } from './dom'
-import { preferences, help } from './settings'
+import { preferences, help, syncDisplay } from './settings'
 import { drawAtlas } from './atlas'
 type Card = 'pause' | 'journal' | 'settings' | 'help' | 'finish' | 'restart' | 'replace'
 type Action = {
@@ -93,6 +93,9 @@ export class Menu {
       }
     }
   }
+  refreshDisplay() {
+    if (this.card === 'settings') syncDisplay(this.opts, !!this.s)
+  }
   get card() {
     return this.dialog.open ? this.current : undefined
   }
@@ -174,13 +177,18 @@ export class Menu {
       help(host, this.opts)
       actions.append(this.button('done', ['Zurück', 'Back'], () => this.back()))
     } else if (which === 'settings') {
-      preferences(host, this.opts, (key) => {
-        this.a.changed(key)
-        if (key === 'lang') {
-          this.open('settings', s, from)
-          by('pref-lang').focus()
-        }
-      })
+      preferences(
+        host,
+        this.opts,
+        (key) => {
+          this.a.changed(key)
+          if (key === 'lang') {
+            this.open('settings', s, from)
+            by('pref-lang').focus()
+          }
+        },
+        !!s,
+      )
       if (!s) this.files()
       actions.append(this.button('done', ['Fertig', 'Done'], () => this.back(), 'gold'))
     } else if (which === 'pause' && s) {

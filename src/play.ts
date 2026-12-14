@@ -187,6 +187,7 @@ function fail(context = false) {
 }
 function resize() {
   if (innerWidth > 0 && innerHeight > 0 && view && mode !== 'loading') view.resize()
+  menu.refreshDisplay()
 }
 async function begin(saveData: Save, replace: boolean, intro: boolean) {
   if (mode === 'loading' || mode === 'failed') return
@@ -453,6 +454,7 @@ function start() {
     if (document.hidden) suspend()
   })
   window.addEventListener('resize', resize)
+  document.addEventListener('fullscreenchange', () => menu.refreshDisplay())
   window.addEventListener('pagehide', (e) => {
     suspend()
     if (!e.persisted) {
