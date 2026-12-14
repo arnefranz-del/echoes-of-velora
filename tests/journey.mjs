@@ -259,7 +259,8 @@ async function flowers() {
   await z(-70)
 }
 async function aviary() {
-  await z(-69.3)
+  // Leave room for the planter beside the ramp, even after a late key release.
+  await z(-69.5, fine)
   await x(-17)
   await z(-78.82)
   await x(-18.38)
