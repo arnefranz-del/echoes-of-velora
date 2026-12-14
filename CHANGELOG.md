@@ -26,7 +26,7 @@
 
 ## 1.0.1 · Build with us
 
-- The project site invites players and developers to [get involved](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#community) in English or German.
+- The project page introduced ways to contribute in [English](CONTRIBUTING.md) and [German](docs/Community.md#bau-an-velora-mit).
 - [Three starter ideas](docs/Community.md) point to the source files and checks for each change. GitHub now has templates for ideas, independent builds, bug reports and pull requests.
 - The game, save format and film are unchanged. The suggested features are open invitations for future work.
 
@@ -37,7 +37,7 @@
 - Follow scents, call through the water, carry a prism and settle into resting poses. Photograph the cats with a movable camera and optional eye contact. Unlock a portrait together in the epilogue.
 - Play in German or English with keyboard and mouse, touch controls or a standard gamepad mapping. Choose a graphics preset, adjust the mix and reduce motion.
 - Keep a local checkpoint with recovery, version checks and JSON transfer.
-- Compare the rooftops on the project site, try a miniature of the first puzzle and see the stars from a local save. Watch [The Longest Leap](docs/film.md) with the tabby’s letter, sound captions or without text. The gallery, credits and build information are available in German and English.
+- Compare the rooftops on the project site, try a miniature of the first puzzle and see the stars from a local save. The original page also featured the short film *The Longest Leap*. The gallery, credits and build information are available in German and English.
 
 [Known limitations](docs/limitations.md) · [Verification](docs/testing.md)
 
