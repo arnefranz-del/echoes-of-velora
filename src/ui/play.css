@@ -616,6 +616,7 @@ kbd {
 }
 .pin {
   position: absolute;
+  width: max-content;
   transform: translate(-50%, -50%);
   text-align: center;
   display: grid;
@@ -642,6 +643,23 @@ kbd {
   padding: 4px 10px;
   max-width: 200px;
   white-space: normal;
+  text-wrap: balance;
+}
+.pin.aim {
+  z-index: 1;
+}
+.pin.aim span {
+  color: #051d21;
+  background: var(--mark);
+  font-weight: 800;
+}
+.pin:not(.aim):before {
+  width: 7px;
+  height: 7px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #041b21d9;
+  box-shadow: none;
 }
 .pin.small span {
   display: none;

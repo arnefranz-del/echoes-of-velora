@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bearing } from '../src/ui/bearing'
+import { bearing, placePin } from '../src/ui/bearing'
 
 test('Off-screen scent markers point along all four bearings as the view rotates', () => {
   const origin = { x: 11, z: 5 }
@@ -21,4 +21,21 @@ test('Off-screen scent markers point along all four bearings as the view rotates
       assert.ok(Math.hypot(u - right, v - down) < 1e-6)
     }
   }
+})
+
+test('The basin keeps its label when a seed sits just above it on a small screen', () => {
+  const occupied: { x: number; y: number }[] = []
+  assert.deepEqual(placePin(occupied, 332, 123, 640, 342, true), { x: 332, y: 123, title: true })
+  assert.deepEqual(placePin(occupied, 406, 41, 640, 342, true), undefined)
+  assert.deepEqual(placePin(occupied, 449, 95, 640, 342, true), { x: 449, y: 95, title: false })
+  assert.deepEqual(placePin(occupied, 620, 31, 640, 342, true), { x: 564, y: 82, title: true })
+  assert.equal(occupied.length, 2)
+  assert.equal(placePin(occupied, 70, 234, 640, 342, true)?.title, false)
+})
+
+test('Unlabelled dots stay near the screen edge and the next named goal stays readable', () => {
+  const occupied: { x: number; y: number }[] = []
+  assert.deepEqual(placePin(occupied, 1900, 9, 1360, 768, false), { x: 1341, y: 104, title: false })
+  assert.deepEqual(placePin(occupied, 1900, 9, 1360, 768, true), { x: 1254, y: 104, title: true })
+  assert.deepEqual(placePin(occupied, 8, 320, 320, 568, true), { x: 76, y: 320, title: true })
 })

@@ -5,7 +5,7 @@ import type { Session } from '../core/session'
 import { t, labels, dist, has, clamp, at, type Language, type Text } from '../core/types'
 import { perchAhead, type Stick } from '../core/motion'
 import { stations } from '../world/plan'
-import { bearing } from './bearing'
+import { bearing, placePin } from './bearing'
 import { controlLabels } from './input'
 
 const jumps = {
@@ -204,7 +204,7 @@ export class HUD {
         const perch = opts.assist && this.jumpTarget(s)
         if (s.edgeCue === 'look') {
           intro = str([
-            'Hier ist es zu weit. Schnuppere nach einem Weg.',
+            'Zu weit für einen Sprung. Schnuppere nach einem anderen Weg.',
             'Too far to jump. Sniff for a way round.',
           ])
           cue = 'sniff'
@@ -269,26 +269,39 @@ export class HUD {
     }
     this.visible.clear()
     const scents = !!s.sniff && s.shift === 0
-    const compact = height < 475 || width < 545
-    let labelsLeft = compact ? 2 : 4
+    const occupied: { x: number; y: number }[] = []
+    const destination = guide ? goal : undefined
     const sorted = (scents ? s.scents : s.items)
       .filter(
         (i) =>
           i.id !== item?.id &&
           i.id !== s.flight?.id &&
-          ((scents && (dist(p, i) < 15 || i.id === goal)) || (i.id === goal && guide && dist(p, i) < 13)),
+          ((scents && (dist(p, i) < 15 || i.id === destination)) ||
+            (i.id === destination && dist(p, i) < 13)),
       )
-      .sort((a, b) => (a.id === goal ? -1 : b.id === goal ? 1 : dist(p, a) - dist(p, b)))
+      .sort((a, b) => (a.id === destination ? -1 : b.id === destination ? 1 : dist(p, a) - dist(p, b)))
     for (const a of sorted) {
       if (s.shift > 0) break
       const r = dist(p, a),
-        lead = a.id === goal
+        lead = a.id === destination
       const proj = view.project(
         at(a.x, a.y + (a.kind === 'shift' ? 0.56 : a.kind === 'relic' ? 0.38 : 0.93), a.z),
       )
       const outer = !proj.shown || proj.x < 44 || proj.x > width - 44 || proj.y < 50 || proj.y > height - 51
       if (outer && (!scents || !lead)) continue
-      const title = scents && labelsLeft > 0 && r > 1.3
+      let tilt = 0
+      let x = proj.x,
+        y = proj.y
+      if (outer) {
+        const turn = s.path?.find((pt) => dist(p, pt) > 1.65)
+        const direction = bearing(p, turn ?? a, s.yaw)
+        x = width * (0.5 + 0.43 * direction.x)
+        y = height * (0.45 + 0.29 * direction.y)
+        tilt = direction.rotation
+      }
+      const position = placePin(occupied, x, y, width, height, scents && r > 1.3)
+      if (!position) continue
+      const { title } = position
       const pin = this.pins.get(a.id) ?? el('div')
       if (!this.pins.has(a.id)) {
         pin.append(el('span'))
@@ -298,22 +311,13 @@ export class HUD {
       show(pin, true)
       this.visible.add(a.id)
       const label = pin.firstElementChild as HTMLSpanElement
-      const css = 'pin' + (title ? '' : ' small') + (outer ? ' arrow' : '')
+      const css = 'pin' + (lead ? ' aim' : '') + (title ? '' : ' small') + (outer ? ' arrow' : '')
       if (pin.className !== css) pin.className = css
-      let x = proj.x,
-        y = proj.y
-      if (outer) {
-        const route = guide ? s.path : undefined
-        const turn = route?.find((pt) => dist(p, pt) > 1.65)
-        const direction = bearing(p, turn ?? a, s.yaw)
-        x = width * (0.5 + 0.43 * direction.x)
-        y = height * (0.45 + 0.29 * direction.y)
-        pin.style.setProperty('--angle', `${direction.rotation}rad`)
-      }
+      if (outer) pin.style.setProperty('--angle', `${tilt}rad`)
       pin.style.setProperty('--mark', lead ? accent : a.kind === 'relic' ? '#ffcd81' : '#a0f4e4')
       pin.style.opacity = String(scents ? Math.min(s.sniff * 2, 1) : 0.76)
-      pin.style.left = `${clamp(x, title ? 76 : 19, width - (title ? 76 : 19))}px`
-      pin.style.top = `${clamp(y, compact ? 82 : 104, height - (compact ? 68 : 104))}px`
+      pin.style.left = `${position.x}px`
+      pin.style.top = `${position.y}px`
       if (title) {
         const name = a.id.startsWith('spool-')
           ? (['Garnspule', 'Thread spool'] as const)
@@ -322,8 +326,7 @@ export class HUD {
             : a.id === 'yarn'
               ? (['Wollknäuel', 'Yarn'] as const)
               : stations.find((st) => st.id === a.id)?.title || a.action
-        line(label, str(name) + ' · ' + Math.round(r) + ' m')
-        --labelsLeft
+        line(label, str(name) + ' · ' + Math.round(r) + '\u00a0m')
       }
     }
     for (const [id, pin] of this.pins) if (!this.visible.has(id)) show(pin, false)

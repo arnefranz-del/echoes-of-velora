@@ -502,6 +502,9 @@ async function first() {
   await wait(() => window.veloraStatus().metrics.guideLights > 0)
   const lit = await snap('08-scent')
   assert.ok(lit.sniff > 0)
+  const aim = page.locator('#pins .pin.aim:visible')
+  assert.equal(await aim.count(), 1)
+  assert.match(await aim.innerText(), cfg.EN ? /Cistern/i : /Zisterne/i)
   if (extras) await terminus()
 }
 async function gardens() {
