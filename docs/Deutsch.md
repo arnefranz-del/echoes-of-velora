@@ -54,6 +54,8 @@ Unter **Bedienung** kannst du **Kamera folgt der Katze** und die **Sprung- und B
 
 Das Spiel speichert deinen Fortschritt im Browser und behält nach Möglichkeit eine Sicherungskopie. Wähle im Pausenmenü **Exportieren**, bevor du den Browser wechselst oder die lokalen Daten löschst. Die Datei kannst du im Hauptmenü unter **Einstellungen** wieder importieren. Auch bei gesperrtem Browserspeicher kannst du in der laufenden Sitzung weiterspielen und deinen Spielstand exportieren.
 
+Ab macOS Sonoma kannst du [das Spiel](https://echoes-of-velora.kitchen-build.workers.dev/play/) in Safari öffnen und **Ablage → Zum Dock hinzufügen** wählen. Dann startet Velora in einem eigenen Fenster. Zum Laden brauchst du weiterhin eine Internetverbindung. Exportiere deinen Spielstand vorher und importiere ihn im neuen Fenster, falls dort **Fortsetzen** fehlt.
+
 Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das kleine Rätsel dort verändert deinen Spielstand nicht.
 
 ## Hinter den Kulissen

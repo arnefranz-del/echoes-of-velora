@@ -56,6 +56,8 @@ These files under `public/models` are [Poly Haven](https://polyhaven.com/license
 
 The three original materials `public/art/palazzo.webp` (a plaster and window atlas), `public/art/foliage.webp` (a cutout linden branch) and `public/art/lily.webp` (a giant water lily) were created for Velora with OpenAI image generation. They are encoded as WebP. The renderer maps the materials onto 3D facades, foliage clusters and ribbed lily pads. The [coat studies](cats.md) under `public/cats/` were made by the same method for the two articulated cats. The original artwork also includes [the cat-and-moon mark](../public/favicon.svg), [the skyline and tree illustration](../src/site/sketch.svg), and the inline SVG drawings for seals, input and navigation in the site and game. The TypeScript that draws, animates or displays them is covered by the code license.
 
+The game’s launcher icons use the same original cat-and-moon mark and the same rights as the SVG. `velora-192.png` and `velora-512.png` retain the transparent corners. `velora-maskable.png` and `apple-touch-icon.png` extend the dark field to all four edges and inset the gold design for cropping by the device.
+
 The metal roofs use a green-blue tint over the plate map. The bells and the observatory use the red and green channels of Rusty Metal 03 to vary the surface alloy. The color transform is part of the GLSL shader. The sky map labelled `twilight` is a daylight HDR treated with warm light scattering at runtime.
 
 ## Portraits and title art

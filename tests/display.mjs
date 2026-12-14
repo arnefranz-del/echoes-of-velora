@@ -14,6 +14,46 @@ try {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(site.href)
+  const manifestUrl = new URL('/velora.webmanifest', site)
+  if (chrome) {
+    const session = await page.context().newCDPSession(page)
+    const result = await session.send('Page.getAppManifest')
+    assert.equal(result.url, manifestUrl.href)
+    assert.deepEqual(result.errors, [])
+    await session.detach()
+  }
+  const manifest = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel=manifest]')
+    const data = await (await fetch(link.href)).json()
+    const apple = document.querySelector('link[rel=apple-touch-icon]')
+    const icons = [...data.icons, { src: apple.href, sizes: apple.sizes.value }]
+    for (const { src, sizes } of icons) {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      if (
+        new URL(image.src).origin !== location.origin ||
+        image.naturalWidth + 'x' + image.naturalHeight !== sizes
+      )
+        throw Error(src)
+    }
+    return { ...data, url: link.href }
+  })
+  assert.equal(manifest.url, manifestUrl.href)
+  assert.equal(manifest.id, site.pathname)
+  assert.equal(manifest.start_url, site.pathname)
+  assert.equal(manifest.scope, '/')
+  assert.equal(manifest.name, 'Echoes of Velora')
+  assert.equal(manifest.display, 'standalone')
+  assert.deepEqual(
+    manifest.icons.map((i) => [i.purpose, i.sizes]),
+    [
+      ['any', '192x192'],
+      ['any', '512x512'],
+      ['maskable', '512x512'],
+    ],
+  )
+  console.log('Checked app launch URL and all icons')
   await page.click('[data-open=settings]')
   const size = page.locator('#quality-size')
   assert.equal(await page.isVisible('#quality-rate'), false)

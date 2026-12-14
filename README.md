@@ -41,6 +41,8 @@ Across **three districts**, you’ll find **four main puzzles**, **two optional 
 
 **Automatic** adjusts the 3D resolution as you play. Choose **Low** if movement still feels uneven. **High** adds detailed shadows and reflections. After a few seconds of play, pause and open Settings to see the resolution and recent frame rate. High supports Full HD at 1920 × 1080. You can play in full screen where the browser allows it. Save data stays in this browser. You can export a copy from the pause menu.
 
+Want a shortcut? Open the game and use your browser’s **Add to Dock** or **Install** command where available. It opens the same game in its own window and still needs a connection to load. Export your save first. Some browsers keep a separate save for the app. You can import the file from **Settings** on the title screen.
+
 | Across the canal in 1926 | The same view in 2126 |
 | --- | --- |
 | ![Motte looks across the dry canal](public/media/glass-1926.webp) | ![Juri stands by giant lily pads across from the glasshouse](public/media/glass.webp) |

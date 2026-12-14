@@ -10,7 +10,15 @@ const files = entries
   .map((item) => relative('dist', join(item.parentPath, item.name)).split(sep).join('/'))
   .sort()
 assert(files.length <= 20000, 'Too many assets on Workers Free')
+const icons = {
+  'apple-touch-icon.png': 180,
+  'velora-192.png': 192,
+  'velora-512.png': 512,
+  'velora-maskable.png': 512,
+}
 const routes = [
+  'velora.webmanifest',
+  ...Object.keys(icons),
   'index.html',
   'play/index.html',
   '404.html',
@@ -102,7 +110,11 @@ for (const path of files) {
   const data = await readFile('dist/' + path)
   const size = data.length
   assert(size > 0 && size < 25 * 1024 ** 2, 'Invalid size ' + path)
-  if (game.has(path) || media.includes(path)) {
+  if (Object.hasOwn(icons, path)) {
+    assert.equal(data.readUInt32BE(16), icons[path], path)
+    assert.equal(data.readUInt32BE(20), icons[path], path)
+  }
+  if (game.has(path) || media.includes(path) || Object.hasOwn(icons, path)) {
     assert(provenance.includes(path.split('/').pop()), 'Missing rights entry ' + path)
     assert(data.equals(await readFile('public/' + path)), 'Modified static file ' + path)
   }

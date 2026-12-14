@@ -63,13 +63,16 @@ async function verify(path) {
     await sleep(waitSteps[attempt])
   }
   if (path.endsWith('.vtt')) assert.match(result.headers.get('content-type') || '', /^text\/vtt/, url)
+  if (path.endsWith('.webmanifest'))
+    assert.match(result.headers.get('content-type') || '', /^application\/manifest\+json/, url)
   if (path.endsWith('.html')) {
     assert.match(result.headers.get('content-security-policy') || '', /script-src 'self'/)
     assert.equal(result.headers.get('x-content-type-options'), 'nosniff')
   }
   const policy = result.headers.get('cache-control') || ''
   if (path.startsWith('assets/')) assert.match(policy, /immutable/, url)
-  if (['/', '/play/', '/version.json'].includes(url)) assert.match(policy, /no-cache/, url)
+  if (['/', '/play/', '/version.json', '/velora.webmanifest'].includes(url))
+    assert.match(policy, /no-cache/, url)
   results.push({ path, bytes: live.length })
 }
 const deliver = paths.filter((path) => path !== '_headers')

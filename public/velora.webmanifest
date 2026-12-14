@@ -1,0 +1,16 @@
+{
+  "name": "Echoes of Velora",
+  "short_name": "Velora",
+  "id": "/play/",
+  "start_url": "/play/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09191c",
+  "theme_color": "#09191c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/velora-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/velora-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/velora-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
