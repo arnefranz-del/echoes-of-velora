@@ -1,12 +1,15 @@
-/* A pocket-watch dial under the left thumb and a five-key arc under the right. */
+/* Reserve space between the dial and the five action buttons for prompts. */
+.v-touch,
+#hud[data-touch='yes'] {
+  --v-unit: clamp(44px, 6.7vmin, 58px);
+  --v-wheel: clamp(114px, 23vmin, 156px);
+  --v-gap: clamp(16px, 4.8vmin, 46px);
+}
 .v-touch {
   --v-brass: #efc079;
   --v-ivory: #fff3da;
   --v-ink: #09191c;
-  --v-unit: clamp(44px, 6.7vmin, 58px);
-  --v-wheel: clamp(114px, 23vmin, 156px);
   --v-base: calc(env(safe-area-inset-bottom, 0px) + clamp(16px, 4.7vmin, 38px));
-  --v-gap: clamp(16px, 4.8vmin, 46px);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -125,6 +128,9 @@
     0 0 5px var(--v-ink),
     0 0 12px var(--v-ink);
 }
+.v-touch .v-pace:empty::after {
+  content: attr(data-caption);
+}
 
 .v-touch .v-paws {
   position: absolute;
@@ -188,6 +194,28 @@
   width: 56%;
   height: 56%;
 }
+.v-touch .v-paw[data-caption] {
+  gap: 0;
+  align-content: center;
+  background: linear-gradient(155deg, rgb(29 44 45 / 88%), rgb(9 25 28 / 94%));
+}
+.v-touch .v-paw[data-caption] svg {
+  width: calc(0.48 * var(--v-diameter));
+  height: calc(0.48 * var(--v-diameter));
+}
+.v-touch .v-paw[data-caption]::after {
+  content: attr(data-caption);
+  font-size: clamp(10px, calc(0.21 * var(--v-diameter)), 13px);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.v-touch[data-cue='jump'] [data-control='jump'],
+.v-touch[data-cue='meow'] [data-control='meow'] {
+  color: var(--v-ink);
+  background: var(--accent, var(--v-brass));
+  border-color: var(--v-ivory);
+}
 .v-touch .v-paw.v-pressed,
 .v-touch .v-paw:active {
   transform: scale(0.93);
@@ -200,7 +228,8 @@
 }
 
 @media (max-width: 365px) {
-  .v-touch {
+  .v-touch,
+  #hud[data-touch='yes'] {
     --v-gap: 11px;
     --v-wheel: 104px;
   }

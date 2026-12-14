@@ -115,24 +115,25 @@
         </div>
         <nav class="toolbelt">
           <button id="journal" class="orb" type="button" aria-label="Journal">
-            <svg><use href="#book" /></svg>
+            <svg><use href="#book" /></svg><kbd aria-hidden="true">J</kbd>
           </button>
           <button id="photo" class="orb" type="button" aria-label="Foto">
-            <svg><use href="#lens" /></svg>
+            <svg><use href="#lens" /></svg><kbd aria-hidden="true">P</kbd>
           </button>
           <button id="pause" class="orb" type="button" aria-label="Pause">
-            <svg><use href="#bars" /></svg>
+            <svg><use href="#bars" /></svg><kbd aria-hidden="true">Esc</kbd>
           </button>
         </nav>
       </section>
       <div id="pins"></div>
       <div class="area" id="area" hidden></div>
+      <div id="system" class="alert" role="alert" hidden></div>
+      <div id="toast" role="status" hidden></div>
       <section class="notices">
-        <div id="toast" role="status" hidden></div>
         <button type="button" id="near" hidden><kbd>E</kbd><span></span></button>
         <div id="intro"></div>
+        <ul id="keys"></ul>
       </section>
-      <div id="system" class="alert" role="alert" hidden></div>
     </div>
     <section id="camera-tools" hidden>
       <div class="hudline">

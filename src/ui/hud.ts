@@ -2,9 +2,28 @@ import { by, line, tell, el } from './dom'
 import type { Options } from '../core/storage'
 import type { View } from '../render/view'
 import type { Session } from '../core/session'
-import { t, labels, dist, has, clamp, at, type Text } from '../core/types'
+import { t, labels, dist, has, clamp, at, type Language, type Text } from '../core/types'
+import { perchAhead } from '../core/motion'
 import { stations } from '../world/plan'
 import { bearing } from './bearing'
+import { controlLabels } from './input'
+
+const jumps = {
+  bench: ['Auf die Werkbank springen', 'Jump onto the workbench'],
+  rugbox: ['Auf den Koffer springen', 'Jump onto the suitcase'],
+  box: ['Auf die Kiste springen', 'Jump onto the crate'],
+  skylight: ['Aufs Dachfenster springen', 'Jump onto the skylight'],
+} as const
+
+// Setting a reflected property such as hidden can mutate the DOM even if
+// the attribute is already present. Keep the resting HUD completely still.
+function show(node: HTMLElement, visible: boolean) {
+  if (node.hidden === visible) node.hidden = !visible
+}
+function caption(node: HTMLElement, text: string) {
+  show(node, !!text)
+  if (text) line(node, text)
+}
 
 export class HUD {
   private hud = by('hud')
@@ -16,13 +35,77 @@ export class HUD {
   private key = by('near').querySelector('kbd')!
   private toast = by('toast')
   private intro = by('intro')
+  private keys = by('keys')
+  private touch = by('touch')
+  private layout = ''
+  private clockSeen?: Session['state']
+  private nextCheck = 0
+  private perch?: ReturnType<typeof perchAhead>
+  private lastPlan?: Session['plan']
+  private lastPoint?: Session['motion']['p']
+  private lastAngle = 0
   private objective = by('objective')
   private pins = new Map<string, HTMLElement>()
   private wash = by('wash')
   private date = by('date')
   private showing = by('pins')
+  private visible = new Set<string>()
   private dateEra = 0
   private expires = 0
+  private bindings(lang: Language, touch: boolean, pad: boolean) {
+    const layout = lang + (touch ? 'touch' : pad ? 'pad' : 'keys')
+    if (this.layout === layout) return
+    this.layout = layout
+    this.hud.dataset.touch = touch ? 'yes' : 'no'
+    if (touch) {
+      // Short captions fit inside the existing targets. Keep the full
+      // accessible names and pointer handling provided by Controls.
+      const captions: Record<string, Text> = {
+        jump: ['Sprung', 'Jump'],
+        interact: ['Aktion', 'Action'],
+        sniff: ['Spur', 'Sniff'],
+        meow: ['Miau', 'Meow'],
+        rest: ['Ruhe', 'Rest'],
+      }
+      for (const button of this.touch.querySelectorAll<HTMLElement>('.v-paw'))
+        button.dataset.caption = t(lang, captions[button.dataset.control!])
+      this.touch.querySelector<HTMLElement>('.v-pace')!.dataset.caption = t(lang, ['Laufen', 'Move'])
+      return
+    }
+    const [journal, photo, pause] = this.hud.querySelectorAll<HTMLElement>('.toolbelt kbd')
+    line(journal, pad ? 'View' : 'J')
+    line(photo, pad ? 'RB' : 'P')
+    line(pause, pad ? 'Menu' : 'Esc')
+    this.keys.setAttribute('aria-label', t(lang, ['Steuerung', 'Controls']))
+    this.keys.replaceChildren()
+    const add = (name: string, key: string, label: Text) => {
+      const row = el('li')
+      row.dataset.key = name
+      row.append(el('kbd', key), t(lang, label))
+      this.keys.append(row)
+    }
+    add('move', pad ? t(lang, ['Linker Stick', 'Left stick']) : 'WASD', ['Laufen', 'Move'])
+    add('run', pad ? 'RT' : t(lang, ['Umschalt', 'Shift']), controlLabels.run)
+    add('jump', pad ? 'A' : t(lang, ['Leertaste', 'Space']), controlLabels.jump)
+    add('interact', pad ? 'X' : 'E', ['Aktion', 'Interact'])
+    add('sniff', pad ? 'Y' : 'F', controlLabels.sniff)
+    add('meow', pad ? 'B' : 'M', controlLabels.meow)
+    add('rest', pad ? 'LB' : 'R', ['Ruhen', 'Rest'])
+  }
+  private jumpTarget(s: Session) {
+    const { p, angle } = s.motion
+    const last = this.lastPoint
+    if (this.lastPlan === s.plan && last) {
+      if (s.time < this.nextCheck) return this.perch
+      if (last.x === p.x && last.z === p.z && last.y === p.y && this.lastAngle === angle) return this.perch
+    }
+    this.nextCheck = s.time + 0.085
+    this.lastPoint = p
+    this.lastAngle = angle
+    this.lastPlan = s.plan
+    this.perch = perchAhead(s.plan, p, angle)
+    return this.perch
+  }
   message(msg: string, seconds = 6) {
     this.expires = performance.now() + seconds * 1000
     tell(by('system'), msg)
@@ -31,21 +114,25 @@ export class HUD {
     this.hud.hidden = this.date.hidden = this.wash.hidden = by('ending').hidden = true
   }
   render(s: Session, view: View, opts: Options, touch: boolean, controller: boolean) {
-    if (performance.now() >= this.expires) by('system').hidden = true
+    if (this.expires && performance.now() >= this.expires) {
+      by('system').hidden = true
+      this.expires = 0
+    }
+    const width = innerWidth,
+      height = innerHeight
     const p = s.motion.p,
       { era } = s.state,
-      show = opts.guide,
+      guide = opts.guide,
       str = (l: Text) => t(opts.lang, l)
     const [goal, objective] = s.guide
-    this.hud.hidden = s.finale !== undefined
+    show(this.hud, s.finale === undefined)
+    show(by('ending'), s.finale !== undefined)
     if (s.finale !== undefined) {
-      by('ending').hidden = false
       const c = by('endword')
       c.style.opacity = String(clamp(Math.min(s.finale - 6.1, 13.12 - s.finale), 0, 1))
       line(c, str(['Zwei Katzen. Ein Augenblick.', 'Two cats. One moment.']))
       return
     }
-    by('ending').hidden = true
     const accent = era === 1926 ? '#ffd18d' : '#9af2dd'
     if (this.dateEra !== era) {
       document.documentElement.style.setProperty('--accent', accent)
@@ -53,49 +140,52 @@ export class HUD {
       line(this.year, String(era))
       line(this.date, String(era))
     }
-    const input = touch ? 'yes' : 'no'
-    if (this.hud.dataset.touch !== input) this.hud.dataset.touch = input
+    this.bindings(opts.lang, touch, controller)
     line(this.location, str(labels[s.district]))
     const item = s.shift > 0 ? undefined : s.selected
-    line(this.objective, show ? str(objective) : '')
-    tell(this.area, s.areaTime > 0 ? str(labels[s.district]) : '')
-    if (s.areaTime > 0) this.area.style.opacity = String(Math.min(s.areaTime, (3.2 - s.areaTime) * 2, 1))
-    this.near.hidden = !item
+    const message = s.messageTime > 0 && s.message
+    line(this.objective, guide ? str(objective) : '')
+    caption(this.area, s.areaTime > 0 && !message && !this.expires ? str(labels[s.district]) : '')
+    if (!this.area.hidden) this.area.style.opacity = String(Math.min(s.areaTime, (3.2 - s.areaTime) * 2, 1))
+    show(this.near, !!item)
     if (item) {
-      this.key.hidden = touch
+      if (item.id === 'alarm') this.clockSeen = s.state
+      show(this.key, !touch)
       line(this.key, controller ? 'X' : 'E')
       line(this.nearText, str(item.action))
     }
-    const message = s.messageTime > 0 && s.message
-    tell(this.toast, message ? str(message) : '')
+    caption(this.toast, message ? str(message) : '')
     let intro = ''
-    if (show && !message && item?.id === 'well' && era === 1926 && !has(s.state, 'gap')) {
-      // The reply is an optional discovery. Keep it separate from the route.
-      intro = touch
-        ? str(['Katzensymbol zum Miauen antippen', 'Tap the cat icon to meow'])
-        : str(controller ? ['B miauen', 'B to meow'] : ['M miauen', 'M to meow'])
-    } else if (show && !message && !item && !s.shift && !has(s.state, 'gap')) {
-      if (p.z > 0 && s.time < 23) {
-        intro = touch
-          ? str(['Links bewegen · rechts umsehen', 'Move on the left · look on the right'])
-          : controller
-            ? str([
-                'Linker Stick zum Laufen · rechter Stick zum Umsehen',
-                'Left stick to move · right stick to look',
-              ])
-            : str(['W A S D bewegen  ·  Maus ziehen zum Umsehen', 'W A S D to move  ·  drag to look around'])
-      } else if (!s.sniff && s.time < 40)
-        intro = touch
-          ? str(['Nase zum Schnuppern · Pfote für Aktionen', 'Nose to sniff · paw to interact'])
-          : str(
-              controller
-                ? ['Y schnuppern  ·  X interagieren', 'Y to sniff  ·  X to interact']
-                : ['F schnuppern  ·  E interagieren  ·  J Karte', 'F to sniff  ·  E to interact  ·  J map'],
-            )
+    let cue = ''
+    if (guide && !message && !s.shift && !s.fall && s.motion.ground) {
+      // Highlight the optional call without stacking a second prompt on the basin.
+      if (item?.id === 'well' && era === 1926 && !has(s.state, 'gap') && !s.answer) cue = 'meow'
+      if (!item && !s.sniff) {
+        const perch = opts.assist && this.jumpTarget(s)
+        if (perch) {
+          intro = str(jumps[perch])
+          cue = 'jump'
+        } else if (
+          era === 1926 &&
+          this.clockSeen !== s.state &&
+          !s.state.visited.length &&
+          s.time < 13 &&
+          p.z > 3 &&
+          p.y < 0.2 &&
+          Math.abs(p.x) < 1.9
+        ) {
+          intro = str([
+            'Ob der Wecker auf der Werkbank noch klingelt?',
+            'Does the alarm clock on the workbench still ring?',
+          ])
+        }
+      }
     }
+    const panel = touch ? this.touch : this.keys
+    if (panel.dataset.cue !== cue) panel.dataset.cue = cue
     line(this.intro, intro)
-    this.wash.hidden = !(s.shift || s.fall) || opts.reduced
-    this.date.hidden = !s.shift
+    show(this.wash, !!(s.shift || s.fall) && !opts.reduced)
+    show(this.date, !!s.shift)
     if (s.shift || s.fall) {
       const f = s.shift ? s.shift / 0.91 : s.fall / 0.6
       const ripple = view.cinematic && !!s.shift
@@ -107,9 +197,7 @@ export class HUD {
       )
       this.date.style.transform = opts.reduced ? 'none' : `scale(${1.1 - 0.18 * f})`
     }
-    const visible = new Set<string>()
-    const width = innerWidth,
-      height = innerHeight
+    this.visible.clear()
     const scents = !!s.sniff && s.shift === 0
     const compact = height < 475 || width < 545
     let labelsLeft = compact ? 2 : 4
@@ -117,7 +205,7 @@ export class HUD {
       .filter(
         (i) =>
           i.id !== item?.id &&
-          ((scents && (dist(p, i) < 15 || i.id === goal)) || (i.id === goal && show && dist(p, i) < 13)),
+          ((scents && (dist(p, i) < 15 || i.id === goal)) || (i.id === goal && guide && dist(p, i) < 13)),
       )
       .sort((a, b) => (a.id === goal ? -1 : b.id === goal ? 1 : dist(p, a) - dist(p, b)))
     for (const a of sorted) {
@@ -136,10 +224,11 @@ export class HUD {
         this.pins.set(a.id, pin)
         this.showing.append(pin)
       }
-      pin.hidden = false
-      visible.add(a.id)
+      show(pin, true)
+      this.visible.add(a.id)
       const label = pin.firstElementChild as HTMLSpanElement
-      pin.className = 'pin' + (title ? '' : ' small') + (outer ? ' arrow' : '')
+      const css = 'pin' + (title ? '' : ' small') + (outer ? ' arrow' : '')
+      if (pin.className !== css) pin.className = css
       let x = proj.x,
         y = proj.y
       if (outer) {
@@ -158,6 +247,6 @@ export class HUD {
         --labelsLeft
       }
     }
-    for (const [id, pin] of this.pins) if (!visible.has(id)) pin.hidden = true
+    for (const [id, pin] of this.pins) if (!this.visible.has(id)) show(pin, false)
   }
 }
