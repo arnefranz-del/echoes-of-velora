@@ -235,6 +235,9 @@ export class Session {
     }
     const site = this.selected
     if (!site) {
+      // The first swat can already have moved a toy out of reach. A second
+      // press into thin air must not interrupt that gesture with a sniff.
+      for (const until of this.nextUse.values()) if (until > this.time) return
       this.sniff = 3.6
       this.sound('sniff')
       return
