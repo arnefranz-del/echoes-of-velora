@@ -60,18 +60,18 @@ The metal roofs use a green-blue tint over the plate map. The bells and the obse
 
 ## Portraits and title art
 
-The six still illustrations below were created for Echoes of Velora with OpenAI image generation. Owner-supplied photographs, the [coat studies](cats.md) and game views informed the cats and locations. Only the finished illustrations are distributed. Private reference photographs and their metadata stay outside the repository. Sharp converted the 1672 × 941 PNG artwork at its original dimensions, without embedded metadata. WebP uses quality 93, effort 6 and smart subsampling. The JPEG uses quality 94 and 4:4:4 chroma.
+The six still illustrations below were created for Echoes of Velora with OpenAI image generation. Owner-supplied photographs, the [coat studies](cats.md) and game views informed the cats and locations. Only the finished illustrations are distributed. Private reference photographs and their metadata stay outside the repository. Sharp converted the 1672 × 941 PNG artwork at its original dimensions, without embedded metadata. WebP uses quality 93 for the original set and 91 for the revised menu and 2126 view, with effort 6 and smart subsampling. The JPEG uses quality 94 and 4:4:4 chroma.
 
 | File in `public/media` | Use |
 | --- | --- |
 | `past.webp` | Copper Market in 1926 with the tabby |
-| `future.webp` | The same view in 2126 with the blue-grey tom |
+| `future.webp` | Revised 2126 view with Juri, a solar lantern, the elevated train and planted towers based on the new 3D skyline |
 | `tabby.webp` | Portrait at the workshop window |
 | `blue.webp` | Portrait on the roof |
-| `menu.webp` | Both cats above the city, with room for the game title |
+| `menu.webp` | Motte and Juri at sunset. Adjusted the seated tom’s outline and coat to match the reference photographs |
 | `share.jpg` | Cover, link preview and the postcard after the final scene |
 
-The GitHub repository preview pairs `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
+The existing GitHub repository preview pairs the previous edition of `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
 
 ## The workbench and the rug
 
