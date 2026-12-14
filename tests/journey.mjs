@@ -479,6 +479,14 @@ async function stars() {
   const postcard = page.locator('#menu-content .postcard')
   await postcard.locator('img').evaluate((picture) => picture.decode())
   assert.equal(await postcard.innerText(), cfg.EN ? 'Save postcard' : 'Postkarte speichern')
+  const options = await page.locator('#menu-content .choices').boundingBox()
+  if (page.viewportSize().width >= 1024 && page.viewportSize().height >= 600) {
+    assert.ok(options && options.y + options.height <= page.viewportSize().height)
+    assert.equal(
+      await page.locator('#panel').evaluate((panel) => panel.scrollHeight <= panel.clientHeight + 1),
+      true,
+    )
+  }
   await snap('27-ending')
   const [keepsake] = await Promise.all([page.waitForEvent('download'), postcard.click()])
   assert.equal(

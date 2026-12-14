@@ -784,8 +784,7 @@ kbd {
   min-height: 44px;
 }
 .choices button:first-child:last-child,
-.choices button#resume,
-.choices button#title {
+.choices button#resume {
   width: 100%;
 }
 .choices button#resume {
@@ -897,6 +896,22 @@ input[type='checkbox'] {
 }
 [data-page='journal'] .postcard {
   margin-top: 1.75rem;
+}
+@media (max-height: 640px) {
+  [data-page='finish'] .sheet {
+    padding-bottom: 14px;
+  }
+  [data-page='finish'] .dialogtitle {
+    margin-bottom: 12px;
+    padding-block: 10px;
+  }
+  [data-page='finish'] .choices {
+    margin-top: 12px;
+  }
+  [data-page='finish'] .postcard {
+    width: min(100%, clamp(208px, 46dvh, 286px));
+    margin-bottom: 0.6rem;
+  }
 }
 .guide-choice {
   display: flex;
