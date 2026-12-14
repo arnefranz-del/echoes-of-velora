@@ -63,7 +63,7 @@ try {
         '.divide svg',
         '.postcard',
         '#build-status',
-        'footer .primary',
+        '.fare',
       ]) {
         const box = document.querySelector(selector).getBoundingClientRect()
         if (!box.width || box.left < -1 || box.right > root.clientWidth + 1) failures.push(selector)
@@ -86,6 +86,7 @@ try {
       '#cats',
       '#pulse',
       '#city',
+      '#project',
     ])
     const repo = 'https://github.com/arnefranz-del/echoes-of-velora'
     assert.equal(await attr('footer .repository', 'href'), repo)
@@ -119,10 +120,10 @@ try {
     assert.equal(await attr('meta[property="og:image:width"]', 'content'), String(coverSize[0]))
     assert.equal(await attr('meta[property="og:image:height"]', 'content'), String(coverSize[1]))
     const play = '/play/?lang=' + lang
-    assert.deepEqual(await el('a.primary').evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
-      play,
-      play,
-    ])
+    assert.deepEqual(
+      await el('a.primary, a.fare').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      [play, play],
+    )
     assert.match(await (await get(play)).text(), /<canvas[^>]*id="city"/)
     await el('#controls summary').click()
     assert.match(await el('#controls').innerText(), en ? /camera follows/ : /Kamera folgt/)
@@ -130,6 +131,23 @@ try {
     await el('#story summary').click()
     assert.equal(await attr('#story a', 'href'), repo)
     await el('#story summary').click()
+    await el('#credits summary').click()
+    const sources = el('#credits a[href="/credits.txt"]')
+    await sources.focus()
+    await sources.press('Enter')
+    await el('#notices[open]').waitFor()
+    const choices = await el('#notice-doc option').evaluateAll((options) => options.map((o) => o.value))
+    assert.equal(new Set(choices).size, 9)
+    for (const path of choices) {
+      await el('#notice-doc').selectOption(path)
+      await page.waitForFunction(() => !document.querySelector('#notice-text').hasAttribute('aria-busy'))
+      assert.equal(await attr('#notice-open', 'href'), path)
+      assert.equal(await text('#notice-text'), await (await get(path)).text())
+    }
+    await page.keyboard.press('Escape')
+    await el('#notices').waitFor({ state: 'hidden' })
+    assert.ok(await sources.evaluate((a) => a === document.activeElement))
+    await el('#credits summary').click()
     await el('#build summary').click()
     const label =
       site.origin === siteURL ? (en ? 'Public version' : 'Öffentliche Version') : en ? 'Preview' : 'Vorschau'
@@ -157,6 +175,25 @@ try {
       await checkLayout(w, h)
     }
 
+    await checkYear('1926')
+    const dial = el('#time-slider')
+    await dial.focus()
+    await dial.press('ArrowRight')
+    await checkYear('2126')
+    await dial.press('Home')
+    await checkYear('1926')
+    const dialBox = await dial.boundingBox()
+    const x = dialBox.x,
+      y = dialBox.y + dialBox.height / 2
+    await page.mouse.move(x + 6, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dialBox.width * 0.58, y, { steps: 5 })
+    assert.equal(await el('.hero.seeking').count(), 1)
+    await page.mouse.move(x + dialBox.width - 3, y, { steps: 3 })
+    await page.mouse.up()
+    await checkYear('2126')
+    assert.equal(await el('.hero.seeking').count(), 0)
+    await el('[data-era="1926"]').click()
     await checkYear('1926')
     await el('[data-era="2126"]').click()
     await checkYear('2126')
@@ -189,6 +226,39 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
 
     await el('#cats').scrollIntoViewIfNeeded()
+    const playVoices = el('.call')
+    assert.equal(await playVoices.count(), 2)
+    for (const first of [0, 1]) {
+      const current = playVoices.nth(first),
+        reply = playVoices.nth(1 - first)
+      await current.press('Enter')
+      await page.waitForFunction(
+        (i) => document.querySelectorAll('.call')[i].dataset.voice === 'calling',
+        first,
+      )
+      await page.waitForFunction(
+        (i) => document.querySelectorAll('.call')[i].dataset.voice === 'calling',
+        1 - first,
+      )
+      assert.ok(
+        await reply.evaluate((b) =>
+          b.textContent.includes(b.closest('article').querySelector('h3').textContent),
+        ),
+      )
+    }
+    await el('.call[data-voice]').first().waitFor({ state: 'detached' })
+    assert.equal(await el('#answer').textContent(), '')
+    assert.equal(
+      await page.evaluate(
+        () =>
+          performance
+            .getEntriesByType('resource')
+            .filter((r) => /\/(models|art|cats)\/|\/(play|view)-[^/]+\.js/.test(new URL(r.name).pathname))
+            .length,
+      ),
+      0,
+    )
+    assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
     await el('.portrait').first().click()
     await el('#viewer[open] img').waitFor()
     assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/tabby.webp')
@@ -289,9 +359,16 @@ try {
   assert.match((await get('/media/share.jpg')).headers()['content-type'], /^image\/jpeg/)
   for (const lang of ['de', 'en']) {
     await page.goto('/?lang=' + lang + '#film')
+    await page.waitForURL(
+      (link) => link.pathname === (lang === 'de' ? '/' : '/en/') && !link.search && link.hash === '#film',
+    )
+    assert.equal(await attr('html', 'lang'), lang)
     assert.equal(await el('#viewer').isVisible(), false)
     assert.equal(await el('video, track, a[href$=".mp4"]').count(), 0)
     assert.equal(await el('#start').isVisible(), true)
+    await page.goto((lang === 'en' ? '/en/' : '/') + '#credits')
+    await el('#credits[open] .credit-list').waitFor()
+    assert.equal(await attr('html', 'lang'), lang)
   }
   assert.deepEqual(errors, [])
   console.log('Release site passed', { version, commit, builtAt })

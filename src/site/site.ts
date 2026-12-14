@@ -1,4 +1,6 @@
 import { version, commit, builtAt, siteURL } from '../build'
+import { setupCredits } from './credits'
+import { setupVoices } from './voices'
 import { setupPulse } from './pulse'
 import { setupGallery } from './gallery'
 
@@ -73,3 +75,5 @@ if (import.meta.env.DEV) document.querySelector<HTMLElement>('a[href="/version.j
 
 setupPulse(t)
 setupGallery(t)
+setupVoices(t)
+setupCredits(t)

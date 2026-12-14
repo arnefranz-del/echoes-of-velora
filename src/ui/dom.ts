@@ -71,6 +71,7 @@ export function translate(lang: Language) {
   }
   const path = de ? '/' : '/en/'
   for (const id of ['home', 'leave-load']) by<HTMLAnchorElement>(id).href = path
+  by<HTMLAnchorElement>('about-credits').href = path + '#credits'
   line(by('language'), de ? 'EN' : 'DE')
   line(by('build'), 'v' + version)
 }

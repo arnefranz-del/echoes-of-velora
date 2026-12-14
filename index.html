@@ -20,6 +20,25 @@
             d="M12 0C13.4 10.1 14.2 10.7 24 12c-9.8 1.3-10.6 1.9-12 12C10.6 13.9 9.8 13.3 0 12 9.8 10.7 10.6 10.1 12 0Z"
           />
         </symbol>
+        <symbol id="stamp" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle
+            cx="32"
+            cy="32"
+            r="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-dasharray="2 2.67"
+            stroke-width="1.3"
+          />
+          <g fill="currentColor">
+            <ellipse cx="25" cy="21" rx="4" ry="6.2" transform="rotate(-8,25,21)" />
+            <ellipse cx="38" cy="20" rx="4.25" ry="6.5" transform="rotate(6,38,20)" />
+            <ellipse cx="16" cy="30" rx="3.9" ry="5.6" transform="rotate(-26,16,30)" />
+            <ellipse cx="48" cy="29" rx="3.9" ry="5.8" transform="rotate(22,48,29)" />
+            <path d="M22 37c4-3 5-9 10-9s7 6 11 9c6 5 1 13-5 11-4-1-8-1-12 0-7 2-10-6-4-11Z" />
+          </g>
+        </symbol>
         <symbol id="play" viewBox="0 0 24 24">
           <path
             fill="currentColor"
@@ -85,6 +104,7 @@
         <a href="#cats" data-en="Meet the cats">Die Katzen</a>
         <a href="#pulse" data-en="First puzzle">Erstes Rätsel</a>
         <a href="#city" data-en="Screenshots">Spielbilder</a>
+        <a href="#project" data-en="About the game">Über das Spiel</a>
       </nav>
       <div class="mast-tools">
         <div class="locale" role="group" aria-label="Sprache" data-en-label="Language">
@@ -149,9 +169,22 @@
               <button type="button" aria-pressed="true" data-era="1926">
                 <svg aria-hidden="true"><use href="#sun" /></svg>1926
               </button>
-              <i aria-hidden="true"
-                ><svg><use href="#star" /></svg
-              ></i>
+              <span class="time-track">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="0"
+                  id="time-slider"
+                  aria-label="Zeit am Kupfermarkt wechseln"
+                  data-en-label="Change the year at Copper Market"
+                  aria-valuetext="1926"
+                />
+                <i aria-hidden="true"
+                  ><svg><use href="#star" /></svg
+                ></i>
+              </span>
               <button type="button" aria-pressed="false" data-era="2126">
                 2126<svg aria-hidden="true"><use href="#moon" /></svg>
               </button>
@@ -165,10 +198,10 @@
           <h2 id="cats-title" data-en="The day the water meowed back">Als das Wasser zurückmiaute</h2>
           <p
             class="lead"
-            data-en="Feli peers into the moon basin. A grey cat looks back. He’s sitting on the very same roof, two hundred years later."
+            data-en="Feli leans over the moon basin for a drink. A grey cat blinks up at her from the water. He’s on the very same rooftop, two hundred years later."
           >
-            Feli schaut in die Mondschale. Ein grauer Kater schaut zurück. Er sitzt auf demselben Dach,
-            zweihundert Jahre später.
+            Eigentlich will Feli nur trinken. Doch aus dem Wasser der Mondschale blinzelt ihr ein grauer Kater
+            entgegen. Er sitzt auf demselben Dach wie sie, zweihundert Jahre später.
           </p>
         </div>
         <div class="diptych">
@@ -204,12 +237,32 @@
               </p>
               <h3>Feli</h3>
               <p
-                data-en="Every morning the clockmaker counts the spools on the shelf. Every morning one is missing. Feli, of course, knows nothing about it."
+                data-en="Feli grew up in the clockmaker’s workshop. She can sleep through a dozen clocks striking noon. One spool rolling across the floorboards, though, and she’s wide awake."
               >
-                Jeden Morgen zählt der Uhrmacher die Spulen im Regal. Jeden Morgen fehlt eine. Feli weiß
-                natürlich von nichts.
+                Feli ist beim Uhrmacher aufgewachsen. Sie schläft sogar, wenn zwölf Uhren auf einmal schlagen.
+                Aber wehe, eine Garnspule rollt über die Dielen. Dann ist sie hellwach.
               </p>
             </div>
+            <button
+              type="button"
+              class="call"
+              hidden
+              aria-label="Feli miauen lassen und Tayos Antwort hören"
+              data-en-label="Let Feli meow and hear Tayo answer"
+            >
+              <svg aria-hidden="true" viewBox="0 0 42 42">
+                <circle cx="21" cy="21" r="20" />
+                <g>
+                  <path d="M12 19v4" />
+                  <path d="M16.5 15v12" />
+                  <path d="M21 11v20" />
+                  <path d="M25.5 16v10" />
+                  <path d="M30 19v4" />
+                </g>
+              </svg>
+              <span data-en="Hear Feli">Feli hören</span>
+              <i aria-hidden="true"></i>
+            </button>
           </article>
           <article>
             <a
@@ -243,14 +296,35 @@
               </p>
               <h3>Tayo</h3>
               <p
-                data-en="Tayo sleeps above the flower stall. He’s up in time for the first train. Every morning he races it to the market clock."
+                data-en="Tayo sleeps on the roof of the flower stall. Every morning he races the first train to the market clock. The clerk saves him a ticket anyway. Tayo has never once taken the train."
               >
-                Tayo schläft über dem Blumenstand. Für die erste Hochbahn steht er früh auf. Dann rennt er mit
-                ihr um die Wette bis zur Marktuhr.
+                Tayo schläft auf dem Dach des Blumenstands. Morgens läuft er mit der ersten Hochbahn um die
+                Wette bis zur Marktuhr. Eine Fahrkarte holt er sich trotzdem. Mitgefahren ist er noch nie.
               </p>
             </div>
+            <button
+              type="button"
+              class="call"
+              hidden
+              aria-label="Tayo miauen lassen und Felis Antwort hören"
+              data-en-label="Let Tayo meow and hear Feli answer"
+            >
+              <svg aria-hidden="true" viewBox="0 0 42 42">
+                <circle cx="21" cy="21" r="20" />
+                <g>
+                  <path d="M12 19v4" />
+                  <path d="M16.5 15v12" />
+                  <path d="M21 11v20" />
+                  <path d="M25.5 16v10" />
+                  <path d="M30 19v4" />
+                </g>
+              </svg>
+              <span data-en="Hear Tayo">Tayo hören</span>
+              <i aria-hidden="true"></i>
+            </button>
           </article>
         </div>
+        <span class="sr" id="answer" role="status"></span>
       </section>
       <section class="pulse chapter" id="pulse" aria-labelledby="pulse-title">
         <div class="pulse-copy">
@@ -444,31 +518,62 @@
         </div>
       </section>
       <section id="project" class="project chapter" aria-labelledby="project-title">
-        <img
-          class="postcard"
-          loading="lazy"
-          fetchpriority="low"
-          src="/media/share.jpg"
-          width="1672"
-          height="941"
-          alt="Das Titelbild zeigt beide Katzen Seite an Seite über dem Kupfermarkt."
-          data-en-alt="The cover shows both cats sitting side by side above Copper Market."
-        />
+        <div class="endcard">
+          <img
+            class="postcard"
+            loading="lazy"
+            fetchpriority="low"
+            src="/media/share.jpg"
+            width="1672"
+            height="941"
+            alt="Das Titelbild zeigt beide Katzen Seite an Seite über dem Kupfermarkt."
+            data-en-alt="The cover shows both cats sitting side by side above Copper Market."
+          />
+          <a
+            class="fare"
+            href="/play/?lang=de"
+            aria-label="Mit Feli und Tayo im Browser spielen"
+            data-en-label="Play in your browser with Feli and Tayo"
+          >
+            <div class="route" aria-hidden="true">
+              <svg class="stamp"><use href="#stamp" /></svg>
+              <div>
+                <span class="stub" data-en="Velora · Day ticket">Velora · Tageskarte</span>
+                <span class="stations">
+                  <span data-en="Copper Market">Kupfermarkt</span>
+                  <svg><use href="#right" /></svg>
+                  <span data-en="Observatory">Sternwarte</span>
+                </span>
+              </div>
+            </div>
+            <div class="punch">
+              <svg aria-hidden="true"><use href="#play" /></svg>
+              <span data-en="Play now">Jetzt spielen</span>
+            </div>
+          </a>
+        </div>
         <div class="notes">
-          <h2 class="sr" id="project-title" data-en="About the game">Über das Spiel</h2>
+          <h2 id="project-title" data-en="About the game">Über das Spiel</h2>
+          <p
+            class="premise"
+            data-en="Two centuries apart, Feli and Tayo see the same light in the observatory. Play as both cats and find a way to bring them together."
+          >
+            Feli und Tayo sehen dasselbe Licht in der Sternwarte. Zwischen ihnen liegen 200 Jahre. Du spielst
+            beide Katzen und findest heraus, wie sie sich treffen können.
+          </p>
           <details id="controls">
             <summary data-en="How to play">So spielst du</summary>
             <p
-              data-en="You start as Feli in the clockmaker’s workshop. Jump onto the bench or slip out through the window. At a moon basin, press E to switch between Feli and Tayo. The camera follows you."
+              data-en="Start as Feli in the clockmaker’s workshop. Jump onto the bench or head straight for the open window. The camera follows as you move. At a moon basin, press E to switch cats."
             >
-              Du startest mit Feli in der Uhrmacherwerkstatt. Spring auf die Werkbank oder schlüpf durchs
-              Fenster. An einer Mondschale wechselst du mit E zwischen Feli und Tayo. Die Kamera folgt dir.
+              Mit Feli geht’s in der Werkstatt los. Spring auf die Werkbank oder schlüpf gleich durchs offene
+              Fenster. Die Kamera folgt dir. An einer Mondschale wechselst du mit E die Katze.
             </p>
             <p
-              data-en="On a phone, turn the screen sideways. Drag on the left to walk. Tap the paw to interact and the arrow to jump. For a longer leap, tap again in midair."
+              data-en="On a phone, turn the screen sideways. Drag on the left to walk. Tap the paw to interact or the arrow to jump. Tap twice for a longer jump."
             >
               Auf dem Handy spielst du am besten im Querformat. Zieh links zum Laufen. Tippe auf die Pfote für
-              eine Aktion und auf den Pfeil zum Springen. Tippst du im Sprung noch mal, kommst du weiter.
+              eine Aktion oder auf den Pfeil zum Springen. Zweimal tippen bringt dich weiter.
             </p>
             <dl class="controls">
               <div>
@@ -485,8 +590,8 @@
               </div>
               <div>
                 <dt data-en="Space">Leertaste</dt>
-                <dd data-en="Jump. Press again in midair to go farther.">
-                  Springen. Für mehr Weite im Sprung noch mal drücken.
+                <dd data-en="Jump. Press twice to reach a distant roof.">
+                  Springen. Für einen weiten Sprung zweimal drücken.
                 </dd>
               </div>
               <div>
@@ -494,8 +599,12 @@
                 <dd data-en="Interact / switch cats">Aktion / Katze wechseln</dd>
               </div>
               <div>
-                <dt>F / M</dt>
-                <dd data-en="Sniff / meow">Schnuppern / Miauen</dd>
+                <dt>F</dt>
+                <dd data-en="Sniff to see a trail of lights">Schnuppern und der Lichtspur folgen</dd>
+              </div>
+              <div>
+                <dt>M</dt>
+                <dd data-en="Meow to call the other cat or greet someone">Miauen und andere rufen</dd>
               </div>
               <div>
                 <dt>R</dt>
@@ -518,65 +627,104 @@
           <details id="story">
             <summary data-en="How Velora began">Wie Velora entstand</summary>
             <p
-              data-en="Feli and Tayo are based on two real cats. We wondered whether one cat could grow a tree for another who won’t be born for two hundred years."
+              data-en="Two real cats sat for the portraits. The story started with a question. Could one cat plant a tree for another who won’t be born for two hundred years?"
             >
-              Für Feli und Tayo haben zwei echte Katzen Modell gestanden. Wir haben uns gefragt, ob eine Katze
-              einen Baum für einen Kater pflanzen könnte, der erst in zweihundert Jahren auf die Welt kommt.
+              Für Feli und Tayo haben zwei echte Katzen Modell gestanden. Die Idee zum Spiel kam mit einer
+              Frage. Kann eine Katze einen Baum für einen Kater pflanzen, der erst in zweihundert Jahren auf
+              die Welt kommt?
             </p>
             <p
-              data-en="We gave both cats the same rooftops. Switch at a moon basin and you’ll still be standing in the same spot. Look up to see what’s changed."
+              data-en="Both versions of Velora share a street plan. Switch years at a moon basin and the ground stays under your paws. Look up to see what’s changed."
             >
-              Die beiden teilen sich einen Stadtplan. Beim Wechsel an der Mondschale bleiben deine Pfoten
-              genau da, wo sie waren. Schau mal nach oben.
+              Wir haben die Stadt zweimal auf denselben Grundriss gebaut. Beim Zeitwechsel bleiben deine
+              Pfoten genau da, wo sie waren. Schau mal nach oben.
             </p>
             <div class="links">
-              <a href="https://github.com/arnefranz-del/echoes-of-velora" data-en="Source on GitHub"
-                >Quellcode auf GitHub</a
+              <a href="https://github.com/arnefranz-del/echoes-of-velora" data-en="Explore the code on GitHub"
+                >Quellcode auf GitHub ansehen</a
               >
             </div>
           </details>
           <details id="graphics">
             <summary data-en="Graphics and saves">Grafik und Spielstand</summary>
             <p
-              data-en="Velora needs WebGL 2. Start on Automatic. Try Low for smoother movement, or High for finer shadows and reflections. Pause and open Settings to see the resolution and recent frame rate. Full screen is available in supported browsers."
+              data-en="You’ll need a browser with WebGL 2. Start on Automatic. If movement stutters, try Low. High adds finer shadows and reflections. Pause and open Settings to check the resolution and frame rate."
             >
-              Dein Browser braucht WebGL 2. Starte mit „Automatisch“. Wenn es ruckelt, probier „Sparsam“. Auf
-              „Hoch“ siehst du feinere Schatten und Spiegelungen. In der Pause findest du unter
-              „Einstellungen“ die Auflösung, die zuletzt gemessene Bildrate und je nach Browser den
-              Vollbildmodus.
+              Dein Browser braucht WebGL 2. Lass die Grafik zunächst auf „Automatisch“. Wenn es ruckelt,
+              probier „Sparsam“. Auf „Hoch“ siehst du feinere Schatten und Spiegelungen. Auflösung und
+              Bildrate findest du in den Einstellungen.
             </p>
             <p
-              data-en="Velora saves in this browser. To play on another device, pause and choose Export under Saved game. On the other device, open Settings on the title screen and choose Import."
+              data-en="Your progress stays in this browser. To play on another device, pause and choose Save game, then Export. On the other device, open Settings from the main menu and choose Import."
             >
-              Velora speichert in diesem Browser. Du willst auf einem anderen Gerät weiterspielen? Wähle im
-              Pausenmenü unter „Spielstand“ die Option „Exportieren“. Auf dem anderen Gerät findest du
+              Dein Spielstand bleibt in diesem Browser. Möchtest du auf einem anderen Gerät weiterspielen?
+              Wähle in der Pause unter „Spielstand“ die Option „Exportieren“. Auf dem anderen Gerät findest du
               „Importieren“ im Hauptmenü unter „Einstellungen“.
             </p>
           </details>
           <details id="credits">
-            <summary data-en="Credits &amp; licences">Mitwirkende &amp; Lizenzen</summary>
-            <p
-              data-en="Arne Franz conceived and directed the project. We used Codex for development and OpenAI image generation for the title art, cat portraits and selected textures. The district views come from the game. Our code is available under the MIT licence. See the credits for the separate terms covering artwork, fonts and other assets."
-            >
-              Konzept und Projektleitung von Arne Franz. Codex half bei der Entwicklung. Die Titelbilder, die
-              Katzenporträts und einzelne Texturen entstanden mit der Bildgenerierung von OpenAI. Die
-              Ansichten der Stadtviertel stammen aus dem Spiel. Unser Quellcode steht unter der MIT-Lizenz.
-              Die Nachweise nennen die Lizenzen für Grafik, Schriften und weitere Inhalte.
-            </p>
-            <p
-              data-en="Cormorant Garamond by the Cormorant Project Authors and Manrope by the Manrope Project Authors, both under SIL OFL 1.1."
-            >
-              Cormorant Garamond von den Cormorant Project Authors und Manrope von den Manrope Project
-              Authors, beide unter SIL OFL 1.1.
-            </p>
+            <summary data-en="Credits and licences">Mitwirkende und Lizenzen</summary>
+            <dl class="credit-list">
+              <div>
+                <dt data-en="Concept and direction">Idee und Projektleitung</dt>
+                <dd>Arne Franz</dd>
+              </div>
+              <div>
+                <dt data-en="Development">Entwicklung</dt>
+                <dd data-en="Built with TypeScript, Three.js and Web Audio, with help from OpenAI Codex.">
+                  Mit TypeScript, Three.js und Web Audio entwickelt. OpenAI Codex hat die Arbeit am Spiel
+                  unterstützt.
+                </dd>
+                <dd>
+                  <a href="/licenses/velora-MIT.txt" data-en="Project code and documentation · MIT"
+                    >Quellcode und Dokumentation · MIT</a
+                  >
+                </dd>
+              </div>
+              <div>
+                <dt data-en="Artwork and sound">Bilder und Ton</dt>
+                <dd
+                  data-en="The district views come from the game. We used OpenAI image generation for the cover, portraits and some textures. The music and cat calls were composed for Velora."
+                >
+                  Die Stadtansichten stammen aus dem Spiel. Für Titelbilder, Porträts und einzelne Texturen
+                  haben wir die Bildgenerierung von OpenAI genutzt. Die Musik und die Katzenstimmen entstanden
+                  für Velora.
+                </dd>
+                <dd>
+                  <a href="/licenses/CC-BY-4.0.txt" data-en="Original artwork and recordings · CC BY 4.0"
+                    >Eigene Bilder und Aufnahmen · CC BY 4.0</a
+                  >
+                </dd>
+                <dd>
+                  <a
+                    href="https://github.com/arnefranz-del/echoes-of-velora/blob/main/docs/assets.md"
+                    data-en="Assets, artists and terms of use"
+                    >Bildquellen, Urheber und Nutzungsrechte</a
+                  >
+                </dd>
+              </div>
+              <div>
+                <dt data-en="Typefaces · SIL Open Font License 1.1">Schriften · SIL Open Font License 1.1</dt>
+                <dd class="type-links">
+                  <a href="/fonts/cormorantgaramond-OFL.txt">Cormorant Garamond</a
+                  ><a href="/fonts/manrope-OFL.txt">Manrope</a>
+                </dd>
+              </div>
+              <div>
+                <dt data-en="Materials and models">Materialien und Modelle</dt>
+                <dd>
+                  <a href="/licenses/CC0-1.0.txt" data-en="Scans and panoramas from Poly Haven · CC0"
+                    >Scans und Panoramen von Poly Haven · CC0</a
+                  >
+                </dd>
+              </div>
+            </dl>
             <div class="links">
-              <a href="/credits.txt" data-en="All credits">Alle Nachweise</a>
-              <a href="/fonts/cormorantgaramond-OFL.txt">Cormorant OFL</a>
-              <a href="/fonts/manrope-OFL.txt">Manrope OFL</a>
+              <a href="/credits.txt" data-en="All credits and licences">Alle Nachweise und Lizenzen</a>
             </div>
           </details>
           <details id="build">
-            <summary data-en="Version &amp; build">Version &amp; Build</summary>
+            <summary data-en="Game version">Spielversion</summary>
             <p id="build-status"></p>
             <div class="links">
               <a id="build-revision" hidden></a
@@ -590,14 +738,45 @@
       <a class="repository" href="https://github.com/arnefranz-del/echoes-of-velora"
         >GitHub <svg aria-hidden="true"><use href="#away" /></svg
       ></a>
-      <a class="primary" href="/play/?lang=de"
-        ><svg aria-hidden="true"><use href="#play" /></svg
-        ><span data-en="Play in browser">Im Browser spielen</span></a
-      >
+      <a class="signature" href="#top" aria-label="Echoes of Velora">
+        <svg aria-hidden="true"><use href="#seal" /></svg>
+        <span>Echoes of Velora</span>
+      </a>
       <a class="back" href="#top"
         ><span data-en="Back to top">Nach oben</span> <svg aria-hidden="true"><use href="#right" /></svg
       ></a>
     </footer>
+    <dialog id="notices" aria-labelledby="notices-title">
+      <div class="paperhead">
+        <h2 id="notices-title" data-en="Credits and licences">Nachweise und Lizenzen</h2>
+        <button type="button" aria-label="Schließen" data-en-label="Close" autofocus>
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <label class="sr" for="notice-doc" data-en="Choose a document">Dokument auswählen</label>
+      <select id="notice-doc">
+        <option value="/credits.txt" data-en="Credits · German and English">
+          Mitwirkende · Deutsch und Englisch
+        </option>
+        <option value="/licenses/velora-MIT.txt" data-en="Velora · Code · MIT">
+          Velora · Quellcode · MIT
+        </option>
+        <option value="/licenses/CC-BY-4.0.txt" data-en="Original artwork and sound · CC BY 4.0">
+          Eigene Bilder und Ton · CC BY 4.0
+        </option>
+        <option value="/licenses/CC0-1.0.txt">Poly Haven · CC0</option>
+        <option value="/fonts/cormorantgaramond-OFL.txt">Cormorant Garamond · OFL</option>
+        <option value="/fonts/manrope-OFL.txt">Manrope · OFL</option>
+        <option value="/licenses/three-MIT.txt">Three.js · MIT</option>
+        <option value="/licenses/vite-MIT.txt">Vite · MIT</option>
+        <option value="/licenses/rolldown-MIT.txt">Rolldown · MIT</option>
+      </select>
+      <pre id="notice-text" tabindex="0" aria-label="Originaltext" data-en-label="Original text"></pre>
+      <a id="notice-open" href="/credits.txt"
+        ><span data-en="Open text file">Textdatei öffnen</span
+        ><svg aria-hidden="true"><use href="#away" /></svg
+      ></a>
+    </dialog>
     <dialog id="viewer" aria-labelledby="viewer-title">
       <div class="viewer-header">
         <p id="viewer-title" aria-live="polite"></p>

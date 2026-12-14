@@ -1,4 +1,4 @@
-import { edition, discovery } from './tools/editions'
+import { edition, discovery } from './tools/editions.ts'
 import { defineConfig } from 'vite'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'

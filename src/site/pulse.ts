@@ -47,6 +47,8 @@ export function setupPulse(t: (de: string, en: string) => string) {
   const status = document.getElementById('sketch-status')!
   const local = document.getElementById('local')!
   const year = document.getElementById('sketch-year')!
+  const hero = document.querySelector<HTMLElement>('.hero')!
+  const dial = document.querySelector<HTMLInputElement>('#time-slider')!
   const viewStatus = document.getElementById('era-status')!
   const svg = new DOMParser().parseFromString(art, 'image/svg+xml').documentElement
   drawing.append(document.importNode(svg, true))
@@ -85,6 +87,10 @@ export function setupPulse(t: (de: string, en: string) => string) {
     const date = next ? '2126' : '1926'
     document.documentElement.dataset.year = date
     year.textContent = date
+    if (!hero.classList.contains('seeking')) {
+      dial.value = next ? '100' : '0'
+      dial.setAttribute('aria-valuetext', date)
+    }
     past.setAttribute('aria-hidden', String(next))
     future.setAttribute('aria-hidden', String(!next))
     years.forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.era === date)))
@@ -123,6 +129,44 @@ export function setupPulse(t: (de: string, en: string) => string) {
       other.click()
     })
   }
+  // Scrubbing previews only the art. Do not disturb the seed or the game's
+  // save, and never leave the time dial between the two playable years.
+  function commit(future: boolean) {
+    hero.classList.remove('seeking')
+    hero.style.removeProperty('--progress')
+    next = future
+    update()
+  }
+  dial.addEventListener('input', () => {
+    hero.classList.add('seeking')
+    hero.style.setProperty('--progress', String(dial.valueAsNumber / 100))
+    dial.setAttribute('aria-valuetext', dial.valueAsNumber < 50 ? '1926' : '2126')
+  })
+  dial.addEventListener('change', () => commit(dial.valueAsNumber >= 50))
+  dial.addEventListener('pointercancel', () => commit(next))
+  dial.addEventListener('blur', () => {
+    if (hero.classList.contains('seeking')) commit(next)
+  })
+  dial.addEventListener('keydown', (event) => {
+    if (
+      ![
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowDown',
+        'ArrowUp',
+        'Home',
+        'End',
+        'PageUp',
+        'PageDown',
+        'Enter',
+        ' ',
+      ].includes(event.key)
+    )
+      return
+    event.preventDefault()
+    if (event.key === 'Enter' || event.key === ' ') commit(!next)
+    else commit(['ArrowRight', 'ArrowUp', 'End', 'PageUp'].includes(event.key))
+  })
   action.addEventListener('click', () => {
     if (next) {
       next = false
