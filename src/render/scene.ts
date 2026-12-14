@@ -238,6 +238,11 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
         const { x, y, z, w, h, d } = b
         if (b.tag === 'chimney') chimney(k, x, y, z, w, h, d)
         if (b.tag === 'skylight') skylight(k, b, future)
+        if (b.tag === 'box' && !props.has('box')) {
+          k.box('plank', 0xbe864e, x, y + h / 2, z, w, h, d)
+          for (const side of [-1, 1])
+            k.box('iron', ink, x + side * w * 0.34, y + h / 2, z, 0.061, h + 0.006, d + 0.01)
+        }
         if (b.tag === 'clock') tower(k, x, y, z, 1.02, 4.49, true)
       }
       for (const a of stations) if (districtAt(a) === district) moon(k, a.x, a.y, a.z, future)

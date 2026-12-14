@@ -2,7 +2,7 @@ import type { Props } from './props'
 import { Kit, pi, turn, type Vec } from './kit'
 import { iron, brass, trim, ink, teal, clock, cap, workshopFront } from './architecture'
 import { planter, ivy } from './garden'
-import type { Block } from '../world/plan'
+import { alarm, worktop, type Block } from '../world/plan'
 export function gear(k: Kit, x: number, y: number, z: number, r: number, n = 16, flipped = false) {
   const color = flipped ? 0xac6840 : brass
   k.ring('gold', color, x, y, z, r * 0.84, r * 0.079, 0, 0, n * 2)
@@ -544,46 +544,53 @@ function repairTable(k: Kit) {
     }
     k.rod('gold', 0xbd8442, [-3.315, 1.981, z - 0.117], [-3.315, 1.981, z + 0.117], 0.009, 0.009, 6)
   }
-  // Tea-stained slips, pencils, a shallow parts tray and the felt bench mat.
-  const top = 1.0675
-  const mat = top + 0.011
-  k.box('fabric', 0x2d594d, -2.78, top + 0.005, 2.454, 1.078, 0.011, 0.926)
+  // The empty green strip is an invitation to land. Keep the lamp, tools,
+  // loose springs and both clocks well back from the edge.
+  const top = worktop
+  const felt = top + 0.0007
+  k.panel('fabric', 0x30574c, -2.584, felt, 3.54, 0.786, 4.86)
   for (const s of [-1, 1]) {
-    k.panel('fabric', 0xb9a977, -2.78, mat + 0.001, 2.454 + 0.438 * s, 1.034, 0.006)
-    k.panel('fabric', 0xb9a977, -2.78 + s * 0.517, mat + 0.001, 2.454, 0.006, 0.875)
+    k.panel('fabric', 0xb9a977, -2.584, felt + 0.0005, 3.54 + 2.38 * s, 0.706, 0.007)
+    k.panel('fabric', 0xb9a977, -2.584 + s * 0.35, felt + 0.0005, 3.54, 0.006, 4.756)
   }
-  movement(k, -2.827, mat, 2.351, 0.161, 22)
-  movement(k, -2.653, mat, 2.52, 0.083, 12)
-  k.ring('gold', 0xc6975b, -2.855, mat + 0.011, 2.712, 0.145, 0.013, -pi / 2, 0, 24)
-  k.ring('gold', 0xc6975b, -2.844, mat + 0.011, 2.689, 0.106, 0.009, -pi / 2, 0, 18)
+  for (let i = 0; i < 47; i++) {
+    const length = i % 5 === 3 ? 0.078 : 0.033
+    k.panel('fabric', 0xcab77d, -2.25 - length / 2, felt + 0.0005, 1.24 + i * 0.1, length, 0.006)
+  }
+  const mat = top + 0.004
+  k.box('fabric', 0x272d35, -3.353, top + 0.002, 2.64, 0.706, 0.004, 0.98)
+  movement(k, -3.423, mat, 2.427, 0.137, 22)
+  movement(k, -3.235, mat, 2.55, 0.083, 12)
+  k.ring('gold', 0xc6975b, -3.38, mat + 0.011, 2.855, 0.145, 0.013, -pi / 2, 0, 24)
+  k.ring('gold', 0xc6975b, -3.37, mat + 0.011, 2.839, 0.106, 0.009, -pi / 2, 0, 18)
   // A polishing pencil and a pair of steel tweezers.
-  k.rod('plank', 0xd2894b, [-2.376, mat + 0.031, 2.803], [-2.441, mat + 0.031, 2.558], 0.028, 0.036, 10)
-  k.rod('gold', brass, [-2.441, mat + 0.031, 2.558], [-2.455, mat + 0.031, 2.501], 0.032, 0.023, 8)
-  k.rod('metal', steel, [-2.455, mat + 0.031, 2.501], [-2.512, mat + 0.031, 2.224], 0.014, 0.009, 7)
+  k.rod('plank', 0xd2894b, [-3.06, mat + 0.031, 2.848], [-3.097, mat + 0.031, 2.603], 0.028, 0.036, 10)
+  k.rod('gold', brass, [-3.097, mat + 0.031, 2.603], [-3.105, mat + 0.031, 2.546], 0.032, 0.023, 8)
+  k.rod('metal', steel, [-3.105, mat + 0.031, 2.546], [-3.148, mat + 0.031, 2.269], 0.014, 0.009, 7)
   for (const s of [-1, 1]) {
     k.rod(
       'metal',
       steel,
-      [-3.24, mat + 0.017, 2.624],
-      [-3.14 + s * 0.029, mat + 0.009, 2.203],
+      [-3.621, mat + 0.017, 2.919],
+      [-3.635 + s * 0.029, mat + 0.009, 2.498],
       0.022,
       0.004,
       6,
     )
   }
   for (let i = 0; i < 7; i++) {
-    const z = i < 3 ? 2.16 + 0.052 * i : 2.55 + 0.05 * i
-    k.cyl('gold', brass, -2.589 - k.random() * 0.056, mat + 0.011, z, 0.018, 0.022, 0.014, 7)
+    const z = i < 3 ? 2.21 + 0.052 * i : 2.66 + 0.05 * i
+    k.cyl('gold', brass, -3.161 - k.random() * 0.056, mat + 0.011, z, 0.018, 0.022, 0.014, 7)
   }
-  // Pencil beaker and the loupe at the edge facing the chair.
-  k.cyl('metal', 0x394443, -3.137, 1.211, 1.483, 0.125, 0.287, 0.151, 16)
-  k.cyl('gold', brass, -3.137, 1.352, 1.483, 0.153, 0.022, 0.154, 16)
-  k.cyl('plain', ink, -3.137, 1.367, 1.483, 0.134, 0.009, 0.134, 16)
+  // Pencil beaker near the lamp and a loupe beside the mantel clock.
+  k.cyl('metal', 0x394443, -3.426, 1.211, 1.962, 0.125, 0.287, 0.151, 16)
+  k.cyl('gold', brass, -3.426, 1.352, 1.962, 0.153, 0.022, 0.154, 16)
+  k.cyl('plain', ink, -3.426, 1.367, 1.962, 0.134, 0.009, 0.134, 16)
   for (let i = 0; i < 7; i++) {
     const a = 2.4 * i,
-      h = 1.529 + k.random() * 0.241
-    const p: Vec = [-3.137 + 0.172 * Math.cos(a), h, 1.483 + 0.147 * Math.sin(a)]
-    k.rod('plank', i % 2 ? 0xe5b255 : 0xb57443, [-3.137, 1.171, 1.483], p, 0.014, 0.016, 6)
+      h = 1.475 + k.random() * 0.16
+    const p: Vec = [-3.426 + 0.172 * Math.cos(a), h, 1.962 + 0.147 * Math.sin(a)]
+    k.rod('plank', i % 2 ? 0xe5b255 : 0xb57443, [-3.426, 1.171, 1.962], p, 0.014, 0.016, 6)
     k.rod(
       'plain',
       0xddbb8c,
@@ -594,45 +601,52 @@ function repairTable(k: Kit) {
       6,
     )
   }
-  k.cyl('plain', ebony, -2.371, 1.139, 3.639, 0.106, 0.144, 0.069, 14)
-  k.cyl('gold', brass, -2.371, 1.214, 3.639, 0.078, 0.026, 0.076, 14)
-  k.cyl('window', 0x567c84, -2.371, 1.229, 3.639, 0.061, 0.009, 0.06, 14)
+  k.cyl('plain', ebony, -3.317, 1.139, 4.399, 0.106, 0.144, 0.069, 14)
+  k.cyl('gold', brass, -3.317, 1.214, 4.399, 0.078, 0.026, 0.076, 14)
+  k.cyl('window', 0x567c84, -3.317, 1.229, 4.399, 0.061, 0.009, 0.06, 14)
   // Walnut tray, watch springs and a winding key on a repair slip.
-  k.box('plank', 0xd5985b, -3.184, 1.089, 5.155, 0.638, 0.048, 1.189)
-  for (const i of [-1, 1]) k.box('plank', 0xbe7e4f, -3.184 + i * 0.3, 1.155, 5.155, 0.042, 0.127, 1.18)
-  for (let i = 0; i < 4; i++) k.box('plank', 0xc48956, -3.184, 1.154, 4.583 + i * 0.38, 0.59, 0.117, 0.037)
-  movement(k, -3.28, 1.113, 4.745, 0.106, 18)
-  k.ring('gold', 0xc69151, -3.064, 1.126, 4.814, 0.074, 0.013, -pi / 2, 0, 16)
-  k.ring('metal', 0x9ca5a1, -3.183, 1.127, 5.156, 0.128, 0.014, -pi / 2, 0, 20)
-  k.ring('gold', brass, -3.194, 1.124, 5.146, 0.083, 0.011, -pi / 2, 0, 16)
-  movement(k, -3.111, 1.113, 5.54, 0.134, 20)
-  movement(k, -3.341, 1.113, 5.457, 0.076, 12)
-  k.box('wall', k.tint(0xfde5bb, 2.4), -2.491, 1.074, 4.669, 0.445, 0.012, 0.329, 0, 0.115)
+  k.box('plank', 0xd5985b, -3.433, 1.089, 4.79, 0.471, 0.048, 0.531)
+  for (const i of [-1, 1]) k.box('plank', 0xbe7e4f, -3.433 + i * 0.22, 1.155, 4.79, 0.031, 0.127, 0.531)
+  for (const i of [-1, 0, 1]) k.box('plank', 0xc48956, -3.433, 1.154, 4.79 + i * 0.25, 0.412, 0.117, 0.034)
+  movement(k, -3.527, 1.113, 4.671, 0.095, 18)
+  k.ring('gold', 0xc69151, -3.325, 1.126, 4.66, 0.074, 0.013, -pi / 2, 0, 16)
+  k.ring('metal', 0x9ca5a1, -3.534, 1.127, 4.902, 0.082, 0.014, -pi / 2, 0, 20)
+  k.ring('gold', brass, -3.534, 1.124, 4.899, 0.054, 0.011, -pi / 2, 0, 16)
+  movement(k, -3.33, 1.113, 4.908, 0.091, 20)
+  k.box('wall', k.tint(0xfde5bb, 2.4), -3.38, 1.074, 5.749, 0.445, 0.012, 0.329, 0, 0.115)
   for (let i = 0; i < 8; i++) {
-    const x = -2.653 + 0.031 * i
-    k.panel('plain', i === 0 ? 0x57352b : 0xab8859, x, 1.082, 4.721 - 0.003 * i, 0.004, 0.161, -pi / 2, 0.115)
+    const x = -3.542 + 0.031 * i
+    k.panel('plain', i === 0 ? 0x57352b : 0xab8859, x, 1.082, 5.801 - 0.003 * i, 0.004, 0.161, -pi / 2, 0.115)
     if (i > 0)
       k.panel(
         'plain',
         0x73543a,
         x,
         1.082,
-        4.561 - 0.003 * i,
+        5.641 - 0.003 * i,
         0.005,
         0.024 + k.random() * 0.061,
         -pi / 2,
         0.115,
       )
   }
-  k.ring('gold', brass, -2.347, 1.097, 4.66, 0.067, 0.017, -pi / 2, 0, 16)
-  k.rod('gold', brass, [-2.407, 1.097, 4.662], [-2.595, 1.1, 4.716], 0.015, 0.02, 7)
-  k.box('metal', 0xc79257, -2.591, 1.1, 4.716, 0.046, 0.039, 0.043, 0, 0.26)
+  k.ring('gold', brass, -3.236, 1.097, 5.74, 0.067, 0.017, -pi / 2, 0, 16)
+  k.rod('gold', brass, [-3.296, 1.097, 5.742], [-3.484, 1.1, 5.796], 0.015, 0.02, 7)
+  k.box('metal', 0xc79257, -3.48, 1.1, 5.796, 0.046, 0.039, 0.043, 0, 0.26)
+  // A red enamel handle on the clockmaker's test lever sits at paw height.
+  const pivot: Vec = [alarm.x + 0.206, top + 0.041, alarm.z + 0.142]
+  const grip: Vec = [alarm.x + 0.279, top + 0.298, pivot[2]]
+  k.rod('gold', brass, [alarm.x, top + 0.027, pivot[2]], pivot, 0.017)
+  k.rod('gold', brass, pivot, grip, 0.018, 0.012)
+  k.cyl('iron', ink, pivot[0], top + 0.021, pivot[2], 0.041, 0.041, 0.062)
+  k.rod('metal', 0xbc3721, [grip[0], grip[1], grip[2] - 0.09], [grip[0], grip[1], grip[2] + 0.09], 0.024)
+  for (const s of [-1, 1]) k.blob('gold', brass, grip[0], grip[1], grip[2] + s * 0.09, 0.023, 0.023, 0.017)
   for (const [x, z, w, d] of [
-    [-2.86, 3.72, 0.91, 1.97],
-    [-2.51, 5.25, 0.567, 0.547],
-    [-2.501, 1.64, 0.58, 0.55],
-    [-3.137, 1.483, 0.539, 0.538],
-    [-2.371, 3.639, 0.346, 0.321],
+    [-3.435, 3.72, 0.76, 1.72],
+    [alarm.x, alarm.z, 0.567, 0.547],
+    [-3.32, 1.44, 0.58, 0.55],
+    [-3.426, 1.962, 0.539, 0.538],
+    [-3.317, 4.399, 0.346, 0.321],
   ])
     k.shade(x, top, z, w, d)
   k.lod(level)
@@ -682,7 +696,7 @@ export function workshop(k: Kit, blocks: Block[], future: boolean, props: Props)
   for (const i of [-1, 1]) k.box('plank', 0xb68556, i * 2.46, 2.63, 0.24, 2.78, 0.153, 0.17)
   bookcase(k, props)
   // Deep drawer units under a thick worktop
-  k.box('plank', 0xe8c08b, -2.974, 0.973, 3.54, 1.68, 0.189, 5.14)
+  k.box('plank', 0xe8c08b, -2.974, worktop - 0.0945, 3.54, 1.68, 0.189, 5.14)
   if (!props.has('drawer'))
     for (const Z of [1.82, 5.21]) {
       k.box('plank', 0x9b5932, -2.96, 0.435, Z, 1.4, 0.89, 1.51)
@@ -692,6 +706,17 @@ export function workshop(k: Kit, blocks: Block[], future: boolean, props: Props)
       }
     }
   repairTable(k)
+  if (!props.has('alarm')) {
+    const { x, y, z } = alarm
+    const cy = y + 0.21
+    k.rod('metal', teal, [x - 0.099, cy, z], [x + 0.099, cy, z], 0.184, 0.181, 24)
+    k.panel('dial', 0xffffff, x + 0.103, cy, z, 0.303, 0.303, 0, pi / 2)
+    k.ring('gold', brass, x + 0.108, cy, z, 0.174, 0.016, 0, pi / 2)
+    for (const s of [-1, 1]) {
+      k.blob('gold', brass, x, cy + 0.162, z + s * 0.122, 0.065, 0.057, 0.069)
+      k.rod('metal', iron, [x, cy - 0.129, z + s * 0.05], [x, y, z + s * 0.11], 0.021)
+    }
+  }
   if (!props.has('regulator')) {
     k.box('plain', 0xa5713e, -2.93, 1.44, 7.83, 1.24, 2.88, 0.97)
     k.box('plank', 0x6d3823, -2.93, 1.45, 7.34, 1.01, 2.66, 0.08)
@@ -701,8 +726,13 @@ export function workshop(k: Kit, blocks: Block[], future: boolean, props: Props)
     clock(k, -2.93, 2.27, 7.25, 0.482, true)
   }
   if (!props.has('case')) {
-    k.box('plank', 0xd9af7a, 2.18, 0.34, 8.35, 1.54, 0.68, 0.95)
-    for (const x of [1.64, 2.71]) k.box('iron', ink, x, 0.37, 8.35, 0.15, 0.72, 0.993)
+    for (const y of [0.17, 0.51]) {
+      k.box('plank', y < 0.3 ? 0x925439 : 0xd9af7a, 2.2, y, 8.35, 1.48, 0.338, 0.908)
+      for (const x of [1.71, 2.69]) {
+        k.box('iron', ink, x, y, 8.35, 0.079, 0.34, 0.921)
+        k.box('gold', brass, x, y, 7.885, 0.09, 0.079, 0.014)
+      }
+    }
   }
   clock(k, -2.55, 1.868, 0.32, 0.614)
   clock(k, 1.96, 1.88, 0.327, 0.446)
@@ -712,11 +742,10 @@ export function workshop(k: Kit, blocks: Block[], future: boolean, props: Props)
   gear(k, -1.62, 1.576, 0.33, 0.31, 12)
   gear(k, 2.95, 1.47, 0.33, 0.325, 12, true)
   if (!props.has('lamp')) {
-    k.cyl('metal', iron, -2.58, 1.11, 1.642, 0.263, 0.086)
-    k.rod('copper', brass, [-2.58, 1.14, 1.642], [-2.706, 2.09, 1.66], 0.046)
-    k.rod('copper', brass, [-2.706, 2.09, 1.66], [-2.08, 1.94, 1.77], 0.046)
-    k.cyl('metal', teal, -2.08, 1.854, 1.77, 0.346, 0.239, 0.116)
-    k.blob('light', 0xffd697, -2.08, 1.728, 1.77, 0.177, 0.125, 0.177)
+    k.cyl('metal', iron, -3.32, 1.11, 1.44, 0.168, 0.086)
+    k.cyl('copper', brass, -3.32, 1.363, 1.44, 0.066, 0.471, 0.097)
+    k.blob('light', 0xffd697, -3.32, 1.636, 1.44, 0.114, 0.176, 0.114)
+    k.cyl('metal', teal, -3.32, 1.841, 1.44, 0.207, 0.136, 0.086)
   }
   for (let n = 0; n < 3; n++) {
     k.cyl('metal', iron, -2.01 + n * 2.01, 3.98, 5, 0.018, 1.19)

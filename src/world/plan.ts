@@ -32,6 +32,10 @@ export type Block = Rect & { h: number; tag: string; detail?: boolean }
 export type Station = Position & { id: string; title: Text }
 export type Plan = { decks: Deck[]; blocks: Block[] }
 
+// Top face of the walnut slab, shared by the landing, clock and workbench.
+export const worktop = 1.0675
+export const alarm = at(-3.36, worktop, 5.28)
+
 export const stations: Station[] = [
   { id: 'well', ...at(0, 0.36, -7.2), title: ['Mondschale', 'Moon basin'] },
 
@@ -114,7 +118,9 @@ export function makePlan(s: Save): Plan {
   }
   block('lintel', 0, 0, 2.12, 0.4, 2.48, 2.22)
   block('ceiling', 0, 5, 8, 10, 4.7, 0.3)
-  block('bench', -2.95, 3.54, 1.48, 5, 0, 1.04)
+  block('bench', -2.95, 3.54, 1.48, 5, 0, worktop)
+  // The tool rail and clocks leave a continuous strip along the front edge.
+  blocks.push({ tag: 'tools', x: -3.36, z: 3.54, w: 1.12, d: 5, y: worktop, h: 1.18, detail: true })
   block('shelf', 3.24, 4.5, 1.02, 6.9, 0, 3.4)
   block('grandfather', -2.91, 7.77, 1.28, 1.02, 0, 3.1)
   block('rugbox', 2.2, 8.35, 1.48, 0.9, 0, 0.68)
@@ -341,7 +347,7 @@ export function makePlan(s: Save): Plan {
   // A jump can land on short props. Their padded contact planes terminate outside
   // the solid hull, so paws can also step off. They never become save points.
   for (const b of blocks) {
-    if (b.h > 1.55 || b.tag === 'low' || b.tag === 'zenith') continue
+    if (b.h > 1.55 || b.detail || b.tag === 'low' || b.tag === 'zenith') continue
     const pad = 0.402,
       w = b.w + pad,
       d = b.d + pad,
