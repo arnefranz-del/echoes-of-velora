@@ -196,6 +196,56 @@ function blade(k: Kit, p: Vec, a: number, length: number, rise: number, width: n
   k.tri('leaf', bright, crease, tip, r)
 }
 
+/** The watered seed bends into the light, clear of the copper gutter.
+ * Leaves grow in opposite pairs with a folded blade and a pale midrib. */
+export function sapling(k: Kit) {
+  const stalk: Vec[] = [
+    [0, -0.02, 0],
+    [-0.072, 0.123, 0.079],
+    [-0.19, 0.24, 0.139],
+    [-0.234, 0.386, 0.163],
+    [-0.223, 0.542, 0.185],
+    [-0.267, 0.665, 0.18],
+  ]
+  for (let i = 1; i < stalk.length; i++) {
+    const radius = 0.026 - i * 0.003
+    k.rod('leaf', i < 3 ? 0x7d9440 : 0xb9c943, stalk[i - 1], stalk[i], radius + 0.005, radius, 8)
+  }
+  function leaf(origin: Vec, a: number, reach: number, rise: number, tint: number) {
+    const p = offset(origin, a, 0.044, 0.031)
+    k.rod('leaf', 0xabc23c, origin, p, 0.012, 0.009, 6)
+    const half = reach * 0.388
+    const points = (f: number) => {
+      const curve = Math.sin(f * Math.PI)
+      const spine = offset(p, a, reach * f, f * rise + reach * curve * 0.201)
+      const edge = (sign: number) => {
+        const width = half * Math.pow(curve, 0.76) * (1.14 - 0.32 * f)
+        return offset(spine, a + sign * Math.PI * 0.5, width, (-0.42 + sign * 0.185) * width)
+      }
+      return [edge(-1), spine, edge(1)]
+    }
+    let previous = points(0)
+    for (let i = 1; i <= 8; i++) {
+      const section = points(i / 8)
+      for (let j = 0; j < 2; j++) {
+        const color = k.tint(tint, 0.76 + 0.128 * j + 0.041 * i)
+        if (i > 1) k.tri('leaf', color, previous[j], previous[j + 1], section[j])
+        if (i < 8) k.tri('leaf', color, section[j], previous[j + 1], section[j + 1])
+      }
+      k.rod('leaf', 0xcadd58, previous[1], section[1], 0.006 - i * 0.00055, 0.0055 - i * 0.00055, 4)
+      previous = section
+    }
+  }
+  leaf(stalk[2], 2.64, 0.251, 0.017, 0x6ba336)
+  leaf(stalk[2], 0.51, 0.224, -0.054, 0x88be37)
+  leaf(stalk[3], 1.31, 0.234, 0.077, 0x74ba38)
+  leaf(stalk[3], 4.45, 0.214, 0.061, 0x94bb23)
+  leaf(stalk[4], 2.79, 0.285, 0.086, 0x9aca31)
+  leaf(stalk[4], -0.35, 0.275, 0.137, 0xbadf36)
+  blade(k, stalk[5], 2.12, 0.137, 0.193, 0.054, 0xd5dd53)
+  blade(k, stalk[5], -0.48, 0.123, 0.128, 0.051, 0xb2d431)
+}
+
 // A raised pot, a built-in bed, and a tree growing through the boards have
 // different root flares, irrespective of autumn colour. Fit hard edging
 // entirely inside the occupied area of each trunk on the unlocked plan.
@@ -459,7 +509,7 @@ export function tree(k: Kit, x: number, y: number, z: number, h: number, amber =
   if (bed && site) treeBed(k, [x, site.y, z], bed)
 }
 
-/** Window boxes, small branch shoots, and the newly watered seed. */
+/** Window boxes and small branch shoots. */
 export function spray(k: Kit, x: number, y: number, z: number, r: number, n = 32, amber = false) {
   const root: Vec = [x, y - r * 0.27, z],
     rand = k.random,

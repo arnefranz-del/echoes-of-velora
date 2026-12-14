@@ -32,7 +32,7 @@ import {
   tower,
   trim,
 } from './architecture'
-import { ivy, planter, spray, tree } from './garden'
+import { ivy, planter, sapling, spray, tree } from './garden'
 import { gear, workshop } from './workshop'
 import { observatory, vista } from './skyline'
 import { leavings } from './weathering'
@@ -200,19 +200,7 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
           1.7,
         )
       : undefined
-  const bud = wet
-    ? moving(
-        'sprout',
-        (k) => {
-          k.rod('plain', 0x729747, [0, 0, 0], [-0.036, 0.208, -0.03], 0.019, 0.012)
-          k.rod('plain', 0x729747, [-0.036, 0.208, -0.03], [0.022, 0.49, -0.06], 0.014, 0.009)
-          spray(k, -0.029, 0.243, -0.03, 0.168, 4)
-          spray(k, 0.022, 0.49, -0.06, 0.212, 7)
-        },
-        [1.47, 1.076, -12.12],
-        0.8,
-      )
-    : undefined
+  const bud = wet ? moving('sprout', sapling, [1.47, 1.076, -12.12], 1.06) : undefined
   drawDetours(city, plan, future)
   for (const d of plan.decks) {
     if (d.id.startsWith('detour-')) continue

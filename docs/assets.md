@@ -83,7 +83,7 @@ The [ball of yarn](../src/render/yarn.ts) is original geometry. Six bands of nin
 
 ## Neighbours and the two skylines
 
-Original procedural models for this revision include the canopy decks, lower roofs, street stalls, service stairs, pots, cat flap, [neighbours](../src/render/neighbours.ts), [garden towers](../src/render/futureGardens.ts), planted galleries, solar lights and [elevated train](../src/render/futureTransit.ts). The curtain-wall atlas is generated in memory. The spools, clockwork mice, wind chimes and paper planes are also original meshes with game-driven movement. They use the existing material library, the game's own lettering and synthesized sounds. No photographs of people or third-party models were added.
+Original procedural models for this revision include the canopy decks, lower roofs, street stalls, service stairs, pots, cat flap, [neighbours](../src/render/neighbours.ts), [garden towers](../src/render/futureGardens.ts), planted galleries, solar lights and [elevated train](../src/render/futureTransit.ts). The curtain-wall atlas is generated in memory. The spools, clockwork mice, wind chimes, paper planes and the [seedling that bends away from the gutter](../src/render/garden.ts) are also original meshes with game-driven movement. They use the existing material library, the game's own lettering and synthesized sounds. No photographs of people or third-party models were added.
 
 ## Screenshots and film
 

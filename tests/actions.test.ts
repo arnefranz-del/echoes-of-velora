@@ -94,6 +94,8 @@ test('Water flows after the pipe turns. The seed takes a ballistic path. Saving 
   actions.advance(1.2, true)
   actions.pose(rig, s)
   near(rig.bud.scale.y, 1)
+  assert.ok(rig.drip.scale.x < 0.3)
+  near(rig.drip.scale.y, 1)
   assert.deepEqual(s.flags, ['gap', 'seed', 'water'])
 })
 

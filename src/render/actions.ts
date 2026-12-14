@@ -56,7 +56,9 @@ export class Actions {
     rig.pipe.rotation.set(0, -0.52 * (1 - tipped), 0.064 * (1 - tipped), 'YXZ')
     if (rig.drip) {
       const flow = Math.max(0.001, curve((t - 0.509) / 0.187))
-      const width = flow * (1 + 0.118 * Math.sin(this.phase * 17))
+      // A brief gush settles to a thread beside the shoot.
+      const surge = 1 - 0.81 * curve((t - 1.12) / 0.89)
+      const width = flow * surge * (1 + 0.118 * Math.sin(this.phase * 17))
       rig.drip.scale.set(width, flow, width)
       rig.drip.rotation.y = 0.23 * Math.sin(this.phase * 9)
     }
