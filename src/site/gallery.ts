@@ -7,7 +7,12 @@ export function setupGallery(t: (de: string, en: string) => string) {
   const film = document.querySelector<HTMLAnchorElement>('.film')!
   const fallback = document.querySelector<HTMLAnchorElement>('#media-fallback')!
   const plates = document.querySelector<HTMLButtonElement>('.plates')!
-  const photos = [...plates.querySelectorAll('img')]
+  const comparison = document.querySelector<HTMLElement>('.comparison')!
+  const photos = [...comparison.querySelectorAll('img')]
+  const range = document.querySelector<HTMLInputElement>('#compare')!
+  const sides = [...comparison.querySelectorAll<HTMLButtonElement>('[data-side]')]
+  const changeYear = document.querySelector<HTMLButtonElement>('#swap-shot')!
+  const chosen = () => photos[frame * 2 + (range.valueAsNumber < 50 ? 1 : 0)]
   const districts = [...document.querySelectorAll<HTMLButtonElement>('.districts button')]
   const portraits = [...document.querySelectorAll<HTMLAnchorElement>('.portrait')]
   const faces = portraits.map((a) => a.querySelector('img')!)
@@ -29,12 +34,43 @@ export function setupGallery(t: (de: string, en: string) => string) {
   }
 
   function select(index: number) {
-    frame = (index + photos.length) % photos.length
+    frame = (index + districts.length) % districts.length
+    const split = range.valueAsNumber
+    const active = chosen()
+    comparison.style.setProperty('--divide', split + '%')
+    comparison.classList.toggle('whole', split === 100 || split === 0)
+    range.setAttribute('aria-valuetext', `1926 · ${split} %, 2126 · ${100 - split} %`)
+    range.setAttribute(
+      'aria-label',
+      t('Zeitvergleich', 'Compare years') + ' · ' + districts[frame].querySelector('span')!.textContent,
+    )
+    sides.forEach((button) => {
+      const active = Number(button.dataset.side) === split
+      button.setAttribute('aria-pressed', String(active))
+      button.ariaLabel = active
+        ? t('Beide Jahre zeigen', 'Compare both years')
+        : t('Nur ' + button.textContent + ' zeigen', 'Show ' + button.textContent + ' only')
+    })
     districts.forEach((b, i) => b.setAttribute('aria-pressed', String(frame === i)))
-    photos.forEach((photo, i) => photo.setAttribute('aria-hidden', String(frame !== i)))
-    plates.ariaLabel = t('Vergrößern', 'Enlarge') + ' · ' + photos[frame].dataset.title
-    if (viewer.open && !poster.hidden && portrait < 0) display(photos[frame])
+    photos.forEach((photo, i) => {
+      const show = Math.floor(i / 2) === frame
+      photo.hidden = !show
+      photo.setAttribute('aria-hidden', String(!show || (i % 2 === 0 ? split === 0 : split === 100)))
+    })
+    plates.ariaLabel = t('Vergrößern', 'Enlarge') + ' · ' + active.dataset.title
+    changeYear.textContent = split < 50 ? t('Zu 1926', 'See 1926') : t('Zu 2126', 'See 2126')
+    if (viewer.open && !poster.hidden && portrait < 0) display(active)
   }
+  range.addEventListener('input', () => select(frame))
+  for (const button of sides)
+    button.addEventListener('click', () => {
+      range.value = button.dataset.side === range.value ? '50' : button.dataset.side!
+      select(frame)
+    })
+  changeYear.addEventListener('click', () => {
+    range.value = range.valueAsNumber < 50 ? '100' : '0'
+    select(frame)
+  })
 
   const filmTitle = t('Der längste Sprung', 'The Longest Leap')
   const filmOptions = viewer.querySelector<HTMLLabelElement>('#film-options')!
@@ -159,17 +195,18 @@ export function setupGallery(t: (de: string, en: string) => string) {
 
   function show(clip: boolean, face = -1, autoplay = true) {
     portrait = face
+    changeYear.hidden = clip || face >= 0
     poster.hidden = controls.hidden = clip
     video.hidden = !clip
     filmOptions.hidden = !clip
     if (clip) {
       playRequested = autoplay
       video.preload = 'metadata'
-      video.poster = photos[0].src
+      video.poster = '/media/workshop.webp'
       title.textContent = filmTitle
       fallback.href = film.href
     } else {
-      display(portrait < 0 ? photos[frame] : faces[portrait])
+      display(portrait < 0 ? chosen() : faces[portrait])
     }
     viewer.showModal()
     if (clip) void loadClip(true)
@@ -202,9 +239,9 @@ export function setupGallery(t: (de: string, en: string) => string) {
   })
   plates.addEventListener('click', () => {
     if (typeof viewer.showModal === 'function') show(false)
-    else location.href = photos[frame].src
+    else location.href = chosen().src
   })
-  controls.querySelectorAll('button').forEach((b, i) => {
+  controls.querySelectorAll('button:not(#swap-shot)').forEach((b, i) => {
     b.addEventListener('click', () => browse(i ? 1 : -1))
   })
   viewer.addEventListener('keydown', (e) => {

@@ -69,7 +69,10 @@ export function setupPulse(t: (de: string, en: string) => string) {
       ]
     }
     if (phase === 'watered')
-      return [t('Regen fällt auf das Korn.', 'Rain falls on the seed.'), t('Ins Jahr 2126', 'Visit 2126')]
+      return [
+        t('Wasser läuft aus der Rinne in den Kübel.', 'Water runs down the gutter into the planter.'),
+        t('Ins Jahr 2126', 'Visit 2126'),
+      ]
     if (phase === 'sown')
       return [t('Die Erde ist trocken.', 'The soil is dry.'), t('Regenrinne kippen', 'Tip the gutter')]
     return [

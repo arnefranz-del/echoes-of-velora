@@ -714,7 +714,12 @@ h3 {
   opacity: 1;
   transform: rotate(0deg);
 }
-.plates,
+.compare-hint {
+  font-size: clamp(0.94rem, 1.04vw, 1.08rem);
+  margin-top: 0.85rem;
+  max-width: 32ch;
+}
+.comparison,
 .portrait {
   width: 100%;
   display: grid;
@@ -722,20 +727,124 @@ h3 {
   position: relative;
   background: #0c1e20;
   overflow: hidden;
+}
+.portrait {
   cursor: zoom-in;
 }
-.plates img {
-  width: 100%;
-  height: auto;
-  grid-area: 1/1;
+.comparison {
+  --divide: 50%;
+  --edge: 14px;
   aspect-ratio: 16/9;
+}
+.city-views,
+.city-views img,
+#compare {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.city-views img {
   object-fit: cover;
-  transition: opacity 0.45s;
 }
-.plates [aria-hidden='true'] {
+.city-views .late {
+  clip-path: inset(0 0 0 var(--divide));
+}
+#compare {
+  margin: 0;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
   opacity: 0;
+  appearance: none;
+  background: none;
 }
-.plates svg,
+#compare::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 36px;
+}
+#compare::-moz-range-thumb {
+  width: 1px;
+  height: 36px;
+  border: 0;
+}
+.divide {
+  position: absolute;
+  inset: 0 auto 0 var(--divide);
+  width: 2px;
+  pointer-events: none;
+  background: var(--paper);
+  transform: translateX(-1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 7px #03161c88;
+}
+.divide svg {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--paper);
+  background: #08191ce8;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.comparison.whole .divide {
+  visibility: hidden;
+}
+.comparison button {
+  position: absolute;
+  background: #08191cdb;
+  z-index: 1;
+  min-height: 44px;
+  box-shadow: 0 0 0 1px #fffae82c;
+}
+.comparison button:focus-visible {
+  outline-offset: 3px;
+}
+#compare:focus-visible ~ .divide svg {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+.comparison:has(#compare:focus-visible) {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+.reveal-past,
+.reveal-future {
+  top: var(--edge);
+  padding: 0 1rem;
+  font:
+    700 1.16rem/1.1 'Cormorant Garamond',
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.075em;
+}
+.reveal-past {
+  left: var(--edge);
+  color: var(--brass);
+}
+.reveal-future {
+  right: var(--edge);
+  color: var(--mint);
+}
+.comparison [aria-pressed='true'],
+.comparison button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.plates {
+  right: var(--edge);
+  bottom: var(--edge);
+  color: var(--paper);
+  padding: 12px;
+  cursor: zoom-in;
+}
+.plates svg {
+  width: 20px;
+  height: 20px;
+}
 .portrait svg {
   position: absolute;
   bottom: 16px;
@@ -746,7 +855,6 @@ h3 {
   padding: 11px;
   transition: background-color 0.24s;
 }
-.plates:hover svg,
 .portrait:hover svg {
   background: var(--ink);
 }
@@ -761,38 +869,6 @@ h3 {
   display: block;
   width: 100%;
   height: auto;
-}
-.community {
-  align-items: center;
-  border-block: 1px solid var(--rule);
-}
-.invitations {
-  list-style: none;
-  padding: 0;
-}
-.invitations li {
-  padding-block: 0.8rem 1.2rem;
-}
-.invitations li + li {
-  border-top: 1px solid var(--rule);
-}
-.invitations a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  min-height: 44px;
-  font-weight: 720;
-  font-size: clamp(1.03rem, 1.3vw, 1.4rem);
-}
-.invitations a:hover,
-.invitations a:focus-visible,
-.invitations svg {
-  color: var(--accent);
-}
-.invitations p {
-  font-size: clamp(0.94rem, 1.02vw, 1.12rem);
-  line-height: 1.55;
 }
 .text-link {
   width: fit-content;
@@ -1000,6 +1076,16 @@ dialog button svg {
 }
 dialog button:hover {
   color: var(--brass);
+}
+#swap-shot {
+  color: var(--accent);
+  font-weight: 620;
+  font-size: 0.94rem;
+}
+@media (max-width: 380px) {
+  .viewer-nav {
+    gap: 0.65rem;
+  }
 }
 .viewer-nav button:first-child svg {
   transform: rotate(180deg);
@@ -1303,7 +1389,23 @@ dialog button:hover {
   .gallery {
     gap: 1.4rem;
   }
-  .plates svg,
+  .comparison {
+    --edge: 9px;
+  }
+  .reveal-past,
+  .reveal-future {
+    padding: 0 0.72rem;
+    font-size: 1.04rem;
+  }
+  .divide svg {
+    width: 37px;
+    height: 37px;
+  }
+  .compare-hint {
+    max-width: none;
+    font-size: 0.875rem;
+    margin: 0.75rem auto 0;
+  }
   .portrait svg {
     bottom: 8px;
     right: 8px;
@@ -1324,9 +1426,6 @@ dialog button:hover {
 }
 
 @media (max-width: 470px) {
-  .community h2 {
-    font-size: clamp(2.35rem, 10.5vw, 3rem);
-  }
   :root {
     --spread: 90%;
   }

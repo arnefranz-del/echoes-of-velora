@@ -79,9 +79,15 @@ The felt surface, inlaid ruler, tool rail, small trays, brass linkage and red ha
 
 The [ball of yarn](../src/render/yarn.ts) is original geometry. Six bands of nine strands cross a core with a single contrasting thread. They share one mesh and roll with the distance travelled. The [sound notes](audio.md) describe the two responses. These changes use no new external assets.
 
+## Neighbours and the two skylines
+
+Original procedural models for this revision include the canopy decks, lower roofs, street stalls, service stairs, pots, cat flap, [neighbours](../src/render/neighbours.ts), [garden towers](../src/render/futureGardens.ts), planted galleries, solar lights and [elevated train](../src/render/futureTransit.ts). The curtain-wall atlas is generated in memory. The spools, clockwork mice, wind chimes and paper planes are also original meshes with game-driven movement. They use the existing material library, the game's own lettering and synthesized sounds. No photographs of people or third-party models were added.
+
 ## Screenshots and film
 
-The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. In 1.1.0 we took a new workshop photograph and recorded the two opening shots again. The later shots, the glasshouses and the observatory photographs and the soundtrack are from the 1.0.2 build. See the [capture notes](showcase/README.md) for details.
+The current district gallery uses three pairs of original in-game captures, each framed from a shared camera position and direction. In `public/media`, `copper-1926.webp` and `copper.webp` show the market, `glass-1926.webp` and `glass.webp` the canal, and `stars-1926.webp` and `stars.webp` the observatory. A local recording harness placed the cats on walkable roofs and used the game's High renderer and photo controls. We captured 1920 × 1080 frames in Firefox, then encoded WebP with Sharp at quality 92. The cats stand or sit on opposite sides of each pair. The site draws the divider. `workshop.webp` is the earlier workshop still from 1.1.0.
+
+`velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
 
 The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
 

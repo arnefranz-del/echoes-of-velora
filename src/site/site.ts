@@ -10,7 +10,7 @@ if (english) {
   document.documentElement.lang = 'en'
   document.title = 'Echoes of Velora · Two cats. One city. Two hundred years.'
   document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content =
-    'In 1926, a cat meows. Another answers from 2126. Play as both cats and find your way across Velora’s rooftops to the observatory.'
+    'Motte meows into a bowl in 1926. Juri answers from 2126. Play as both cats and find your way across Velora’s rooftops to the observatory.'
   document.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
     el.textContent = el.dataset.en!
   })
