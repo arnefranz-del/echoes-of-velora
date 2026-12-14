@@ -12,7 +12,7 @@ npm run build
 npm run preview -- --port 4173 --strictPort
 ```
 
-Run each check separately from the project directory in a second terminal. The browser scripts start disposable profiles. `SITE` sets a different origin, including a public one. The default is `http://127.0.0.1:4173`. For the Chromium checks, `CHROME=1` selects an installed Google Chrome, useful for codec support. Keep the environment variable scoped to that command.
+Run each check separately from the project directory in a second terminal. The browser scripts start disposable profiles. `SITE` sets a different origin, including a public one. The default is `http://127.0.0.1:4173`. For the Chromium checks, `CHROME=1` selects an installed Google Chrome, useful for codec support. Keep the environment variable scoped to that command. If the headless test browser has no usable GPU, set `SWIFTSHADER=1` for the Chrome workshop, controls, touch or visibility checks. The option only applies to the local preview and the public Velora site. Use it for functional tests, never for GPU benchmarks.
 
 ```sh
 RECORD=.local/workshop node tests/roam.mjs

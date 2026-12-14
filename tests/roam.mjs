@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium, firefox } from 'playwright'
+import { renderArgs } from './render-args.mjs'
 const cfg = process.env
 const url = new URL('/play/', cfg.SITE || 'http://127.0.0.1:4173')
 url.searchParams.set('lang', cfg.EN ? 'en' : 'de')
@@ -12,7 +13,7 @@ if (dir) await mkdir(dir, { recursive: true })
 const browser = cfg.CHROME
   ? await chromium.launch({
       channel: 'chrome',
-      args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+      args: renderArgs(url),
     })
   : await firefox.launch()
 const page = await browser.newPage({

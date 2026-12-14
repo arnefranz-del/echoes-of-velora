@@ -1,6 +1,7 @@
 /** Follow the first route by touch only and export the resulting save.
  * CDP emulates a narrow landscape viewport. No game state is injected. */
 import { chromium } from 'playwright'
+import { renderArgs } from './render-args.mjs'
 import fs from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
 const origin = new URL(process.env.SITE || 'http://127.0.0.1:4173').origin
@@ -8,7 +9,7 @@ const dir = process.env.RECORD || '.local/touch'
 await fs.mkdir(dir, { recursive: true })
 const browser = await chromium.launch({
   channel: process.env.CHROME ? 'chrome' : 'chromium',
-  args: ['--autoplay-policy=document-user-activation-required'],
+  args: [...renderArgs(origin), '--autoplay-policy=document-user-activation-required'],
 })
 const view = { width: 736, height: 360 }
 const ctx = await browser.newContext({

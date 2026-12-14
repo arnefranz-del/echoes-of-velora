@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { renderArgs } from './render-args.mjs'
 
 const site = new URL('/play/', process.env.SITE || 'http://127.0.0.1:4173')
-const dir = '.local/controls'
+const dir = process.env.RECORD || '.local/controls'
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({
   channel: process.env.CHROME ? 'chrome' : 'chromium',
-  args: ['--autoplay-policy=document-user-activation-required'],
+  args: [...renderArgs(site), '--autoplay-policy=document-user-activation-required'],
   ignoreDefaultArgs: ['--disable-back-forward-cache'],
 })
 const read = (page) => page.evaluate(() => window.veloraStatus())
