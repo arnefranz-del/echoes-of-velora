@@ -55,6 +55,7 @@ export class Stride {
   private proposal = pad()
   private angle = 0
   private turn = 0
+  private steer = 0
   private lastSpeed = 0
   private dt = 0
   private interval = 0
@@ -113,7 +114,13 @@ export class Stride {
     const arc = 0.22 * yaw
     const pace = Math.hypot(travel, arc)
     const pivot = 1 - 0.31 * (arc / pace) ** 2
-    const interval = pace / (this.ground.stride(length) * pivot * clamp(pace / dt / 0.49, 0.45, 1))
+    // A quick change of heading must not spend an entire swing in one
+    // frame. Keep the angular part of the stride within the gait's tempo.
+    const tempo = Math.min(5.9, 3.55 + 0.8 * speed)
+    const interval = Math.min(
+      dt * tempo,
+      pace / (this.ground.stride(length) * pivot * clamp(pace / dt / 0.49, 0.45, 1)),
+    )
     this.interval = interval
     // The sprint animation takes longer to slow down than the player
     // entering a narrow flight. Shorten the projected step on braking.
@@ -125,12 +132,13 @@ export class Stride {
     this.react = 1 - Math.exp(-dt * 21)
     this.displacement.divideScalar(interval)
     this.turn = yaw / interval
+    this.steer = clamp((0.05 * yaw) / dt, -0.39, 0.39)
     return interval
   }
 
   private aim(foot: Pad, local: Vector3, yaw: number, lead: number) {
     const { position, quaternion } = this.root
-    const turn = clamp(this.turn * lead, -0.78, 0.78)
+    const turn = clamp(this.turn * lead, -0.57, 0.57)
     const point = foot.point.copy(local).add(sole).applyQuaternion(quaternion)
     point.applyAxisAngle(up, turn).add(position)
     if (lead)
@@ -190,13 +198,14 @@ export class Stride {
       const local = this.work.subVectors(planted.point, this.root.position).applyQuaternion(this.inverse)
       const stretch =
         Math.abs(local.x - paw.rest.x) > 0.113 ||
+        Math.abs(local.x - paw.rest.x - local.z * this.steer) > 0.147 ||
         local.z - paw.rest.z + 0.017 > 0.244 ||
         local.z - paw.rest.z < -0.354
       if (t < duty && !stretch) {
         copy(next, planted)
         return 0
       }
-      f.release = Math.min(t, duty)
+      f.release = Math.max(0, Math.min(t - (stretch ? this.interval * 0.55 : 0), duty))
       start = true
     }
     const flight = sat((t - f.release) / (1 - f.release))
@@ -206,8 +215,18 @@ export class Stride {
     local.x = target.x
     this.aim(this.proposal, local, paw.rotation.y, lead)
     if (start || flight < 0.39) copy(next, this.proposal)
-    else if (Math.abs(this.proposal.point.y - next.point.y) < 0.012) {
-      next.point.lerp(this.proposal.point, this.react)
+    else {
+      // Steer across the selected tread as the shoulders turn. Only
+      // change steps late if a reversal would pull a leg out of reach.
+      const gap = Math.abs(next.point.z - this.proposal.point.z)
+      const level = Math.abs(this.proposal.point.y - next.point.y) < 0.012
+      if (level || gap > 0.245) {
+        next.point.lerp(this.proposal.point, this.react)
+        if (!level) this.ground.place(next.point, this.axis)
+      } else if (this.ground.rise) {
+        next.point.x += (this.proposal.point.x - next.point.x) * this.react
+        this.ground.place(next.point, this.axis)
+      }
       next.rotation.slerp(this.proposal.rotation, this.react)
     }
     return flight

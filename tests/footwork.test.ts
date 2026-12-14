@@ -65,6 +65,7 @@ function pads(skin: SkinnedMesh) {
   const feet = skin.skeleton.bones.filter((b) => b.name.endsWith(' paw'))
   assert.equal(feet.length, 4)
   return feet.map((bone) => {
+    const home = bone.position.clone()
     const foot = skin.skeleton.bones.indexOf(bone)
     const points = [
       [0, 0],
@@ -88,6 +89,7 @@ function pads(skin: SkinnedMesh) {
     })
     return {
       name: bone.name,
+      reach: () => bone.position.distanceTo(home),
       points,
       locked: 0,
       sample() {
@@ -154,6 +156,28 @@ for (const era of [1926, 2126] as const)
 
     for (const d of plan.decks.filter((d) => d.kind === 'steps')) {
       const top = stones(t, d, era)
+      if (d.id === 'orbits')
+        await t.test('Slalom and running reversal halfway up the dome stairs', () => {
+          cat.settle(idle)
+          const m = new Motion({ x: d.x, y: d.y + d.riseZ * 0.5, z: d.z + d.d / 2 + 0.8 })
+          const stick = { ...still(), run: true, forward: 1 }
+          let crest = m.p.y
+          for (let i = 0; i < 70; i++) {
+            for (let j = 0; j < 4; j++) {
+              const elapsed = (4 * i + j) / 120
+              const yaw = elapsed < 1.21 ? 0.455 * Math.sin(elapsed * 13.11) : Math.PI
+              m.tick(1 / 120, stick, yaw, plan)
+            }
+            crest = Math.max(crest, m.p.y)
+            draw(1 / 30, m.p, m.angle, { ...idle, speed: m.speed, turn: m.turn, balance: m.balance })
+            for (const f of feet) {
+              assert.ok(f.reach() < 0.475, `${f.name} reached ${f.reach()} m away from rest`)
+              f.sample()
+              for (const { p } of f.points) assert.ok(p.y >= (top(p.z) ?? -Infinity) - 0.001)
+            }
+          }
+          assert.ok(crest - m.p.y > 1)
+        })
       for (const sign of [-1, 1])
         for (const speed of d.id === 'ladder' ? [0.76, 4.65] : [2.15]) {
           await t.test(`${d.id} ${sign > 0 ? 'down' : 'up'} at ${speed} m/s`, () => {
