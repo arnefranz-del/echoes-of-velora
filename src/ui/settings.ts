@@ -2,6 +2,7 @@ import type { Options } from '../core/storage'
 import { t, type Text, type Language } from '../core/types'
 import { by, el, line } from './dom'
 import { FrameBudget, preset } from '../render/budget'
+import { graphicsHint } from './graphics'
 import { controlLabels, touchIcon } from './input'
 type Switch = 'assist' | 'follow' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
@@ -12,12 +13,13 @@ export function syncDisplay(s: Options, playing: boolean, fps?: number) {
   if (!size || !innerWidth || !innerHeight) return
   const screen = by<HTMLInputElement>('pref-fullscreen')
   if (screen) screen.checked = !!document.fullscreenElement
+  const touch = matchMedia('(pointer: coarse)').matches
   const canvas = by<HTMLCanvasElement>('city')
   let w = canvas.width,
     h = canvas.height
   if (!playing) {
     const preview = new FrameBudget()
-    preview.configure(preset(s.quality, matchMedia('(pointer: coarse)').matches), s.quality === 'auto')
+    preview.configure(preset(s.quality, touch), s.quality === 'auto')
     const ratio = preview.ratio(innerWidth, innerHeight, devicePixelRatio)
     w = Math.floor(innerWidth * ratio)
     h = Math.floor(innerHeight * ratio)
@@ -25,6 +27,7 @@ export function syncDisplay(s: Options, playing: boolean, fps?: number) {
   const caption = playing
     ? (['3D-Auflösung', '3D resolution'] as const)
     : (['Zum Spielstart', 'At launch'] as const)
+  line(by('quality-note'), t(s.lang, graphicsHint(s.quality, touch, playing ? fps : undefined)))
   const rate = by('quality-rate')
   rate.hidden = !playing || fps === undefined
   if (playing && fps !== undefined) {
@@ -118,36 +121,17 @@ export function preferences(
     ['high', ['Hoch', 'High']],
   ])
   const note = el('p', undefined, 'fine')
+  note.id = 'quality-note'
   const size = el('span')
   size.id = 'quality-size'
   const recent = el('span')
   recent.id = 'quality-rate'
-  graphics.querySelector('#pref-quality')!.setAttribute('aria-describedby', 'quality-size quality-rate')
-  graphics.append(size, recent)
-  const info = () => {
-    syncDisplay(s, playing, rate())
-    note.textContent = str(
-      s.quality === 'auto'
-        ? [
-            'Wenn das Spiel ruckelt, passt sich die Auflösung an. Die Schrift bleibt scharf.',
-            'If the game slows down, the resolution adjusts. Text stays sharp.',
-          ]
-        : s.quality === 'high'
-          ? [
-              'Feinere Schatten und Spiegelungen auf nassen Dächern. Für schnelle Grafikkarten.',
-              'Finer shadows and reflections on wet rooftops. Best on faster graphics cards.',
-            ]
-          : s.quality === 'medium'
-            ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
-            : [
-                'Niedrigere Auflösung und einfache Kontaktschatten für schwächere Geräte.',
-                'Lower resolution and simple contact shadows for slower devices.',
-              ],
-    )
-  }
-  graphics.querySelector('#pref-quality')?.addEventListener('change', info)
+  const choiceQuality = graphics.querySelector('#pref-quality')!
+  choiceQuality.setAttribute('aria-describedby', 'quality-size quality-rate quality-note')
+  graphics.append(size, recent, note)
+  const info = () => syncDisplay(s, playing, rate())
+  choiceQuality.addEventListener('change', info)
   info()
-  graphics.append(note)
   if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function') {
     const screen = el('input')
     screen.type = 'checkbox'

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
+import { graphicsHint } from '../src/ui/graphics'
 import { FrameBudget, PlayRate, preset } from '../src/render/budget'
 
 test('Automatic rendering starts with the lighter mobile preset and leaves fixed presets alone', () => {
@@ -86,4 +87,16 @@ test('The settings sample counts real play frames and includes the full cost of 
   assert.equal(meter.fps, undefined)
   meter.frame(1100)
   assert.equal(meter.fps, 0.4)
+})
+
+test('The pause menu gives one relevant suggestion only after a slow sample', () => {
+  assert.match(graphicsHint('high', false)[0], /Spiegelungen/)
+  assert.match(graphicsHint('high', false, 28)[1], /reflections/)
+  assert.match(graphicsHint('high', false, 16)[0], /Automatisch/)
+  assert.match(graphicsHint('medium', false, 3)[1], /Low/)
+  assert.match(graphicsHint('auto', false, 16)[0], /Sparsam/)
+  // On coarse screens Auto already starts at Low and can go even lower.
+  assert.match(graphicsHint('auto', true, 16)[0], /Grafikbeschleunigung/)
+  assert.match(graphicsHint('low', false, 9)[1], /graphics acceleration/)
+  assert.doesNotMatch(graphicsHint('low', true, 35)[1], /acceleration/)
 })
