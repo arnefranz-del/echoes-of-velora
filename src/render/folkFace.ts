@@ -282,7 +282,7 @@ export function portrait(p: Pattern, torso: Joint, style: Costume) {
       ],
       24,
     )
-    p.oval(head, ink, 0, 1627, 107, 103, 8, 76, 20, 0, -0.059)
+    p.oval(head, ink, 0, 1637, 106, 103, 8, 67, 20, 0, -0.087)
     p.oval(head, gold, 0, 1675, 168, 18, 20, 4, 12)
     p.oval(head, contrast, 0, 1675, 171, 10, 12, 3, 10)
   } else {

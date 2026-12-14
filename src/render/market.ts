@@ -204,9 +204,22 @@ export function bazaar(k: Kit, blocks: Block[], future: boolean) {
   for (const sign of [-1, 1])
     k.panel('market', 0xffffff, 18, 4.62, -34.57 + sign * 0.172, 3.42, 0.855, 0, sign < 0 ? pi : 0)
   festoon(k, [15.11, 4.78, -34.47], [20.88, 4.78, -34.47], 1.44, 12, future)
-  k.box('plank', 0x623e27, 20.49, 2.033, -30.39, 1.39, 0.788, 3.24)
+  for (const i of [-1, 1]) {
+    k.box('plank', 0x623e27, 20.49 + i * 0.64, 2.033, -30.39, 0.11, 0.788, 3.24)
+    k.box('plank', 0x623e27, 20.49, 2.033, -30.39 + i * 1.565, 1.17, 0.788, 0.11)
+  }
   k.box('plank', 0x49301c, 20.49, 3.686, -30.39, 1.446, 0.234, 3.247)
-  k.box('plank', 0x8c583d, 20.49, 2.426, -30.39, 1.485, 0.094, 3.21)
+  // The desk wraps around the attendant rather than cutting through his belt.
+  for (const [from, to] of [
+    [-31.995, -31.112],
+    [-30.354, -28.785],
+  ])
+    k.box('plank', 0x8c583d, 20.49, 2.426, (from + to) / 2, 1.485, 0.094, to - from)
+  for (const [from, to] of [
+    [19.7475, 20.08],
+    [20.57, 21.2325],
+  ])
+    k.box('plank', 0x8c583d, (from + to) / 2, 2.426, -30.733, to - from, 0.094, 0.758)
   // Light passes through the side windows onto an actual booth interior.
   for (const side of [-1, 1]) k.box('plank', 0x513627, 20.49, 3.02, -30.39 + side * 1.516, 1.42, 1.158, 0.23)
   k.lod(1)
@@ -236,11 +249,35 @@ export function bazaar(k: Kit, blocks: Block[], future: boolean) {
   }
   k.lod(0)
   for (const i of [-1, 1]) {
-    k.panel('glass', 0x9ebfb3, 20.49 + i * 0.714, 3.018, -30.39, 2.724, 1.111, 0, (i * pi) / 2)
+    if (i > 0) k.panel('glass', 0x9ebfb3, 21.204, 3.018, -30.39, 2.724, 1.111, 0, pi / 2)
+    else {
+      // The west sash slides up above the agent's cap. Keep the counter
+      // clear for a ticket to pass through, even at the lowest detail.
+      for (const [from, to] of [
+        [-31.752, -31.13],
+        [-30.02, -29.028],
+      ]) {
+        const mid = (from + to) / 2
+        k.panel('glass', 0x9ebfb3, 19.776, 3.018, mid, to - from, 1.111, 0, -pi / 2)
+        k.box('plank', 0x844a33, 19.74, 3.33, mid, 0.061, 0.041, to - from)
+      }
+      k.box('plank', 0x80552f, 19.735, 3.521, -30.575, 0.067, 0.08, 1.11)
+      k.box('bronze', brass, 19.687, 3.518, -30.575, 0.035, 0.043, 0.221)
+      k.panel('fare', 0xffffff, 19.946, 2.476, -30.885, 0.279, 0.148, -pi / 2, -pi / 2)
+    }
     k.box('plank', 0x5b2e17, 20.49 + i * 0.71, 3.019, -31.813, 0.077, 1.143, 0.223)
     k.box('plank', 0x5b2e17, 20.49 + i * 0.71, 3.019, -28.967, 0.077, 1.143, 0.223)
     for (let j = -1; j < 2; j++)
-      k.box('plank', 0x80552f, 20.49 + i * 0.745, 3.04, -30.39 + 0.74 * j, 0.067, 1.176, 0.068)
+      k.box(
+        'plank',
+        0x80552f,
+        20.49 + i * 0.745,
+        3.04,
+        i < 0 && !j ? -30.02 : -30.39 + 0.74 * j,
+        0.067,
+        1.176,
+        0.068,
+      )
   }
   cap(k, 20.49, 3.82, -30.39, 1.78, 3.71, 0.69, future ? 2 : 1, false)
   k.lod(1)
@@ -253,7 +290,8 @@ export function bazaar(k: Kit, blocks: Block[], future: boolean) {
       k.box('plank', 0x66381f, X, 2.737, z, 0.126, 2.274, 0.137)
       k.box('bronze', brass, X, 3.64, z, 0.171, 0.098, 0.161)
     }
-    for (const y of [1.874, 2.257, 3.33, 3.58]) k.box('plank', 0x844a33, X, y, -30.39, 0.061, 0.041, 3.06)
+    for (const y of [1.874, 2.257, 3.33, 3.58])
+      if (i > 0 || y !== 3.33) k.box('plank', 0x844a33, X, y, -30.39, 0.061, 0.041, 3.06)
     for (let j = 0; j < 20; j++) k.box('plank', 0x654130, X, 2.076, -31.823 + j * 0.151, 0.036, 0.386, 0.034)
     k.box('bronze', brass, 20.49 + i * 0.774, 2.048, -30.39, 0.025, 0.363, 1.462)
     k.panel('tickets', 0xffffff, 20.49 + i * 0.79, 2.048, -30.39, 1.441, 0.348, 0, (i * pi) / 2)
