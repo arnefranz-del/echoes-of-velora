@@ -224,37 +224,57 @@ try {
     await sample('turn', 'q')
     await cross()
   }
-  // Step over the roof onto the new awning first. Only the gap beyond
-  // the cloth calls for a rescue. Check local recovery and a basin reset.
+  // The awning is a safe step down. The missing route beyond its edge
+  // should stop even a sprint and a double tap, with no rescue or snap.
   await walk('w', () => window.veloraStatus().position.z < -13.69)
   const awning = await read()
   assert.equal(awning.position.y, -0.42)
   assert.equal(awning.fall, 0)
   assert.equal(awning.onGround, true)
   await shot('awning')
+  const stayOnCloth = async (seconds) => {
+    await wait(
+      (until) => {
+        const s = window.veloraStatus()
+        if (s.fall || !s.onGround || s.longJump || s.position.y !== -0.42 || s.position.z < -14.53)
+          throw new Error('Left the awning during an unsafe jump')
+        return s.time >= until
+      },
+      (await read()).time + seconds,
+    )
+  }
+  await page.keyboard.down('Shift')
   await page.keyboard.down('w')
-  await press('Space')
   try {
-    await wait(() => window.veloraStatus().fall > 0)
+    await stayOnCloth(0.066)
+    await press('Space')
+    await stayOnCloth(0.13)
+    await press('Space')
+    await stayOnCloth(1.2)
+    const rim = await read()
+    assert.ok(rim.position.z > -14.53 && rim.position.z < -14.43)
+    assert.equal(rim.position.y, -0.42)
+    assert.equal(rim.onGround, true)
+    assert.equal(rim.fall, 0)
+    assert.ok(Math.hypot(...rim.velocity) < 0.01)
+    assert.equal(rim.issue, undefined)
+    log.rim = rim.position
+    await shot('rim')
   } finally {
     await page.keyboard.up('w')
+    await page.keyboard.up('Shift')
   }
   await idle()
-  const recovered = await read()
-  assert.ok(recovered.position.z > -14.8 && recovered.position.z < -13)
-  assert.equal(recovered.position.y, -0.42)
-  assert.equal(recovered.onGround, true)
-  assert.equal(recovered.issue, undefined)
+  assert.deepEqual((await read()).position, log.rim)
   await press('Backspace')
   await idle()
   assert.equal((await cross()).save.era, 2126)
-  log.recovered = recovered.position
   assert.deepEqual(log.issues, [])
   console.log(
     'PASS',
     log.commit || 'local tree',
     rounds,
-    'cycles, recovery and',
+    'cycles, edge stop, manual reset and',
     log.timings.length,
     'samples',
   )
