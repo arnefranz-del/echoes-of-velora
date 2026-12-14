@@ -37,10 +37,10 @@ export function palette(tabby: boolean) {
       const c = base
         .clone()
         .lerp(light, 0.59 * flank + 0.15)
-        .lerp(dark, ink * (tabby ? 0.95 : 0.22))
+        .lerp(dark, ink * (tabby ? 0.95 : 0.018))
         .lerp(dark, smooth(-0.21, -0.37, z) * 0.12)
         .lerp(cream, white)
-      return c.multiplyScalar(0.83 + 0.17 * y + n)
+      return c.multiplyScalar(0.83 + 0.17 * y + n * (tabby ? 1 : 0.28))
     },
     leg(y: number, z: number, front: boolean, side: number) {
       const n = wave(z, y)
@@ -50,12 +50,12 @@ export function palette(tabby: boolean) {
       return base
         .clone()
         .lerp(light, 0.08 + lightness * 0.65)
-        .lerp(dark, cuffs * (tabby ? 0.87 : 0.24) * (1 - 0.55 * lightness))
+        .lerp(dark, cuffs * (tabby ? 0.87 : 0.019) * (1 - 0.55 * lightness))
         .lerp(
           tabby && front && side > 0 ? base : boot,
           smooth(0.1 + smudge * 0.03, 0.062, y + n * 0.06 + side * 0.008),
         )
-        .multiplyScalar(0.92 + n)
+        .multiplyScalar(0.92 + n * (tabby ? 1 : 0.28))
     },
   }
 }

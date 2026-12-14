@@ -40,11 +40,11 @@ export function sculptBody(model: Sculpt, col: Palette) {
       y = spline(i, t, 1) - (col.tabby ? 0 : 0.027 - 0.008 * smooth(0.125, 0.3, z))
     const breadth = col.tabby
       ? 1.071 + 0.041 * smooth(0.0, 0.148, z)
-      : 1.237 + 0.067 * smooth(-0.06, -0.29, z)
+      : 1.146 + 0.092 * smooth(-0.06, -0.29, z)
     return {
       joint: model.joint(V(0, y, z)),
       width: breadth * spline(i, t, 2),
-      height: (col.tabby ? 1.072 : 1.171) * spline(i, t, 3),
+      height: (col.tabby ? 1.072 : 1.108) * spline(i, t, 3),
     }
   })
   model.pelt.grid(40, count, (u, _v, _i, j) => {
@@ -68,7 +68,7 @@ export function sculptBody(model: Sculpt, col: Palette) {
     const c = col.body(z, y, x)
     const wave = Math.sin(z * 28 + 1.9 * y)
     const hair = V(x * 0.005, -0.0065 + 0.0033 * wave, 0.014 + 0.004 * y).multiplyScalar(
-      col.tabby ? 0.84 : 1.1 + 0.29 * smooth(-0.1, -0.28, z),
+      col.tabby ? 0.84 : 1.024 + 0.23 * smooth(-0.1, -0.28, z),
     )
     return {
       p,
@@ -97,7 +97,7 @@ export function sculptBody(model: Sculpt, col: Palette) {
     const x = Math.cos(TAU * u),
       y = Math.sin(TAU * u)
     const diameter =
-      (col.tabby ? 0.0286 : 0.0369) *
+      (col.tabby ? 0.0286 : 0.0341) *
       (1 - (col.tabby ? 0.278 : 0.206) * t) *
       (0.001 + 0.999 * Math.sqrt(1 - smooth(0.94, 1, t) ** 2))
     const p = V(x * diameter, y * diameter, 0).add(bone.rest)
@@ -105,7 +105,7 @@ export function sculptBody(model: Sculpt, col: Palette) {
     const c = col.base
       .clone()
       .lerp(col.cream, smooth(0.1, -0.92, y) * 0.31)
-      .lerp(col.dark, Math.max(stripe, smooth(0.84, 0.9, t)) * (col.tabby ? 0.99 : 0.56))
+      .lerp(col.dark, Math.max(stripe, smooth(0.84, 0.9, t)) * (col.tabby ? 0.99 : 0.077))
       .multiplyScalar(0.84 + 0.13 * y + 0.1 * model.random())
     return {
       p,
@@ -193,7 +193,7 @@ function corner(
 }
 const up = V(0, 1, 0)
 function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
-  const scale = col.tabby ? 1.038 : 1.16,
+  const scale = col.tabby ? 1.038 : 1.106,
     groove = rgb(0x584139)
   const x = side * 0.052 * scale
   const origin = V(x, col.tabby ? 0.328 : 0.308, front ? -0.227 : 0.226)

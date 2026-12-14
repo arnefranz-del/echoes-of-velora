@@ -53,7 +53,7 @@ export function coatPlate(era: 1926 | 2126) {
   let closed = false
   let pending: Promise<boolean> | undefined
   function mount(material: MeshStandardMaterial) {
-    material.customProgramCacheKey = () => 'velora-fur-v5'
+    material.customProgramCacheKey = () => 'velora-fur-v6'
     material.onBeforeCompile = (shader) => {
       shader.uniforms.felinePlate = palette
       shader.uniforms.felineBack = back
@@ -61,6 +61,7 @@ export function coatPlate(era: 1926 | 2126) {
       shader.uniforms.felineTop = top
       shader.uniforms.felineChest = front
       shader.uniforms.felineFrontal = enable
+      shader.uniforms.felineSmoke = { value: era === 2126 ? 0.36 : 0 }
       shader.uniforms.felineTint = { value: era === 1926 ? [0.93, 0.903, 0.872] : [0.965, 0.95, 0.984] }
       shader.vertexShader =
         `
@@ -73,6 +74,7 @@ export function coatPlate(era: 1926 | 2126) {
         varying vec2 vBack;
         varying vec3 vBib;
         varying float vEar;
+        varying float vSolid;
       ` +
         shader.vertexShader.replace(
           '#include <color_vertex>',
@@ -82,6 +84,7 @@ export function coatPlate(era: 1926 | 2126) {
         vPigment=furMix;
         vBack=furBack;
         vBib=furBib;
+        vSolid=smoothstep(-.327,-.216,position.z);
         vEar=smoothstep(.494,.551,position.y)*smoothstep(.049,.064,abs(position.x));
       `,
         )
@@ -94,6 +97,8 @@ export function coatPlate(era: 1926 | 2126) {
         uniform float felineBlend;
         uniform float felineTop;
         uniform vec3 felineTint;
+        uniform float felineSmoke;
+        varying float vSolid;
         varying vec4 vPatch;
         varying vec4 vPigment;
         varying vec2 vBack;
@@ -108,7 +113,10 @@ export function coatPlate(era: 1926 | 2126) {
         vec3 dorsal=texture2D(felineBack,vBack).rgb;
         vec3 pigment=mix(mix(pigmentA,pigmentB,vPigment.y),dorsal,vPigment.w*felineTop);
         pigment=mix(pigment,texture2D(felineChest,vBib.xy).rgb,vBib.z*felineFrontal)*felineTint;
-        diffuseColor.rgb *= mix(vColor.rgb,pigment*(2.0*vPigment.z),felineBlend*vPigment.x);
+        // A quieter single-colour undercoat. Preserve cheek markings,
+        // variation along each fibre, and all of the tabby's markings.
+        float coverage=felineBlend*vPigment.x*(1.-vSolid*felineSmoke);
+        diffuseColor.rgb *= mix(vColor.rgb,pigment*(2.0*vPigment.z),coverage);
       `,
         )
       // A soft fibre response at grazing angles, strongest when the

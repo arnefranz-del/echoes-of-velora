@@ -9,6 +9,9 @@ export type CatPose = {
   speed: number
   grounded: boolean
   vertical: number
+  longLeap?: boolean
+  impact?: number
+  sinceLanding?: number
   turn: number
   balance: boolean
   sneak: boolean
@@ -69,10 +72,10 @@ export function createCat(era: 1926 | 2126) {
   const regard = view.look.clone()
   const contacts = pawShadows(
     legs.map((l) => l.paw),
-    colors.tabby ? 1.038 : 1.16,
+    colors.tabby ? 1.038 : 1.106,
   )
   root.add(contacts.mesh)
-  head.scale.setScalar(colors.tabby ? 1.015 : 1.115)
+  head.scale.setScalar(colors.tabby ? 1.015 : 1.087)
   root.name = colors.tabby ? 'Tabby · 1926' : 'Blue · 2126'
 
   const fwd = V(),
@@ -98,6 +101,7 @@ export function createCat(era: 1926 | 2126) {
     motion = 0,
     running = 0,
     air = 0,
+    bound = 0,
     tilt = 0,
     interest = 0,
     glance = 0,
@@ -140,6 +144,7 @@ export function createCat(era: 1926 | 2126) {
     motion = damp(motion, smooth(0.01, 0.5, speed), 21)
     running = damp(running, smooth(2.42, 3.98, speed), 10)
     air = damp(air, state.grounded ? 0 : 1, 26)
+    bound = damp(bound, state.longLeap && !state.grounded ? 1 : 0, 16)
     tilt = damp(tilt, Number(state.balance), 6)
     turn = damp(turn, Math.max(-1, Math.min(1, state.turn * 0.26)), 7)
 
@@ -154,6 +159,16 @@ export function createCat(era: 1926 | 2126) {
     const tuck = search * 0.143 + push * 0.094 + stretch * 0.201
     const lift = sat(state.vertical * 0.18),
       fall = sat(-state.vertical * 0.18)
+    // The wrists take the load before the haunches. Use the simulation
+    // impact and elapsed time so a slow frame can't extend the crouch.
+    const landing = state.sinceLanding ?? 1
+    const absorb = (delay: number) => {
+      const t = (landing - delay) / 0.062
+      return t <= 0 || t > 7 ? 0 : (state.impact ?? 0) * t * Math.exp(1 - t) * (1 - crouch)
+    }
+    const foreLoad = absorb(0),
+      hindLoad = absorb(0.051)
+    const span = bound * air * (1 - fall * 0.71)
     const lick = groom * (0.5 + 0.5 * Math.sin(11 * time))
     const high = 0.018 * (1 - motion * 0.49) * (1 - sit) * (1 - crouch) * (1 - stretch) * (1 - search)
     // Ground tilt changes the Euler decomposition past a half-turn.
@@ -183,9 +198,12 @@ export function createCat(era: 1926 | 2126) {
       const hip = smooth(0.027, 0.25, z)
       const arch = Math.sin(Math.PI * t)
       const sway = motion * (0.011 * swing * (1 - 2 * t) + 0.004 * tilt * Math.sin(time * 6))
-      const gait = running * 0.038 * swing * arch + bodyBeat
+      const gait = running * 0.038 * swing * arch * (1 - air) + bodyBeat
       const x = sway + turn * (0.055 * arch - 0.035) + reach * shoulder * 0.019
-      const drop = shoulder * tuck + crouch * (0.105 + 0.029 * shoulder)
+      const drop =
+        shoulder * tuck +
+        crouch * (0.105 + 0.029 * shoulder) +
+        0.063 * mix(foreLoad, hindLoad, smooth(-0.128, 0.2, z))
       const nape = smooth(-0.188, -0.358, z)
       const belly = smooth(-0.21, -0.022, z) * smooth(0.15, 0.024, z) * (1 - curl) * (1 - sit) * (1 - stretch)
       joint.position.set(
@@ -198,7 +216,9 @@ export function createCat(era: 1926 | 2126) {
           stretch * 0.029 * hip +
           0.0025 * Math.sin(time * 3) * shoulder +
           air * (0.062 * (shoulder - hip) * (lift - fall) + 0.022 * arch),
-        z + running * 0.06 * (0.5 - t) * swing - shoulder * (0.081 * stretch + 0.043 * search + 0.082 * push),
+        z +
+          (running * 0.06 * swing * (1 - air) - 0.058 * span) * (0.5 - t) -
+          shoulder * (0.081 * stretch + 0.043 * search + 0.082 * push),
       )
       // Sitting folds the loin down, leaving the forelegs straight.
       target.set(
@@ -223,10 +243,13 @@ export function createCat(era: 1926 | 2126) {
       )
       joint.position.lerp(target, curl)
       joint.rotation.set(0, 0, (-turn * 0.09 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
-      joint.scale.x = 1 + 0.22 * curl * (0.74 + 0.26 * arch) + sit * (0.075 + 0.153 * arch + 0.113 * hip)
+      joint.scale.x =
+        1 +
+        0.22 * curl * (0.74 + 0.26 * arch) +
+        sit * (colors.tabby ? 1 : 0.685) * (0.075 + 0.153 * arch + 0.113 * hip)
       joint.scale.y =
         1 +
-        0.055 * belly +
+        (colors.tabby ? 0.055 : 0.016) * belly +
         0.016 * Math.sin(time * (colors.tabby ? 2.45 : 2.33)) * shoulder -
         0.105 * curl +
         0.117 * smooth(-0.32, -0.13, z) * arch * sit
@@ -263,13 +286,15 @@ export function createCat(era: 1926 | 2126) {
       bodyBeat * 0.61 +
       0.003 * Math.sin(time * 2.7) -
       crouch * 0.168 -
+      foreLoad * 0.046 -
       search * ((colors.tabby ? 0.301 : 0.269) + 0.007 * Math.sin(time * 22)) -
       0.27 * stretch -
       0.186 * push +
       sit * 0.048 -
       groom * (0.132 + 0.011 * lick) +
       air * 0.05 * (lift - fall)
-    head.position.z -= -0.017 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
+    head.position.z -=
+      -0.017 + span * 0.033 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
     head.position.lerp(
       target.set(
         -0.081 - 0.015 * restClose,
@@ -453,6 +478,8 @@ export function createCat(era: 1926 | 2126) {
       const lead = side * (front ? 1 : -1)
       p.y += air * ((front ? 0.113 + 0.085 * lift - 0.054 * fall : 0.074 + 0.115 * fall) + lead * 0.013)
       p.z += air * ((front ? -0.144 + 0.081 * lift : 0.169 - 0.171 * fall) + lead * 0.034)
+      p.z += (front ? -0.087 : 0.104) * span
+      if (front) p.y -= 0.039 * span * fall
       p.z -= front ? 0.276 * stretch + 0.074 * search : 0.017 * stretch
       if (front && side < 0) {
         p.z -= 0.218 * reach
@@ -570,7 +597,8 @@ export function createCat(era: 1926 | 2126) {
         0.13 * Math.sin(time * 1.4 - t * 3) +
         1.55 * smooth(0.64, 0.99, t)
       let pitch = mix(rest, 0.19 - 0.48 * Math.sin(Math.PI * t) + 0.13 * Math.sin(time * 5 - t * 4), motion)
-      pitch += tilt * 0.23 + air * 0.36 - lift * 0.41 - 0.5 * crouch
+      pitch += tilt * 0.23 + air * 0.26 - lift * 0.41 - 0.5 * crouch - span * 0.19
+      pitch += (foreLoad - hindLoad * 0.7) * (0.19 + t * 0.21)
       let yaw =
         0.77 * (1 - motion) +
         0.32 * Math.sin(time * 2.17 - t * 4) +
@@ -589,7 +617,7 @@ export function createCat(era: 1926 | 2126) {
       if (i)
         previous.addScaledVector(
           delta.set(0, 0, 1).applyQuaternion(bone.quaternion),
-          bone.rest.z - tail[i - 1].bone.rest.z,
+          (bone.rest.z - tail[i - 1].bone.rest.z) * (colors.tabby ? 0.955 : 0.907),
         )
       previous.y = Math.max(colors.tabby ? 0.027 : 0.034, previous.y)
       bone.position.copy(previous)
