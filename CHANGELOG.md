@@ -2,12 +2,12 @@
 
 ## In development
 
-- Play as Feli in 1926 and Tayo in 2126. The elevated train circles Copper Market, and planted towers rise behind the old roofs.
-- Nudge the seed on the first visit to the roof or let Tayo find the empty pot first. Both routes lead to the same tree.
-- Press Jump again in the air to reach a distant roof. Step down onto awnings and walk around the workshop to the cat flap. Missed jumps return the cat to a nearby ledge.
-- Knock spools off the shelf, wind up the mouse, launch paper planes and greet the neighbours. Ring the wind chimes again in either year.
-- The camera clears both steps at the back door. Automatic graphics respond to uneven frames. Settings show the 3D resolution and offer full screen on supported devices.
-- The website compares three pairs of in-game views. The film follows the first crossing with the new skyline. Existing saves keep their original IDs.
+- Feli and Tayo plant their paws through turns, slow before changing direction and step on individual stair treads. The follow camera leaves more of the roof in view.
+- A cat brakes at an open edge, even when running or jumping with assistance off. Press Jump twice to reach a distant roof. Lower awnings are still safe to explore.
+- Sniff to follow a trail of lights through the city. The paw prints belong to the other cat. At the ticket window or the flower stall, call out and see what lands at your paws.
+- Choose either order for the first puzzle. Listen for an answer from the basin or investigate the seed before the first crossing. Both paths lead to the same tree.
+- Watch the elevated train pass Copper Market. Explore the rooftop gardens, roll a spool off the shelf, wind up the mouse or launch a paper plane. Existing saves keep their original IDs.
+- The German and English project pages now have their own addresses. Scrub between eras, listen to the cats, try the first puzzle and open the ticket to play. The preview uses stills and leaves the ending for players to discover.
 
 ## 1.1.0 · Five more minutes
 
