@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Kit, cull, disposeChunks, type Chunk, type Vec } from './kit'
 import type { Palette } from './palette'
+import type { SunReach } from './depth'
 import { CanalExpress } from './futureTransit'
 import { gardenWindows } from './futureGardens'
 import type { Era, Quality } from '../core/types'
@@ -85,9 +86,9 @@ export class City {
   rain() {
     return this.visible.flatMap((c) => c.rain || [])
   }
-  cull(eye: T.Vector3, quality: Quality, camera?: T.Camera) {
+  cull(eye: T.Vector3, quality: Quality, camera?: T.Camera, sun?: SunReach) {
     this.express?.update(this.palette.time.value, !!this.palette.strength.value)
-    cull(this.visible, eye, quality, camera)
+    cull(this.visible, eye, quality, camera, sun)
   }
   dispose() {
     this.express?.dispose()

@@ -18,7 +18,8 @@ import { spindles } from '../src/render/spools'
 import { clockwork } from '../src/render/clockwork'
 import type { Palette } from '../src/render/palette'
 import { cull, type Chunk } from '../src/render/kit'
-import { canalLayer, depthLayer, detailLayer, rainLayer } from '../src/render/depth'
+import { canalLayer, depthLayer, detailLayer, rainLayer, SunReach } from '../src/render/depth'
+import { sunlight } from '../src/render/sun'
 
 function piece(center: Vector3): Chunk {
   const box = new Box3().setFromCenterAndSize(center, new Vector3(0.1, 0.1, 0.1))
@@ -152,4 +153,78 @@ test('looking away from the city origin keeps the moving toys and wind chimes in
     }
   }
   assert.deepEqual(missing, [])
+})
+
+test('Keep every sampled occluder between a visible roof and the sun at every turn', () => {
+  const view = new PerspectiveCamera(65, 1, 0.1, 180)
+  const reach = new SunReach()
+  const caster = new Vector3()
+  const box = new Box3()
+  for (const era of [1926, 2126] as const) {
+    const light = sunlight(era, new Vector3()).normalize()
+    for (const aspect of [0.59, 1.78, 2.44]) {
+      view.aspect = aspect
+      view.updateProjectionMatrix()
+      for (let i = 0; i < 24; i++) {
+        view.position.set(-5 + i, 0.3 + i * 0.4, -6 - i)
+        view.rotation.set(0.16 - (i % 6) * 0.17, (i * Math.PI) / 12, 0, 'YXZ')
+        reach.update(view, light)
+        for (const x of [-0.999, 0, 0.999])
+          for (const y of [-0.997, 0, 0.997])
+            for (const z of [-0.7, 0.916, 0.995]) {
+              const receiver = new Vector3(x, y, z).unproject(view)
+              for (const d of [0, 0.5, 7, 22, 57]) {
+                caster.copy(receiver).addScaledVector(light, d)
+                box.min.copy(caster).subScalar(0.06)
+                box.max.copy(caster).addScalar(0.15)
+                assert.equal(reach.excludes(box), false)
+              }
+            }
+      }
+    }
+  }
+})
+
+test('Only drop rear casters shining away from the view. Restore the whole layer set for a reflection', () => {
+  const view = new PerspectiveCamera(60, 1.4, 0.1, 100)
+  view.position.set(0, 2, -11)
+  const c = piece(new Vector3(0, 2, -11))
+  c.root.clear()
+  const meshes = [-17, -2, -1].map((z) => {
+    const line = new Mesh(new BoxGeometry(1, 1, 1).translate(0, 2, z))
+    line.castShadow = true
+    line.geometry.computeBoundingBox()
+    c.root.add(line)
+    return line
+  })
+  const [ahead, behind, depth] = meshes
+  depth.layers.set(depthLayer)
+  behind.layers.enable(rainLayer)
+  c.box.setFromObject(c.root)
+  c.box.getBoundingSphere(c.bounds)
+  const reach = new SunReach().update(view, sunlight(2126, new Vector3()))
+  const rear = piece(new Vector3(0, 2, -2))
+  cull([c, rear], view.position, 'medium', view, reach)
+  assert.equal(rear.root.visible, false)
+  assert.ok(ahead.layers.test(view.layers))
+  assert.equal(behind.layers.mask, 0)
+  assert.equal(depth.layers.mask, 0)
+  cull([c, rear], view.position, 'high', view)
+  assert.ok(rear.root.visible)
+  assert.ok(behind.layers.isEnabled(canalLayer) && behind.layers.isEnabled(rainLayer))
+  assert.ok(depth.layers.isEnabled(depthLayer))
+  reach.update(view, new Vector3(0, 0, 1))
+  cull([c, rear], view.position, 'medium', view, reach)
+  assert.ok(rear.root.visible && behind.layers.isEnabled(depthLayer))
+  view.rotation.y = Math.PI
+  reach.update(view, sunlight(1926, new Vector3()))
+  cull([c, rear], view.position, 'medium', view, reach)
+  assert.ok(behind.layers.isEnabled(0))
+  assert.ok(depth.layers.isEnabled(depthLayer))
+  cull([c], view.position, 'medium')
+  assert.ok(ahead.layers.isEnabled(0))
+  for (const m of meshes) {
+    m.geometry.dispose()
+    for (const surface of [m.material].flat()) surface.dispose()
+  }
 })

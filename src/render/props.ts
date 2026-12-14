@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { type Quality, type Save, living, grown } from '../core/types'
 import { alarm, worktop } from '../world/plan'
 import { batchModel } from './batch'
-import { rainLayer } from './depth'
+import { rainLayer, type SunReach } from './depth'
 import { pi, type Vec } from './kit'
 
 const catalog = [
@@ -28,7 +28,7 @@ const catalog = [
   'log',
 ] as const
 type Key = (typeof catalog)[number]
-type Instance = { model: T.Object3D; max: number }
+type Instance = { model: T.Object3D; max: number; bounds: T.Box3 }
 function release(model: T.Object3D) {
   const geos = new Set<T.BufferGeometry>(),
     mats = new Set<T.Material>(),
@@ -143,7 +143,7 @@ export class Props {
       o.matrixAutoUpdate = false
       if (z < 0 && o instanceof T.Mesh && !o.material.transparent && id !== 'bush') o.layers.enable(rainLayer)
     })
-    this.instances.push({ model: carrier, max })
+    this.instances.push({ model: carrier, max, bounds: box.translate(carrier.position) })
     this.root.add(carrier)
     if (id === 'alarm') this.ringer = carrier
   }
@@ -194,10 +194,10 @@ export class Props {
       this.place('bush', -5.3, 0.36, -11.57, 1.73, 2.8, 17)
     }
   }
-  cull(eye: T.Vector3, q: Quality) {
+  cull(eye: T.Vector3, q: Quality, sun?: SunReach) {
     const scale = q === 'low' ? 0.62 : q === 'high' ? 1.26 : 1
-    for (const { model, max } of this.instances)
-      model.visible = model.position.distanceToSquared(eye) < (max * scale) ** 2
+    for (const { model, max, bounds } of this.instances)
+      model.visible = model.position.distanceToSquared(eye) < (max * scale) ** 2 && !sun?.excludes(bounds)
   }
   dispose() {
     this.closed = true

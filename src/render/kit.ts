@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { RainPatch } from './rain'
-import { canalLayer, combineDepth, depthLayer, detailLayer, rainLayer } from './depth'
+import { canalLayer, combineDepth, depthLayer, detailLayer, rainLayer, type SunReach } from './depth'
 import { isSign } from './inscriptions'
 import { rng, type Quality } from '../core/types'
 import { Palette, scaleOf, type Paint } from './palette'
@@ -364,7 +364,7 @@ const padded = new T.Box3()
 const sidePasses = (mask: number) =>
   (mask & (1 << rainLayer)) | (1 << depthLayer) | (mask & 1 ? 1 << canalLayer : 0)
 
-export function cull(chunks: Chunk[], p: T.Vector3, q: Quality, camera?: T.Camera) {
+export function cull(chunks: Chunk[], p: T.Vector3, q: Quality, camera?: T.Camera, sun?: SunReach) {
   if (camera) {
     camera.updateMatrixWorld()
     view.setFromProjectionMatrix(
@@ -395,28 +395,41 @@ export function cull(chunks: Chunk[], p: T.Vector3, q: Quality, camera?: T.Camer
     c.distance = c.bounds.distanceToPoint(p)
     c.root.visible = c.distance < range[c.level] || c.root.name === 'star/0'
     if (!c.root.visible || c.moving) continue
+    if (sun?.excludes(c.box)) {
+      c.root.visible = false
+      continue
+    }
     // A material batch may cover an entire long, thin street. Its bounding
     // sphere often reaches the camera even when every vertex is behind it.
     // These stamps are fixed in world space. Keep the rigged pieces above
     // on Three's normal moving-sphere path.
     const allOut =
       outsideOpening(c.box) || (!!camera && !view.intersectsBox(padded.copy(c.box).expandByScalar(0.1)))
-    if (allOut && c.clipped) continue
+    if (allOut && c.clipped && !sun) continue
     const meshes = c.root.children
     c.layers ??= meshes.map((m) => m.layers.mask)
     for (let i = 0; i < meshes.length; i++) {
       const mesh = meshes[i]
       const mask = c.layers[i]
-      if (mask === 1 << depthLayer) continue
-      // Box3.setFromObject populated geometry.boundingBox when the chunk was
-      // built. Pad for the wind shader. Never hide a caster in a secondary pass.
+      // Box3.setFromObject populated these bounds when the chunk was built.
+      // Keep layers intact for water reflections, where sun is omitted.
       const box = (mesh as T.Mesh).geometry?.boundingBox
+      if (sun && mesh.castShadow && box && sun.excludes(box)) {
+        mesh.layers.mask = 0
+        continue
+      }
+      if (mask === 1 << depthLayer) {
+        mesh.layers.mask = mask
+        continue
+      }
       const offscreen =
         allOut ||
         (box && camera && (outsideOpening(box) || !view.intersectsBox(padded.copy(box).expandByScalar(0.1))))
       mesh.layers.mask = offscreen ? sidePasses(mask) : mask
     }
-    c.clipped = allOut
+    // A clipped layer mask that also dropped a caster cannot be reused
+    // for a warm-up, a reflection or a different light direction.
+    c.clipped = allOut && !sun
   }
 }
 export const pi = Math.PI,

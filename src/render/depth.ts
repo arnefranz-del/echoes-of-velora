@@ -56,3 +56,33 @@ export function combineDepth(root: T.Group, material: T.Material) {
   caster.layers.set(depthLayer)
   root.add(caster)
 }
+
+/** A caster at X can shade only points of the form X - t * sun, t >= 0.
+ * For a frustum plane whose inward normal points towards the sun, the
+ * shadow of a box entirely outside that plane can never enter the view.
+ * Keep a metre of slack for leaves, filtering and the next camera step. */
+export class SunReach {
+  private readonly frustum = new T.Frustum()
+  private readonly transform = new T.Matrix4()
+  private readonly planes: T.Plane[] = []
+  private readonly corner = new T.Vector3()
+
+  update(camera: T.Camera, sun: T.Vector3) {
+    camera.updateMatrixWorld()
+    this.frustum.setFromProjectionMatrix(
+      this.transform.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
+    this.planes.length = 0
+    for (const plane of this.frustum.planes) if (plane.normal.dot(sun) >= 0) this.planes.push(plane)
+    return this
+  }
+
+  excludes({ min, max }: T.Box3) {
+    for (const plane of this.planes) {
+      const n = plane.normal
+      this.corner.set(n.x > 0 ? max.x : min.x, n.y > 0 ? max.y : min.y, n.z > 0 ? max.z : min.z)
+      if (plane.distanceToPoint(this.corner) < -1) return true
+    }
+    return false
+  }
+}

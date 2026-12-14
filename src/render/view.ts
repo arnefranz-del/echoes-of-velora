@@ -16,7 +16,7 @@ import {
   type Save,
 } from '../core/types'
 import { RooftopRain } from './rain'
-import { detailLayer, depthLayer, rainLayer } from './depth'
+import { detailLayer, depthLayer, rainLayer, SunReach } from './depth'
 import { ChaseCamera } from './camera'
 import { FrameBudget, preset } from './budget'
 import type { ClockMouse } from '../core/clockwork'
@@ -199,6 +199,7 @@ export class View {
   private state!: Save
   private elapsed = 0
   private shadowTime = -1
+  private readonly sunReach = new SunReach()
   private lastLook?: { yaw: number; pitch: number; zoom: number }
   private forward = new T.Vector3()
   private era?: Era
@@ -798,9 +799,15 @@ export class View {
       this.glow.material.opacity =
         response > 0 ? 0.893 * (f.motion ? Math.sin(pi * phase) : 1) : 0.356 * Math.sin(pi * phase) ** 2
     }
-    this.props.cull(this.camera.position, detail)
+    // High draws the canal and puddles through separate cameras. A building
+    // that is behind the player may still cast a shadow in a reflection.
+    const sun =
+      this.quality === 'medium' && this.key.shadow.needsUpdate
+        ? this.sunReach.update(this.camera, this.lightPos)
+        : undefined
+    this.props.cull(this.camera.position, detail, sun)
     this.city.sunlight(this.gl, this.quality)
-    this.city.cull(this.camera.position, detail, this.camera)
+    this.city.cull(this.camera.position, detail, this.camera, sun)
     this.lights.draw(f.trail, p, this.camera, s.era, t, f.sniff || 0)
     this.scent.draw(s.era, p, this.plan, f.finale === undefined ? f.sniff || 0 : 0, f.motion)
     this.breeze.draw(s, this.camera.position, t, detail, f.motion)
