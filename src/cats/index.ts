@@ -30,6 +30,7 @@ export type CatPose = {
   indoors?: boolean
   /** Reach one paw up to the seed tray or cistern latch. */
   swat?: boolean
+  rightPaw?: boolean
   /** Item centre relative to the cat's resting plane, in metres. */
   contactHeight?: number
 }
@@ -127,6 +128,7 @@ export function createCat(era: 1926 | 2126) {
     search = damp(search, pose('sniff'), 12)
     const nudge = pose('nudge')
     push = damp(push, state.swat ? 0 : nudge * Math.sin(Math.PI * sat(elapsed / 0.55)), 19)
+    const pawSide = state.rightPaw ? 1 : -1
     const heightRatio = sat(((state.contactHeight ?? 0.363) - 0.024) / 0.339)
     const bat = smooth(0, 0.202, elapsed) * (1 - smooth(0.249, 0.494, elapsed))
     reach = damp(reach, state.swat ? nudge * bat : 0, 37)
@@ -213,7 +215,7 @@ export function createCat(era: 1926 | 2126) {
       const arch = Math.sin(Math.PI * t)
       const sway = motion * (0.011 * swing * (1 - 2 * t) + 0.004 * tilt * Math.sin(time * 6))
       const gait = running * 0.038 * swing * arch * (1 - air) + bodyBeat
-      const x = sway + turn * (0.055 * arch - 0.035) + reach * shoulder * 0.019
+      const x = sway + turn * (0.055 * arch - 0.035) - pawSide * reach * shoulder * 0.019
       const drop =
         shoulder * tuck +
         crouch * (0.105 + 0.029 * shoulder) +
@@ -282,7 +284,8 @@ export function createCat(era: 1926 | 2126) {
 
     const restClose = state.nestle ?? 0
     head.position.copy(skullCentre)
-    head.position.x = reach * 0.039 - turn * 0.056 - groom * 0.058 + motion * 0.006 * swing - glance * 0.036
+    head.position.x =
+      -pawSide * reach * 0.039 - turn * 0.056 - groom * 0.058 + motion * 0.006 * swing - glance * 0.036
     head.position.y +=
       (colors.tabby ? 0.004 : -0.018) +
       high +
@@ -485,9 +488,9 @@ export function createCat(era: 1926 | 2126) {
       p.z += (front ? -0.087 : 0.104) * span
       if (front) p.y -= 0.039 * span * fall
       p.z -= front ? 0.276 * stretch + 0.074 * search : 0.017 * stretch
-      if (front && side < 0) {
+      if (front && side === pawSide) {
         p.z -= 0.218 * reach
-        p.x += 0.027 * reach
+        p.x -= pawSide * 0.027 * reach
         // A low swat traces a shallow arc over the floor before it touches the toy.
         p.y +=
           reach *
@@ -520,10 +523,11 @@ export function createCat(era: 1926 | 2126) {
         0,
       )
       paw.rotation.y = mix(paw.rotation.y, front ? -0.65 + 0.74 * restClose : 1.04, curl)
-      paw.rotation.x += front && side < 0 ? groom * 0.83 + reach * 0.446 : 0
+      if (front && side < 0) paw.rotation.x += groom * 0.83
+      if (front && side === pawSide) paw.rotation.x += reach * 0.446
       end.copy(p)
       end.y += front ? 0.037 : 0.107
-      if (front && side < 0) {
+      if (front && side === pawSide) {
         end.y -= reach * 0.076 * heightRatio
         end.z += reach * 0.047
       }

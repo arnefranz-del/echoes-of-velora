@@ -719,6 +719,8 @@ export class View {
         this.actions.age('yarn') < 0.58
       const { seed, bud } = this.mechanics
       const waterAge = this.actions.age('water')
+      // The seed rolls off the left paw. Hook the catch from the other side.
+      body.rightPaw = waterAge < 0.61
       body.attention = attention(f, {
         plane,
         seed: this.actions.age('seed') < 1.3 ? seed?.position : undefined,
