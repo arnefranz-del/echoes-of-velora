@@ -11,6 +11,9 @@ import {
   type Text,
 } from '../core/types'
 
+import { addPots } from './planters'
+import { addDetours } from './detours'
+
 export type RoofKind =
   | 'roof'
   | 'room'
@@ -111,7 +114,9 @@ export function makePlan(s: Save): Plan {
   deck('studio', 'room', 'wood', 0, 5, 8, 10, 0)
   deck('stool', 'sill', 'wood', 0, 0.81, 2.38, 0.98, 0.18)
   deck('window', 'sill', 'wood', 0, 0.08, 2.15, 0.62, 0.36)
-  block('wall', 0, 10, 8, 0.35, 0, 4.7)
+  // A low door in the wainscot leads to the clockmaker's back porch.
+  block('wall', 0, 10, 1.36, 0.35, 1.2, 3.5)
+  for (const i of [-1, 1]) block('wall', i * 2.34, 10, 3.32, 0.35, 0, 4.7)
   for (const i of [-1, 1]) {
     block('wall', i * 4, 5, 0.34, 10, 0, 4.7)
     block('facade', i * 2.52, 0, 2.96, 0.4, 0, 4.7)
@@ -140,6 +145,7 @@ export function makePlan(s: Save): Plan {
   block('bench', -5.52, -23.54, 1.48, 2.03, 0.36, 1.09)
   block('gutter-post', 5.7135, -7.5445, 0.15, 0.15, 0.36, 1.56)
   block('barrel', 5.38, -11.22, 1.22, 1.16, 0.36, 1.3)
+  block('gallery', -2.6, -13.49, 2.46, 1.26, 0.3, 2.35)
   block('planter', 1.45, -12.1, 1.03, 1.05, 0.36, 0.72)
   if (grown(s) && awake) {
     deck('living-wood', 'branch', 'wood', 0, -17, 1.05, 8.55, 0.36)
@@ -320,6 +326,7 @@ export function makePlan(s: Save): Plan {
   // An exposed route climbs past the west bell to the astronomer's lookout.
   north('corona', -12, -115, -121, 1.11, 7.3, 8.94, 'ramp')
   deck('lookout', 'terrace', 'wood', -12, -123.5, 6.14, 5, 8.94)
+  block('observer', -14.89, -124.875, 0.94, 1.05, 8.94, 1.82)
   block('scope', -14.14, -123.86, 0.93, 0.93, 8.94, 1.71)
   deck('weights', 'terrace', 'metal', 35.72, -109, 5.74, 5.66, 7.82)
   for (const x of [34.13, 37.145]) block('winch', x, -110.885, 0.83, 0.814, 7.82, 2.44)
@@ -343,6 +350,9 @@ export function makePlan(s: Save): Plan {
     block('colonnade', 7 + Math.sin(a) * 7.25, -134 + Math.cos(a) * 7.25, 0.56, 0.56, 9.96, 4.07)
   }
   block('zenith', 7, -134, 14.4, 14.4, 13.89, 0.59)
+
+  addPots({ decks, blocks }, s)
+  addDetours({ decks, blocks }, s)
 
   // A jump can land on short props. Their padded contact planes terminate outside
   // the solid hull, so paws can also step off. They never become save points.

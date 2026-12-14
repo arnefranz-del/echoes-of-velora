@@ -9,6 +9,7 @@ import type { Frame } from './view'
 export class ChaseCamera {
   private shoulder = 0
   private sidestep = 0
+  private vista = 0
   private lift = 0
   private free = 1
   private y = NaN
@@ -20,7 +21,7 @@ export class ChaseCamera {
   constructor(readonly camera: PerspectiveCamera) {}
   snap() {
     this.free = 1
-    this.sidestep = 0
+    this.sidestep = this.vista = 0
     this.lift = 0
     this.y = NaN
   }
@@ -28,9 +29,16 @@ export class ChaseCamera {
   follow(f: Frame, plan: Plan) {
     const { p, dt, interest } = f
     const distance = dist(p, closestStation(p))
-    const approach =
-      f.photo || !f.motion ? 0 : clamp((3.45 - distance) * 0.54, 0, 1) * clamp((distance - 0.2) * 1.5, 0, 1)
     const cut = Number.isNaN(this.y)
+    // Show the reflection on approach, then the skyline *before* a crossing.
+    // The framing depends only on distance, never on which year is rendered.
+    const automaticView = f.frameAction && f.motion && !f.photo
+    const reveal = automaticView ? clamp((2.61 - distance) / 1.29, 0, 1) : 0
+    this.vista = f.photo || !f.motion || cut ? reveal : mix(this.vista, reveal, 1 - Math.exp(-dt * 5.3))
+    const approach =
+      f.photo || !f.motion || f.frameAction === false
+        ? 0
+        : clamp((3.45 - distance) * 0.54, 0, 1) * clamp((distance - 0.2) * 1.5, 0, 1) * (1 - 0.86 * reveal)
     // At rest the cat's head can fill the gap between the player and the
     // clock or toy. Ease to one side, then give the view back as we move.
     let offset = 0
@@ -38,7 +46,7 @@ export class ChaseCamera {
       f.frameAction &&
       f.motion &&
       !f.photo &&
-      interest?.kind === 'play' &&
+      (interest?.kind === 'play' || interest?.id === 'seed' || interest?.id === 'water') &&
       f.pose.grounded &&
       f.pose.speed < 0.24
     ) {
@@ -57,8 +65,11 @@ export class ChaseCamera {
     const bench = p.z + 75.31
     const underpass = clamp((0.685 - Math.abs(p.x - 36)) / 0.37, 0, 1)
     const back = clamp((side * Math.sign(-bench) - 0.88) * 10, 0, 1)
-    const tunnel = f.photo ? 0 : clamp((2.1 + back * 0.9 - Math.abs(bench)) / 0.98, 0, 1) * underpass
-    const pitch = mix(clamp(f.pitch + shoulder * 0.37, -0.43, 1.34), 0.043, tunnel)
+    const hatch = clamp((1.24 - Math.abs(p.x)) / 0.68, 0, 1) * clamp((3.47 - Math.abs(p.z - 10)) / 2.16, 0, 1)
+    const tunnel = f.photo
+      ? 0
+      : Math.max(hatch, clamp((2.1 + back * 0.9 - Math.abs(bench)) / 0.98, 0, 1) * underpass)
+    const pitch = mix(clamp(f.pitch + shoulder * 0.33 - this.vista * 0.132, -0.43, 1.34), 0.043, tunnel)
     // Inside a portrait distance, narrow the lens instead of pushing a
     // wide-angle camera a few centimetres from the nose. Keep collision
     // handling on the physical orbit and leave the normal chase unchanged.

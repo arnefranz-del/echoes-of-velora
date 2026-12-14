@@ -34,6 +34,7 @@ import { Actions } from './actions'
 import { Pool } from './reflections'
 import { Scent } from './traces'
 import { Swallows } from './swallows'
+import { Neighbours } from './neighbours'
 import { buildScene } from './scene'
 
 export type Frame = {
@@ -44,7 +45,7 @@ export type Frame = {
   pitch: number
   zoom: number
   dt: number
-  interest?: Position & { kind: string }
+  interest?: Position & { kind: string; id?: string }
   frameAction?: boolean
   yarn?: Position
   motion: boolean
@@ -112,6 +113,7 @@ export class View {
   readonly actions = new Actions()
   private mechanics!: ReturnType<typeof buildScene>
   private birds = new Swallows()
+  private neighbours = new Neighbours()
   private breeze = new Breeze()
   private dome = panorama()
   readonly camera = new T.PerspectiveCamera(54, 16 / 9, 0.045, 325)
@@ -233,6 +235,7 @@ export class View {
       this.basins,
       this.scent.root,
       this.birds.root,
+      this.neighbours.root,
       this.dome,
       this.root,
       this.props.root,
@@ -646,6 +649,7 @@ export class View {
     this.actions.pose(this.mechanics, s)
     this.props.ringAlarm(this.actions.age('alarm') - 0.2)
     this.toy.update(f.yarn, p)
+
     this.shimmer.position.set(
       Math.floor(p.x / 8) * 8 + Math.sin(t * 0.3),
       p.y + Math.cos(t * 0.26) * 0.51,
@@ -705,7 +709,14 @@ export class View {
         this.actions.age('water') < 0.58 ||
         this.actions.age('alarm') < 0.58 ||
         this.actions.age('yarn') < 0.58
-      if (item && (item.kind === 'relic' || item.kind === 'shift' || item.kind === 'play')) {
+      if (
+        item &&
+        (item.id === 'water' ||
+          item.id === 'seed' ||
+          item.kind === 'relic' ||
+          item.kind === 'shift' ||
+          item.kind === 'play')
+      ) {
         const distance = dist(p, item)
         const direction = deltaAngle(f.angle, Math.atan2(p.x - item.x, p.z - item.z))
         const strength =
@@ -779,6 +790,7 @@ export class View {
     this.scent.draw(s.era, p, this.plan, f.finale === undefined ? f.sniff || 0 : 0, f.motion)
     this.breeze.draw(s, this.camera.position, t, detail, f.motion)
     this.birds.update(t, f.motion, s, this.camera.position, detail)
+    this.neighbours.update(t, f.motion, s, this.camera, detail, p, body.action === 'meow')
     this.pool.update(s, this.camera.position, detail, t, p, body.grounded, f.motion)
     this.dome.position.copy(this.camera.position)
     this.rain.render(
@@ -866,6 +878,7 @@ export class View {
     this.pool.dispose()
     this.rain.dispose()
     this.birds.dispose()
+    this.neighbours.dispose()
     this.scent.dispose()
     this.breeze.dispose()
     this.world.clear()

@@ -1,6 +1,7 @@
 import { clothesline } from './linen'
 import { Kit, pi, turn, type Vec } from './kit'
 import { iron, brass, ink, trim, teal, cedar, solar, pick, cap, tower, lamp } from './architecture'
+import { plantPots } from '../world/planters'
 import { flower, ivy, grass, tree, spray, planter, treeBed, railingBox } from './garden'
 import type { Block } from '../world/plan'
 import { living, has, type Save } from '../core/types'
@@ -271,7 +272,7 @@ export function bazaar(k: Kit, blocks: Block[], future: boolean) {
   if (future) {
     for (const x of [15.41, 20.21]) ivy(k, x, 4.97, -34.08, 1.95)
     k.lod(1)
-    planter(k, 20.43, 1.64, -32.44, 0.37)
+    planter(k, ...plantPots.booth)
   }
 }
 export function swallowLoft(k: Kit, s: Save) {
@@ -394,7 +395,7 @@ export function laundry(k: Kit, future: boolean) {
   clothesline(k, a, b, 0.293, false)
   k.lod(1)
   if (future) {
-    planter(k, 20.56, 0.95, -4.36, 0.41)
+    planter(k, ...plantPots.laundry)
     grass(k, 21, 0.961, -3, 1.32, 2.51, 128)
   }
 }
@@ -428,7 +429,7 @@ function hangingGarden(k: Kit) {
   for (const X of [-22.25, -15.86]) tree(k, X, y, -52.44, 6.14, X < -20)
   // Set the large clay pot off-axis so it doesn't cover the cat when
   // looking back from the end of the walk.
-  planter(k, -17.32, y, -57.407, 0.401)
+  planter(k, ...plantPots.pergola)
   k.lod(1)
   for (const side of [-1, 1]) {
     const x = -19 + side * 5.5,

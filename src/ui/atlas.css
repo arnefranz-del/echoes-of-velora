@@ -184,6 +184,11 @@
   border: 1.5px solid var(--va-gold);
   border-radius: 50%;
 }
+.va-key i.va-lower {
+  border-style: dashed;
+  border-radius: 2px;
+  background: #192b2d;
+}
 .va-key i.va-used {
   background: var(--va-mint);
   border-color: var(--va-mint);

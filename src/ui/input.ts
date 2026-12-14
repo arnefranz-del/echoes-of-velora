@@ -163,6 +163,8 @@ export class Controls {
   private lang = -1
   private keys = new Set<string>()
   private jump?: Pick<Stick, 'x' | 'forward'>
+  private second = 0
+  private pressedLastFrame = false
   private previous = 0
   private look = new Map<number, Point>()
   private held = new Map<number, HTMLElement>()
@@ -335,8 +337,12 @@ export class Controls {
   }
 
   private press(id: Action) {
-    if (id === 'jump') this.jump = this.direction()
-    else this.action(id)
+    if (id === 'jump') {
+      // Preserve two distinct press/release cycles even if a slow frame
+      // prevented a sample between taps. Never synthesize one from a hold.
+      if (this.jump || this.pressedLastFrame) this.second = 0.125
+      else this.jump = this.direction()
+    } else this.action(id)
   }
 
   private keyDown = (e: KeyboardEvent) => {
@@ -530,9 +536,14 @@ export class Controls {
       )
       frame.run = !frame.sneak && !!(key('ShiftLeft') || key('ShiftRight') || button(7) || this.stick.run)
       frame.jump = !!this.jump
+      if (!this.jump && this.second > 0) {
+        this.second = Math.max(0, this.second - sec)
+        frame.jump = this.second === 0
+      }
     } else {
       frame.zoom += (button(6) - button(7)) * sec * 3.2
     }
+    this.pressedLastFrame = frame.jump
     this.jump = undefined
     this.yaw = this.pitch = this.zoom = 0
     return frame
@@ -540,6 +551,8 @@ export class Controls {
 
   reset() {
     this.keys.clear()
+    this.pressedLastFrame = false
+    this.second = 0
     this.jump = undefined
     this.yaw = this.pitch = this.zoom = 0
     this.rememberPad()

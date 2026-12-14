@@ -32,7 +32,8 @@ test('The step through the window, collisions and a missed jump return to solid 
   assert.ok(g.motion.p.x < 2.54)
   run(125, { forward: 1 })
   assert.ok(g.motion.p.z > 0.25)
-  const m = new Motion(at(0, 0.36, -11.4)),
+  // Start close enough to jump past the new shop awning as well.
+  const m = new Motion(at(0, 0.36, -12.4)),
     world = makePlan(s)
   let fell = false
   for (let i = 0; i < 190; ++i) {

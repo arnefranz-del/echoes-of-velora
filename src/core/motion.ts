@@ -1,14 +1,25 @@
 import { at, clamp, deltaAngle, dist, mix, type Position, type Surface } from './types'
-import { blocked, floor, on, safe, type Deck, type Plan } from '../world/plan'
+import { blocked, floor, height, on, safe, type Deck, type Plan } from '../world/plan'
 
 export type Stick = { x: number; forward: number; run: boolean; sneak: boolean; jump: boolean }
 export const still = (): Stick => ({ x: 0, forward: 0, run: false, sneak: false, jump: false })
 const gravity = 15.4,
   launch = 5.5,
   step = 0.245,
-  settleTime = 0.24
+  settleTime = 0.24,
+  longReach = 4.8,
+  secondTap = 0.46
 type Perch = 'bench' | 'rugbox' | 'box' | 'skylight'
-type Leap = { to: Position; from: Position; time: number; total: number; target?: Perch; lift?: number }
+type Leap = {
+  to: Position
+  from: Position
+  time: number
+  total: number
+  target?: Perch
+  lift?: number
+  long?: boolean
+}
+type Takeoff = { p: Position; dx: number; dz: number; time: number }
 function thin(d: Deck) {
   return d.kind !== 'perch' && d.kind !== 'floor' && d.kind !== 'sill' && Math.min(d.w, d.d) < 1.55
 }
@@ -18,15 +29,23 @@ function thin(d: Deck) {
 function arc(leap: Leap, t: number) {
   const { from: a, to: b, total, lift = 0 } = leap
   const u = Math.max(0, (t - lift) / (1 - lift))
-  const curve = leap.target ? 0.5 * gravity * total * total : 3.6
+  const curve = leap.target || leap.long ? 0.5 * gravity * total * total : 3.6
   return at(mix(a.x, b.x, u), mix(a.y, b.y, t) + curve * t * (1 - t), mix(a.z, b.z, u))
 }
 
 function clear(map: Plan, leap: Leap) {
   // Match the fixed simulation steps. A coarse subdivision can miss a
   // corner shared by a crate and the sloped skylight next to it.
-  for (let t = 1 / 120; t < leap.total; t += 1 / 120)
-    if (blocked(map, arc(leap, t / leap.total))) return false
+  for (let t = 1 / 120; t < leap.total; t += 1 / 120) {
+    const p = arc(leap, t / leap.total)
+    // Perches are already tested against their true solid hull by blocked.
+    // Testing their padded planes as walls would close the workshop door.
+    if (
+      blocked(map, p) ||
+      map.decks.some((d) => d.kind !== 'perch' && on(d, p.x, p.z) && height(d, p.x, p.z) > p.y + 0.01)
+    )
+      return false
+  }
   return !blocked(map, leap.to)
 }
 
@@ -89,8 +108,33 @@ function landing(map: Plan, p: Position, dx: number, dz: number, source?: Deck):
       blocked(map, at(x, y, z))
     )
       continue
-    const leap = { from: { ...p }, to: at(x, y, z), time: 0, total: 0.45 + r * 0.074 }
+    // At the foot of a parapet the paws must rise before reaching across.
+    const gapToLip = Math.max(0, Math.abs(p.x - d.x) - d.w / 2, Math.abs(p.z - d.z) - d.d / 2)
+    const lift = Math.max(0, (y - p.y) / 3.6 - gapToLip / (2 * r))
+    const leap = { from: { ...p }, to: at(x, y, z), time: 0, total: 0.45 + r * 0.074, lift }
     if (clear(map, leap)) return leap
+  }
+}
+
+/** A second push lengthens this jump. Solve the descending intersection
+ * with the next roof from the *current* height and velocity. Distance is
+ * measured from takeoff, so a late tap cannot skip a locked crossing. */
+function stretch(map: Plan, takeoff: Takeoff, p: Position, vy: number, dx: number, dz: number) {
+  const up = Math.min(6.55 - 10 * takeoff.time, vy + 1.6 + 3 * takeoff.time)
+  if (up < 0.55) return
+  const travelled = dist(takeoff.p, p)
+  for (let r = longReach - travelled; r > 1.2 && r + travelled > 2.45; r -= 0.075) {
+    const x = p.x + r * dx,
+      z = p.z + r * dz
+    const { deck, y } = floor(map, x, z, takeoff.p.y + 1.15)
+    if (!deck || deck.kind === 'perch' || !on(deck, x, z, -0.29)) continue
+    const delta = y - takeoff.p.y
+    const square = up * up + 2 * gravity * (p.y - y)
+    if (delta > 1.15 || delta < -2.35 || square < 1.6) continue
+    const total = (up + Math.sqrt(square)) / gravity
+    if (r > total * 7.85) continue
+    const jump = { from: p, to: at(x, y, z), time: 0, total, long: true }
+    if (clear(map, jump)) return { jump, up, speed: r / total }
   }
 }
 
@@ -110,12 +154,19 @@ export class Motion {
   fell = false
   landed = false
   jumped = false
+  extended = false
   paw = false
   private hang = 0.105
   private buffered = 0
   private settle = 0
   private stride = 0
   private air?: Leap
+  private takeoff?: Takeoff
+  private held = false
+  private surge = 0
+  get stretching() {
+    return this.surge > 0
+  }
   get flightHeading() {
     const jump = this.air
     if (jump) return Math.atan2(jump.from.x - jump.to.x, jump.from.z - jump.to.z)
@@ -134,9 +185,14 @@ export class Motion {
     this.speed = this.vx = this.vy = this.vz = this.buffered = this.turn = this.settle = 0
     this.hang = 0.1
     this.air = undefined
+    this.takeoff = undefined
+    this.surge = 0
+    this.extended = false
   }
   tick(dt: number, input: Stick, yaw: number, plan: Plan, assist = true) {
-    this.landed = this.fell = this.jumped = this.paw = false
+    this.landed = this.fell = this.jumped = this.extended = this.paw = false
+    const press = input.jump && !this.held
+    this.held = input.jump
     const before = this.p
     const mag = Math.hypot(input.x, input.forward)
     const dx = (Math.cos(yaw) * input.x - Math.sin(yaw) * input.forward) / (mag || 1)
@@ -153,8 +209,9 @@ export class Motion {
     }
     // Touch input rescales the outer ring to the running speed. Limit the
     // resulting travel, so pushing farther on a beam never slows the cat.
-    const pace = (this.balance ? Math.min(2, desired) : desired) * (1 - this.settle / settleTime) ** 2
-    const gain = 1 - Math.exp(-dt * (this.ground ? (mag ? 18 : 26) : 4.4))
+    const pace =
+      this.surge || (this.balance ? Math.min(2, desired) : desired) * (1 - this.settle / settleTime) ** 2
+    const gain = 1 - Math.exp(-dt * (this.ground ? (mag ? 18 : 26) : this.surge ? (mag ? 2.8 : 0) : 4.4))
     this.vx = mix(this.vx, pace * dx, gain)
     this.vz = mix(this.vz, pace * dz, gain)
     if (this.balance && d && assist && mag > 0) {
@@ -164,14 +221,37 @@ export class Motion {
         this.vz += ((d.z - before.z) * 6 - this.vz) * 0.6
     }
     this.hang = this.ground ? 0.105 : Math.max(0, this.hang - dt)
-    this.buffered = input.jump ? 0.14 : Math.max(0, this.buffered - dt)
+    this.buffered = press ? 0.14 : Math.max(0, this.buffered - dt)
+    if (this.takeoff) {
+      const start = this.takeoff
+      start.time += dt
+      if (start.time > secondTap) this.takeoff = undefined
+      else if (press) {
+        this.takeoff = undefined
+        this.buffered = 0
+        const x = mag > 0.1 ? dx : start.dx,
+          z = mag > 0.1 ? dz : start.dz
+        const push = stretch(plan, start, before, this.vy, x, z)
+        if (push) {
+          this.extended = this.jumped = true
+          this.surge = push.speed
+          // With free steering, impart the same impulse but let ordinary
+          // contacts, gravity and the player's next turn decide the landing.
+          this.air = assist ? push.jump : undefined
+          this.vx = x * push.speed
+          this.vz = z * push.speed
+          this.vy = push.up + gravity * dt * 0.5
+        }
+      }
+    }
     if (this.buffered > 0 && this.hang > 0 && !this.air) {
       this.jumped = true
       this.hang = 0
       this.buffered = 0
-      const climb = this.ground
-        ? perch(plan, before, mag > 0.1 ? dx : -Math.sin(this.angle), mag > 0.1 ? dz : -Math.cos(this.angle))
-        : undefined
+      const x = mag > 0.1 ? dx : -Math.sin(this.angle),
+        z = mag > 0.1 ? dz : -Math.cos(this.angle)
+      this.takeoff = { p: before, dx: x, dz: z, time: 0 }
+      const climb = this.ground ? perch(plan, before, x, z) : undefined
       if (assist) this.air = climb ?? (mag > 0.1 ? landing(plan, before, dx, dz, d) : undefined)
       // The bench is just higher than an ordinary jump. With assistance
       // disabled the cat still has the impulse, and the player steers it.
@@ -188,7 +268,8 @@ export class Motion {
         this.ground = this.landed = true
         this.air = undefined
         this.vy = 0
-        if (a.target) {
+        this.surface = floor(plan, this.p.x, this.p.z, this.p.y + 0.02).deck?.surface ?? this.surface
+        if (a.target || a.long) {
           this.settle = settleTime
           this.vx = this.vz = 0
         } else {
@@ -200,16 +281,29 @@ export class Motion {
       const p = { ...before }
       for (const axis of ['x', 'z'] as const) {
         const n = axis === 'x' ? this.vx : this.vz
+        if (Math.abs(n) < 1e-8) continue
         p[axis] += dt * n
         const f = floor(plan, p.x, p.z, p.y + step)
         const target = this.ground ? Math.max(p.y, f.y) : p.y
+        // Only stop entry into a wall. While close to its face the cat
+        // must still be able to move along it or back away from it.
         const ledge = plan.decks.some(
           (r) =>
-            r.y > target + step &&
-            (r.kind === 'roof' || r.kind === 'room' || r.kind === 'garden' || r.kind === 'glass') &&
-            on(r, p.x, p.z, 0.12),
+            (r.kind === 'roof' ||
+              r.kind === 'room' ||
+              r.kind === 'garden' ||
+              r.kind === 'glass' ||
+              r.kind === 'terrace' ||
+              r.kind === 'ramp') &&
+            on(r, p.x, p.z, 0.12) &&
+            Math.abs(before[axis] - r[axis]) > (axis === 'x' ? r.w : r.d) / 2 &&
+            Math.abs(p[axis] - r[axis]) < Math.abs(before[axis] - r[axis]) &&
+            height(r, p.x, p.z) > target + (this.ground ? step : 0.005),
         )
-        if (ledge || blocked(plan, { ...p, y: target })) {
+        // An ordinary stride may leave an eave for a lower roof, but an
+        // open stretch of sky calls for a deliberate jump.
+        const edge = assist && this.ground && (!f.deck || f.y < p.y - 2.65)
+        if (edge || ledge || blocked(plan, { ...p, y: target })) {
           p[axis] = before[axis]
           if (axis === 'x') this.vx = 0
           else this.vz = 0
@@ -247,6 +341,12 @@ export class Motion {
       this.angle += this.turn * dt
     }
     if (this.ground) {
+      this.takeoff = undefined
+      if (this.surge) {
+        this.surge = 0
+        this.vx = this.vz = 0
+        this.settle = settleTime
+      }
       this.stride += this.speed * dt
       if (this.stride > (this.speed > 3 ? 0.47 : 0.365)) {
         this.stride = 0

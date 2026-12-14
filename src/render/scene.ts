@@ -33,6 +33,9 @@ import { gear, workshop } from './workshop'
 import { observatory, vista } from './skyline'
 import { leavings } from './weathering'
 import { horizon } from './horizon'
+import { plantPots, eastPots } from '../world/planters'
+import { drawDetours } from './detours'
+import { gallery, observationStep } from './folkGallery'
 
 function rain(k: Kit, s: Save, props: Props) {
   const leaf = has(s, 'seed')
@@ -214,7 +217,9 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
         0.8,
       )
     : undefined
+  drawDetours(city, plan, future)
   for (const d of plan.decks) {
+    if (d.id.startsWith('detour-')) continue
     if (['roof', 'garden', 'terrace', 'glass'].includes(d.kind))
       make('house-' + d.id, (k) => {
         roof(k, d, future)
@@ -247,17 +252,19 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
       }
       for (const a of stations) if (districtAt(a) === district) moon(k, a.x, a.y, a.z, future)
       if (district !== 0) return
-      if (!props.has('street')) lamp(k, -1.42, 0.36, -7.77, 1.27, future)
-      if (!props.has('street')) lamp(k, -1.41, 0.36, -27.47, 1.55, future)
-      planter(k, -5.22, 0.36, -11.72, 0.39)
+      if (future || !props.has('street')) lamp(k, -1.42, 0.36, -7.77, 1.27, future)
+      if (future || !props.has('street')) lamp(k, -1.57, 0.36, -27.47, 1.55, future)
+      if (!future || !props.has('bush')) planter(k, ...plantPots.west)
       if (future) {
-        for (let j = 0; j < 5; j++) planter(k, 6.43, 0.36, -4.7 - j * 1.18, 0.32 + j * 0.041)
+        for (const [x, y, z, radius] of eastPots) planter(k, x, y, z, radius)
         for (let j = 0; j < 7; j++) ivy(k, -5.11 + 0.129 * j, 2.44, -10.07, 1.27 + 0.6 * k.random())
         tree(k, -5.94, 0.37, -2.14, 4.86)
         for (const i of [-1, 1]) k.box('metal', iron, 4.25 + i * 1.364, 3.18, -28.16, 0.061, 0.799, 0.068)
         solar(k, 4.25, 3.17, -28.16, 3.41, 1.76)
       }
     })
+  make('gallery', (k) => gallery(k, future))
+  make('observation-step', (k) => observationStep(k, future))
   make('bazaar', (k) => bazaar(k, plan.blocks, future))
   make('loft', (k) => swallowLoft(k, s), String(s.vane))
   make('washing', (k) => laundry(k, future))
@@ -281,5 +288,14 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
       curio(k, a)
     })
   }
-  return { resonators, west, east, ring, pipe, drip, seed, bud }
+  return {
+    resonators,
+    west,
+    east,
+    ring,
+    pipe,
+    drip,
+    seed,
+    bud,
+  }
 }

@@ -1,5 +1,5 @@
 import { flags, has, at, clamp, type Save, type Flag, type Graphics, type Language } from './types'
-import { makePlan, safe, stations } from '../world/plan'
+import { makePlan, safe, stations, type Plan } from '../world/plan'
 import { relics } from './story'
 
 export type Options = {
@@ -57,6 +57,30 @@ const requires: Partial<Record<Flag, Flag>> = {
   brake: 'water',
   tram: 'brake',
 }
+/** A v1 cat might have stopped *inside* a decorative pot before it was solid.
+ * Move only those valid checkpoints, and only on their original floor.
+ * Never use recovery to admit out-of-bounds, locked or forged positions. */
+function clearOldSpot(plan: Plan, s: Save) {
+  if (safe(plan, s.place)) return
+  const older = {
+    ...plan,
+    blocks: plan.blocks.filter((b) => !['pot', 'gallery', 'observer'].includes(b.tag)),
+  }
+  const was = safe(older, s.place)
+  if (!was) return
+  const { x, y, z } = s.place
+  for (let step = 1; step <= 16; step++) {
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8
+      const candidate = at(x + 0.075 * step * Math.sin(a), y, z + 0.075 * step * Math.cos(a))
+      if (safe(plan, candidate) === was) {
+        s.place = candidate
+        return
+      }
+    }
+  }
+}
+
 /** Parse into a fresh object. Never copy untrusted object properties into the live session. */
 export function parseSave(raw: string): Save {
   check(raw.length > 0 && raw.length <= limit)
@@ -111,6 +135,7 @@ export function parseSave(raw: string): Save {
     check(!item.require || item.require({ ...s, era: item.era }))
   }
   const plan = makePlan(s)
+  clearOldSpot(plan, s)
   check(safe(plan, s.place))
   // A coordinate can be on a roof and still be across an unopened gap.
   function unlocked({ x, z }: { x: number; z: number }) {

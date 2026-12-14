@@ -1,6 +1,7 @@
 import type { Props } from './props'
 import { Kit, pi, turn, type Vec } from './kit'
 import { iron, brass, trim, ink, teal, clock, cap, workshopFront } from './architecture'
+import { plantPots } from '../world/planters'
 import { planter, ivy } from './garden'
 import { alarm, worktop, type Block } from '../world/plan'
 export function gear(k: Kit, x: number, y: number, z: number, r: number, n = 16, flipped = false) {
@@ -326,7 +327,14 @@ function paneling(k: Kit, future: boolean) {
   const stain = future ? 0x789688 : 0xab6d42
   // Joinery sits within the room's edge. The camera can still sweep close
   // along the back of the worktable and below the rim of the drawing.
-  k.box('plank', stain, 0, 0.581, 9.787, 7.77, 1.17, 0.094)
+  for (const sign of [-1, 1]) {
+    const centre = 2.28 * sign
+    k.box('plank', stain, centre, 0.581, 9.787, 3.2, 1.17, 0.094)
+    k.box('plank', 0x7d4428, sign * 0.726, 0.602, 9.694, 0.093, 1.204, 0.178)
+    k.box('gold', brass, sign * 0.701, 0.602, 9.6, 0.016, 1.141, 0.02)
+  }
+  k.box('plank', 0x77412c, 0, 1.248, 9.694, 1.568, 0.096, 0.178)
+  k.box('gold', brass, 0, 1.23, 9.603, 1.411, 0.017, 0.019)
   for (const [y, h, d] of [
     [0.096, 0.18, 0.142],
     [0.213, 0.027, 0.161],
@@ -335,10 +343,12 @@ function paneling(k: Kit, future: boolean) {
     [1.176, 0.031, 0.221],
     [3.77, 0.107, 0.166],
   ]) {
-    k.box('plank', stain, 0, y, 9.768, 7.693, h, d)
+    if (y > 1.2) k.box('plank', stain, 0, y, 9.768, 7.693, h, d)
+    else for (const sign of [-1, 1]) k.box('plank', stain, sign * 2.266, y, 9.768, 3.15, h, d)
   }
   for (let i = -4; i <= 4; i++) {
-    const x = i * 0.845
+    if (!i) continue
+    const x = Math.sign(i) * (0.735 + 0.775 * (Math.abs(i) - 0.5))
     k.box('plank', stain, x, 0.624, 9.715, 0.699, 0.687, 0.076)
     for (const s of [-1, 1]) {
       k.box('plank', 0x995431, x + 0.343 * s, 0.626, 9.679, 0.037, 0.713, 0.033)
@@ -419,6 +429,15 @@ function bookcase(k: Kit, props: Props) {
       if (props.has('books') && ((bay === 1 && row === 0) || (bay === 2 && row === 3))) continue
       const gap = (heights[row + 1] ?? 3.32) - y - 0.089
       for (const s of [-1, 1]) {
+        // Let the player knock the three foreground spools off the lower shelf.
+        if (row === 0 && ((bay === 0 && s > 0) || bay === 2)) {
+          for (let j = 0; j < 3; j++) {
+            const u = z + s * 0.5 + (j - 1) * 0.259
+            k.cyl('plank', 0x97552f, 3.36, y + 0.126, u, 0.109, 0.252, 0.11, 12)
+            k.cyl('gold', brass, 3.36, y + 0.22, u, 0.113, 0.021, 0.113, 12)
+          }
+          continue
+        }
         const Z = z + s * 0.495
         const style = (bay * 4 + row * 3 + s + 1) % 7
         if (style === 6 && row > 0) continue
@@ -757,7 +776,8 @@ export function workshop(k: Kit, blocks: Block[], future: boolean, props: Props)
   k.shade(-2.87, 0.01, 3.58, 3.56, 6.86)
   k.shade(3, 0.01, 4.55, 3.33, 9.6)
   for (let j = 0; j < 2; j++) {
-    if (!props.has('bush') || j === 0) planter(k, 1.86 + j * 0.47, 0, 0.79 + j * 0.48, 0.25, true)
+    if (!j) planter(k, ...plantPots.window)
+    else if (!props.has('bush')) planter(k, ...plantPots.bay)
     if (future) ivy(k, 1.82 + j * 0.22, 4.32, 0.42, 3.27)
   }
 }

@@ -118,8 +118,19 @@ function chart(page: Page, view: View, width: number, height: number) {
     if (a + w < 0 || b + h < 0 || a > width || b > height) continue
     const narrow = lines.has(d.kind)
     const glass = d.kind === 'glass' || d.kind === 'float'
-    const fill = narrow ? accent : glass ? '#3d6966' : d.kind === 'garden' ? '#3e6550' : roof
-    const rect = `x="${a}" y="${b}" width="${w}" height="${h}"`
+    const lower = d.id.startsWith('detour-')
+    const fill = lower
+      ? future
+        ? '#1c4046'
+        : '#44383d'
+      : narrow
+        ? accent
+        : glass
+          ? '#3d6966'
+          : d.kind === 'garden'
+            ? '#3e6550'
+            : roof
+    const rect = `x="${a}" y="${b}" width="${w}" height="${h}"` + (lower ? ' stroke-dasharray="3 2"' : '')
     ink += `<rect ${rect} fill="${fill}" stroke="${narrow ? '#fff3da' : accent}" stroke-opacity=".92" stroke-width="${narrow ? 0.6 : 1}"/>`
     if (!narrow && w > 7 && h > 7) {
       ink += `<rect ${rect} fill="url(#${serial}-${glass ? 'glass' : 'hatch'})"/>`
@@ -229,9 +240,10 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
         </div>
         <div class="va-chart" role="group" aria-label="${l('Dächer und Ruheplätze. Norden ist oben.', 'Rooftops and resting places. North is up.')}"></div>
         <div class="va-key">
-          <span>${icon('cat')}${l('Du', 'You')}</span>
+          <span>${icon('cat')}${s.era === 1926 ? 'Motte' : 'Juri'}</span>
           <span><i></i>${l('Ruheplatz', 'Resting place')}</span>
           <span><i class="va-used"></i>${l('Besucht', 'Visited')}</span>
+          <span><i class="va-lower"></i>${l('Nebenwege', 'Side paths')}</span>
         </div>
         <figcaption class="va-caption" aria-live="polite"></figcaption>
       </figure>
