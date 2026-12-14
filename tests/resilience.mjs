@@ -220,6 +220,38 @@ async function switchTab() {
   await playing()
 }
 
+async function delayedAudio() {
+  const snapshot = await pause()
+  await wait(() => window.veloraStatus().audio === 'suspended')
+  // Only the disposable browser's first request after a pause is interrupted.
+  // Leave the actual device suspended and require a subsequent real resume.
+  const gate = await page.evaluateHandle(() => {
+    const resume = AudioContext.prototype.resume
+    const attempts = []
+    AudioContext.prototype.resume = function () {
+      attempts.push(performance.now())
+      if (attempts.length === 1) return Promise.reject(new Error('Momentary interruption'))
+      return resume.call(this)
+    }
+    return () => {
+      AudioContext.prototype.resume = resume
+      return attempts
+    }
+  })
+  let attempts
+  try {
+    await page.click('#resume')
+    const after = await playing(snapshot.frames)
+    assert.deepEqual(after.save, snapshot.save)
+  } finally {
+    attempts = await gate.evaluate((release) => release())
+    await gate.dispose()
+  }
+  assert.equal(attempts.length, 2)
+  assert.ok(attempts[1] - attempts[0] > 300)
+  console.log('An interrupted audio resume recovered once during visible play')
+}
+
 async function interruptGraphics() {
   const lost = await page.locator('#city').evaluate((canvas) => {
     const loss = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
@@ -385,6 +417,7 @@ try {
   await checkFiles(original)
   await graphics()
   await switchTab()
+  await delayedAudio()
   await loseContext()
   await blockedStorage()
   await competingTab()

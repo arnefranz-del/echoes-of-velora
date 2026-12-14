@@ -135,7 +135,6 @@ function paused(card: 'pause' | 'journal' = 'pause') {
 function resume() {
   if (!game) return
   changeMode(pauseFrom === 'end' && game.finale !== undefined ? 'end' : 'play')
-  if (!document.hidden) void audio.unlock()
 }
 function finished() {
   if (!game || game.finale === undefined) return
@@ -214,8 +213,7 @@ function resize() {
 }
 async function begin(saveData: Save, replace: boolean, intro: boolean) {
   if (mode === 'loading' || mode === 'failed') return
-  audio.pause(false)
-  void audio.unlock()
+  audio.pause(document.hidden)
   changeMode('loading')
   hiddenUI = false
   photos.leave()

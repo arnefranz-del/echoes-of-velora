@@ -75,7 +75,8 @@ export class Soundscape {
   private mix?: Mixer
   private city?: City
   private levels: Mix = { master: 0.8, music: 0.76, effects: 0.9, ambience: 0.7, muted: false }
-  private paused = false
+  private paused = true
+  private checkResume = 0
   private closed = false
   private unsupported = false
   private until: Partial<Record<Cue, number>> = {}
@@ -90,7 +91,7 @@ export class Soundscape {
   }
 
   async unlock(): Promise<void> {
-    if (this.closed) return
+    if (this.closed || this.paused) return
     if (!this.mix) {
       let ctx: AudioContext | undefined
       try {
@@ -106,10 +107,10 @@ export class Soundscape {
       }
     }
     const ctx = this.mix.ctx
-    // An OS interruption can suspend audio independently of gameplay.
-    // Retry on a subsequent gesture if this one cannot activate the device.
-    if (ctx.state !== 'running') await ctx.resume().catch(() => {})
-    if (this.paused && !this.closed) await ctx.suspend().catch(() => {})
+    // Queue this even if a recent suspend() has yet to resolve. If the
+    // player pauses during activation, the newer decision wins.
+    await ctx.resume().catch(() => {})
+    if (this.paused && !this.closed && ctx.state === 'running') await ctx.suspend().catch(() => {})
   }
 
   settings(s: Mix) {
@@ -118,14 +119,26 @@ export class Soundscape {
   }
 
   pause(paused: boolean) {
+    if (this.closed || paused === this.paused) return
     this.paused = paused
     const ctx = this.mix?.ctx
-    if (ctx) void (paused ? ctx.suspend() : ctx.resume()).catch(() => {})
+    // Returning from another tab can leave a previously playing context
+    // suspended. Check once after the device has had time to come back.
+    // A brand new context still needs the player's first gesture.
+    this.checkResume = !paused && ctx && ctx.currentTime > 0 ? 0.55 : 0
+    if (paused) void ctx?.suspend().catch(() => {})
+    else void this.unlock()
   }
 
   update(dt: number, s: Place) {
     const mix = this.mix
-    if (!mix || this.paused || mix.ctx.state !== 'running') return
+    if (!mix || this.paused) return
+    if (this.checkResume > 0) {
+      this.checkResume -= dt
+      if (mix.ctx.state === 'running') this.checkResume = 0
+      else if (this.checkResume <= 0 && mix.ctx.state === 'suspended') void this.unlock()
+    }
+    if (mix.ctx.state !== 'running') return
     this.city?.update(s, mix.time < this.quietUntil)
     this.silence -= unit(dt)
     if (this.silence <= 0) {
