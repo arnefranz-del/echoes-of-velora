@@ -56,7 +56,21 @@ export class ChaseCamera {
     }
     const speed = offset ? 4.1 : f.pose.speed > 0.24 ? 9 : 5
     this.sidestep = f.photo || !f.motion || cut ? 0 : mix(this.sidestep, offset, 1 - Math.exp(-dt * speed))
-    const yaw = f.yaw + this.sidestep
+    // The veranda opens two steps below the room. Keep the line through
+    // the low door centred between both jambs on the way out and back.
+    // Only the lens turns, never the heading used for the controls.
+    let yaw = f.yaw + this.sidestep
+    const facing = Math.cos(yaw)
+    const door = f.photo
+      ? 0
+      : clamp((1.24 - Math.abs(p.x)) / 0.68, 0, 1) * clamp((4.25 - Math.abs(p.z - 10)) / 1.27, 0, 1)
+    const through =
+      door * clamp((Math.abs(facing) - 0.42) / 0.43, 0, 1) * clamp((1.12 + (10 - p.z) * facing) / 1.17, 0, 1)
+    if (through && f.frameAction !== false) {
+      const along = facing < 0 ? Math.PI : 0
+      const turn = deltaAngle(yaw, along)
+      yaw += through * (turn - clamp(turn, -0.08, 0.08))
+    }
     const close = Math.abs(this.sidestep)
     this.shoulder = f.photo ? 0 : cut ? approach : mix(this.shoulder, approach, 1 - Math.exp(-dt * 5.2))
     const shoulder = this.shoulder
@@ -65,11 +79,10 @@ export class ChaseCamera {
     const bench = p.z + 75.31
     const underpass = clamp((0.685 - Math.abs(p.x - 36)) / 0.37, 0, 1)
     const back = clamp((side * Math.sign(-bench) - 0.88) * 10, 0, 1)
-    const hatch = clamp((1.24 - Math.abs(p.x)) / 0.68, 0, 1) * clamp((3.47 - Math.abs(p.z - 10)) / 2.16, 0, 1)
-    const tunnel = f.photo
-      ? 0
-      : Math.max(hatch, clamp((2.1 + back * 0.9 - Math.abs(bench)) / 0.98, 0, 1) * underpass)
-    const pitch = mix(clamp(f.pitch + shoulder * 0.33 - this.vista * 0.132, -0.43, 1.34), 0.043, tunnel)
+    const tunnel = f.photo ? 0 : clamp((2.1 + back * 0.9 - Math.abs(bench)) / 0.98, 0, 1) * underpass
+    const lowDoor = mix(0.166, 0.35, clamp((p.z - 9.83) / 1.22, 0, 1))
+    const inclined = clamp(f.pitch + shoulder * 0.33 - this.vista * 0.132, -0.43, 1.34)
+    const pitch = mix(mix(inclined, 0.043, tunnel), lowDoor, through)
     // Inside a portrait distance, narrow the lens instead of pushing a
     // wide-angle camera a few centimetres from the nose. Keep collision
     // handling on the physical orbit and leave the normal chase unchanged.
@@ -93,7 +106,7 @@ export class ChaseCamera {
     const lower = f.photo
       ? restHeight * clamp((2.61 - f.zoom) / 1.31, 0, 1) * clamp(pose.elapsed * 5.6, 0, 1)
       : 0
-    this.aim.set(p.x, this.y + 0.41 - 0.168 * tunnel - lower - (f.guest ? 0.084 : 0), p.z)
+    this.aim.set(p.x, this.y + 0.41 + 0.055 * through - 0.168 * tunnel - lower - (f.guest ? 0.084 : 0), p.z)
 
     const path = (elevation: number) => {
       const radius = zoom * Math.cos(elevation)
@@ -126,9 +139,10 @@ export class ChaseCamera {
     this.anchor.copy(this.aim)
     const immediate = automatic || f.photo ? rise() : 0
     let want = immediate
+    const anticipate = automatic && through < 0.5 && !cut && dt > 0 && f.pose.grounded && f.pose.speed > 0.1
     // Probe a short distance along the current line of travel. At a door
     // frame the camera can begin to rise before the present orbit is blocked.
-    if (automatic && !cut && dt > 0 && f.pose.grounded && f.pose.speed > 0.1) {
+    if (anticipate) {
       const dx = p.x - this.last.x,
         dz = p.z - this.last.z
       const scale = Math.min(0.91 / Math.max(0.00001, Math.hypot(dx, dz)), 0.26 / dt)
@@ -157,7 +171,7 @@ export class ChaseCamera {
       amount = path(pitch + this.lift)
     }
     let approachLimit = 1
-    if (automatic && !cut && dt > 0 && f.pose.grounded && f.pose.speed > 0.1) {
+    if (anticipate) {
       const ratio = Math.min(0.91 / Math.max(0.00001, Math.hypot(vx, vz)), 0.25 / dt)
       for (const t of [1, 0.5]) {
         this.anchor.set(this.aim.x + vx * ratio * t, this.aim.y, this.aim.z + vz * ratio * t)

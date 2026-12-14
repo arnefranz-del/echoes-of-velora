@@ -5,6 +5,7 @@ import { fresh, flags, at, type Position } from '../src/core/types'
 import { makePlan, on, floor, stations } from '../src/world/plan'
 import { ChaseCamera } from '../src/render/camera'
 import { still } from '../src/core/motion'
+import { Follow } from '../src/ui/follow'
 import { Session } from '../src/core/session'
 
 const s = fresh()
@@ -192,4 +193,40 @@ test('The held view steps aside to reveal the dial, then releases for movement o
   assert.ok(separation() < 0.005)
   rig.follow({ ...frame, frameAction: true, photo: true }, world)
   assert.ok(separation() < 0.005)
+})
+
+test('The camera clears the low workshop door and both veranda steps in either direction', () => {
+  for (const inward of [true, false])
+    for (const backwards of [true, false])
+      for (const run of [false, true])
+        for (const reduced of [false, true]) {
+          const rig = chase(),
+            last = new Vector3()
+          const game = new Session(
+            { ...s, place: at(inward ? 0.28 : 0, inward ? -0.42 : 0, inward ? 11.71 : 6.1) },
+            () => {},
+          )
+          game.yaw = inward === backwards ? Math.PI : 0
+          const follow = new Follow()
+          const opts = { follow: true, reduced, assist: true }
+          const input = { ...still(), run, forward: backwards ? -1 : 1, yaw: 0, pitch: 0 }
+          const step = 1 / 60
+          let arrived = false
+          for (let i = 0; i < 226; i++) {
+            const basis = follow.steer(game, input, step, opts, false)
+            game.advance(step, input, true, basis)
+            const p = game.motion.p
+            const d = draw(rig, p, game.yaw, game.pitch, game.motion.speed)
+            const eye = rig.camera.position
+            assert.ok(d > 1.82, 'door frame crowded the cat at z=' + p.z)
+            if (i) assert.ok(last.distanceTo(eye) < 0.52, 'jump in view at z=' + p.z)
+            if (eye.z < 10 && p.z > 10.23) assert.ok(eye.y > 0.18, 'lens below the studio floor')
+            last.copy(eye)
+            if (inward ? p.z < 6.31 : p.z > 12.48) {
+              arrived = true
+              break
+            }
+          }
+          assert.ok(arrived)
+        }
 })

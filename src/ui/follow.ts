@@ -79,6 +79,22 @@ export class Follow {
     // Let players sidestep or back away from a ledge without swinging the view.
     const pause = airborne !== undefined ? 0 : Math.abs(direction) > 2.45 ? 0.29 : 0.16
     const target = this.finish ?? this.basis + direction
+    // Backing through the workshop door puts a solid jamb halfway
+    // around a 180° orbit. Keep the cat in sight until the step is clear.
+    const { x, z } = s.motion.p
+    const facing = Math.cos(this.basis)
+    const goingOut = facing > 0 && z > 5.21 && z < 10.83
+    const goingIn = facing < 0 && z < 13.95 && z > 9.17
+    if (
+      airborne === undefined &&
+      Math.abs(direction) > 2.86 &&
+      Math.abs(facing) > 0.97 &&
+      Math.abs(x) < 0.68 &&
+      (goingOut || goingIn)
+    ) {
+      this.elapsed = pause
+      return this.basis
+    }
     this.turn(s, target, dt, opts, pause)
     // Finish a turn already close to the travel direction. Otherwise, after
     // a reversal the next straight walk can miss a narrow window by metres.
