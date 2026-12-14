@@ -18,6 +18,14 @@ export function setupCredits(t: (de: string, en: string) => string) {
   const text = document.getElementById('notice-text')!
   const raw = document.querySelector<HTMLAnchorElement>('#notice-open')!
   const documents = new Set([...picker.options].map((o) => o.value))
+  // On systems that hide scrollbars, leave a visible cue that the text continues.
+  const markEnd = () => {
+    text.classList.toggle('more', text.scrollHeight - text.clientHeight - text.scrollTop > 2)
+  }
+  text.addEventListener('scroll', markEnd, { passive: true })
+  window.addEventListener('resize', () => {
+    if (dialog.open) markEnd()
+  })
   let request: AbortController | undefined
   async function display() {
     const path = picker.value
@@ -25,6 +33,7 @@ export function setupCredits(t: (de: string, en: string) => string) {
     request?.abort()
     const { signal } = (request = new AbortController())
     raw.href = path
+    text.classList.remove('more')
     text.textContent = t('Text wird geladen …', 'Loading…')
     text.setAttribute('aria-busy', 'true')
     try {
@@ -42,6 +51,7 @@ export function setupCredits(t: (de: string, en: string) => string) {
       if (!signal.aborted) {
         text.removeAttribute('aria-busy')
         text.scrollTop = 0
+        markEnd()
       }
     }
   }

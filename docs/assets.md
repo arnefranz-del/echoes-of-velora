@@ -87,6 +87,8 @@ Original procedural models for this revision include the canopy decks, lower roo
 
 The [market stalls](../src/render/folkGifts.ts) use original geometry and vertex colours for the paw-stamped ticket, rose and petals. The [guiding lights](../src/render/guidelights.ts) use a small procedural texture. These effects have no downloaded images or sounds.
 
+The day ticket on the [project page](../index.html) is an original SVG paw stamp and lettering set in the two local typefaces. The portrait controls reuse [the two synthesized voices](../src/audio/waveforms.ts) from the game. Reply pitch and stereo position change with the cat. The ticket, time dial and gallery use the existing portraits and district captures. No third-party artwork or recorded cat sounds were added.
+
 ## Screenshots
 
 The current district gallery uses three pairs of original in-game captures, each framed from a shared camera position and direction. In `public/media`, `copper-1926.webp` and `copper.webp` show the market, `glass-1926.webp` and `glass.webp` the canal, and `stars-1926.webp` and `stars.webp` the observatory. A local recording harness placed the cats on walkable roofs and used the game's High renderer and photo controls. We captured 1920 × 1080 frames in Firefox, then encoded WebP with Sharp at quality 92. The cats stand or sit on opposite sides of each pair. The site draws the divider. `workshop.webp` is the earlier workshop still from 1.1.0.

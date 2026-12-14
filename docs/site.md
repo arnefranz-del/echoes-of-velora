@@ -1,10 +1,19 @@
 # The Velora website
 
-The opening illustrations show Copper Market from the same rooftop in 1926 and 2126. The portraits and the closing postcard draw on the cat studies. The district gallery shows the actual game. Choose a year or focus a year and press the left or right arrow. The view and the puzzle below it share that year. The German page lives at the deployment root. Add `?lang=en` for English. All play links pass the selected language to the game.
+The opening illustrations show Copper Market from the same rooftop in 1926 and 2126. The portraits and the closing postcard draw on the cat studies. The district gallery shows the actual game. Players can start from the title, the completed puzzle or the ticket under the postcard. Each link passes the selected language to the same game.
+
+## Two addresses, one template
+
+The German page lives at [the root](https://echoes-of-velora.kitchen-build.workers.dev/) and the English page at [/en/](https://echoes-of-velora.kitchen-build.workers.dev/en/). Old links with `?lang=en` still work and keep their section. The language switch links to real HTML files. English titles, copy, controls and play links are present in the initial response.
+
+Edit [index.html](../index.html) for both languages. Put `data-en` on plain text elements. Keep links, icons and other child elements outside translated spans. Use `data-en-alt`, `data-en-label` and `data-en-title` for translated attributes. [The build step](../tools/editions.ts) generates both pages, page titles, share cards, matching canonical and language links, VideoGame data, a sitemap and crawler instructions. Check the origin in [vite.config.ts](../vite.config.ts) and update the repository links before hosting a fork. The site makes no runtime requests to GitHub or search engines.
 
 ## What changes on the page
 
 - **Navigation.** The top links lead to the cats, the first puzzle and the district gallery. The opening call to action launches the game. More about play, graphics, the source code and credits is available at the foot of the page.
+- **Time dial.** Move the star, use the arrow keys or select the year. A drag reveals the opposite painting. Release it to settle in one era. The dial and the puzzle share their year.
+- **Voices.** The [two portrait buttons](../src/site/voices.ts) use the game’s synthesized meows on request. The other cat answers. A text equivalent identifies both calls, even if audio is unavailable.
+- **Credits.** [The reader](../src/site/credits.ts) displays the actual same-origin text files. Original links, keyboard controls and a separate file link are available. The project’s MIT notice, CC BY terms, CC0 dedication, two font licences and dependencies stay separate.
 - **First puzzle.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. When the branch appears you can play the game or reset the drawing. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
 - **Two centuries.** Six full-resolution in-game pictures share three fixed viewpoints. Drag the divider or use the arrow keys to vary the split. Choose a year for the whole picture and choose it again to return to both years. The viewer can switch years or move to the next district.
 - **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and memory count from `velora.save.v1` on this origin. A star lights up for each memory. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
@@ -29,5 +38,6 @@ Both typefaces are self-hosted. On 13 December 2026 we took the upright Latin va
 3. Drag the divider in all three districts and move it with the keyboard. Check both years edge to edge. Open the viewer, switch years, change districts and dismiss it. Check both portrait and landscape layouts.
 4. Find a memory in the game and return. Check the lit star and local year. Try storage denial separately. The drawing should work in both cases.
 5. Check browser requests before starting the game. The landing page needs the two fonts and site media, and should load neither the game bundle nor its 3D assets until play.
-
-A development pass used the real 1920 × 1080 captures in desktop Headless Chrome through Playwright. Both languages passed layout checks at ten sizes, from 280 to 1920 CSS pixels wide, with touch emulation on the narrower layouts and reduced motion. A separate local production-mode test used missing media and the project content security policy to check error handling, storage events and keyboard focus. See [the release checks](testing.md) for reproduction and the distinction between emulation and devices.
+6. Play each call. Check the name of the answering cat, the order of the two audible notes and the silent captions. Try both narrow and wide layouts. No audio should start on page load.
+7. Open the credits directly from both the game and the website. Try all nine documents and the direct file links. Check keyboard scrolling and that Escape restores focus.
+8. Read both pages with scripting off. Check the canonical addresses, translated play links, headings and artwork. See [the test guide](testing.md) for reproduction and device limitations.

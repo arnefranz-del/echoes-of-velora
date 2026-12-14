@@ -1396,6 +1396,15 @@ dialog::backdrop {
     sans-serif;
   scrollbar-color: var(--brass) #0b1c1e;
 }
+#notice-text.more {
+  mask-image: linear-gradient(black calc(100% - 1.65em), transparent);
+}
+@media (max-width: 420px) {
+  #notice-doc {
+    padding-inline: 0.5rem;
+    font-size: 0.9rem;
+  }
+}
 #notice-open {
   display: flex;
   gap: 0.52rem;

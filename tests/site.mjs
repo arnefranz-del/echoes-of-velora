@@ -6,6 +6,27 @@ const site = new URL('/', process.env.SITE || 'http://127.0.0.1:4173')
 const browser = await chromium.launch({ channel: process.env.CHROME === '1' ? 'chrome' : 'chromium' })
 try {
   const page = await browser.newPage({ baseURL: site.href, reducedMotion: 'reduce' })
+  // Observe the two synthesized buffers in this test page only. Let the browser
+  // schedule the original calls, without recording system audio or microphone input.
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    const voices = []
+    const ids = new Map()
+    window.playedNotes = voices
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const buf = this.buffer
+      if (buf) {
+        if (!ids.has(buf)) ids.set(buf, ids.size)
+        voices.push({
+          id: ids.get(buf),
+          when: args[0],
+          active: this.context.state,
+          audible: buf.getChannelData(0).some((n) => Math.abs(n) > 0.01),
+        })
+      }
+      return start.apply(this, args)
+    }
+  })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -129,7 +150,10 @@ try {
     assert.match(await el('#controls').innerText(), en ? /camera follows/ : /Kamera folgt/)
     await el('#controls summary').click()
     await el('#story summary').click()
-    assert.equal(await attr('#story a', 'href'), repo)
+    assert.deepEqual(await el('#story a').evaluateAll((links) => links.map((a) => a.href)), [
+      repo,
+      repo + '/issues/1',
+    ])
     await el('#story summary').click()
     await el('#credits summary').click()
     const sources = el('#credits a[href="/credits.txt"]')
@@ -164,11 +188,17 @@ try {
       'https://github.com/arnefranz-del/echoes-of-velora/commit/' + commit,
     )
     for (const [w, h] of [
+      [280, 640],
       [320, 568],
+      [375, 667],
+      [414, 896],
       [568, 320],
       [844, 390],
       [768, 1024],
+      [1024, 768],
       [1440, 900],
+      [1920, 1080],
+      [2560, 1080],
       [390, 844],
     ]) {
       await page.evaluate(() => window.scrollTo(0, 0))
@@ -226,6 +256,7 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
 
     await el('#cats').scrollIntoViewIfNeeded()
+    assert.deepEqual(await page.evaluate(() => window.playedNotes), [])
     const playVoices = el('.call')
     assert.equal(await playVoices.count(), 2)
     for (const first of [0, 1]) {
@@ -247,6 +278,13 @@ try {
       )
     }
     await el('.call[data-voice]').first().waitFor({ state: 'detached' })
+    const notes = await page.evaluate(() => window.playedNotes)
+    assert.deepEqual(
+      notes.map((n) => n.id),
+      [0, 1, 1, 0],
+    )
+    assert.ok(notes.every((n) => n.active === 'running' && n.audible))
+    for (const i of [0, 2]) assert.ok(notes[i + 1].when - notes[i].when >= 0.95)
     assert.equal(await el('#answer').textContent(), '')
     assert.equal(
       await page.evaluate(
