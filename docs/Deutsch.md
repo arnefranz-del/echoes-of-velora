@@ -39,6 +39,8 @@ Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fi
 
 Nach der letzten Szene kannst du das gemeinsame Porträt mit **Postkarte speichern** herunterladen. Du findest es später auch im Stadtjournal unter **J**.
 
+[Beide Katzen im Spiel](showcase/at-the-market.webp) · [Die illustrierte Postkarte](../public/media/share.jpg)
+
 Setz dich mit **R** hin. Sobald die Katze stillsitzt, öffne mit **P** den Fotomodus. Dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert dein Foto als PNG.
 
 Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen des Fotomodus auf einer freien, ebenen Fläche stehen oder sitzen. Wähle **Zu zweit**. Falls die Schaltfläche fehlt, probiere es mit etwas mehr Abstand zur nächsten Dachkante, Mondschale oder Wand.

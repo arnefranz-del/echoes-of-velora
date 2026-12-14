@@ -45,6 +45,12 @@ The cover, game title background, market scenes and individual portraits are 167
 
 The three district images are 1920 × 1080 screenshots. We staged them with copies of local saves in Firefox, set the camera in Photo mode on High and exported PNGs. Sharp compressed the web copies.
 
+### Both cats in the game
+
+This frame shows the two 3D models in Photo mode after the story ends. Try **Both cats** on a flat roof and move the camera around them.
+
+[![The tom tilts his head towards the tabby on the roof at Copper Market](at-the-market.webp)](at-the-market.webp)
+
 ### The Longest Leap
 
 [Watch the film and read the letter](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Film mit deutschem Brief](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Text and scene descriptions](../film.md)

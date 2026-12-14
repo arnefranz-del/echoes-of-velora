@@ -75,6 +75,8 @@ The six still illustrations below were created for Echoes of Velora with OpenAI 
 
 The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
 
+The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
+
 The tabby’s letter (`letter-de.vtt` and `letter-en.vtt`) is an original piece of writing timed to the film. The separate sound captions (`sound-de.vtt` and `sound-en.vtt`) describe the music and cues audible in each scene. The cats do not speak.
 
 ## Reuse

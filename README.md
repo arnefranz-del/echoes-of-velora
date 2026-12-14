@@ -38,6 +38,8 @@ On touchscreens, turn the device sideways. Drag on the left to move, drag on the
 
 Across **three districts**, you’ll find **four main puzzles**, **two optional ones**, **ten moon basins** and **fifteen memories**. There’s no combat or time limit. After the final scene, save a postcard from the city journal or use Photo mode to take your own picture of the two cats together.
 
+[See both cats in the game](docs/showcase/at-the-market.webp) · [Open the illustrated postcard](public/media/share.jpg)
+
 Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
 
 ![The tom stands on a giant lily pad across from a glasshouse](public/media/glass.webp)

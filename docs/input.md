@@ -29,6 +29,8 @@ For a portrait, sit down, wait for the movement to settle and enter Photo mode. 
 
 After the ending, stop on a broad, flat roof or inside the workshop. Sit or stand still, open Photo mode and select **Both cats**. The second cat sits down beside you and the camera turns towards both faces. You can still orbit, frame, zoom and change the gaze. Select the same button again to restore the single portrait, or exit to return to the original view. Try another spot if you are near an edge, a basin or a piece of furniture.
 
+After the final scene, **Save postcard** downloads the cover illustration as a JPEG. The postcard also appears at the end of the city journal (**J**) in any completed save.
+
 Use **X** with W A S D if your browser reserves Ctrl+W to close a tab. Gamepad labels follow the standard Xbox-style layout. Press a button to let the browser detect the pad. Gameplay accepts the first connected device with a standard mapping. Use the on-screen interface or keyboard for menu navigation.
 
 ## Input lifecycle

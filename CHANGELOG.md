@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 · In the same light
+
+- The tabby looks towards the lens. The tom turns an ear towards her. Both have new eye shapes, softer resting muzzles and fur that follows the jaw and ears.
+- Six new illustrations bring the two cats to the cover, game menu and website. The menu keeps both faces in view on portrait screens.
+- After the last scene, select **Save postcard** to keep their portrait. You can also find it in the city journal, including in an existing completed save. Photo mode still lets you take your own picture.
+- The film follows the same story with new footage of the cats. The music, captions and the tabby’s letter keep their original timing.
+
 ## 1.0.1 · Build with us
 
 - The project site invites players and developers to [get involved](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#community) in English or German.

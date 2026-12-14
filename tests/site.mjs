@@ -101,6 +101,15 @@ try {
     for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       assert.equal(await attr(tag, 'content'), siteURL + '/media/share.jpg')
     }
+    const coverSize = await page.evaluate(async () => {
+      const cover = new Image()
+      cover.src = '/media/share.jpg'
+      await cover.decode()
+      return [cover.naturalWidth, cover.naturalHeight]
+    })
+    assert.deepEqual(coverSize, [1672, 941])
+    assert.equal(await attr('meta[property="og:image:width"]', 'content'), String(coverSize[0]))
+    assert.equal(await attr('meta[property="og:image:height"]', 'content'), String(coverSize[1]))
     const play = '/play/?lang=' + lang
     assert.deepEqual(await el('a.primary').evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
       play,
@@ -192,6 +201,18 @@ try {
         (name) => '/media/' + name + '.webp',
       ),
     )
+    const portraits = await el('.portrait img').evaluateAll((images) =>
+      images.map((image) => [
+        image.naturalWidth,
+        image.naturalHeight,
+        Number(image.getAttribute('width')),
+        Number(image.getAttribute('height')),
+      ]),
+    )
+    assert.deepEqual(portraits, [
+      [...coverSize, ...coverSize],
+      [...coverSize, ...coverSize],
+    ])
     assert.equal(await attr('.film', 'href'), '/media/velora.mp4')
     assert.equal(await attr('video', 'src'), null)
     assert.equal(
