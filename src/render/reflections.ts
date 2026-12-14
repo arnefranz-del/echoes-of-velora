@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
+import { canalLayer } from './depth'
 import { waterline } from './canal'
 import { has, living, type Position, type Quality, type Save } from '../core/types'
 
@@ -78,7 +79,9 @@ export class Pool {
   private airborne = false
   private impact = new T.Vector3(0, 0, -100)
   constructor(gl: T.WebGLRenderer, scene: T.Scene, eye: T.Camera) {
-    this.plane.getReflectionCamera(eye).layers.set(0)
+    const mirror = this.plane.getReflectionCamera(eye)
+    mirror.layers.set(0)
+    mirror.layers.enable(canalLayer)
     // Ripples and Fresnel shading still run every frame. Reuse the reflected
     // image for up to 60 ms while the eye and the projection are identical.
     const transform = new T.Matrix4(),

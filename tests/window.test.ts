@@ -1,8 +1,8 @@
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
-import { Box3, Group, Object3D, Sphere, Vector3 } from 'three'
+import { Box3, BoxGeometry, Group, Mesh, Object3D, PerspectiveCamera, Sphere, Vector3 } from 'three'
 import { cull, type Chunk } from '../src/render/kit'
-import { depthLayer, detailLayer, rainLayer } from '../src/render/depth'
+import { canalLayer, depthLayer, detailLayer, rainLayer } from '../src/render/depth'
 
 function piece(center: Vector3): Chunk {
   const box = new Box3().setFromCenterAndSize(center, new Vector3(0.1, 0.1, 0.1))
@@ -55,4 +55,46 @@ test('All sightlines through the window stay open at every edge and on the way o
               assert.ok(c.root.visible && !c.clipped)
             }
       }
+})
+
+test('Turning on a narrow roof culls individual stamps but preserves their sun, puddle and canal passes', () => {
+  const view = new PerspectiveCamera(65, 16 / 9, 0.1, 150)
+  view.position.set(0, 2, -11)
+  const c = piece(new Vector3(0, 2, -11))
+  c.root.clear()
+  const stamp = (z: number) => {
+    const mesh = new Mesh(new BoxGeometry(1, 1, 1).translate(0, 2, z))
+    mesh.geometry.computeBoundingBox()
+    mesh.layers.enable(rainLayer)
+    c.root.add(mesh)
+    return mesh
+  }
+  const front = stamp(-18),
+    rear = stamp(-4),
+    detail = stamp(-3)
+  detail.layers.set(detailLayer)
+  c.box.setFromObject(c.root)
+  c.box.getBoundingSphere(c.bounds)
+  const masks = c.root.children.map((m) => m.layers.mask)
+  cull([c], view.position, 'high', view)
+  assert.equal(front.layers.mask, masks[0])
+  assert.equal(rear.layers.mask, (1 << rainLayer) | (1 << depthLayer) | (1 << canalLayer))
+  assert.equal(detail.layers.mask, 1 << depthLayer)
+  view.rotation.y = Math.PI
+  cull([c], view.position, 'high', view)
+  assert.equal(rear.layers.mask, masks[1])
+  assert.equal(detail.layers.mask, masks[2])
+  assert.ok(!front.layers.isEnabled(0))
+  cull([c], view.position, 'high')
+  assert.deepEqual(
+    c.root.children.map((m) => m.layers.mask),
+    masks,
+  )
+  // Moving rigs are authored in local space, with their own world mount.
+  c.moving = true
+  cull([c], view.position, 'high', view)
+  assert.deepEqual(
+    c.root.children.map((m) => m.layers.mask),
+    masks,
+  )
 })

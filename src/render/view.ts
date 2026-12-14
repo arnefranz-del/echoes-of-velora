@@ -798,7 +798,7 @@ export class View {
     const detail = this.budget.reduction > 0 ? 'low' : this.quality
     this.props.cull(this.camera.position, detail)
     this.city.sunlight(this.gl, this.quality)
-    this.city.cull(this.camera.position, detail)
+    this.city.cull(this.camera.position, detail, this.camera)
     this.scent.draw(s.era, p, this.plan, f.finale === undefined ? f.sniff || 0 : 0, f.motion)
     this.breeze.draw(s, this.camera.position, t, detail, f.motion)
     this.birds.update(t, f.motion, s, this.camera.position, detail)

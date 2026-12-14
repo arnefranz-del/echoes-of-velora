@@ -6,6 +6,8 @@ export const detailLayer = 1
 export const depthLayer = 2
 /** Only local silhouettes, the sky and the lights reach the small wet-stone target. */
 export const rainLayer = 3
+/** A facade behind the camera can still appear in the water ahead. */
+export const canalLayer = 4
 
 /** In the directional depth pass, opaque front-faced Kit stamps need only
  * positions and indices. They already share a neighbourhood transform.

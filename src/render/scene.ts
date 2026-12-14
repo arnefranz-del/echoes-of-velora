@@ -176,6 +176,7 @@ export function buildScene(s: Save, plan: Plan, city: City, props: Props) {
   // their own mount. Room visibility is measured at that mount in world space.
   const moving = (name: string, draw: (k: Kit) => void, at: Vec, radius: number, revision = '') => {
     const [piece] = make(name, draw, revision)
+    piece.moving = true
     piece.root.position.set(...at)
     piece.bounds.center.copy(piece.root.position)
     piece.bounds.radius = radius

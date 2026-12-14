@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { RainPatch } from './rain'
-import { combineDepth, depthLayer, detailLayer, rainLayer } from './depth'
+import { canalLayer, combineDepth, depthLayer, detailLayer, rainLayer } from './depth'
 import { isSign } from './inscriptions'
 import { rng, type Quality } from '../core/types'
 import { Palette, scaleOf, type Paint } from './palette'
@@ -75,6 +75,7 @@ export type Chunk = {
   bounds: T.Sphere
   box: T.Box3
   layers?: number[]
+  moving?: boolean
   clipped?: boolean
   rain?: RainPatch[]
 }
@@ -357,7 +358,19 @@ export function disposeChunks(chunks: Chunk[]) {
   }
   chunks.length = 0
 }
-export function cull(chunks: Chunk[], p: T.Vector3, q: Quality) {
+const view = new T.Frustum()
+const projection = new T.Matrix4()
+const padded = new T.Box3()
+const sidePasses = (mask: number) =>
+  (mask & (1 << rainLayer)) | (1 << depthLayer) | (mask & 1 ? 1 << canalLayer : 0)
+
+export function cull(chunks: Chunk[], p: T.Vector3, q: Quality, camera?: T.Camera) {
+  if (camera) {
+    camera.updateMatrixWorld()
+    view.setFromProjectionMatrix(
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
+  }
   const range = q === 'high' ? [115, 48, 25, 240] : q === 'medium' ? [87, 35, 18, 190] : [58, 22, 10, 140]
   // From inside the workshop, every visible part of the street must project
   // through the open casement at z=0. Pad the opening and the bounds so the
@@ -367,30 +380,43 @@ export function cull(chunks: Chunk[], p: T.Vector3, q: Quality) {
     right = 1.14 - p.x,
     bottom = -0.06 - p.y,
     top = 2.59 - p.y
+  function outsideOpening({ min, max }: T.Box3) {
+    if (!inside || max.z >= -0.45) return false
+    const near = 1 - (max.z + 0.35) / p.z,
+      far = 1 - (min.z - 0.35) / p.z
+    return (
+      max.x + 0.35 < p.x + left * (left < 0 ? far : near) ||
+      min.x - 0.35 > p.x + right * (right > 0 ? far : near) ||
+      max.y + 0.35 < p.y + bottom * far ||
+      min.y - 0.35 > p.y + top * (top > 0 ? far : near)
+    )
+  }
   for (const c of chunks) {
     c.distance = c.bounds.distanceToPoint(p)
     c.root.visible = c.distance < range[c.level] || c.root.name === 'star/0'
-    if (!c.root.visible) continue
-    const { min, max } = c.box
-    let clipped = false
-    if (inside && max.z < -0.45) {
-      const near = 1 - (max.z + 0.35) / p.z,
-        far = 1 - (min.z - 0.35) / p.z
-      clipped =
-        max.x + 0.35 < p.x + left * (left < 0 ? far : near) ||
-        min.x - 0.35 > p.x + right * (right > 0 ? far : near) ||
-        max.y + 0.35 < p.y + bottom * far ||
-        min.y - 0.35 > p.y + top * (top > 0 ? far : near)
-    }
-    if (clipped === !!c.clipped) continue
-    // Keep casting into the sun's depth pass, including from off screen.
+    if (!c.root.visible || c.moving) continue
+    // A material batch may cover an entire long, thin street. Its bounding
+    // sphere often reaches the camera even when every vertex is behind it.
+    // These stamps are fixed in world space. Keep the rigged pieces above
+    // on Three's normal moving-sphere path.
+    const allOut =
+      outsideOpening(c.box) || (!!camera && !view.intersectsBox(padded.copy(c.box).expandByScalar(0.1)))
+    if (allOut && c.clipped) continue
     const meshes = c.root.children
     c.layers ??= meshes.map((m) => m.layers.mask)
     for (let i = 0; i < meshes.length; i++) {
       const mesh = meshes[i]
-      mesh.layers.mask = clipped ? (c.layers[i] & (1 << rainLayer)) | (1 << depthLayer) : c.layers[i]
+      const mask = c.layers[i]
+      if (mask === 1 << depthLayer) continue
+      // Box3.setFromObject populated geometry.boundingBox when the chunk was
+      // built. Pad for the wind shader. Never hide a caster in a secondary pass.
+      const box = (mesh as T.Mesh).geometry?.boundingBox
+      const offscreen =
+        allOut ||
+        (box && camera && (outsideOpening(box) || !view.intersectsBox(padded.copy(box).expandByScalar(0.1))))
+      mesh.layers.mask = offscreen ? sidePasses(mask) : mask
     }
-    c.clipped = clipped
+    c.clipped = allOut
   }
 }
 export const pi = Math.PI,

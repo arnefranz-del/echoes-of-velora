@@ -75,9 +75,9 @@ export class City {
   rain() {
     return this.visible.flatMap((c) => c.rain || [])
   }
-  cull(eye: T.Vector3, quality: Quality) {
+  cull(eye: T.Vector3, quality: Quality, camera?: T.Camera) {
     this.express?.update(this.palette.time.value, !!this.palette.strength.value)
-    cull(this.visible, eye, quality)
+    cull(this.visible, eye, quality, camera)
   }
   dispose() {
     this.express?.dispose()
