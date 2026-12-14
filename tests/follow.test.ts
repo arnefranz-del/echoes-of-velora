@@ -114,3 +114,19 @@ test('The camera accompanies a tap all the way to the workbench, but never overr
       assert.equal(game.yaw, yaw)
     }
 })
+
+test('A turn off the bench settles enough to aim through the casement without touching the camera', () => {
+  for (const fps of [15, 30, 60, 120]) {
+    const { game, walk } = journey(fps)
+    game.motion.warp({ x: -2.57, y: 1.0675, z: 5.68 })
+    game.yaw = Math.PI / 2
+    walk(0, -1, 1.5)
+    walk(0, 0, 0.48)
+    assert.ok(Math.abs(deltaAngle(game.yaw, -Math.PI / 2)) < 0.055)
+    const line = game.motion.p.x
+    walk(-1, 0, 6.1)
+    assert.ok(game.motion.p.z < -6)
+    assert.ok(Math.abs(game.motion.p.x - line) < 0.02)
+    assert.equal(game.selected?.id, 'well')
+  }
+})

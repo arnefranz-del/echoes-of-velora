@@ -14,7 +14,7 @@ export class Follow {
   private elapsed = 0
   private grace = 0
   private side = 1
-  private flight?: number
+  private finish?: number
   private settle = 0
   private manual = false
   get framing() {
@@ -23,7 +23,7 @@ export class Follow {
   reset() {
     this.manual = false
     this.origin = undefined
-    this.flight = undefined
+    this.finish = undefined
     this.settle = 0
     this.elapsed = this.grace = 0
   }
@@ -42,17 +42,17 @@ export class Follow {
     else if (!this.grace && power > 0.18) this.manual = false
     const airborne = s.motion.flightHeading
     if (this.grace || (airborne === undefined && power >= 0.04)) {
-      this.flight = undefined
+      this.finish = undefined
     } else if (airborne !== undefined) {
       // Releasing Space and a direction before landing must give the same
       // view as holding the keys. A jump without a stick uses its actual arc.
-      this.flight ??= this.origin === undefined ? airborne : this.basis + this.origin
+      this.finish ??= this.origin === undefined ? airborne : this.basis + this.origin
       this.settle = opts.reduced ? 0 : 0.38
-    } else if ((this.settle -= dt) <= 0) this.flight = undefined
+    } else if ((this.settle -= dt) <= 0) this.finish = undefined
     if (power < 0.04) {
       this.origin = undefined
-      if (this.flight !== undefined) {
-        this.turn(s, this.flight, dt, opts, 0)
+      if (this.finish !== undefined) {
+        this.turn(s, this.finish, dt, opts, 0)
         return s.yaw
       }
       this.elapsed = 0
@@ -78,7 +78,15 @@ export class Follow {
     }
     // Let players sidestep or back away from a ledge without swinging the view.
     const pause = airborne !== undefined ? 0 : Math.abs(direction) > 2.45 ? 0.29 : 0.16
-    this.turn(s, this.flight ?? this.basis + direction, dt, opts, pause)
+    const target = this.finish ?? this.basis + direction
+    this.turn(s, target, dt, opts, pause)
+    // Finish a turn already close to the travel direction. Otherwise, after
+    // a reversal the next straight walk can miss a narrow window by metres.
+    const gap = Math.abs(deltaAngle(s.yaw, target))
+    if (airborne === undefined && !opts.reduced && this.elapsed > pause + 0.16 && gap > 0.01 && gap < 0.47) {
+      this.finish = target
+      this.settle = 0.34
+    }
     return this.basis
   }
 
