@@ -8,26 +8,28 @@ export function onRug(p: Position) {
   return Math.abs(p.x) < 1.86 && Math.abs(p.z - 5.96) < 1.59
 }
 
-/** A loose ball of wool in each century. Only the ball responds to contact.
- * It cannot block a path, advance a puzzle, or change a checkpoint. */
-export class Yarn implements Interaction {
+/** Shared floor contacts for light, loose objects. Only the object responds
+ * to contact. It can never displace a cat or change a checkpoint. */
+export class Roller implements Interaction {
   readonly kind = 'play'
-  readonly id = 'yarn'
-  readonly range = 0.685
-  readonly action: Text = ['Mit dem Wollknäuel spielen', 'Bat the ball of yarn']
-  x = 1.24
+  readonly range: number = 0.685
   y = 0
-  z = 5.55
   vx = 0
   vz = 0
   private windup = 0
   private quiet = 0
   private readonly obstacles
-  constructor(plan: Plan) {
+  constructor(
+    plan: Plan,
+    readonly id: string,
+    public x: number,
+    public z: number,
+    public action: Text,
+  ) {
     this.obstacles = [
       ...plan.blocks.filter((b) => b.z > 0 && b.y === 0 && Math.abs(b.x) < 4),
       { x: 0, z: 0.92, w: 2.33, d: 0.9 },
-      { x: 2.16, z: 1.32, w: 1.09, d: 1.72 },
+      { x: 0, z: 9.91, w: 1.86, d: 0.3 },
     ]
   }
   target(p: Position) {
@@ -85,5 +87,11 @@ export class Yarn implements Interaction {
     this.vz *= drag
     if (this.vx ** 2 + this.vz ** 2 < 0.0036) this.vx = this.vz = 0
     return tap
+  }
+}
+
+export class Yarn extends Roller {
+  constructor(plan: Plan) {
+    super(plan, 'yarn', 1.24, 5.55, ['Mit dem Wollknäuel spielen', 'Bat the ball of yarn'])
   }
 }
