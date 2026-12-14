@@ -43,7 +43,6 @@ function ids<T extends string>(value: unknown, all: readonly T[]): T[] {
   return [...value]
 }
 const requires: Partial<Record<Flag, Flag>> = {
-  seed: 'gap',
   water: 'seed',
   mark: 'water',
   sluice: 'water',
@@ -103,6 +102,9 @@ export function parseSave(raw: string): Save {
   // Crossing to 2126 records a station, even if the player later returns.
   const crossed = s.visited.length > 0
   check(crossed || (s.era === 1926 && !has(s, 'gap') && !has(s, 'flock')))
+  // A watered seed is legal before any crossing. Seeing the tree in
+  // 2126 (by either route) completes 'gap' before leaving the first roof.
+  if (s.era === 2126 && has(s, 'water')) check(has(s, 'gap'))
   for (const id of s.found) {
     const item = relics.find((i) => i.id === id)!
     check(crossed || item.era === 1926)
@@ -112,7 +114,7 @@ export function parseSave(raw: string): Save {
   check(safe(plan, s.place))
   // A coordinate can be on a roof and still be across an unopened gap.
   function unlocked({ x, z }: { x: number; z: number }) {
-    if (z <= -20) check(has(s, 'water'))
+    if (z <= -20) check(has(s, 'water') && has(s, 'gap'))
     if (z <= -63) check(has(s, 'sluice'))
     if (z <= -96) check(has(s, 'light'))
     if (z <= -125 && x > -4) check(has(s, 'chord'))

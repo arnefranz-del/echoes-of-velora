@@ -179,15 +179,10 @@ export function interactions(s: Save): Interaction[] {
       'shift',
     )
   if (living(s)) {
-    if (!has(s, 'gap')) put('gap', at(0.8, 0.36, -11.55), ['Kübel untersuchen', 'Inspect the planter'], 1.72)
+    if (!has(s, 'gap') && !grown(s))
+      put('gap', at(0.8, 0.36, -11.55), ['Kübel untersuchen', 'Inspect the planter'], 1.72)
   } else {
-    if (!has(s, 'seed'))
-      put(
-        'seed',
-        at(1.42, 0.36, -11.33),
-        has(s, 'gap') ? ['Samenkorn anstupsen', 'Nudge the seed'] : ['Samenkorn ansehen', 'Inspect the seed'],
-        1.6,
-      )
+    if (!has(s, 'seed')) put('seed', at(1.42, 0.36, -11.33), ['Samenkorn anstupsen', 'Nudge the seed'], 1.6)
     if (!has(s, 'water'))
       put(
         'water',
@@ -289,6 +284,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
   if (!a || dist(a, p) > a.range || Math.abs(a.y - p.y) > 0.8) return
   if (a.kind === 'shift') {
     s.era = other(s.era)
+    // The branch itself reveals the crossing to players who planted first.
+    if (living(s) && grown(s)) add(s, 'gap')
     if (!s.visited.includes(id)) s.visited.push(id)
     return ok(String(s.era), String(s.era), 'shift')
   }
@@ -297,8 +294,6 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
     s.found.push(r.id)
     return { line: r.detail, sound: 'discovery' }
   }
-  if ((id === 'seed' || id === 'water') && !has(s, 'gap'))
-    return ok('Was sieht der Kater im Jahr 2126 am Kübel?', 'What can the tom see by the planter in 2126?')
   switch (id) {
     case 'alarm':
       return living(s)
@@ -306,6 +301,8 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
         : ok('Nur noch fünf Minuten.', 'Five more minutes.', 'alarm')
     case 'gap':
       add(s, 'gap')
+      if (has(s, 'seed'))
+        return ok('Staubtrocken. Wo blieb der Regen?', 'Bone dry. What happened to the rain?', 'purr')
       return ok(
         'Zu weit für einen Sprung. Aber für einen Ast?',
         'Too far to jump. Could a branch reach across?',
@@ -313,14 +310,21 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
       )
     case 'seed':
       add(s, 'seed')
-      return ok('Das Korn fällt in die trockene Erde.', 'The seed falls into the dry soil.')
+      return ok(
+        'Das Korn liegt im Kübel. Jetzt fehlt nur noch Wasser.',
+        'The seed is in the soil. All it needs is water.',
+      )
     case 'water':
       if (!has(s, 'seed'))
-        return ok('Erst muss das Samenkorn in den Kübel.', 'The seed needs to go in the planter first.')
+        return ok(
+          'Links vom Fass liegt ein Samenkorn auf der Kiste.',
+          'There’s a seed on the crate to the left of the barrel.',
+          'purr',
+        )
       add(s, 'water')
       return ok(
-        'Schon ein Blatt. Wie hoch wird der Baum wohl?',
-        'The first leaf. How tall will the tree grow?',
+        'Ein grüner Trieb! Was wächst hier in 200 Jahren?',
+        'A green shoot! What will be here in 200 years?',
         'water',
       )
 
@@ -538,21 +542,25 @@ export function target(s: Save, p: Position): [string, Text] {
       'well',
       ['Zurück zur Mondschale vor der Werkstatt.', 'Return to the moon basin outside the workshop.'],
     ]
-  if (!has(s, 'gap')) {
+  if (!has(s, 'gap') && !grown(s)) {
     if (living(s))
       return ['gap', ['Untersuche den Kübel an der Dachkante.', 'Inspect the planter at the roof edge.']]
     if (p.z > 0) return ['well', ['Schlüpf durchs offene Fenster.', 'Slip through the open window.']]
-    return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
+    if (!has(s, 'seed') && p.z > -9.65)
+      return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
   }
   if (!grown(s)) {
     if (living(s))
       return ['well', ['Wechsle an der Mondschale ins Jahr 1926.', 'Return to 1926 at the moon basin.']]
     if (!has(s, 'seed'))
       return ['seed', ['Stups das Samenkorn in den Kübel.', 'Nudge the seed into the planter.']]
-    return ['water', ['Wo fließt der Regen hin?', 'Where does the rain go?']]
+    return [
+      'water',
+      ['Kipp die Rinne am Regenfass zum Kübel.', 'Tip the gutter by the barrel towards the planter.'],
+    ]
   }
   if (s.era === 1926 && p.z > -17)
-    return ['well', ['Gib dem Baum zweihundert Jahre.', 'Give the tree two hundred years.']]
+    return ['well', ['Wechsle an der Mondschale ins Jahr 2126.', 'Visit 2126 at the moon basin.']]
   if (p.z > -21) return ['market', ['Balanciere über den Ast.', 'Balance along the branch.']]
 
   if (p.x < -11 && p.z > -63) {

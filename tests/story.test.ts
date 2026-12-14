@@ -25,11 +25,33 @@ const bells = hidden + ' light summit score summit'
 const ending = bells + ' starbell moonbell sunbell together'
 const all = ending + ' market brake depot tram roost vane vane vane roost flock'
 
-test('First clue, seeds and gutter have one solution, effects and a real floor in the later year', () => {
+test('Planting first is a full solution, including after saving before the first crossing', () => {
   const s = fresh()
-  use(s, 'seed')
-  use(s, 'water')
+  assert.equal(use(s, 'water').sound, 'purr')
   assert.deepEqual(s.flags, [])
+  assert.equal(target(s, at(1.1, 0.36, -10.6))[0], 'seed')
+  use(s, 'seed')
+  assert.deepEqual(s.flags, ['seed'])
+  const planted = roundtrip(s)
+  assert.equal(target(planted, at(1.1, 0.36, -10.6))[0], 'water')
+  use(planted, 'water')
+  const wet = roundtrip(planted)
+  assert.deepEqual(wet.flags, ['seed', 'water'])
+  assert.deepEqual(wet.visited, [])
+  assert.equal(target(wet, at(4, 0.36, -10.6))[0], 'well')
+  assert.ok(!floor(makePlan(wet), 0, -17).deck)
+  use(wet, 'well')
+  assert.ok(has(wet, 'gap'))
+  assert.ok(!interactions(wet).some((i) => i.id === 'gap'))
+  assert.equal(target(wet, at(0, 0.36, -7.2))[0], 'market')
+  assert.equal(floor(makePlan(wet), 0, -17).deck?.id, 'living-wood')
+  const halfway = series(roundtrip(s), 'well gap well')
+  assert.equal(target(halfway, at(0, 0.36, -7.2))[0], 'water')
+  series(halfway, 'water well')
+  assert.deepEqual(new Set(halfway.flags), new Set(wet.flags))
+})
+test('Inspecting the gap first still creates a crossing only in the later year', () => {
+  const s = fresh()
   assert.equal(interact(s, 'gap', at(0, 0.36, -10.65)), undefined)
   assert.equal(interact(s, 'seed', at(0, 0, 6)), undefined)
   assert.ok(!floor(makePlan(s), 0, -17).deck)
@@ -165,7 +187,9 @@ test('Parser rejects tampering, contradictory flags, unknown IDs, out-of-bounds 
     { era: 2126 },
     { visited: ['summit'] },
     { flags: ['sluice'] },
-    { flags: ['seed', 'water'] },
+    { flags: ['water'] },
+    { flags: ['seed', 'water'], place: at(0, 0.36, -27) },
+    { flags: ['seed', 'water'], visited: ['well'], era: 2126 },
     { flags: ['tram'] },
     { found: ['watch', 'watch'] },
     { found: ['weight'] },
@@ -293,9 +317,9 @@ test('The chimes reveal the vane clue without gating the mechanism', () => {
 test('The action prompt describes what either cat can do right now, including early visits', () => {
   const s = fresh()
   const prompt = (id: string) => interactions(s).find((item) => item.id === id)?.action
-  assert.deepEqual(prompt('seed'), ['Samenkorn ansehen', 'Inspect the seed'])
+  assert.deepEqual(prompt('seed'), ['Samenkorn anstupsen', 'Nudge the seed'])
   assert.deepEqual(prompt('water'), ['Regenrinne ansehen', 'Inspect the gutter'])
-  assert.deepEqual(use(s, 'water').line, use(s, 'seed').line)
+  assert.match(use(s, 'water').line[0], /Samenkorn/)
   assert.deepEqual(s.flags, [])
   use(s, 'well')
   assert.deepEqual(prompt('gap'), ['Kübel untersuchen', 'Inspect the planter'])
