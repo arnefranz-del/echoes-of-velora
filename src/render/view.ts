@@ -379,7 +379,9 @@ export class View {
     this.w = w
     this.h = h
     const px = this.budget.pixels
-    const ratio = Math.min(devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35, Math.sqrt(px / (w * h)))
+    const density = Math.min(devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35)
+    const scale = w * h >= 640 * 480 ? 1 - this.budget.reduction * 0.105 : 1
+    const ratio = Math.min(density * scale, Math.sqrt(px / (w * h)))
     this.gl.setDrawingBufferSize(w, h, ratio)
     this.lens.resize(this.quality)
     this.camera.aspect = w / h
@@ -602,8 +604,9 @@ export class View {
   }
   draw(f: Frame) {
     const { dt, p, pose: body } = f
-    if (!f.photo && !f.crossing && f.finale === undefined && this.budget.observe(dt)) {
+    if (this.budget.photo(!!f.photo) || (!f.crossing && f.finale === undefined && this.budget.observe(dt))) {
       this.resize(this.w, this.h)
+      this.shadowTime = -1
     }
     const s = this.state,
       cat = this.cat[s.era],
@@ -625,8 +628,8 @@ export class View {
       this.shadowTime = -1
     }
     // Keep motion and breathing continuous even when shadow maps are reused.
-    const moving = body.speed > 0.012 || !body.grounded || f.finale !== undefined
-    const period = Math.max(this.budget.shadowInterval, moving ? 0 : 0.03)
+    const moving = body.speed > 0.012 || !body.grounded || f.finale !== undefined || body.action === 'nudge'
+    const period = this.budget.shadowInterval(moving)
     if (this.quality !== 'low' && (this.shadowTime < 0 || this.elapsed - this.shadowTime >= period - 0.001)) {
       this.shadows(p)
       this.key.shadow.needsUpdate = true
@@ -760,7 +763,7 @@ export class View {
       this.glow.material.opacity =
         response > 0 ? 0.893 * (f.motion ? Math.sin(pi * phase) : 1) : 0.356 * Math.sin(pi * phase) ** 2
     }
-    const detail = this.budget.level > 0 ? 'low' : this.quality
+    const detail = this.budget.reduction > 0 ? 'low' : this.quality
     this.props.cull(this.camera.position, detail)
     this.city.sunlight(this.gl, this.quality)
     this.city.cull(this.camera.position, detail)
@@ -821,7 +824,7 @@ export class View {
       geometries: memory.geometries,
       programs: this.gl.info.programs?.length,
       preset: this.quality,
-      reduction: this.budget.level,
+      reduction: this.budget.reduction,
       resolution: [this.gl.domElement.width, this.gl.domElement.height],
     }
   }

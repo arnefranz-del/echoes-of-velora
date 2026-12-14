@@ -86,7 +86,7 @@ const idle = () =>
   )
 async function axis(prop, to, { slow = false, run = true, jump = false, wide = 0.15 } = {}) {
   let state = await read()
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 8; pass++) {
     const gap = to - state.position[prop],
       sign = Math.sign(gap)
     if (Math.abs(gap) < wide) return
@@ -107,6 +107,19 @@ async function axis(prop, to, { slow = false, run = true, jump = false, wide = 0
     const modifier = sprint ? 'Shift' : slow || pass ? 'x' : undefined
     const lead = sprint ? 0.197 : modifier ? 0.05 : 0.102
     if (modifier) await down(modifier)
+    if (pass > 1 && Math.abs(gap) < 0.32) {
+      // Short taps for fine alignment. A separate polling round trip can
+      // overshoot by several paw lengths on a busy software renderer.
+      try {
+        await page.keyboard.press(key, { delay: Math.max(46, Math.round((Math.abs(gap) - 0.035) * 1060)) })
+      } finally {
+        if (modifier) await up(modifier)
+      }
+      await idle()
+      state = await read()
+      if (cfg.TRACE) console.log('tap', prop, to, JSON.stringify(state.position))
+      continue
+    }
     await down(key)
     if (!pass && jump) await press('Space')
     try {

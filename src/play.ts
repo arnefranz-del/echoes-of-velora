@@ -373,7 +373,9 @@ function loop(now: number) {
     v = view
   if (!s || !v || document.hidden || stopped) return
   try {
-    const dt = previous ? clamp((now - previous) / 1000, 0, 0.2) : 1 / 60
+    // A long rendering stall must not become a metre-long step on a beam.
+    // Use the same time limit as the stick and keyboard orbit.
+    const dt = previous ? clamp((now - previous) / 1000, 0, 0.1) : 1 / 60
     previous = now
     const phase = mode,
       input = controls.sample(dt)

@@ -19,6 +19,7 @@ export class FrameBudget {
   private slow = 0
   private fast = 0
   private warm = 0
+  private still = false
   level = 0
 
   configure(q: Quality, automatic: boolean) {
@@ -34,14 +35,25 @@ export class FrameBudget {
     this.warm = 0.85
   }
   get pixels() {
-    if (!this.automatic) return fixed[this.quality]
+    if (!this.automatic || this.still) return fixed[this.quality]
     return (this.quality === 'low' ? mobile : desktop)[this.level]
   }
-  get shadowInterval() {
-    return this.automatic ? [1 / 30, 1 / 22, 1 / 16][this.level] : 0
+  // Temporarily restore the full size and detail for a still. Returning
+  // to play resumes at the same adaptive step without a second warm-up.
+  photo(active: boolean) {
+    if (this.still === active) return false
+    this.still = active
+    return this.automatic
+  }
+  get reduction() {
+    return this.still ? 0 : this.level
+  }
+  shadowInterval(moving: boolean) {
+    if (!this.automatic) return moving ? 0 : 0.03
+    return (moving ? [1 / 30, 1 / 22, 1 / 16] : [1 / 15, 1 / 10, 1 / 6])[this.reduction]
   }
   observe(dt: number) {
-    if (!this.automatic || dt <= 0) return false
+    if (!this.automatic || this.still || dt <= 0) return false
     if (this.warm > 0) {
       this.warm -= dt
       return false
