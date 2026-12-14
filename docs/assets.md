@@ -87,7 +87,7 @@ Original procedural models for this revision include the canopy decks, lower roo
 
 The current district gallery uses three pairs of original in-game captures, each framed from a shared camera position and direction. In `public/media`, `copper-1926.webp` and `copper.webp` show the market, `glass-1926.webp` and `glass.webp` the canal, and `stars-1926.webp` and `stars.webp` the observatory. A local recording harness placed the cats on walkable roofs and used the game's High renderer and photo controls. We captured 1920 × 1080 frames in Firefox, then encoded WebP with Sharp at quality 92. The cats stand or sit on opposite sides of each pair. The site draws the divider. `workshop.webp` is the earlier workshop still from 1.1.0.
 
-`velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
+`velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. We recaptured all sixteen shots after revising the two cats and the city. FFmpeg assembled the new frames and encoded the recording with the original stereo master and fades. See the [capture notes](showcase/README.md) for details.
 
 The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
 

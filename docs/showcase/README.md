@@ -43,7 +43,7 @@ Du steuerst beide Katzen. Eine Spur, die der Kater findet, kann dich zurück ins
 
 The cover, game title background, market scenes and individual portraits are 1672 × 941 illustrations. We made them with OpenAI image generation using cat studies, private photo references and views of the game. The cover also appears as a keepsake at the end of the journey.
 
-The three district images are 1920 × 1080 screenshots. We staged them with copies of local saves in Firefox, set the camera in Photo mode on High and exported PNGs. Sharp compressed the web copies.
+The six [district views](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#city) are 1920 × 1080 screenshots. Each pair uses a shared camera position and direction. We placed the cats on walkable roofs and captured the game’s Photo mode on High in Firefox. Sharp compressed the PNGs for the web.
 
 ### Both cats in the game
 
@@ -55,9 +55,9 @@ This frame shows the two 3D models in Photo mode after the story ends. Try **Bot
 
 [Watch the film and read the letter](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Film mit deutschem Brief](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Text and scene descriptions](../film.md)
 
-This 41-second film follows the tabby through the workshop window and the tom up to the observatory. You can read her letter as you watch, choose sound captions or turn off the text. There is no spoken dialogue.
+This 41-second film follows Motte through the workshop window and Juri up to the observatory. You can read her letter as you watch, choose sound captions or turn off the text. There is no spoken dialogue.
 
-We recorded 16 shots of the running game with the interface hidden. We used the normal controls, starting with a new journey or a staged save. A local recording tool advanced the browser clock at 30 frames per second of game time and captured each WebGL frame. The game’s own Web Audio mixer rendered the same timeline in stereo. The edit layers phrases from the score over footsteps, calls and ambient sound.
+We recorded 16 shots of the running game with the interface hidden. We used the normal controls, starting with a new journey or a staged save. A local recording tool advanced the browser clock at 30 frames per second of game time and captured each WebGL frame. The game’s own Web Audio mixer rendered the same timeline in stereo. The edit layers phrases from the score over footsteps, calls and ambient sound. We recorded all 16 shots again for the revised city, retaining the original mix and timings.
 
 FFmpeg assembled 1,236 frames into 41.2 seconds at 1920 × 1080, balanced the sound, added opening and closing fades and encoded H.264 video with AAC audio. The film uses no generated video, interpolation or external music. To measure game performance, use the [real-time tests](../testing.md) and [release reports](https://github.com/arnefranz-del/echoes-of-velora/releases). The full journey test starts without staged saves.
 
