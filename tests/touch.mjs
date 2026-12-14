@@ -21,7 +21,10 @@ const ctx = await browser.newContext({
 })
 const page = await ctx.newPage()
 const cdp = await ctx.newCDPSession(page)
-page.setDefaultTimeout(155000)
+// SwiftShader can take several seconds per frame on a busy test machine.
+// Only extend the test runner's patience. Keep inputs and game time intact.
+const waitBudget = (ms) => (process.env.SWIFTSHADER === '1' ? ms * 5 : ms)
+page.setDefaultTimeout(waitBudget(155000))
 const data = {
   startedAt: new Date().toISOString(),
   origin,
@@ -36,7 +39,7 @@ const data = {
 const send = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
 const read = () => page.evaluate(() => window.veloraStatus())
 const wait = async (f, arg, ms = 160000) => {
-  const ticket = await page.waitForFunction(f, arg, { timeout: ms })
+  const ticket = await page.waitForFunction(f, arg, { timeout: waitBudget(ms) })
   await ticket.dispose()
 }
 const settled = () =>

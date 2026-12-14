@@ -854,6 +854,7 @@ export class View {
     const { memory, render } = this.gl.info
     return {
       calls: render.calls,
+      guideLights: this.lights.root.visible ? this.lights.root.count : 0,
       triangles: render.triangles,
       textures: memory.textures,
       geometries: memory.geometries,

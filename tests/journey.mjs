@@ -402,6 +402,25 @@ async function playOutside() {
   assert.deepEqual((await read()).save.flags, [])
 }
 
+async function meetAtCounter(stall, gift, label, answer) {
+  await idle()
+  assert.equal((await read()).selected, stall)
+  // The ticket clerk responds to a meow. The florist also accepts the action key.
+  await press(stall === 'tickets' ? 'm' : 'e')
+  await wait((id) => window.veloraStatus().counter?.stall === id, stall)
+  await wait((id) => window.veloraStatus().selected === id, gift)
+  await snap(label)
+  const prompt = page.locator('#near span')
+  assert.ok(await prompt.isVisible())
+  assert.match(await prompt.innerText(), gift === 'fare' ? /Fahrkarte|ticket/ : /Blüte|flower/)
+  await press('e')
+  await wait(() => (window.veloraStatus().counter?.swat ?? 0) > 0.28)
+  assert.ok((await page.locator('#toast').innerText()).includes(answer))
+  await snap(label + '-swat')
+  await wait(() => !window.veloraStatus().counter)
+  assert.equal((await read()).selected, stall)
+}
+
 async function first() {
   await page.goto(url.href)
   await mode('home')
@@ -453,8 +472,7 @@ async function first() {
     await x(-2.2)
     await z(-11.98, { run: false })
     await press('Home')
-    await act('flowers')
-    await snap('04-florist')
+    await meetAtCounter('flowers', 'blossom', '04-florist', cfg.EN ? 'mayor' : 'Bürgermeister')
     await z(-10.14, { run: false })
     await x(0)
     assert.equal((await read()).save.era, 1926)
@@ -480,12 +498,19 @@ async function first() {
   await snap('07-branch')
   await z(-23.1)
   await snap('08-market')
+  await press('f')
+  await wait(() => window.veloraStatus().metrics.guideLights > 0)
+  const lit = await snap('08-scent')
+  assert.ok(lit.sniff > 0)
   if (extras) await terminus()
 }
 async function gardens() {
   await z(-30.95)
   await x(18)
   await snap('09-arcade')
+  await x(18.86, { run: false })
+  await meetAtCounter('tickets', 'fare', '09-window', cfg.EN ? 'on foot' : 'zu Fuß')
+  await x(18, { run: false })
   await z(-47.5)
   await act('mark', 'mark')
   await snap('10-dry')
