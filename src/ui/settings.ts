@@ -2,7 +2,7 @@ import type { Options } from '../core/storage'
 import { t, type Text, type Language } from '../core/types'
 import { el } from './dom'
 import { controlLabels, touchIcon } from './input'
-type Switch = 'assist' | 'invertY' | 'muted' | 'guide' | 'reduced'
+type Switch = 'assist' | 'follow' | 'invertY' | 'muted' | 'guide' | 'reduced'
 type Range = 'master' | 'music' | 'effects' | 'ambience' | 'sensitivity'
 export function preferences(host: HTMLElement, s: Options, change: (key: keyof Options) => void) {
   const str = (v: Text) => t(s.lang, v)
@@ -104,6 +104,7 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
   toggle(graphics, ['Bewegung reduzieren', 'Reduce motion'], 'reduced')
   toggle(graphics, ['Zielhinweise', 'Show objectives'], 'guide')
   const input = section(['Bedienung', 'Controls'])
+  toggle(input, ['Kamera folgt der Katze', 'Follow the cat'], 'follow')
   choice(input, ['Touch-Tasten', 'Touch controls'], 'touch', [
     ['auto', ['Automatisch', 'Automatic']],
     ['on', ['An', 'On']],
@@ -174,12 +175,12 @@ const headings: Record<Guide, Text> = {
 }
 const intros: Record<Guide, Text> = {
   keyboard: [
-    'Zieh mit gedrückter Maustaste, um dich umzusehen. Mit dem Mausrad zoomst du. Lauf auf eine Kante zu und spring mit der Leertaste ab.',
-    'Drag to look around. Scroll to zoom. Move towards a ledge and tap Space to jump.',
+    'Die Kamera folgt dir beim Laufen. Zum Umsehen kannst du die Maus ziehen. Mit dem Mausrad zoomst du.',
+    'The camera follows as you move. Drag to look around or scroll to zoom.',
   ],
   touch: [
-    'Zieh links zum Laufen und rechts zum Umsehen. Am äußeren Ring rennst du. Mit zwei Fingern zoomst du.',
-    'Drag on the left to move and on the right to look around. Drag to the outer ring to run. Pinch to zoom.',
+    'Zieh links zum Laufen, bis zum Rand zum Rennen. Die Kamera folgt dir. Rechts kannst du dich umsehen und mit zwei Fingern zoomen.',
+    'Drag on the left to walk, all the way to the edge to run. The camera follows you. Drag on the right to look around or pinch to zoom.',
   ],
   gamepad: [
     'Drück eine Taste, damit der Browser dein Gamepad erkennt. In den Menüs brauchst du Maus, Tastatur oder Touch.',

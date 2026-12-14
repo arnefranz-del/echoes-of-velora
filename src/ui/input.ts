@@ -162,7 +162,7 @@ export class Controls {
   private focused = true
   private lang = -1
   private keys = new Set<string>()
-  private jump = false
+  private jump?: Pick<Stick, 'x' | 'forward'>
   private previous = 0
   private look = new Map<number, Point>()
   private held = new Map<number, HTMLElement>()
@@ -281,6 +281,9 @@ export class Controls {
   get touched() {
     return this.shown
   }
+  get looking() {
+    return this.look.size > 0
+  }
   get gamepad() {
     return !this.disposed && this.device === 'gamepad'
   }
@@ -323,8 +326,16 @@ export class Controls {
     if (!this.shown) this.center()
   }
 
+  private direction() {
+    const key = (code: string) => Number(this.keys.has(code))
+    return {
+      x: key('KeyD') - key('KeyA') + key('ArrowRight') - key('ArrowLeft') + this.stick.x,
+      forward: key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + this.stick.forward,
+    }
+  }
+
   private press(id: Action) {
-    if (id === 'jump') this.jump = true
+    if (id === 'jump') this.jump = this.direction()
     else this.action(id)
   }
 
@@ -502,24 +513,11 @@ export class Controls {
     if (this.invertY && frame.pitch) frame.pitch = -frame.pitch
     frame.zoom = clamp(this.zoom, -3, 3)
     if (this.phase === 'play') {
-      frame.x =
-        key('KeyD') -
-        key('KeyA') +
-        key('ArrowRight') -
-        key('ArrowLeft') +
-        button(15) -
-        button(14) +
-        left.x +
-        this.stick.x
-      frame.forward =
-        key('KeyW') -
-        key('KeyS') +
-        key('ArrowUp') -
-        key('ArrowDown') +
-        button(12) -
-        button(13) -
-        left.y +
-        this.stick.forward
+      const direction = this.direction()
+      frame.x = direction.x + button(15) - button(14) + left.x
+      frame.forward = direction.forward + button(12) - button(13) - left.y
+      // A quick two-key tap can start and finish within a slow frame.
+      if (this.jump && !frame.x && !frame.forward) Object.assign(frame, this.jump)
       const magnitude = Math.max(1, Math.hypot(frame.x, frame.forward))
       frame.x /= magnitude
       frame.forward /= magnitude
@@ -531,18 +529,18 @@ export class Controls {
         this.stick.sneak
       )
       frame.run = !frame.sneak && !!(key('ShiftLeft') || key('ShiftRight') || button(7) || this.stick.run)
-      frame.jump = this.jump
+      frame.jump = !!this.jump
     } else {
       frame.zoom += (button(6) - button(7)) * sec * 3.2
     }
-    this.jump = false
+    this.jump = undefined
     this.yaw = this.pitch = this.zoom = 0
     return frame
   }
 
   reset() {
     this.keys.clear()
-    this.jump = false
+    this.jump = undefined
     this.yaw = this.pitch = this.zoom = 0
     this.rememberPad()
     for (const [id, button] of this.held) {

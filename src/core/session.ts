@@ -216,7 +216,7 @@ export class Session {
       elapsed: this.actionTime,
     }
   }
-  advance(dt: number, input: Stick, assist: boolean) {
+  advance(dt: number, input: Stick, assist: boolean, steering = this.yaw) {
     if (this.finale !== undefined) {
       this.finale += dt
       if (this.finale > 13.2) this.fire({ kind: 'finish' })
@@ -248,7 +248,7 @@ export class Session {
       }
       const area = this.district
       const m = this.motion
-      m.tick(tick, { ...input, jump: this.queued }, this.yaw, this.plan, assist)
+      m.tick(tick, { ...input, jump: this.queued }, steering, this.plan, assist)
       this.queued = false
       if (m.fell) {
         this.fall = 0.6

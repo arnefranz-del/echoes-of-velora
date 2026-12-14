@@ -57,6 +57,7 @@ const snap = async (label) => {
   assert.deepEqual(s.warnings, [], 'Load warnings')
   const item = {
     step: label,
+    hudText: dir ? (await page.locator('body').innerText()).trim() : undefined,
     seconds: (Date.now() - started) / 1000,
     era: s.save?.era,
     district: s.district,
@@ -89,7 +90,19 @@ async function axis(prop, to, { slow = false, run = true, jump = false, wide = 0
     const gap = to - state.position[prop],
       sign = Math.sign(gap)
     if (Math.abs(gap) < wide) return
-    const key = prop === 'z' ? (sign < 0 ? 'w' : 's') : sign < 0 ? 'a' : 'd'
+    // Walk the reference route with the normal follow camera. A held key
+    // keeps its course. Each new one starts relative to the current view.
+    const quarter = Math.PI / 2
+    let turns = Math.round(state.yaw / quarter)
+    if (Math.abs(state.yaw - turns * quarter) > 0.073) {
+      // Re-centre only when the previous move ended part way through a turn.
+      // No mouse input or injected camera state is needed.
+      await press('Home')
+      await wait(() => window.veloraStatus().yaw === 0)
+      turns = 0
+    }
+    const goal = prop === 'z' ? (sign < 0 ? 0 : 2) : sign < 0 ? 1 : 3
+    const key = ['w', 'a', 's', 'd'][(((goal - turns) % 4) + 4) % 4]
     const sprint = pass === 0 && run && !slow && Math.abs(gap) > 3.4
     const modifier = sprint ? 'Shift' : slow || pass ? 'x' : undefined
     const lead = sprint ? 0.197 : modifier ? 0.05 : 0.102
@@ -308,6 +321,7 @@ async function first() {
   await page.click('#start')
   await mode('play')
   await wait(() => window.veloraStatus().audio === 'running')
+  assert.equal((await read()).options.follow, true)
   await snap('01-awake')
   await z(4.2)
   await x(-1.35)

@@ -10,6 +10,7 @@ export type Options = {
   invertY: boolean
   reduced: boolean
   assist: boolean
+  follow: boolean
   guide: boolean
   master: number
   music: number
@@ -224,6 +225,7 @@ export function readOptions(): Options {
     invertY: bit('invertY', false),
     reduced: bit('reduced', matchMedia('(prefers-reduced-motion: reduce)').matches),
     assist: bit('assist', true),
+    follow: bit('follow', true),
     guide: bit('guide', true),
     master: level('master', 0.76),
     music: level('music', 0.66),

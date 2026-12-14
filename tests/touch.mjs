@@ -75,10 +75,14 @@ async function travel(axis, to) {
     const speed =
       distance > 5 ? 0.9 : distance > 1.65 ? 0.6 : distance > 0.75 ? 0.31 : trial < 4 ? 0.18 : 0.15
     const radius = b.width * 0.485 * sign * speed
+    // The joystick is relative to the view at touch-down. The cat can
+    // finish a previous leg facing a different part of the street.
+    const axisYaw = Math.round(s.yaw / (Math.PI / 2)) * (Math.PI / 2)
+    const yaw = s.options.assist && Math.abs(s.yaw - axisYaw) < 0.075 ? axisYaw : s.yaw
     const p = {
       id: 1,
-      x: b.x + b.width / 2 + (axis === 'x' ? radius : 0),
-      y: b.y + b.height / 2 + (axis === 'z' ? radius : 0),
+      x: b.x + b.width / 2 + radius * (axis === 'x' ? Math.cos(yaw) : -Math.sin(yaw)),
+      y: b.y + b.height / 2 + radius * (axis === 'z' ? Math.cos(yaw) : Math.sin(yaw)),
     }
     const lead = speed > 0.78 ? 0.47 : speed > 0.4 ? 0.18 : 0.08
     await send('touchStart', p)
@@ -135,7 +139,9 @@ try {
   assert.equal((await read()).mode, 'play')
   await settled()
   const s = await read()
-  assert.equal(s.options.quality, 'low')
+  assert.equal(s.options.quality, 'auto')
+  assert.equal(s.options.follow, true)
+  assert.equal(s.metrics.preset, 'low')
   if (process.env.REVISION) assert.equal(s.commit, process.env.REVISION)
   data.commit = s.commit
   data.game = s.version

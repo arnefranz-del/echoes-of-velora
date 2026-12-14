@@ -5,6 +5,7 @@ import { JournalStore, readOptions, writeOptions, slot, type Problem, type Optio
 import { fresh, clamp, t, inside, dist, type Save, type Text } from './core/types'
 import { closestStation } from './world/plan'
 import { Controls, type Command } from './ui/input'
+import { Follow } from './ui/follow'
 import { by, el, line, tell, translate, download, warning } from './ui/dom'
 import { Menu } from './ui/menu'
 import { HUD } from './ui/hud'
@@ -19,6 +20,7 @@ const hud = new HUD()
 const audio = new Soundscape()
 const canvas = by<HTMLCanvasElement>('city')
 const controls = new Controls(canvas, by('touch'), handle)
+const follow = new Follow()
 const progress = by<HTMLProgressElement>('progress')
 const photos = new PhotoTools(canvas)
 const menu = new Menu(opts, {
@@ -65,6 +67,7 @@ function apply(key?: keyof Options) {
 }
 function changeMode(next: Mode) {
   mode = next
+  follow.reset()
   const on = next === 'play' || next === 'photo' || next === 'end'
   controls.mode(next === 'play' || next === 'photo' ? next : 'off', opts.touch)
   if (!on) {
@@ -240,6 +243,7 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
           view?.sync(game.state, game.plan)
           break
         case 'snap':
+          follow.reset()
           view?.snap()
           break
         case 'finish':
@@ -299,6 +303,7 @@ function handle(command: Command) {
         break
       case 'homeView':
         photos.center()
+        follow.reset()
         game.yaw = 0
         game.pitch = 0.302
         game.zoom = 2.82
@@ -378,7 +383,10 @@ function loop(now: number) {
       s.pitch = clamp(s.pitch + input.pitch, mode === 'photo' ? -0.43 : -0.12, 1.31)
       s.zoom = clamp(s.zoom + input.zoom, mode === 'photo' ? 0.77 : 1.55, mode === 'photo' ? 9 : 5.74)
     }
-    if (mode !== 'photo') s.advance(dt, input, opts.assist)
+    if (mode !== 'photo') {
+      const steering = follow.steer(s, input, dt, opts, controls.looking)
+      s.advance(dt, input, opts.assist, steering)
+    }
     if (phase !== mode) return
     const p = s.motion.p
     const water = clamp(1 - Math.abs(p.z + 58) / 13, 0, 1)

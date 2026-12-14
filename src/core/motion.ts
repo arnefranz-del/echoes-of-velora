@@ -116,6 +116,10 @@ export class Motion {
   private settle = 0
   private stride = 0
   private air?: Leap
+  get flightHeading() {
+    const jump = this.air
+    if (jump) return Math.atan2(jump.from.x - jump.to.x, jump.from.z - jump.to.z)
+  }
   private lastFirm: Position
   constructor(start: Position) {
     this.p = { ...start }
