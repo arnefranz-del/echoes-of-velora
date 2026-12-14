@@ -2,7 +2,9 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Source and licences](#people-and-rights) · [Deutsche Übersicht](docs/Deutsch.md)
+Echoes of Velora is a free, open-source 3D puzzle adventure for the browser. It runs on TypeScript, Three.js and WebGL 2. Play with a keyboard, a controller or a touchscreen.
+
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Build your own version](#run-locally) · [First contribution](#make-a-playable-fork) · [Deutsche Übersicht](docs/Deutsch.md)
 
 [![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
@@ -20,13 +22,15 @@ Choose **New journey**. The camera follows the cat as you walk. From the rug, tr
 
 On the rug, bat the yarn across the floor or try knocking a spool off the bottom shelf. The cat flap opens onto the back veranda. The window leads to the market. Call out with **M** at the moon basin and listen for an answer. Press **E** to change cats. You can also plant the seed before the first crossing.
 
-Press **F** to pick up a scent or **J** for the map. All puzzles can be solved with the sound off.
+Lost among the stalls? Press **F** to follow a trail of lights through the market. Paw prints mark places the other cat actually visited. **J** opens the map. You can solve every puzzle with the sound off.
+
+Stop by the ticket window or the flower stall. Meow, wait for the gift to land, then press **E** to give it a swat. There’s no need to keep the ticket. Tayo prefers to race the train.
 
 | Action | Keyboard and mouse |
 | --- | --- |
 | Move | W A S D or the arrow keys. Hold X to sneak or Shift to run. |
 | Look around | Drag or turn with Q and C. Scroll to zoom. Home resets the view. You can turn off **Follow the cat** in Settings. |
-| Jump | Space. Press again in midair to reach a more distant landing. |
+| Jump | Space. Press twice to reach a more distant roof. The cat stops at an edge if there’s nowhere safe to land. |
 | Interact or switch cats at a moon basin | E |
 | Sniff, meow, change resting pose | F, M, R |
 | Map and journal, pause, return to safety | J, Esc, Backspace |
@@ -47,7 +51,7 @@ Want a shortcut? Open the game and use your browser’s **Add to Dock** or **Ins
 | --- | --- |
 | ![Feli looks across the dry canal](public/media/glass-1926.webp) | ![Tayo stands by giant lily pads across from the glasshouse](public/media/glass.webp) |
 
-[Compare all three districts](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#city)
+[Compare all three districts](https://echoes-of-velora.kitchen-build.workers.dev/en/#city)
 
 ## Run locally
 
@@ -71,6 +75,14 @@ npm run preview -- --port 4173 --strictPort
 ```
 
 Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different ports have separate saves. The `private` flag in `package.json` prevents accidental publication to npm. The source repository is public.
+
+## Make a playable fork
+
+**[A shortcut home](https://github.com/arnefranz-del/echoes-of-velora/issues/1)** is a first project for someone who likes level design. Pick two rooftops you’d like to connect. Sketch a way across and try it with Feli and Tayo. You can share a playable fork or propose your path for the main game.
+
+Prefer a smaller change? The [ticket and flower](src/core/counter.ts) are examples of optional interactions that need no new save fields. Their [3D counterparts](src/render/folkGifts.ts) use geometry and colour alone. Change the timing or make a new prop, then try it in both years.
+
+The [contributing guide](CONTRIBUTING.md) covers independent builds and pull requests. [More starting points](docs/Community.md) include short routes, puzzle ideas and ways to help with controls and accessibility. Please keep a way back from every new roof.
 
 ## Explore the project
 

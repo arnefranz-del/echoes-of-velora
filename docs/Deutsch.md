@@ -4,6 +4,8 @@
 
 [Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
+Echoes of Velora ist ein kostenloses 3D-Rätselspiel für den Browser. Du brauchst weder ein Konto noch eine Installation.
+
 Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Feli macht sich lieber durch das offene Fenster davon. Draußen auf dem Dach schaut sie in eine Schale mit Wasser und miaut. Ein grauer Kater antwortet ihr. Er heißt Tayo und sitzt auf demselben Dach. Nur ist es bei ihm schon 2126.
 
 Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich Hilfe aus dem Jahr 1926. Für den ersten Weg über die Gasse genügt ein Samenkorn. Wenn es jemand gießt.
@@ -18,6 +20,10 @@ Rechts am Regal kannst du mit **E** eine Garnspule herunterschubsen. Schau ihr n
 
 Durchs Fenster kommst du zur Mondschale. Drück dort **M** und warte auf die Antwort. Mit **E** wechselst du zu Tayo. Du kannst auch erst mit Feli das Samenkorn anstupsen und die Regenrinne kippen. Schau dir danach mit Tayo an, was aus dem kleinen Pflänzchen geworden ist.
 
+Verlaufen? Drück **F** zum Schnuppern. Bei eingeschalteten Zielhinweisen zeigt dir eine Lichtspur den Weg. Die Pfotenabdrücke stammen von der anderen Katze. Mit **J** öffnest du die Karte.
+
+Drück am Fahrkartenschalter oder am Blumenstand **M** zum Miauen. Warte, bis die Fahrkarte oder die Rose vor deinen Pfoten liegt. Mit **E** kannst du sie wegstupsen. Die Fahrt kannst du dir sparen, Tayo läuft sowieso lieber.
+
 Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Sternenhöhe. In den drei Vierteln liegen vier Haupträtsel, zwei optionale Rätsel, zehn Mondschalen und 15 Erinnerungen. Du kannst dir Zeit lassen und nach dem Ende weiter über die Dächer streifen. Alle Rätsel lassen sich auch ohne Ton lösen.
 
 ## Steuerung
@@ -26,13 +32,15 @@ Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Stern
 | --- | --- |
 | Bewegen | **W A S D** oder Pfeiltasten. Halte **X** zum Schleichen oder **Umschalt** zum Rennen. |
 | Umsehen | Zieh mit gedrückter Maustaste oder dreh die Kamera mit **Q** und **C**. Mit dem Mausrad zoomst du. **Pos1** richtet den Blick neu aus. |
-| Springen | **Leertaste**. Drück im Sprung noch einmal, um weiter zu springen. |
+| Springen | **Leertaste**. Drück zweimal kurz hintereinander für einen weiten Sprung. |
 | Gegenstände untersuchen oder bewegen, an der Mondschale die Katze wechseln | **E** |
 | Schnuppern, miauen, Ruhepose wechseln | **F**, **M**, **R** |
 | Karte und Journal öffnen, pausieren, zurück in Sicherheit | **J**, **Esc**, **Rücktaste** |
 | Steuerung ein- oder ausblenden | **H** |
 
-Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Mit dem Pfeil springst du. Tippe im Sprung noch mal darauf, um weiter zu springen. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
+Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Mit dem Pfeil springst du. Für einen weiten Sprung tippst du zweimal. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
+
+Ist die Lücke zu groß, bremst die Katze an der Kante. Auf eine Markise direkt unter dir kannst du hinunterlaufen. Das funktioniert auch ohne Sprung- und Balancehilfe.
 
 ## Ein Foto von beiden
 
@@ -56,7 +64,11 @@ Das Spiel speichert deinen Fortschritt im Browser und behält nach Möglichkeit 
 
 Ab macOS Sonoma kannst du [das Spiel](https://echoes-of-velora.kitchen-build.workers.dev/play/) in Safari öffnen und **Ablage → Zum Dock hinzufügen** wählen. Dann startet Velora in einem eigenen Fenster. Zum Laden brauchst du weiterhin eine Internetverbindung. Exportiere deinen Spielstand vorher und importiere ihn im neuen Fenster, falls dort **Fortsetzen** fehlt.
 
-Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das kleine Rätsel dort verändert deinen Spielstand nicht.
+Auf der [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/#cats) kannst du beide Katzen miauen lassen. Dort leuchtet für jede gefundene Erinnerung ein Stern. Das kleine Rätsel auf der Seite verändert deinen Spielstand nicht.
+
+## An Velora mitbauen
+
+Bei [Ein kurzer Heimweg](https://github.com/arnefranz-del/echoes-of-velora/issues/1) geht es um eine Abkürzung über die Dächer. Such dir zwei aus, die du selbst gern verbinden würdest. Teste deinen Weg mit Feli und Tayo. Du kannst [deine eigene Version teilen](Community.md#bau-an-velora-mit) oder die Änderung fürs gemeinsame Spiel vorschlagen.
 
 ## Hinter den Kulissen
 

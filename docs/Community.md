@@ -11,7 +11,7 @@ These are invitations. None of these features has shipped or been promised for t
 | Idea | First playable change | Where to start | How to check it |
 | --- | --- | --- | --- |
 | A steadier shot | Add an optional rule-of-thirds grid to photo mode. | [Photo tools](../src/ui/photo.ts) and [controls](../play/index.html) | Hide the controls. The grid disappears. Save a picture. The PNG is clean. Check narrow screens too. |
-| A shortcut home | Connect two familiar roofs with a short, optional path. | [City plan](../src/world/plan.ts) and [walkways](../src/render/paths.ts) | Walk there and back in both years. Turn the camera on the narrowest part. Keep the main puzzles intact. |
+| [A shortcut home](https://github.com/arnefranz-del/echoes-of-velora/issues/1) | Connect two familiar roofs with a short, optional path. | [City plan](../src/world/plan.ts) and [walkways](../src/render/paths.ts) | Walk there and back in both years. Turn the camera on the narrowest part. Keep the main puzzles intact. |
 | The silent bell tower | Build a side puzzle with one small action in 1926 and a surprising way through in 2126. Start with a sketch of both years. | [Story](../src/core/story.ts), [district guide](architecture.md#adding-a-district) and [saves](../src/core/storage.ts) | Visit 2126 first. Find a way back. Solve the puzzle, reload and return. Make the clue work with sound off. |
 
 ## From a fork to a playable build
@@ -57,7 +57,7 @@ Das sind Vorschläge. Sie sind noch nicht im Spiel und für keine Veröffentlich
 | Idee | Erster spielbarer Schritt | Einstieg in den Code | So prüfst du deine Änderung |
 | --- | --- | --- | --- |
 | Den richtigen Ausschnitt finden | Ergänze den Fotomodus um ein zuschaltbares Drittelraster. | [Fotomodus](../src/ui/photo.ts) und [Bedienung](../play/index.html) | Das Raster verschwindet mit den Bedienelementen und bleibt auf gespeicherten Fotos unsichtbar. Prüfe auch schmale Bildschirme. |
-| Ein kurzer Heimweg | Verbinde zwei bekannte Dächer durch eine Abkürzung. | [Stadtplan](../src/world/plan.ts) und [Wege](../src/render/paths.ts) | Lauf in beiden Jahren hin und zurück. Dreh die Kamera an der engsten Stelle. Die Haupträtsel sollen erhalten bleiben. |
+| [Ein kurzer Heimweg](https://github.com/arnefranz-del/echoes-of-velora/issues/1) | Verbinde zwei bekannte Dächer durch eine Abkürzung. | [Stadtplan](../src/world/plan.ts) und [Wege](../src/render/paths.ts) | Lauf in beiden Jahren hin und zurück. Dreh die Kamera an der engsten Stelle. Die Haupträtsel sollen erhalten bleiben. |
 | Der stumme Glockenturm | Entwirf ein freiwilliges Rätsel. Eine kleine Bewegung im Jahr 1926 öffnet 2126 einen unerwarteten Weg. Skizziere zuerst beide Jahre. | [Rätsel](../src/core/story.ts), [neue Viertel](architecture.md#adding-a-district) und [Spielstände](../src/core/storage.ts) | Komm zuerst 2126 an. Finde den Rückweg. Löse das Rätsel, lade neu und komm zurück. Der Hinweis muss auch ohne Ton verständlich sein. |
 
 ## Deine erste eigene Version

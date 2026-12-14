@@ -4,14 +4,16 @@ Open **Controls** to see a guide for keyboard and mouse, touch or gamepad. Selec
 
 Press **H** to hide or restore the on-screen controls. On touchscreens the action buttons have labels. With hints on, the jump control lights up when the cat faces a reachable workbench, suitcase, crate or skylight. Tap Jump once. Walk off to come back down. On the bench, try the alarm in both years. On the rug, walk into the yarn or bat it with **Interact**. At the shelves, press **Interact** to push a spool off the edge. Bat it again once it stops. Through the cat flap, try winding up the mouse. None of these toys is required to finish the game.
 
-To reach a more distant roof, move toward it, jump and press Jump again while rising. This lengthens the current leap if a landing is in reach. Holding Jump alone triggers one jump. With assistance on, you can step down to the awnings around the workshop. The edge guard stays on until you land or deliberately jump away.
+At an open edge the cat brakes and looks down. Press Jump twice in quick succession to reach a distant roof. Holding the button counts once. Where the first press would leave the cat over empty air, the cat waits on the roof for a possible second press. You can walk down to a safe awning and hop back up. The edge check still applies when jump and balance assistance is off.
+
+With **Show objectives** on, sniff to light a route to the next clue. The lights mark supported surfaces and jump landings. Prints instead show the other cat’s recent steps. The guides do not steer the cat. At the ticket booth or flower stall, call or interact, wait for the gift to land and interact again to bat it away.
 
 | Action | Keyboard and mouse | Touch | Standard gamepad |
 | --- | --- | --- | --- |
 | Move | W A S D or arrows | Left dial | Left stick or D-pad |
 | Sneak | Hold X or Ctrl | Inner ring | Hold LT |
 | Run | Hold Shift | Outer ring | Hold RT |
-| Jump, press again in the air for distance | Space | Up arrow | A |
+| Jump, press twice for distance | Space | Up arrow | A |
 | Interact or switch cats at a moon basin | E | Paw | X |
 | Sniff | F | Nose | Y |
 | Meow or call the other cat at a basin | M | Calling cat | B |
