@@ -341,12 +341,15 @@ export function createCat(era: 1926 | 2126) {
       const yaw = Math.atan2(-delta.x, -delta.z)
       const pitch = Math.atan2(delta.y, Math.hypot(delta.x, delta.z))
       eyeContact = (1 - smooth(1.05, 1.9, Math.abs(yaw))) * (1 - smooth(0.62, 1.13, Math.abs(pitch)))
-      const aimY = Math.max(-0.849, Math.min(0.849, yaw * 0.899))
-      const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + 0.054))
+      // The tom turns an ear towards his companion. Both still look at
+      // the same lens, with the eyes picking up the rest of the angle.
+      const listen = !colors.tabby && state.portraitSide ? state.portraitSide * 0.243 : 0
+      const aimY = Math.max(-0.849, Math.min(0.849, yaw * 0.887 + listen))
+      const aimX = Math.max(-0.416, Math.min(0.576, pitch * 0.865 + (colors.tabby ? -0.024 : 0.03)))
       head.rotation.y = mix(head.rotation.y, aimY, eyeContact)
       head.rotation.x = mix(head.rotation.x, aimX, eyeContact)
       const cant = state.portraitSide
-        ? state.portraitSide * (colors.tabby ? 0.114 : 0.054)
+        ? state.portraitSide * (colors.tabby ? 0.045 : -0.143)
         : colors.tabby
           ? -0.014
           : 0.034
@@ -366,7 +369,7 @@ export function createCat(era: 1926 | 2126) {
     const blink = Math.max(
       curl,
       groom * 0.85,
-      state.slowBlink ?? mix(spontaneous, colors.tabby ? 0.085 : 0.079, eyeContact),
+      state.slowBlink ?? mix(spontaneous, colors.tabby ? 0.049 : 0.039, eyeContact),
     )
     view.closure.value = blink
     for (let i = 0; i < 2; ++i) {

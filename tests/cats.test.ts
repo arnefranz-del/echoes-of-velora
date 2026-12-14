@@ -27,6 +27,35 @@ for (const era of [1926, 2126] as const) {
       for (let i = 0; i < uv.count; ++i) sides.add(skin.getX(i))
       assert.equal(sides.size, 2)
       const joints = [...sides].map((i) => eyes.skeleton.bones[i])
+      // The visible rim is wider than it is tall, with the corner at
+      // the ear above the tear duct. Check the actual left and right
+      // meshes so a mirrored or circular replacement cannot slip in.
+      const positions = eyes.geometry.getAttribute('position')
+      for (const side of [-1, 1]) {
+        let inner = 0,
+          outer = 0,
+          high = -Infinity,
+          low = Infinity
+        let near = Infinity,
+          far = 0
+        for (let i = 0; i < positions.count; ++i) {
+          const x = positions.getX(i) * side
+          const y = positions.getY(i)
+          if (x <= 0) continue
+          if (x < near) {
+            near = x
+            inner = y
+          }
+          if (x > far) {
+            far = x
+            outer = y
+          }
+          high = Math.max(high, y)
+          low = Math.min(low, y)
+        }
+        assert.ok(outer - inner > 0.004 && outer - inner < 0.009)
+        assert.ok(far - near > high - low && far - near < 1.24 * (high - low))
+      }
       const height = () => {
         assert.equal(joints[0].scale.y, joints[1].scale.y)
         assert.ok(Math.abs(joints[0].scale.y - (1 - 0.976 * cat.closure.value)) < 1e-6)
@@ -257,6 +286,13 @@ for (const era of [1926, 2126] as const) {
     const posed = gaze.quaternion.clone()
     for (let i = 0; i < 60; i++) cat.update(0, portrait)
     assert.ok(posed.angleTo(gaze.quaternion) < 1e-6)
+    const lens = new Vector3(0, 0.49, -1.32)
+    for (const side of [-1, 1]) {
+      cat.update(0, { ...neutral, portrait: lens, portraitSide: side })
+      assert.ok(Math.abs(gaze.rotation.z) < 0.16, 'keep the tilt subtle')
+      if (era === 2126) assert.ok(side * gaze.rotation.y > 0.15, 'tom turns towards the tabby')
+      else assert.ok(Math.abs(gaze.rotation.y) < 0.05, 'tabby follows the lens')
+    }
     cat.update(0, { ...neutral, portrait: new Vector3(0, 0.485, 1.35) })
     assert.ok(headAngle.angleTo(gaze.quaternion) < 1e-6, 'never twist around to a camera behind the cat')
     cat.update(0, neutral)

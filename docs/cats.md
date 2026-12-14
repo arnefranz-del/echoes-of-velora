@@ -15,6 +15,8 @@ The four 1254 × 1254 colour studies were generated for this project with OpenAI
 
 The game samples the images as colour on a deforming 3D surface. Hand-placed coordinates follow the eye corners, bridge, muzzle, ears, shoulder blades, legs and toes in the rest pose. The material blends overlapping projections in linear colour space, then applies the scene lighting. Tapered guard hairs inherit the colour and skin weights under each root. Neighbouring hairs follow small waves along the fur, with shorter fibres around the eyes, chin and paws. Both detail levels also use a generated, mipmapped undercoat. The rig uses no third-party animal models, texture packs or motion capture. No image generation or external image service runs during play.
 
+The animated heads use the same studies as the [illustrated portraits](showcase/README.md). The portrait artwork stays separate from the rig. The whisker pads meet over the lip at rest. The lining of the mouth becomes visible as the jaw opens. The outer corner of each eye rises towards the ear, with a small tear duct at the inner corner. The iris follows the curved eyelids and a small reflection moves over the dark pupil. Fur from the side study wraps under the jaw and the frontal projection blends into the base of each ear.
+
 ## Integration
 
 Call `createCat(1926)` or `createCat(2126)` and add its `root` to the scene. Await `loadCoat()` during scene loading. It resolves to `true` when the individual coat and the shared back and chest plates are all available. If a secondary image fails, the other projections remain. If the main image fails, a generated coat and iris colours remain available. The two cats share the dorsal texture until the last rig is disposed.
@@ -23,7 +25,7 @@ Apply the player position and rotation before each `update(dt, pose)`. The rest 
 
 The gait blends a low walk, a diagonal trot and a faster asymmetrical stride. A distance clock drives footfalls. During the support portion of each step, the rig retains the paw's world position within the leg's reach. Inverse kinematics bends elbows and knees in opposing directions. Sitting, grooming, stretching and curling reshape the spine and limbs as a group. The tail follows a chain of tangents with a different sweep for narrow ledges. The head includes curved eyes, closing eyelids, movable ears and jaw, whiskers and a tongue. The cat turns to look into a basin or down at a nearby keepsake within its field of view. Each pair of [corneas](../src/cats/eyes.ts) uses a shared gaze, an iris with radial fibres, a shaded inner corner, a pupil that dilates inside the workshop and a view-dependent wet highlight. The shader keeps the pupil upright and compensates for the decreasing area of the eye during a blink. The lids carry fine hairs with a second strip of pigment sampled outside the orbital rim. When a cat settles, its upper lids relax and take longer to reopen. The two animals blink at different times. Looking at the lens holds the eyes slightly narrowed while the game clock is still. Returning to play continues a blink exactly where it stopped. The reflective sky and window in the eyes are shader approximations. The second cat at a basin uses the actual rig on a small render target. It can lift its head and answer a call through the water.
 
-After the ending, [Photo mode](input.md) can seat that same second rig next to the first one. A [ground check](../src/world/portrait.ts) tests both footprints and tries the other side if a wall or edge blocks the pose. Each cat tracks the same lens in its own local space, with the tails curved away from one another. The camera pivots around their midpoint. The duo uses an off-axis fill to keep the darker coat legible in backlight. No additional animal, clock or saved coordinates are created.
+After the ending, [Photo mode](input.md) can seat that same second rig next to the first one. A [ground check](../src/world/portrait.ts) tests both footprints and tries the other side if a wall or edge blocks the pose. The tabby faces the lens. The tom turns slightly towards her and follows the lens with his eyes. The two tails curve away from one another. The camera pivots around their midpoint. The duo uses an off-axis fill to keep the darker coat legible in backlight. No additional animal, clock or saved coordinates are created.
 
 ## Cost and limits
 
@@ -31,11 +33,11 @@ After the ending, [Photo mode](input.md) can seat that same second rig next to t
 
 | Cat  | Low triangles / meshes | High triangles / meshes |
 | ---- | ---------------------: | ----------------------: |
-| 1926 |             34,828 / 4 |              70,424 / 5 |
-| 2126 |             34,828 / 4 |              74,563 / 5 |
+| 1926 |             34,600 / 4 |              70,229 / 5 |
+| 2126 |             34,600 / 4 |              74,218 / 5 |
 
 The rig assumes one local floor plane under the cat. At stair edges, tight turns and changes in grade, paws may briefly drift or clip. Guard hairs and whiskers have no individual collision model. Close views can reveal stretched fur at flexing joints. Parts of the coat contain baked shading. The eye surfaces have their own lighting model. Call `dispose()` when removing a cat permanently to release its geometry, materials, textures and skeleton.
 
 ## Validation
 
-Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, triangle budgets, chin alignment and ground contact in ten settled actions, stance locking on a level plane and two inclines, paw shadow fading, lifted feet when airborne, the mouth attachment, pupil dilation, paired eyelids and blink timing across photo mode, the final sleeping pose and geometry disposal. World collisions and camera framing require the separate game walkthrough.
+Run `node --import tsx --test tests/cats.test.ts` after installing the locked dependencies. The checks cover joint indices and weights, pigment attributes, the procedural fallback, both detail levels, triangle budgets, chin alignment and ground contact in ten settled actions, stance locking on a level plane and two inclines, paw shadow fading, lifted feet when airborne, the mouth attachment, eye shape, pupil dilation, paired head turns, eyelids and blink timing across photo mode, the final sleeping pose and geometry disposal. World collisions and camera framing require the separate game walkthrough.
