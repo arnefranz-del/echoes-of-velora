@@ -1,4 +1,6 @@
-import { Quaternion, Vector3 } from 'three'
+import { Vector3 } from 'three'
+import type { Plan } from '../world/plan'
+import { Stride } from './stride'
 import { along, sculptBody, type Limb } from './body'
 import { sculptHead, skullCentre } from './head'
 import { palette } from './paint'
@@ -81,15 +83,13 @@ export function createCat(era: 1926 | 2126) {
   head.scale.setScalar(colors.tabby ? 1.015 : 1.087)
   root.name = colors.tabby ? 'Tabby · 1926' : 'Blue · 2126'
 
-  const fwd = V(),
-    inverseRoot = new Quaternion(),
-    target = V(),
+  const steps = new Stride(root)
+  const target = V(),
     delta = V(),
     previous = V(),
     next = V()
-  const lastRoot = V()
-  let lastYaw = 0,
-    time = 0,
+  let time = 0,
+    slow = 1,
     stride = 0,
     sit = 0,
     curl = 0,
@@ -110,10 +110,9 @@ export function createCat(era: 1926 | 2126) {
     glance = 0,
     lookDown = 0,
     turn = 0
-  let first = true,
-    realWalk = false
+  let first = true
 
-  function update(dt: number, state: CatPose) {
+  function update(dt: number, state: CatPose, plan?: Plan) {
     dt = Math.max(0, Math.min(dt, 0.1))
     time += dt
     const { action, speed, elapsed } = state
@@ -153,10 +152,16 @@ export function createCat(era: 1926 | 2126) {
     tilt = damp(tilt, Number(state.balance), 6)
     turn = damp(turn, Math.max(-1, Math.min(1, state.turn * 0.26)), 7)
 
-    const slow = smooth(1.95, 0.8, speed)
+    slow = damp(slow, smooth(1.95, 0.8, speed), 15)
     const step = mix(0.638 - 0.185 * slow, 1.19, running)
     const duty = mix(0.528 + slow * 0.11, 0.306, running)
-    stride = (stride + (dt * speed) / step) % 1
+    // Looking over a ledge leaves the feet planted even as the head dips.
+    const walking = state.grounded && air + sit + curl + stretch < 0.08 && (motion > 0.05 || !!plan)
+    stride = (stride + steps.advance(dt, speed, step, first, walking, state.grounded ? plan : undefined)) % 1
+    // Keep the chest over the uphill feet. The head cancels part of the
+    // shoulder pitch to keep the next stone in view.
+    const grade = steps.grade * (1 - air) * (1 - sit) * (1 - curl)
+    const bank = turn * motion * (0.013 + 0.011 * running) * (1 - air)
     const phase = TAU * stride
     const swing = Math.sin(phase),
       bounce = Math.cos(phase * 2)
@@ -176,23 +181,6 @@ export function createCat(era: 1926 | 2126) {
     const span = bound * air * (1 - fall * 0.71)
     const lick = groom * (0.5 + 0.5 * Math.sin(11 * time))
     const high = 0.018 * (1 - motion * 0.49) * (1 - sit) * (1 - crouch) * (1 - stretch) * (1 - search)
-    // Ground tilt changes the Euler decomposition past a half-turn.
-    fwd.set(0, 0, -1).applyQuaternion(root.quaternion)
-    fwd.setY(0).normalize()
-    const yaw = Math.atan2(-fwd.x, -fwd.z)
-    inverseRoot.copy(root.quaternion).invert()
-    delta.copy(root.position).sub(lastRoot)
-    delta.y = 0
-    const distance = delta.length()
-    const yawDelta = Math.abs(yaw - lastYaw)
-    realWalk =
-      !first &&
-      distance > 0.00001 &&
-      distance < 0.28 &&
-      (yawDelta < 0.42 || yawDelta > TAU - 0.42) &&
-      delta.dot(fwd) > distance * 0.6
-    lastRoot.copy(root.position)
-    lastYaw = yaw
 
     const weight =
       (state.attention?.strength ?? 0) *
@@ -215,7 +203,7 @@ export function createCat(era: 1926 | 2126) {
       const arch = Math.sin(Math.PI * t)
       const sway = motion * (0.011 * swing * (1 - 2 * t) + 0.004 * tilt * Math.sin(time * 6))
       const gait = running * 0.038 * swing * arch * (1 - air) + bodyBeat
-      const x = sway + turn * (0.055 * arch - 0.035) - pawSide * reach * shoulder * 0.019
+      const x = sway + turn * (0.055 * arch - 0.035) - bank - pawSide * reach * shoulder * 0.019
       const drop =
         shoulder * tuck +
         crouch * (0.105 + 0.029 * shoulder) +
@@ -247,6 +235,8 @@ export function createCat(era: 1926 | 2126) {
         z * (0.8 - 0.245 * shoulder),
       )
       joint.position.lerp(target, sit)
+      joint.position.z -= grade * 0.083
+      joint.position.y += Math.abs(grade) * 0.027 + mix(steps.shoulders, steps.hips, smooth(-0.21, 0.2, z))
       joint.position.z -= reach * 0.049 * shoulder
       joint.position.y += reach * 0.029 * shoulder
       joint.position.y -= nape * (groom * 0.117 + search * 0.097 + push * 0.058 + stretch * 0.022)
@@ -258,7 +248,7 @@ export function createCat(era: 1926 | 2126) {
         0.117 * Math.sin(a) + 0.002 - 0.043 * smooth(0.71, 0.93, t),
       )
       joint.position.lerp(target, curl)
-      joint.rotation.set(0, 0, (-turn * 0.09 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
+      joint.rotation.set(0, 0, (turn * 0.096 + motion * swing * (shoulder * 0.13 - hip * 0.09)) * (1 - curl))
       joint.scale.x =
         1 +
         0.22 * curl * (0.74 + 0.26 * arch) +
@@ -285,8 +275,10 @@ export function createCat(era: 1926 | 2126) {
     const restClose = state.nestle ?? 0
     head.position.copy(skullCentre)
     head.position.x =
-      -pawSide * reach * 0.039 - turn * 0.056 - groom * 0.058 + motion * 0.006 * swing - glance * 0.036
+      -pawSide * reach * 0.039 - turn * 0.056 - bank - groom * 0.058 + motion * 0.006 * swing - glance * 0.036
     head.position.y +=
+      Math.abs(grade) * 0.027 +
+      steps.shoulders * 0.56 +
       (colors.tabby ? 0.004 : -0.018) +
       high +
       reach * 0.038 +
@@ -301,7 +293,14 @@ export function createCat(era: 1926 | 2126) {
       groom * (0.132 + 0.011 * lick) +
       air * 0.05 * (lift - fall)
     head.position.z -=
-      -0.017 + span * 0.033 + 0.092 * stretch + 0.044 * search + 0.101 * push - 0.162 * sit + 0.017 * carry
+      grade * 0.083 +
+      -0.017 +
+      span * 0.033 +
+      0.092 * stretch +
+      0.044 * search +
+      0.101 * push -
+      0.162 * sit +
+      0.017 * carry
     head.position.lerp(
       target.set(
         -0.081 - 0.015 * restClose,
@@ -347,6 +346,7 @@ export function createCat(era: 1926 | 2126) {
     )
     head.rotation.x = mix(
       0.032 * Math.sin(time * 2.5) -
+        grade * 0.676 -
         lookDown -
         reach * 0.19 -
         search * 0.74 -
@@ -440,7 +440,7 @@ export function createCat(era: 1926 | 2126) {
     tongue.scale.setScalar(0.05 + 0.95 * Math.max(groom, speak))
     tongue.position.y = (colors.tabby ? -0.018 : -0.019) + 0.004 * groom + 0.012 * call + 0.002 * lick
 
-    function driveLeg(leg: Limb) {
+    function driveLeg(leg: Limb, index: number) {
       const { front, side, origin, end, bend, paw, rings } = leg
       const p = leg.target
       const r = front ? spine[15].joint : spine[36].joint
@@ -463,24 +463,10 @@ export function createCat(era: 1926 | 2126) {
       p.copy(paw.rest)
       p.z += side * (front ? 0.022 : -0.029) * (1 - motion) * (1 - air)
       p.z += path * step * motion * (1 - air)
-      p.y += toe * (0.048 + 0.036 * running) * motion * (1 - air) * (1 - 0.46 * crouch)
+      const clearance = (0.048 + 0.036 * running) * motion * (1 - air) * (1 - 0.46 * crouch)
+      p.y += toe * clearance
       p.x += side * toe * 0.007 * motion
       p.x *= 1 - 0.4 * tilt
-      if (planted && realWalk && state.grounded && motion > 0.22) {
-        // Rigid transforms preserve the contact on ramps as well as flats.
-        // Replant if a tight turn or a grade change breaks the reach limit.
-        delta.copy(leg.lock).sub(root.position).applyQuaternion(inverseRoot)
-        if (
-          leg.planted &&
-          Math.abs(delta.x - p.x) < 0.051 &&
-          Math.abs(delta.z - p.z) < 0.119 &&
-          Math.abs(delta.y - p.y) < 0.017
-        ) {
-          p.x = delta.x
-          p.z = delta.z
-        } else leg.lock.copy(p).applyQuaternion(root.quaternion).add(root.position)
-      }
-      leg.planted = planted && realWalk && state.grounded && motion > 0.22
 
       const lead = side * (front ? 1 : -1)
       p.y += air * ((front ? 0.113 + 0.085 * lift - 0.054 * fall : 0.074 + 0.115 * fall) + lead * 0.013)
@@ -525,13 +511,22 @@ export function createCat(era: 1926 | 2126) {
       paw.rotation.y = mix(paw.rotation.y, front ? -0.65 + 0.74 * restClose : 1.04, curl)
       if (front && side < 0) paw.rotation.x += groom * 0.83
       if (front && side === pawSide) paw.rotation.x += reach * 0.446
-      end.copy(p)
-      end.y += front ? 0.037 : 0.107
+      const batting = front && ((side === pawSide && reach > 0.008) || (side > 0 && push > 0.008))
+      const grounded = walking && !batting
+      steps.step(index, leg, t, duty, motion, clearance, grounded)
+      if (grounded) origin.z += 0.184 * (p.z - paw.rest.z)
+      end.set(0, front ? 0.037 : 0.107, front ? 0.016 : 0.061)
+      if (grounded) {
+        // The wrist and hock follow the sole partway as it levels out
+        // on a stone. Keep the top of the limb attached to the torso.
+        delta.copy(end).applyQuaternion(steps.feet[index].shadow.rotation)
+        end.lerp(delta, 0.58)
+      }
+      end.add(p)
       if (front && side === pawSide) {
         end.y -= reach * 0.076 * heightRatio
         end.z += reach * 0.047
       }
-      end.z += front ? 0.016 : 0.061
       if (!front) {
         end.z += 0.086 * sit
         end.y -= 0.077 * sit
@@ -592,8 +587,8 @@ export function createCat(era: 1926 | 2126) {
         }
       }
     }
-    for (const leg of legs) driveLeg(leg)
-    contacts.update(state.grounded)
+    legs.forEach(driveLeg)
+    contacts.update(state.grounded, steps.feet)
 
     // Propagate tangents along a fixed-length chain. At rest the tip hooks
     // over the back. On narrow ledges it sweeps across the direction of travel.

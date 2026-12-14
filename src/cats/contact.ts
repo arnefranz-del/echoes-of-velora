@@ -7,6 +7,7 @@ import {
   Sphere,
 } from 'three'
 import { smooth, TAU, V, type Joint } from './sculpt'
+import type { Stride } from './stride'
 
 /** One soft contact per paw, following the local support plane of the rig.
  * The centre is under the toes, just ahead of the wrist joint. */
@@ -18,6 +19,7 @@ export function pawShadows(paws: Joint[], scale: number) {
   const color = new Float32BufferAttribute(vertices * paws.length * 4, 4)
   const index: number[] = []
   const offsets = [V()]
+  const point = V()
   for (const ring of [0.48, 1]) {
     for (let i = 0; i < count; i++) {
       const t = (TAU * i) / count
@@ -50,19 +52,23 @@ export function pawShadows(paws: Joint[], scale: number) {
   mesh.renderOrder = 5
   return {
     mesh,
-    update(grounded: boolean) {
+    update(grounded: boolean, feet: Stride['feet']) {
       mesh.visible = grounded
       if (!grounded) return
       for (let j = 0; j < paws.length; j++) {
         const { position: p, rotation } = paws[j]
-        const alpha = smooth(0.073, 0.024, p.y)
+        const { shadow, active } = feet[j]
+        const alpha = active ? smooth(0.049, 0, shadow.clearance) : smooth(0.073, 0.024, p.y)
         const cos = Math.cos(rotation.y),
           sin = Math.sin(rotation.y)
         for (let i = 0; i < vertices; i++) {
           const id = j * vertices + i
           const x = offsets[i].x,
             z = offsets[i].z - 0.017 * scale
-          position.setXYZ(id, p.x + x * cos + z * sin, 0.0015, p.z + z * cos - x * sin)
+          if (active) {
+            point.copy(offsets[i]).setY(0.0015).applyQuaternion(shadow.rotation).add(shadow.point)
+            position.setXYZ(id, point.x, point.y, point.z)
+          } else position.setXYZ(id, p.x + x * cos + z * sin, 0.0015, p.z + z * cos - x * sin)
           color.setW(id, alpha * (i === 0 ? 1 : i <= count ? 0.61 : 0))
         }
       }

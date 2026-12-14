@@ -267,6 +267,6 @@ function sculptLeg(model: Sculpt, col: Palette, side: number, front: boolean) {
       hair: V(dx * 0.001, -0.003, -0.003),
     }
   })
-  return { side, front, rings, paw, origin, bend, end, target: paw.rest.clone(), planted: false, lock: V() }
+  return { side, front, rings, paw, origin, bend, end, target: paw.rest.clone() }
 }
 export type Limb = ReturnType<typeof sculptLeg>
