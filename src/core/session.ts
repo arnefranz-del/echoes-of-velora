@@ -1,4 +1,5 @@
 import { Motion, type Stick } from './motion'
+import { Yarn } from './yarn'
 import {
   carrying,
   dist,
@@ -27,6 +28,7 @@ const rests: Pose[] = ['sit', 'curl', 'stretch', 'groom', 'idle']
 const idlePoses: Pose[] = ['idle', 'sit', 'groom', 'stretch', 'idle', 'sit', 'curl']
 export class Session {
   readonly motion: Motion
+  private readonly toys
   plan: ReturnType<typeof makePlan>
   items: ReturnType<typeof interactions>
   time = 0
@@ -60,6 +62,7 @@ export class Session {
     private fire: (e: SessionEvent) => void,
   ) {
     this.plan = makePlan(state)
+    this.toys = { 1926: new Yarn(this.plan), 2126: new Yarn(this.plan) }
     this.items = interactions(state)
     this.motion = new Motion(state.place)
     this.yaw = this.motion.angle = state.yaw
@@ -68,8 +71,13 @@ export class Session {
   get district() {
     return districtAt(this.motion.p)
   }
+  get yarn() {
+    return this.toys[this.state.era]
+  }
   get selected() {
-    return this.motion.ground ? nearby(this.items, this.motion.p) : undefined
+    if (!this.motion.ground) return
+    // Collectibles and the crossing always win over the loose toy.
+    return nearby(this.items, this.motion.p) ?? (this.yarn.target(this.motion.p) ? this.yarn : undefined)
   }
   get guide() {
     return target(this.state, this.motion.p)
@@ -181,6 +189,16 @@ export class Session {
       this.sound('sniff')
       return
     }
+    if (site === this.yarn) {
+      this.yarn.swat()
+      this.rest = -1
+      this.still = this.sniff = 0
+      this.delay = 0.45
+      this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z)
+      this.animate('nudge', 0.54)
+      this.fire({ kind: 'gesture', id: site.id })
+      return
+    }
     const before = JSON.stringify(this.state)
     const o = interact(this.state, site.id, this.motion.p)
     if (!o) return
@@ -249,6 +267,7 @@ export class Session {
       const area = this.district
       const m = this.motion
       m.tick(tick, { ...input, jump: this.queued }, steering, this.plan, assist)
+      if (this.yarn.tick(tick, m)) this.sound('wool')
       this.queued = false
       if (m.fell) {
         this.fall = 0.6

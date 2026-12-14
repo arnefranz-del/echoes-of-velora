@@ -146,3 +146,50 @@ test('The portrait lens changes focal length before entering the muzzle and rese
   draw(rig, p)
   assert.equal(rig.camera.zoom, 1)
 })
+
+test('The held view steps aside to reveal the dial, then releases for movement or manual inspection', () => {
+  const rig = chase(),
+    p = at(-2.57, 1.0675, 5.28)
+  const frame = {
+    p,
+    angle: Math.PI / 2,
+    yaw: Math.PI / 2,
+    pitch: 0.302,
+    dt: 1 / 60,
+    zoom: 2.82,
+    motion: true,
+    frameAction: true,
+    interest: { ...at(-3.36, p.y, 5.28), kind: 'play' },
+    pose: {
+      speed: 0,
+      turn: 0,
+      vertical: 0,
+      grounded: true,
+      balance: false,
+      sneak: false,
+      action: 'idle' as const,
+      elapsed: 0,
+    },
+  }
+  function separation() {
+    rig.camera.updateMatrixWorld()
+    const cat = new Vector3(p.x, p.y + 0.36, p.z).project(rig.camera)
+    const dial = new Vector3(-3.36, p.y + 0.28, 5.28).project(rig.camera)
+    assert.ok([cat.x, cat.y, dial.x, dial.y].every((v) => Math.abs(v) < 0.8))
+    return Math.abs(cat.x - dial.x)
+  }
+  rig.follow(frame, world)
+  assert.ok(separation() < 0.005)
+  for (let i = 0; i < 60; i++) rig.follow(frame, world)
+  assert.ok(separation() > 0.138)
+  assert.equal(frame.yaw, Math.PI / 2)
+  frame.pose.speed = 2
+  for (let i = 0; i < 30; i++) rig.follow(frame, world)
+  assert.ok(separation() < 0.01)
+  frame.pose.speed = 0
+  frame.frameAction = false
+  for (let i = 0; i < 30; i++) rig.follow(frame, world)
+  assert.ok(separation() < 0.005)
+  rig.follow({ ...frame, frameAction: true, photo: true }, world)
+  assert.ok(separation() < 0.005)
+})

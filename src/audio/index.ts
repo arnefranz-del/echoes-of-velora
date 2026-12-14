@@ -19,6 +19,7 @@ export type Cue =
   | 'water'
   | 'bell'
   | 'alarm'
+  | 'wool'
   | 'wake'
   | 'finale'
   | 'reset'
@@ -48,6 +49,7 @@ const spacing: Record<Cue, number> = {
   water: 0.47,
   bell: 0.065,
   alarm: 1.03,
+  wool: 0.24,
   wake: 3,
   finale: 21,
   reset: 0.47,
@@ -176,6 +178,10 @@ export class Soundscape {
         break
       case 'purr':
         mix.play('purr', 'effects', t, 0.217, 3.46)
+        break
+      case 'wool':
+        rub(640, 0.087, 0.082)
+        rub(1100, 0.058, 0.176, 0.05, 0.034)
         break
       case 'nudge':
         rub(831, 0.161, 0.27)

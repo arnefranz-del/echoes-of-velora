@@ -1,5 +1,5 @@
 import { Vector3, type PerspectiveCamera } from 'three'
-import { clamp, dist, mix } from '../core/types'
+import { clamp, deltaAngle, dist, mix } from '../core/types'
 import { boom, floor, closestStation, type Plan } from '../world/plan'
 import type { Frame } from './view'
 
@@ -8,6 +8,7 @@ import type { Frame } from './view'
  * continues to use the player's yaw, including while avoiding a wall. */
 export class ChaseCamera {
   private shoulder = 0
+  private sidestep = 0
   private lift = 0
   private free = 1
   private y = NaN
@@ -19,16 +20,36 @@ export class ChaseCamera {
   constructor(readonly camera: PerspectiveCamera) {}
   snap() {
     this.free = 1
+    this.sidestep = 0
     this.lift = 0
     this.y = NaN
   }
 
   follow(f: Frame, plan: Plan) {
-    const { p, dt, yaw } = f
+    const { p, dt, interest } = f
     const distance = dist(p, closestStation(p))
     const approach =
       f.photo || !f.motion ? 0 : clamp((3.45 - distance) * 0.54, 0, 1) * clamp((distance - 0.2) * 1.5, 0, 1)
     const cut = Number.isNaN(this.y)
+    // At rest the cat's head can fill the gap between the player and the
+    // clock or toy. Ease to one side, then give the view back as we move.
+    let offset = 0
+    if (
+      f.frameAction &&
+      f.motion &&
+      !f.photo &&
+      interest?.kind === 'play' &&
+      f.pose.grounded &&
+      f.pose.speed < 0.24
+    ) {
+      const bearing = deltaAngle(f.yaw, Math.atan2(p.x - interest.x, p.z - interest.z))
+      const side = Math.abs(this.sidestep) > 0.06 ? Math.sign(this.sidestep) : bearing > 0.04 ? -1 : 1
+      offset = side * 0.597 * clamp((1.03 - Math.abs(bearing)) / 0.64, 0, 1)
+    }
+    const speed = offset ? 4.1 : f.pose.speed > 0.24 ? 9 : 5
+    this.sidestep = f.photo || !f.motion || cut ? 0 : mix(this.sidestep, offset, 1 - Math.exp(-dt * speed))
+    const yaw = f.yaw + this.sidestep
+    const close = Math.abs(this.sidestep)
     this.shoulder = f.photo ? 0 : cut ? approach : mix(this.shoulder, approach, 1 - Math.exp(-dt * 5.2))
     const shoulder = this.shoulder
     const side = Math.cos(yaw),
@@ -41,7 +62,7 @@ export class ChaseCamera {
     // Inside a portrait distance, narrow the lens instead of pushing a
     // wide-angle camera a few centimetres from the nose. Keep collision
     // handling on the physical orbit and leave the normal chase unchanged.
-    const orbit = f.photo ? Math.max(f.zoom, 1.56) : f.zoom
+    const orbit = f.photo ? Math.max(f.zoom, 1.56) : Math.max(1.55, f.zoom - close * 0.58)
     const portrait = f.photo ? clamp((1.56 - f.zoom) / 0.79, 0, 1) : 0
     const zoom = orbit * (this.camera.aspect < 1 ? 1.15 : 1)
     if (cut || Math.abs(this.y - p.y) > 2.1) this.y = p.y
@@ -139,8 +160,9 @@ export class ChaseCamera {
     this.free = f.photo ? amount : Math.min(amount, mix(this.free, expected, 1 - Math.exp(-dt * 11)))
     this.camera.position.lerpVectors(this.aim, this.eye, Math.max(0.003, this.free))
     this.center.copy(this.aim)
-    this.center.x += side * shoulder * 0.29
-    this.center.z += front * shoulder * 0.29
+    this.center.x += side * (shoulder * 0.29 + this.sidestep * 0.37)
+    this.center.z += front * (shoulder * 0.29 + this.sidestep * 0.37)
+    this.center.y -= close * 0.19
     this.center.y +=
       (((f.photo ? 0 : 0.28 * (1 - tunnel) - 0.31 * shoulder) + Math.max(0, -pitch) * zoom * 0.57) *
         this.free *

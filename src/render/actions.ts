@@ -4,7 +4,7 @@ import type { buildScene } from './scene'
 type MovingParts = ReturnType<typeof buildScene>
 const halfTurn = Math.PI * 0.5
 const names = ['moonbell', 'sunbell', 'starbell']
-const timed = [...names, 'west', 'east', 'water', 'seed', 'alarm']
+const timed = [...names, 'west', 'east', 'water', 'seed', 'alarm', 'yarn']
 const curve = (u: number) => {
   const a = clamp(u, 0, 1)
   return a * a * (3 - 2 * a)

@@ -16,7 +16,12 @@ export class Follow {
   private side = 1
   private flight?: number
   private settle = 0
+  private manual = false
+  get framing() {
+    return !this.manual
+  }
   reset() {
+    this.manual = false
     this.origin = undefined
     this.flight = undefined
     this.settle = 0
@@ -33,6 +38,8 @@ export class Follow {
     const looking = drag || input.yaw !== 0 || input.pitch !== 0
     this.grace = looking ? 1.15 : Math.max(0, this.grace - dt)
     const power = Math.hypot(input.x, input.forward)
+    if (looking) this.manual = true
+    else if (!this.grace && power > 0.18) this.manual = false
     const airborne = s.motion.flightHeading
     if (this.grace || (airborne === undefined && power >= 0.04)) {
       this.flight = undefined

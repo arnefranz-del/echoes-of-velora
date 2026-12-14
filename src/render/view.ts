@@ -19,6 +19,8 @@ import { RooftopRain } from './rain'
 import { detailLayer, depthLayer, rainLayer } from './depth'
 import { ChaseCamera } from './camera'
 import { FrameBudget, preset } from './budget'
+import { YarnModel } from './yarn'
+import { onRug } from '../core/yarn'
 import { floor, stations, makePlan, closestStation, type Plan } from '../world/plan'
 import type { Guest } from '../world/portrait'
 import { Lens, panorama } from './lens'
@@ -43,6 +45,8 @@ export type Frame = {
   zoom: number
   dt: number
   interest?: Position & { kind: string }
+  frameAction?: boolean
+  yarn?: Position
   motion: boolean
   sniff?: number
   answer?: number
@@ -54,7 +58,6 @@ export type Frame = {
   finale?: number
   offset?: number
 }
-const onRug = (p: Position) => Math.abs(p.x) < 1.86 && Math.abs(p.z - 5.96) < 1.59
 type Cat = ReturnType<typeof createCat>
 export const pose = (action: CatPose['action'] = 'idle'): CatPose => ({
   grounded: true,
@@ -126,6 +129,8 @@ export class View {
   private readonly ground = vignette(false)
   private readonly contact = blob(this.ground)
   private readonly companion = blob(this.ground)
+  private readonly yarnShadow = blob(this.ground)
+  private readonly toy = new YarnModel(this.yarnShadow)
   private readonly gem = new T.Mesh(
     new T.OctahedronGeometry(0.098),
     new T.MeshStandardMaterial({ color: 0x84ebfa, roughness: 0.08, metalness: 0.62, emissive: 0x18819b }),
@@ -238,6 +243,8 @@ export class View {
       this.bounce,
       this.contact,
       this.companion,
+      this.yarnShadow,
+      this.toy.ball,
       this.echo,
       this.glow,
       this.halo,
@@ -638,6 +645,7 @@ export class View {
     this.actions.advance(dt, f.motion)
     this.actions.pose(this.mechanics, s)
     this.props.ringAlarm(this.actions.age('alarm') - 0.2)
+    this.toy.update(f.yarn, p)
     this.shimmer.position.set(
       Math.floor(p.x / 8) * 8 + Math.sin(t * 0.3),
       p.y + Math.cos(t * 0.26) * 0.51,
@@ -695,7 +703,8 @@ export class View {
       body.swat =
         this.actions.age('seed') < 0.58 ||
         this.actions.age('water') < 0.58 ||
-        this.actions.age('alarm') < 0.58
+        this.actions.age('alarm') < 0.58 ||
+        this.actions.age('yarn') < 0.58
       if (item && (item.kind === 'relic' || item.kind === 'shift' || item.kind === 'play')) {
         const distance = dist(p, item)
         const direction = deltaAngle(f.angle, Math.atan2(p.x - item.x, p.z - item.z))
@@ -841,7 +850,8 @@ export class View {
     this.glow.geometry.dispose()
     this.basins.dispose()
     this.basins.geometry.dispose()
-    for (const m of [this.shimmer, this.companion, this.contact, this.echo]) {
+    this.toy.dispose()
+    for (const m of [this.shimmer, this.companion, this.yarnShadow, this.contact, this.echo]) {
       m.geometry.dispose()
       m.material.dispose()
     }
