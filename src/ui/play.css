@@ -124,9 +124,9 @@ a:focus-visible {
 }
 #titles {
   background:
-    linear-gradient(90deg, rgba(5, 20, 24, 0.92) 0%, rgba(5, 20, 24, 0.74) 28%, rgba(5, 20, 24, 0.18) 68%),
+    linear-gradient(90deg, #051418ed, #051418b8 31%, transparent 65%),
     linear-gradient(0deg, #031014ae, transparent 23%, transparent 75%, #04161b59),
-    url('/media/menu.webp') 61% 55% / cover,
+    url('/media/menu.webp') 66% 45% / cover,
     radial-gradient(ellipse at 75% 30%, #655640, #0e2b30 65%);
   display: flex;
   flex-direction: column;
@@ -867,6 +867,37 @@ input[type='checkbox'] {
   font: italic 500 26px/1.21 var(--face);
   text-wrap: balance;
 }
+.postcard {
+  display: grid;
+  margin: 0 auto 1rem;
+  width: min(100%, clamp(240px, 50dvh, 470px));
+  border: 1px solid #ffdc956e;
+  background: #102124;
+}
+.postcard img,
+.postcard span {
+  grid-area: 1 / 1;
+}
+.postcard img {
+  width: 100%;
+  height: auto;
+}
+.postcard span {
+  align-self: end;
+  color: #fff6dd;
+  background: linear-gradient(transparent, #071519e8);
+  text-align: center;
+  font-size: 0.81rem;
+  padding: 1.65rem 0.5rem 0.4rem;
+}
+.postcard:hover span,
+.postcard:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+[data-page='journal'] .postcard {
+  margin-top: 1.75rem;
+}
 .guide-choice {
   display: flex;
   gap: 1.1rem;
@@ -925,11 +956,6 @@ input[type='checkbox'] {
   .front {
     margin: 0 auto;
     width: 95%;
-  }
-  #titles {
-    background-position: 67% center;
-    background-blend-mode: normal, normal, normal, normal;
-    box-shadow: inset 0 0 0 100vmax #03171c50;
   }
   h1 {
     font-size: clamp(34px, min(10vw, 8vh), 64px);
@@ -1154,6 +1180,63 @@ input[type='checkbox'] {
   .guide-choice {
     justify-content: space-between;
     gap: 5px;
+  }
+}
+/* Keep the title to the left of the cats on landscape phones. */
+@media (max-height: 540px) and (orientation: landscape), (max-width: 750px) and (min-aspect-ratio: 11/10) {
+  .front {
+    width: 52vw;
+    margin-inline: 0;
+  }
+  h1 {
+    font-size: min(6.6vw, 9.5vh);
+  }
+  .main-actions {
+    gap: 6px;
+  }
+  .below {
+    gap: 1px;
+  }
+  .below button {
+    padding-inline: 6px;
+  }
+}
+
+/* The source is a wide painting. Keep the two faces together above
+   the menu, limiting the pan once its right edge reaches the screen. */
+@media (max-aspect-ratio: 11/10) {
+  #titles {
+    --scene-height: max(266px, 64dvh);
+    background:
+      linear-gradient(#051418a1, transparent 26%, transparent 57%, var(--ink)) center top / 100%
+        var(--scene-height) no-repeat,
+      url('/media/menu.webp') max(100%, calc(70% - 20vw)) top / auto var(--scene-height) no-repeat,
+      var(--ink);
+    justify-content: flex-start;
+  }
+  .topline {
+    min-height: calc(var(--scene-height) * 0.72);
+    align-items: flex-start;
+  }
+  .front {
+    margin: auto;
+    width: 100%;
+    padding: 8px 0;
+  }
+  .mark {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(32px, min(11.5vw, 6.7dvh), 78px);
+  }
+  .tagline {
+    margin-top: clamp(10px, 2dvh, 24px);
+  }
+  .main-actions {
+    margin-top: clamp(15px, 3.2dvh, 38px);
+  }
+  .below {
+    margin-top: 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

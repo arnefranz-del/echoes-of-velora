@@ -4,7 +4,7 @@ A rooftop has one set of coordinates. In 1926 the cat can roll a seed towards a 
 
 ## Entry points
 
-Vite builds the project site, the game and a separate missing-page document. The site uses DOM controls, a small interactive SVG drawing and [captured media](site.md). It never needs a Three.js context. The game entry at [play/index.html](../play/index.html) loads [play.ts](../src/play.ts), which owns the menu, pause, playing, photo, loading and ending states. Starting or continuing imports the renderer, starts the Web Audio graph from the input gesture and presents a loading indicator. The release manifest and both pages get their revision from the same build.
+Vite builds the project site, the game and a separate missing-page document. The site uses DOM controls, a small interactive SVG drawing and [illustrations and game footage](site.md). It never needs a Three.js context. The game entry at [play/index.html](../play/index.html) loads [play.ts](../src/play.ts), which owns the menu, pause, playing, photo, loading and ending states. Starting or continuing imports the renderer, starts the Web Audio graph from the input gesture and presents a loading indicator. The release manifest and both pages get their revision from the same build.
 
 The browser is the distribution target because a new player can open the same link as a developer and play without an installation. Three.js provides WebGL 2, skinning, instancing, shaders and glTF on that path. TypeScript also runs the pure state machine in Node tests. There is no game server, runtime model request or account.
 

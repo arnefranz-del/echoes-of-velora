@@ -58,9 +58,22 @@ The three original materials `public/art/palazzo.webp` (a plaster and window atl
 
 The metal roofs use a green-blue tint over the plate map. The bells and the observatory use the red and green channels of Rusty Metal 03 to vary the surface alloy. The color transform is part of the GLSL shader. The sky map labelled `twilight` is a daylight HDR treated with warm light scattering at runtime.
 
+## Portraits and title art
+
+The six still illustrations below were created for Echoes of Velora with OpenAI image generation. Owner-supplied photographs, the [coat studies](cats.md) and game views informed the cats and locations. Only the finished illustrations are distributed. Private reference photographs and their metadata stay outside the repository. Sharp converted the 1672 × 941 PNG artwork at its original dimensions, without embedded metadata. WebP uses quality 93, effort 6 and smart subsampling. The JPEG uses quality 94 and 4:4:4 chroma.
+
+| File in `public/media` | Use |
+| --- | --- |
+| `past.webp` | Copper Market in 1926 with the tabby |
+| `future.webp` | The same view in 2126 with the blue-grey tom |
+| `tabby.webp` | Portrait at the workshop window |
+| `blue.webp` | Portrait on the roof |
+| `menu.webp` | Both cats above the city, with room for the game title |
+| `share.jpg` | Cover, link preview and the postcard after the final scene |
+
 ## Screenshots and film
 
-The files under `public/media` show the running game. `past.webp` and `future.webp` use matched camera settings at the workshop roof in each year. `tabby.webp` and `blue.webp` are portrait studies. `workshop.webp`, `glass.webp` and `stars.webp` are district views. The title image `menu.webp` and social preview `share.jpg` are also in-game stills. The images were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
+The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
 
 The tabby’s letter (`letter-de.vtt` and `letter-en.vtt`) is an original piece of writing timed to the film. The separate sound captions (`sound-de.vtt` and `sound-en.vtt`) describe the music and cues audible in each scene. The cats do not speak.
 

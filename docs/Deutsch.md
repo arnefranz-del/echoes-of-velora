@@ -14,7 +14,7 @@ Velora ist Open Source. Wir würden gern spielen, was du aus den beiden Jahren m
 
 [Zeig uns deine Version](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) oder schlage eine Änderung per Pull Request für das offizielle Spiel vor. Schreib gern auf Deutsch oder Englisch.
 
-![Der blaugraue Kater vor der Marktuhr im Jahr 2126](../public/media/future.webp)
+![Titelbild der zweiten Epoche. Der Blaugraue sitzt 2126 am Kupfermarkt.](../public/media/future.webp)
 
 ## Der erste Wechsel
 
@@ -37,6 +37,8 @@ Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fi
 
 ## Ein Foto von beiden
 
+Nach der letzten Szene kannst du das gemeinsame Porträt mit **Postkarte speichern** herunterladen. Du findest es später auch im Stadtjournal unter **J**.
+
 Setz dich mit **R** hin. Sobald die Katze stillsitzt, öffne mit **P** den Fotomodus. Dreh die Kamera vor die Katze und wähle **Blick zur Kamera**. **H** blendet die Anzeige aus. **Enter** speichert dein Foto als PNG.
 
 Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen des Fotomodus auf einer freien, ebenen Fläche stehen oder sitzen. Wähle **Zu zweit**. Falls die Schaltfläche fehlt, probiere es mit etwas mehr Abstand zur nächsten Dachkante, Mondschale oder Wand.
@@ -53,7 +55,7 @@ Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das klei
 
 ## Hinter den Kulissen
 
-Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Spiel und Website laufen ohne KI-Dienst.
+Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Die Titelbilder, die Katzenporträts und die Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Die Aufnahmen der Stadtviertel und der Film stammen aus dem Spiel. Spiel und Website laufen ohne KI-Dienst.
 
 Zum Spielen genügt ein Browser mit WebGL 2 und Grafikbeschleunigung. Die [Anleitung im Repository](../README.md#run-locally) erklärt, wie du das Projekt mit Git, Node.js und npm selbst startest. Für den eigenen Quellcode und die Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriften und Bibliotheken getrennt auf.
 

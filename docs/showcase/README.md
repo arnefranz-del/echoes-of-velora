@@ -4,7 +4,7 @@
 
 [Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Play in German](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Source](https://github.com/arnefranz-del/echoes-of-velora) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film)
 
-[![A tabby pauses above the market as the sun catches the observatory dome](../../public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/media/share.jpg)
+[![Cover illustration of two cats together on a roof at sunset](../../public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/media/share.jpg)
 
 ## Short description
 
@@ -34,14 +34,16 @@ Du steuerst beide Katzen. Eine Spur, die der Kater findet, kann dich zurück ins
 
 | 1926 | 2126 |
 | --- | --- |
-| [![The workshop roof, 1926](../../public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/past.webp) | [![The same view two centuries later](../../public/media/future.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/future.webp) |
+| [![Copper Market, 1926](../../public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/past.webp) | [![The same view two centuries later](../../public/media/future.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/future.webp) |
 | [![The tabby](../../public/media/tabby.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/tabby.webp) | [![The blue-grey tom](../../public/media/blue.webp)](https://echoes-of-velora.kitchen-build.workers.dev/media/blue.webp) |
 
 - [Cover, JPEG](https://echoes-of-velora.kitchen-build.workers.dev/media/share.jpg) and [opening image](https://echoes-of-velora.kitchen-build.workers.dev/media/menu.webp)
 - [The workshop](https://echoes-of-velora.kitchen-build.workers.dev/media/workshop.webp), [the glasshouses](https://echoes-of-velora.kitchen-build.workers.dev/media/glass.webp) and [the observatory](https://echoes-of-velora.kitchen-build.workers.dev/media/stars.webp)
 - [Film without text, MP4 with sound](https://echoes-of-velora.kitchen-build.workers.dev/media/velora.mp4) · [Bundled media](../../public/media)
 
-All stills are 1920 × 1080 exports from Photo mode on High in Firefox. We staged views with copies of local saves from a completed playthrough, set the camera using the game's controls and exported PNGs. The paired rooftop images use the same camera placement. Sharp compressed the web copies. All lighting, focus blur, fur and scenery in these pictures come from the game.
+The cover, game title background, market scenes and individual portraits are 1672 × 941 illustrations. We made them with OpenAI image generation using cat studies, private photo references and views of the game. The cover also appears as a keepsake at the end of the journey.
+
+The three district images are 1920 × 1080 screenshots. We staged them with copies of local saves in Firefox, set the camera in Photo mode on High and exported PNGs. Sharp compressed the web copies.
 
 ### The Longest Leap
 
@@ -58,7 +60,7 @@ Credit **Echoes of Velora · Arne Franz** and link the [source](https://github.c
 ## Creation and tools
 
 - **Concept and project direction** by Arne Franz. Development, testing and media production with OpenAI Codex. The first playable scene linked two rooftops. Work on the cat rigs, audio, input and website proceeded in parallel. We compared rendered scenes, tuned the lighting and materials and replayed the full journey with keyboard input to test progress and recovery.
-- **Model use during production** included a GPT-6-based Codex coding agent and OpenAI image generation for textures on the cats’ coats, façades and plants. We could not verify more specific model identifiers.
+- **Model use during production** included a GPT-6-based Codex coding agent and OpenAI image generation for the title art, portraits and textures on the cats’ coats, façades and plants. We could not verify more specific model identifiers.
 - **During play** both the game and site run locally in the browser after downloading static assets. They make no AI requests. Audio comes from the Web Audio graph. The project uses no player accounts or API keys.
 - **Tools** include TypeScript, Vite, Three.js, GLSL, WebGL 2, Web Audio, HTML, CSS, SVG, Node.js, glTF Transform, Sharp, Playwright, FFmpeg, GitHub Actions and Cloudflare Workers Static Assets.
 - **Time and usage** are only partially recorded. The [Git history](https://github.com/arnefranz-del/echoes-of-velora/commits/main/) starts on 13 December 2026. A release manifest records a build time. Neither records total development hours. There are no complete token, model-call or spending totals. No estimate is supplied.

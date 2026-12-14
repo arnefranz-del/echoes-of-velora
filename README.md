@@ -4,7 +4,7 @@
 
 [Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Build with us](docs/Community.md) · [Deutsche Übersicht](docs/Deutsch.md)
 
-[![A tabby sitting on the clockmaker’s roof in 1926](public/media/past.webp)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
+[![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
 A tabby wakes in a clockmaker’s workshop in 1926. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers from 2126.
 
@@ -18,7 +18,7 @@ Velora is open source. We want to play your versions, from a single new shortcut
 
 | 1926 · The tabby | 2126 · The blue-grey tom |
 | --- | --- |
-| ![The tabby’s green eyes and pale chin at the open window](public/media/tabby.webp) | ![The tom’s round cheeks and amber eyes against the rooftops](public/media/blue.webp) |
+| ![The tabby’s green eyes and pale chin at the workshop window](public/media/tabby.webp) | ![The tom’s round cheeks and amber eyes against the rooftops](public/media/blue.webp) |
 
 ## Your first crossing
 
@@ -36,7 +36,7 @@ Choose **New journey** and walk through the open window. At the moon basin, pres
 
 On touchscreens, turn the device sideways. Drag on the left to move, drag on the right to look around and pinch to zoom. Tap the paw to interact. Standard gamepads also work during play. See [all controls and photo mode](docs/input.md).
 
-Across **three districts**, you’ll find **four main puzzles**, **two optional ones**, **ten moon basins** and **fifteen memories**. There’s no combat or time limit. After the final scene you can keep exploring and photograph the cats together.
+Across **three districts**, you’ll find **four main puzzles**, **two optional ones**, **ten moon basins** and **fifteen memories**. There’s no combat or time limit. After the final scene, save a postcard from the city journal or use Photo mode to take your own picture of the two cats together.
 
 Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
 
@@ -75,6 +75,6 @@ Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different
 
 ## People and rights
 
-Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. We wrote the game in TypeScript with Three.js and Web Audio. We used OpenAI image generation for texture maps on the cats, façades and plants. The game and website make no AI requests.
+Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. We wrote the game in TypeScript with Three.js and Web Audio. We used OpenAI image generation for the cover, cat portraits, menu art and texture maps on the cats, façades and plants. The game and website make no AI requests.
 
-The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, film, [timed text](docs/film.md), CC0 models and materials, fonts and software separately. The images here were exported from the running game.
+The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, film, [timed text](docs/film.md), CC0 models and materials, fonts and software separately. The district views and film were captured in the game. The cover and individual portraits are illustrations.

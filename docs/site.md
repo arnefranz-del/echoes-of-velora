@@ -1,6 +1,6 @@
 # The Velora website
 
-The opening view is a pair of gameplay stills at the same camera angle. Choose a year or focus a year and press the left or right arrow. The view and the drawing below it share that year. The German page lives at the deployment root. Add `?lang=en` for English. Both play links pass the selected language to the game.
+The opening illustrations show Copper Market from the same rooftop in 1926 and 2126. The portraits and title art draw on the cat studies. The district gallery and film show the actual game. Choose a year or focus a year and press the left or right arrow. The view and the drawing below it share that year. The German page lives at the deployment root. Add `?lang=en` for English. Both play links pass the selected language to the game.
 
 ## What changes on the page
 

@@ -7,6 +7,7 @@ const cfg = process.env
 const extras = cfg.EXTRAS === '1'
 const site = cfg.SITE || 'http://127.0.0.1:4173'
 const url = new URL('/play/', site)
+if (cfg.EN) url.searchParams.set('lang', 'en')
 const dir = cfg.RECORD || ''
 if (dir) await mkdir(dir, { recursive: true })
 const settings = { headless: true }
@@ -474,7 +475,17 @@ async function stars() {
   await snap('26-light')
   await mode('pause')
   assert.equal((await read()).menu, 'finish')
+  const postcard = page.locator('#menu-content .postcard')
+  await postcard.locator('img').evaluate((picture) => picture.decode())
+  assert.equal(await postcard.innerText(), cfg.EN ? 'Save postcard' : 'Postkarte speichern')
   await snap('27-ending')
+  const [keepsake] = await Promise.all([page.waitForEvent('download'), postcard.click()])
+  assert.equal(
+    keepsake.suggestedFilename(),
+    cfg.EN ? 'Velora-In-the-same-light.jpg' : 'Velora-Im-selben-Licht.jpg',
+  )
+  assert.equal(await keepsake.failure(), null)
+  if (dir) await keepsake.saveAs(path.join(dir, keepsake.suggestedFilename()))
   await page.click('#explore')
   await mode('play')
   await idle()
@@ -519,6 +530,7 @@ async function stars() {
     assert.equal(book.save.visited.length, 10)
     await press('j')
     await mode('pause')
+    assert.equal(await postcard.count(), 1)
     await page.click('[data-map=city]')
     await snap('extra-complete')
     await press('Escape')

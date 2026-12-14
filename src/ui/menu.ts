@@ -1,5 +1,5 @@
 import type { Session } from '../core/session'
-import { t, labels, districtAt, type Text, type Save } from '../core/types'
+import { t, has, labels, districtAt, type Language, type Text, type Save } from '../core/types'
 import { limit, parseSave, SaveFault, type Options, type Problem } from '../core/storage'
 import { relics } from '../core/story'
 import { by, download, el, line, warning } from './dom'
@@ -14,6 +14,22 @@ type Action = {
   save: () => Save | undefined
   notice: () => Problem | undefined
 }
+function postcard(lang: Language) {
+  const link = el('a', undefined, 'postcard')
+  const picture = el('img')
+  picture.alt = t(lang, [
+    'Die beiden Katzen sitzen im Abendlicht auf dem Dach, Schulter an Schulter.',
+    'The two cats sit shoulder to shoulder on the roof in the evening light.',
+  ])
+  picture.width = 1672
+  picture.height = 941
+  link.download = lang === 'de' ? 'Velora-Im-selben-Licht.jpg' : 'Velora-In-the-same-light.jpg'
+  picture.addEventListener('error', () => link.remove(), { once: true })
+  link.href = picture.src = '/media/share.jpg'
+  link.append(picture, el('span', t(lang, ['Postkarte speichern', 'Save postcard'])))
+  return link
+}
+
 const headings: Record<Card, Text> = {
   pause: ['Atempause', 'Pause'],
   journal: ['Stadtjournal', 'City journal'],
@@ -153,6 +169,7 @@ export class Menu {
     const actions = el('div', undefined, 'choices')
     if (which === 'journal' && s) {
       drawAtlas(host, { ...s.state, yaw: s.yaw }, s.motion.p, this.opts.lang)
+      if (has(s.state, 'together')) host.append(postcard(this.opts.lang))
     } else if (which === 'help') {
       help(host, this.opts)
       actions.append(this.button('done', ['Zurück', 'Back'], () => this.back()))
@@ -192,6 +209,7 @@ export class Menu {
       this.files()
     } else if (which === 'finish' && s) {
       host.append(
+        postcard(this.opts.lang),
         el(
           'p',
           str([

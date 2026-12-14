@@ -249,7 +249,7 @@ nav a:hover,
 }
 .vista img {
   object-fit: cover;
-  object-position: 54% 60%;
+  object-position: 54% 37%;
 }
 .vista::before,
 .vista::after {
@@ -1187,7 +1187,7 @@ dialog button:hover {
     height: 61%;
   }
   .vista img {
-    object-position: 63% 55%;
+    object-position: 74% 40%;
   }
   .vista::before {
     background: linear-gradient(
@@ -1456,6 +1456,9 @@ dialog button:hover {
   }
   .vista {
     height: 100%;
+  }
+  .vista img {
+    object-position: 54% 37%;
   }
   .vista::before {
     background:

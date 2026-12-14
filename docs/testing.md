@@ -34,7 +34,7 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 
 | Check | Input and observation |
 | --- | --- |
-| [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. `EXTRAS=1` includes the side paths, fifteen discoveries and every basin. |
+| [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. Checks the postcard download. `EXTRAS=1` includes the side paths, fifteen discoveries, every basin and the postcard in the journal after reloading. `EN=1` starts in English. |
 | [Controls](../tests/controls.mjs) | Real key and pointer events, audio activation, resting, photo controls and download, menus, focus, history, landscape touch emulation with three fingers and interrupted gestures. |
 | [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
