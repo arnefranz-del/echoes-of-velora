@@ -97,6 +97,9 @@ export class Surface {
     const c = (this.ctx = sheet(parent, id, x, y, w, h))
     c.drawImage(photo, x, y, w, h, 0, 0, w, h)
     this.original = this.texture = new Int32Array(c.getImageData(0, 0, w, h).data.buffer)
+    // All three cover illustrations are opaque. Never use an empty canvas
+    // read as fur, even when the browser returned it without an exception.
+    if (this.original[(h >> 1) * w + (w >> 1)] >>> 24 !== 255) throw Error('Empty cover')
     this.frame = c.createImageData(w, h)
     this.pixels = new Int32Array(this.frame.data.buffer)
     this.hide()

@@ -85,6 +85,7 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
   const caption = document.createElement('span')
   caption.setAttribute('role', 'status')
   caption.className = 'greeting-caption'
+  const decoded = new WeakSet<HTMLImageElement>()
   let visitors: Visitor[] = []
   const idle = new Set<number>()
   let lastGesture = -Infinity
@@ -200,6 +201,7 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
   }
   function sync() {
     clearTimeout(debounce)
+    debounce = 0
     clear()
     if (
       away ||
@@ -212,7 +214,19 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
     )
       return
     const image = images.find((img) => img.getAttribute('aria-hidden') !== 'true')
-    if (!image || !image.naturalWidth) return
+    if (!image?.complete || !image.naturalWidth) return
+    // A cached WebP may have a size and have fired load before WebKit can
+    // draw its pixels. The selected year can change during decode.
+    if (!still() && typeof image.decode === 'function' && !decoded.has(image)) {
+      void image.decode().then(
+        () => {
+          decoded.add(image)
+          if (!photo && !debounce && image.getAttribute('aria-hidden') !== 'true') sync()
+        },
+        () => {},
+      )
+      return
+    }
     photo = image
     frame.append(layer)
     layer.append(caption)

@@ -42,8 +42,9 @@ const screen = async (mobile = false, blocked = false) => {
       return start.apply(this, args)
     }
     if (protectedCanvas)
-      prototype.getImageData = () => {
+      prototype.getImageData = (x, y, w, h) => {
         window.blockedRead = true
+        if (protectedCanvas === 'empty') return new ImageData(w, h)
         throw new DOMException('Privacy', 'SecurityError')
       }
   }, blocked)
@@ -121,6 +122,7 @@ try {
     assert.equal(await p.evaluate(() => updates), count)
     await el('[data-era="2126"]').first().click()
     await step(950)
+    await el('.greeting').waitFor({ state: 'attached' })
     assert.deepEqual(await label(), ['Tayo streicheln'])
     await move(1277, 622)
     await step(470)
@@ -234,17 +236,19 @@ try {
     await p.close()
     console.log('390 × 844 touch, system motion preference and both cats')
   }
-  {
-    const { p, go, el, step, ready } = await screen(false, true)
+  for (const kind of ['blocked', 'empty']) {
+    const { p, go, el, step, ready } = await screen(false, kind)
     await go('/')
-    await p.waitForFunction(() => window.blockedRead || document.querySelector('.greeting'))
+    await p.waitForFunction(() => window.blockedRead || document.querySelector('.greeting'), null, {
+      polling: 50,
+    })
     await p.mouse.move(1063, 569)
     await step(490)
     assert.ok(await p.evaluate(() => window.blockedRead))
     assert.equal(await el('.greeting').count(), 0)
     await ready()
     await p.close()
-    console.log('Original art and play link survive blocked pixel access')
+    console.log('Original art and play link survive', kind, 'pixel reads')
   }
   assert.deepEqual(errors, [])
   console.log('PASS')
