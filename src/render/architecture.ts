@@ -1,4 +1,4 @@
-import { BoxGeometry, Color, LatheGeometry, Vector2 } from 'three'
+import { BoxGeometry, Color, CylinderGeometry, LatheGeometry, Vector2 } from 'three'
 import { Kit, pi, turn, type Vec, type Tint } from './kit'
 import { grass, groundCover, ivy, spray, tree } from './garden'
 import type { Deck, Block } from '../world/plan'
@@ -401,11 +401,151 @@ export function clock(k: Kit, x: number, y: number, z: number, r: number, back =
   k.blob('gold', 0xfed484, x, y, z + dz * 0.095, r * 0.076, r * 0.076, r * 0.076, 8)
 }
 
+// Bend and taper one continuous sleeve. Matching normals on the closing
+// edge keep the sun glint unbroken as the camera passes the lamp.
+function lanternArm() {
+  const arm = new CylinderGeometry(1, 1, 1, 8, 18, true)
+  const { position, normal } = arm.attributes
+  for (let i = 0; i < position.count; i++) {
+    const t = position.getY(i) + 0.5
+    const c = Math.cos(pi * t),
+      s = Math.sin(pi * t)
+    const r = 0.018 + 0.014 * c * c
+    const x = normal.getX(i),
+      z = normal.getZ(i)
+    position.setXYZ(
+      i,
+      0.027 + 0.191 * s ** 1.39 + r * x,
+      -0.452 + 0.91 * t,
+      -0.046 * Math.sin(turn * t) + r * z,
+    )
+    const dx = 0.191 * 1.39 * s ** 0.39 * pi * c
+    const dz = -0.046 * turn * Math.cos(turn * t)
+    const dr = -0.028 * pi * c * s
+    normal.setY(i, -(x * dx + z * dz + dr) / 0.91)
+  }
+  return arm
+}
+const porcelain = lanternArm()
+
+// The two curved porcelain cheeks carry the solar collector. A bronze
+// cradle suspends the warm glass seed between them.
+function solarLantern(k: Kit, x: number, y: number, z: number, h: number) {
+  const H = y + h + 0.348
+  const celadon = 0xc3e7d9
+  k.shade(x, y, z, 0.68, 0.68)
+  turned(
+    k,
+    'metal',
+    iron,
+    x,
+    y,
+    z,
+    1,
+    [
+      [0.127, 0],
+      [0.127, 0.032],
+      [0.103, 0.055],
+      [0.094, 0.122],
+      [0.077, 0.264],
+      [0.053, 0.312],
+      [0.044, h - 0.034],
+      [0.061, h + 0.152],
+    ],
+    16,
+  )
+  k.cyl('gold', brass, x, y + 0.064, z, 0.103, 0.018, 0.101, 16)
+  k.cyl('gold', brass, x, y + 0.297, z, 0.068, 0.029, 0.064, 16)
+  k.cyl('light', 0x7dedda, x, y + 0.323, z, 0.056, 0.015, 0.055, 16)
+  k.cyl('gold', brass, x, H - 0.193, z, 0.068, 0.061, 0.085, 16)
+  for (const s of [-1, 1]) {
+    k.stamp(porcelain, 'metal', celadon, x, H, z, 1, 1, 1, 0, s < 0 ? pi : 0)
+    const X = x + s * 0.218
+    k.rod('gold', brass, [X, H + 0.003, z - 0.029], [X, H + 0.003, z + 0.029], 0.033, 0.033, 12)
+  }
+  // The lens is a closed seed, with a second skin reflecting the sky.
+  turned(
+    k,
+    'light',
+    k.tint(0xffdf98, 1.74),
+    x,
+    H,
+    z,
+    1,
+    [
+      [0, -0.084],
+      [0.041, -0.064],
+      [0.069, -0.011],
+      [0.078, 0.071],
+      [0.069, 0.162],
+      [0.041, 0.218],
+      [0.032, 0.25],
+      [0, 0.25],
+    ],
+    18,
+  )
+  k.blob('glass', 0xa3ecd8, x, H + 0.067, z, 0.124, 0.241, 0.124, 20)
+  for (const t of [-0.024, 0.12, 0.15]) {
+    const r = 0.124 * Math.sqrt(1 - ((t - 0.067) / 0.241) ** 2)
+    k.ring('gold', brass, x, H + t, z, r, 0.005, -pi / 2, 0, 20)
+  }
+  turned(
+    k,
+    'gold',
+    brass,
+    x,
+    H,
+    z,
+    1,
+    [
+      [0.061, 0.238],
+      [0.094, 0.266],
+      [0.085, 0.281],
+      [0.063, 0.292],
+      [0.054, 0.386],
+    ],
+    18,
+  )
+  turned(
+    k,
+    'metal',
+    teal,
+    x,
+    H,
+    z,
+    1,
+    [
+      [0.052, 0.346],
+      [0.089, 0.402],
+      [0.188, 0.434],
+      [0.216, 0.452],
+      [0.222, 0.477],
+      [0.195, 0.491],
+      [0, 0.497],
+    ],
+    24,
+  )
+  k.cyl('window', 0x1d3e50, x, H + 0.498, z, 0.185, 0.006, 0.182, 24)
+  k.ring('gold', brass, x, H + 0.484, z, 0.205, 0.009, -pi / 2, 0, 24)
+  for (let i = -3; i <= 3; i++)
+    k.box(
+      'metal',
+      iron,
+      x + i * 0.047,
+      H + 0.502,
+      z,
+      0.004,
+      0.003,
+      2 * Math.sqrt(0.182 ** 2 - (i * 0.047) ** 2),
+    )
+}
+
 export function lamp(k: Kit, x: number, y: number, z: number, h = 1.86, future = false) {
+  if (future) return solarLantern(k, x, y, z, h)
   k.cyl('iron', ink, x, y + h * 0.5, z, 0.039, h, 0.027, 7)
   k.cyl('iron', iron, x, y + 0.18, z, 0.103, 0.38, 0.07, 9)
   k.cyl('gold', brass, x, y + h - 0.045, z, 0.127, 0.072, 0.16, 8)
-  k.cyl('light', future ? 0xceffeb : 0xffdd94, x, y + h + 0.123, z, 0.105, 0.29, 0.145, 8)
+  k.cyl('light', 0xffdd94, x, y + h + 0.123, z, 0.105, 0.29, 0.145, 8)
   k.cyl('metal', iron, x, y + h + 0.312, z, 0.195, 0.134, 0.034, 8)
   k.blob('gold', brass, x, y + h + 0.4, z, 0.043, 0.074, 0.043)
   for (let j = 0; j < 4; j++) {
@@ -984,10 +1124,10 @@ function puddle(k: Kit, x: number, y: number, z: number, r: number, chart: Color
   }
 }
 
-function coping(k: Kit, f: Elevation, span: number, y: number) {
+function coping(k: Kit, f: Elevation, span: number, y: number, future: boolean) {
   const { point, block } = f
   const level = k.lodLevel
-  block('wall', 0xc9ae8c, 0, y - 0.084, -0.082, span, 0.197, 0.224)
+  block('wall', future ? 0xacc5c8 : 0xc9ae8c, 0, y - 0.084, -0.082, span, 0.197, 0.224)
   block('metal', iron, 0, y - 0.019, -0.216, span, 0.046, 0.054)
   k.lod(Math.max(1, level))
   const n = Math.max(2, Math.round(span / 0.886))
@@ -1000,7 +1140,7 @@ function coping(k: Kit, f: Elevation, span: number, y: number) {
       b = point(q, y + 0.018, 0.025),
       c = point(q, y + 0.018, -0.192),
       d = point(p, y + 0.018, -0.192)
-    const tint = k.tint(0xb6a489, 0.89 + 0.107 * Math.sin(i * 7) + k.random() * 0.131)
+    const tint = k.tint(future ? 0xb7d8d5 : 0xb6a489, 0.89 + 0.107 * Math.sin(i * 7) + k.random() * 0.131)
     const v = (i % 3) * 0.045 + 0.012
     k.tri('palazzo', tint, a, b, c, [0.004, v, 0.004, v + 0.126, 0.062, v + 0.126])
     k.tri('palazzo', tint, a, c, d, [0.004, v, 0.062, v + 0.126, 0.062, v])
@@ -1026,17 +1166,36 @@ export function roof(k: Kit, r: Deck, future: boolean) {
           ? 'verdigris'
           : 'stone'
   const market = r.id === 'market'
-  const tint = market ? k.tint(0xd0dce1, 1.34) : mat === 'grass' ? 0x94c77d : 0xf8eade
-  const tile = market ? 3.29 : scaleOf(mat)
+  // In 2126 broad, cool slate-coloured slabs replace the old warm pavers.
+  // Keep the stone relief and use its exact scale for the film of rain.
+  const slate = future && mat === 'stone'
+  const tint = slate
+    ? k.tint(market ? 0xa6d0f0 : 0x99ccf5, 1.39)
+    : market
+      ? k.tint(0xd0dce1, 1.34)
+      : mat === 'grass'
+        ? 0x94c77d
+        : 0xf8eade
+  const tile = slate ? 3.48 : market ? 3.29 : scaleOf(mat)
   masonry(k, mat, tint, x, y - 0.112, z, w, 0.224, d, tile)
   for (const [a, b] of normals) {
     const f = elevation(k, x + a * w * 0.5, z + b * d * 0.5, a, b)
     const span = b ? w : d - 0.493
-    if (span > 0.61) coping(k, f, span, y)
+    if (span > 0.61) coping(k, f, span, y, future)
     if (market) {
       const width = b ? w - 0.492 : d - 1.94
-      f.block('paving', 0xf3d9b6, 0, y - 0.011, -0.608, width, 0.028, 0.723)
+      f.block('paving', future ? 0x8db7bd : 0xf3d9b6, 0, y - 0.011, -0.608, width, 0.028, 0.723)
       f.block('metal', 0xab8753, 0, y - 0.009, -0.98, width, 0.026, 0.027)
+      if (future) {
+        f.block('metal', 0x246767, 0, y - 0.22, 0.117, span, 0.189, 0.089)
+        f.block('metal', brass, 0, y - 0.299, 0.151, span, 0.025, 0.052)
+        const bays = 7
+        for (let i = 0; i < bays; i++) {
+          const u = ((i + 0.5) / bays - 0.5) * span
+          f.flat('light', 0x8cfff3, u, y - 0.205, 0.164, span / bays - 0.18, 0.024)
+          f.block('metal', brass, u - (span / bays) * 0.5, y - 0.21, 0.153, 0.056, 0.135, 0.034)
+        }
+      }
     }
   }
   k.lod(Math.max(2, level))

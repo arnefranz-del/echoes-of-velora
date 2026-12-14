@@ -2,6 +2,8 @@ import { flags, fresh, rng } from '../core/types'
 import { makePlan, type Rect } from '../world/plan'
 import { type Kit, type Tint, type Vec, pi, turn } from './kit'
 import type { Paint } from './palette'
+import { viaduct } from './futureTransit'
+import { gardenPlan, gardenTower, skywalks } from './futureGardens'
 
 type Site = Pick<Rect, 'x' | 'z' | 'w' | 'd'>
 type Lot = Site & { eave: number; clearance: number; seed: number; tower: boolean }
@@ -95,49 +97,7 @@ function streetPlan() {
 }
 const streets = streetPlan()
 
-// Each tower occupies an existing plot. The hard setbacks around the
-// observatory keep the taller structures out of the approach sightline.
-function upperGardens() {
-  const selected: Lot[] = []
-  for (const [x, z] of [
-    [-50, -25],
-    [-68, -46],
-    [-82, -83],
-    [-42, -108],
-    [-37, -142],
-    [-54, 21],
-    [-55, 43],
-    [-102, -132],
-    [54, -31],
-    [76, -41],
-    [86, -11],
-    [65, -76],
-    [81, -125],
-    [42, -137],
-    [54, 31],
-    [95, 43],
-    [45, -175],
-    [72, -162],
-    [-95, -15],
-    [-84, -194],
-    [-72, -140],
-    [-55, -93],
-  ]) {
-    let distance = 27,
-      chosen: Lot | undefined
-    for (const s of streets) {
-      if (s.tower || s.clearance < 14 || Math.abs(s.x - 6) < 33 || Math.min(s.w, s.d) < 9.7) continue
-      const r = Math.hypot(s.x - x, s.z - z)
-      if (r < distance && !selected.some((t) => Math.hypot(t.x - s.x, t.z - s.z) < 20)) {
-        chosen = s
-        distance = r
-      }
-    }
-    if (chosen) selected.push(chosen)
-  }
-  return new Set(selected)
-}
-const highrises = upperGardens()
+const highrises = gardenPlan(streets)
 
 // The eaves at each corner are in counter-clockwise order from above.
 // Reusing these vertices for every pitch closes all four sides of the roof.
@@ -394,90 +354,6 @@ function terrace(k: Kit, lot: Lot, rand: () => number) {
   }
 }
 
-// Glazed winter gardens set back inside rounded limestone floor plates.
-// The plate is closed above and below, even when viewed from the street.
-function winterGarden(k: Kit, lot: Lot, rand: () => number) {
-  const { x, z, w, d, eave } = lot
-  const levels = 4 + Math.floor(rand() * 5)
-  const phase = turn * rand(),
-    style = lot.seed % 4
-  const exponent = [0.53, 0.975, 0.71, 0.89][style]
-  const glass = pick(rand, [0x2d515b, 0x446268, 0x2e596a, 0x567976])
-  const slab = pick(rand, [0xd6d2b7, 0xadc2bb, 0xe6dcc7, 0x99a89a])
-  const sash = pick(rand, [0xc3b091, 0x91afad, 0x5d7169])
-  const n = 12,
-    H = 2.97 + rand() * 0.45
-  const soft = (v: number) => Math.sign(v) * Math.abs(v) ** exponent
-  k.box('grass', 0xc2dc95, x, eave + 0.063, z, w, 0.16, d)
-  for (let i = 0; i < levels; i++) {
-    const t = i / (levels - 1),
-      a = phase + i * 0.87
-    const X = x + Math.sin(a) * 0.58,
-      Z = z + Math.cos(a) * 0.43,
-      Y = eave + H * i
-    const size = 0.441 - [0.025, 0.165, 0.074, 0.108][style] * t + 0.021 * Math.sin(a)
-    const W = w * size,
-      D = d * size
-    const point = (j: number, inset: number, h: number): Vec => {
-      const angle = (turn * (j % n)) / n
-      const reach = style === 3 ? Math.cos(3 * angle + a) * 0.287 : 0
-      return [
-        X + soft(Math.sin(angle)) * (W - inset + reach),
-        Y + h,
-        Z + soft(Math.cos(angle)) * (D - inset + reach),
-      ]
-    }
-    const base: Vec = [X, Y + H - 0.36, Z],
-      top: Vec = [X, Y + H, Z]
-    for (let j = 0; j < n; j++) {
-      const bl = point(j, 0, H - 0.36),
-        br = point(j + 1, 0, H - 0.36)
-      const tl = point(j, 0, H),
-        tr = point(j + 1, 0, H)
-      pane(
-        k,
-        point(j, 1, -0.03),
-        point(j + 1, 1, -0.03),
-        point(j + 1, 1, H - 0.358),
-        point(j, 1, H - 0.358),
-        glass,
-        rand(),
-      )
-      slope(k, 'far', slab, bl, br, tr, tl)
-      k.tri('far', 0x788987, base, br, bl)
-      k.tri('far', 0x637b51, top, tl, tr)
-      k.panel(
-        'far',
-        sash,
-        ...point(j, 0.95, H * 0.5 - 0.185),
-        j % 3 === 0 ? 0.178 : 0.095,
-        H - 0.342,
-        0,
-        (turn * j) / n,
-      )
-      if ((j + 2 * i) % 3 !== 0) continue
-      const p = point(j, 0.283, H - 0.006)
-      shrub(k, ...p, 1.05 + rand() * 1.071, rand, 4)
-      const dir = pi * 0.5 - (turn * j) / n
-      shoot(k, p, dir, 0.54 + rand() * 0.29, -0.71 - rand() * 1.53, 0.58 + rand() * 0.8, rand)
-      shoot(k, p, dir + 0.67, 0.71, -0.26 - rand() * 1.1, 0.71 + rand() * 0.42, rand)
-    }
-    if (i === levels - 1) {
-      if (style === 1 || style === 2) {
-        const height = style === 1 ? 4.3 : 2.1
-        k.cyl('far', sash, X, Y + H + height * 0.5, Z, 0.432, height, 0.162, 6)
-        k.cyl('far', 0xb7b991, X, Y + H + height + 0.99, Z, 0.081, 2, 0.046, 4)
-      }
-      for (const s of [-1, 1]) {
-        const X0 = X + s * W * 0.43
-        const height = 0.91 + rand() * 0.82
-        k.rod('far', 0x634b36, [X0, Y + H, Z], [X0, Y + H + height, Z], 0.196, 0.128, 5, true)
-        shrub(k, X0, Y + H + height * 0.72, Z, 1.86 + rand() * 1.61, rand, 10)
-      }
-    }
-  }
-}
-
 // Lanterns stay dark and slender so the observatory remains the only bright
 // point high on the skyline. Their supporting belfries rise from full plots.
 function spire(k: Kit, lot: Lot, future: boolean, rand: () => number) {
@@ -633,6 +509,10 @@ export function horizon(k: Kit, future: boolean) {
   k.lod(3)
   k.panel('paving', future ? 0x7f8178 : 0x876f64, 0, ground, -64, 408, 411)
   embankments(k)
+  if (future) {
+    viaduct(k)
+    skywalks(k, highrises)
+  }
   for (const lot of streets) {
     const { x, z, w, d, eave: y, clearance } = lot
     const rand = rng(lot.seed)
@@ -641,9 +521,10 @@ export function horizon(k: Kit, future: boolean) {
     k.box('far', 0x695b4c, x, y - 0.102, z, w + 0.31, 0.233, d + 0.31)
     if (clearance < 27) frontage(k, lot, rand)
     const garden = rand() < (clearance < 44 ? 0.352 : 0.226)
+    const tower = future && highrises.get(lot)
     if (lot.tower) spire(k, lot, future, rand)
-    else if (future && highrises.has(lot)) winterGarden(k, lot, rand)
-    else if (future && garden) terrace(k, lot, rand)
+    else if (tower) gardenTower(k, tower, rand)
+    else if (future && garden && clearance < 47) terrace(k, lot, rand)
     else pitched(k, lot, rand)
   }
   k.lod(level)

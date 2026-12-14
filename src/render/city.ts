@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { Kit, cull, disposeChunks, type Chunk } from './kit'
 import type { Palette } from './palette'
+import { CanalExpress } from './futureTransit'
+import { gardenWindows } from './futureGardens'
 import type { Era, Quality } from '../core/types'
 
 type DistrictPiece = { chunks: Chunk[]; revision: string; era: number; used: boolean }
@@ -15,12 +17,16 @@ export class City {
   private parts = new Map<string, DistrictPiece>()
   private visible: Chunk[] = []
   private era: Era = 1926
+  private express?: CanalExpress
+  private windows?: T.MeshStandardMaterial
   constructor(
     private parent: T.Group,
     private palette: Palette,
   ) {}
   begin(era: Era) {
     this.era = era
+    if (era === 2126) this.express ??= new CanalExpress(this.parent, this.palette)
+    this.express?.show(era === 2126)
     this.visible = []
     for (const p of this.parts.values()) {
       p.used = false
@@ -37,6 +43,18 @@ export class City {
       draw(k)
       piece = { era, chunks: [], used: true, revision }
       k.build(this.palette, this.parent, piece.chunks, name)
+      // The window batch on this skyline carries metre-spaced curtain wall
+      // UVs. Keep that map local to the new quarter and off the old shop glass.
+      if (name === 'valley' && era === 2126) {
+        const wall = piece.chunks.find((part) => part.level === 3)?.root.getObjectByName('window')
+        if (wall instanceof T.Mesh) {
+          if (!this.windows) {
+            this.windows = gardenWindows()
+            this.palette.citySun.apply(this.windows)
+          }
+          wall.material = this.windows
+        }
+      }
       this.parts.set(key, piece)
     }
     piece.used = true
@@ -58,9 +76,15 @@ export class City {
     return this.visible.flatMap((c) => c.rain || [])
   }
   cull(eye: T.Vector3, quality: Quality) {
+    this.express?.update(this.palette.time.value, !!this.palette.strength.value)
     cull(this.visible, eye, quality)
   }
   dispose() {
+    this.express?.dispose()
+    this.express = undefined
+    this.windows?.map?.dispose()
+    this.windows?.dispose()
+    this.windows = undefined
     for (const p of this.parts.values()) disposeChunks(p.chunks)
     this.parts.clear()
     this.visible = []
