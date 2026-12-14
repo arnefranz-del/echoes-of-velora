@@ -67,6 +67,7 @@ function apply(key?: keyof Options) {
   if (key === 'quality') {
     rate.reset()
     view?.qualityLevel(opts.quality)
+    redrawPause()
   }
   by('focus-label').hidden = opts.quality === 'low' || view?.cinematic === false
   if (key) writeOptions(opts)
@@ -192,9 +193,23 @@ function fail(context = false) {
     rescue.focus()
   } else reload.focus()
 }
+// A new drawing buffer starts empty. Prepare one still behind the menu so the
+// first step after Resume doesn't have to wait for the new shaders and shadows.
+function redrawPause() {
+  if (mode !== 'pause' || !game || !view || document.hidden || stopped) return
+  try {
+    draw(game, view, 0)
+  } catch (err) {
+    console.warn('Velora rendering failed', err)
+    fail(true)
+  }
+}
 function resize() {
   rate.reset()
-  if (innerWidth > 0 && innerHeight > 0 && view && mode !== 'loading') view.resize()
+  if (innerWidth > 0 && innerHeight > 0 && view && mode !== 'loading') {
+    view.resize()
+    redrawPause()
+  }
   menu.refreshDisplay()
 }
 async function begin(saveData: Save, replace: boolean, intro: boolean) {
