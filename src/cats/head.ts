@@ -78,16 +78,18 @@ export function sculptHead(model: Sculpt, col: Palette) {
   const face = (x: number, y: number, forward = 0) => abs(x, y, profile(Math.abs(x), y, true) - forward)
   const head = model.joint(skullCentre)
   const chin = model.joint(abs(0, -0.045, -0.024), head)
-  // Four nested lip sections follow progressively more of the jaw
-  // rotation. The mouth stays narrow at the corners when it opens.
-  const jaw = Array.from({ length: 4 }, (_, band) =>
+  // Keep the first and last rows against the lips so the surrounding
+  // coat does not stretch down the lining when the jaw opens.
+  const jaw = [0.084, 0.5, 0.916, 1].map((follow, band) =>
     Array.from({ length: 12 }, (_, i) => ({
       bone: band === 3 && !i ? chin : model.joint(chin.rest, head),
-      weight: (band + 1) * 0.25 * (1 - smooth(0.09, 0.615, Math.sin((i * TAU) / 96))),
+      weight: follow * (1 - smooth(0.09, 0.615, Math.sin((i * TAU) / 96))),
       cavity: Math.sin(Math.PI * (band + 1) * 0.25) * smooth(0.58, 0.26, Math.sin((i * TAU) / 96)),
     })),
   )
   const tongue = model.joint(abs(0, -0.063, -0.075), chin)
+  chin.name = 'Mandible'
+  tongue.name = 'Tongue'
   const ears: Joint[] = [],
     eyes: Joint[] = []
   const lids: { bone: Joint; falloff: number }[][] = []
@@ -170,7 +172,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
     const cavity = oral * Math.sin(Math.PI * sat((j - 53) * 0.25))
     if (oral > 0) {
       c.lerp(lip, oral * 0.985).multiplyScalar(1 - 0.61 * cavity)
-      patch.coverage = 1 - Math.max(cavity, oral * 0.46 * bell(a, 0.007))
+      patch.coverage = 1 - oral * (j > 53 && j < 57 ? 1 : 0.46 * bell(a, 0.007))
     }
     if (front && y < -0.0628) {
       const pale = smooth(-0.0619, -0.072, y) * smooth(0.041, 0.017, a)
@@ -528,7 +530,7 @@ export function sculptHead(model: Sculpt, col: Palette) {
       0.0037 * Math.sin(a) * d - 0.0013 * Math.cos(a) ** 2,
       0.021 * Math.sin(t),
     ).add(abs(0, -0.064, -0.087))
-    const c = rgb(0xe38a8c).multiplyScalar(
+    const c = rgb(0xb6666c).multiplyScalar(
       (1 - 0.36 * bell(Math.cos(a), 0.24)) * (0.55 + 0.45 * smooth(0.95, 0.11, v)),
     )
     return { p, c, bone: tongue }

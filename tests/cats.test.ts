@@ -16,6 +16,45 @@ const rest: CatPose = {
 }
 
 for (const era of [1926, 2126] as const) {
+  test(era + ' tongue stays inside the lower lip when calling', () => {
+    const cat = createCat(era)
+    try {
+      const skin = cat.root.getObjectByName('Coat and pads')
+      assert.ok(skin instanceof SkinnedMesh)
+      const head = cat.mouth.parent!
+      const points = skin.geometry.getAttribute('position')
+      const skinIndex = skin.geometry.getAttribute('skinIndex')
+      const tongue: number[] = []
+      let lip = -1
+      // The top centre of the moving chin is the lower lip. Locate it
+      // on the rest mesh, independently of vertex order and head pose.
+      for (let i = 0; i < points.count; i++) {
+        const bone = skin.skeleton.bones[skinIndex.getX(i)]
+        if (bone.name === 'Tongue') tongue.push(i)
+        if (bone.name === 'Mandible' && Math.abs(points.getX(i)) < 0.001) {
+          if (lip < 0 || points.getY(i) > points.getY(lip)) lip = i
+        }
+      }
+      assert.ok(lip >= 0 && tongue.length > 0)
+      const local = (i: number) => head.worldToLocal(skin.getVertexPosition(i, new Vector3()))
+      let closed = 0
+      for (const reply of [0, 0.5, 0.75, 0.9, 1]) {
+        cat.settle({ ...rest, action: 'sit', reply })
+        cat.root.updateMatrixWorld(true)
+        const edge = local(lip)
+        if (!reply) closed = edge.y
+        const tip = tongue.map(local).reduce((a, b) => (a.z < b.z ? a : b))
+        assert.ok(tip.z > edge.z, 'tongue pokes out past the lip')
+        if (reply === 1) {
+          assert.ok(closed - edge.y > 0.016, 'jaw must still open')
+          assert.ok(edge.y < tip.y && tip.y < closed, 'tongue must rest inside the open mouth')
+        }
+      }
+    } finally {
+      cat.dispose()
+    }
+  })
+
   test(era + ' slow blink closes both eyes and pauses for the portrait camera', () => {
     const cat = createCat(era)
     try {

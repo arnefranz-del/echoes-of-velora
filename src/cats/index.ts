@@ -401,9 +401,12 @@ export function createCat(era: 1926 | 2126) {
       bone.rotation.x = -gape * weight
       bone.position.z = bone.rest.z - skullCentre.z + 0.016 * cavity * smooth(0.0, 0.14, gape)
     }
-    tongue.position.z = -0.044 - 0.022 * lick - 0.003 * speak
+    // The tongue is already attached to the rotating mandible. Pull its
+    // tip up and back inside the lower lip for a call. Only a lick extends it.
+    const call = speak * (1 - groom)
+    tongue.position.z = -0.044 - 0.022 * lick + (colors.tabby ? 0.0084 : 0.013) * call
     tongue.scale.setScalar(0.05 + 0.95 * Math.max(groom, speak))
-    tongue.position.y = (colors.tabby ? -0.018 : -0.019) + 0.004 * groom + 0.0046 * speak + 0.002 * lick
+    tongue.position.y = (colors.tabby ? -0.018 : -0.019) + 0.004 * groom + 0.012 * call + 0.002 * lick
 
     function driveLeg(leg: Limb) {
       const { front, side, origin, end, bend, paw, rings } = leg
