@@ -9,6 +9,7 @@ export type CounterVisit = Readonly<{
   stall: Stall
   age: number
   landing: Readonly<Position>
+  origin?: Readonly<Position>
   swat?: number
 }>
 
@@ -21,6 +22,7 @@ export class Offering {
   constructor(
     readonly stall: Stall,
     readonly landing: Position,
+    readonly origin?: Readonly<Position>,
   ) {
     this.prompt = {
       ...landing,
@@ -72,6 +74,6 @@ export function offer(plan: Plan, site: Interaction, p: Position) {
     const { y, deck } = floor(plan, x, z, p.y + 0.12, -0.1)
     if (!deck || Math.abs(y - p.y) > 0.09) continue
     const point = at(x, y, z)
-    if (!blocked(plan, point, 0.11, 0.08)) return new Offering(id, point)
+    if (!blocked(plan, point, 0.11, 0.08)) return new Offering(id, point, { ...p })
   }
 }

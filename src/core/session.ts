@@ -273,7 +273,7 @@ export class Session {
       this.rest = -1
       this.still = this.sniff = 0
       this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z) - 0.21
-      this.animate('nudge', 0.54, 0.065)
+      this.animate('nudge', 0.54, site.id === 'fare' ? 0.036 : 0.065)
       this.sound(site.id === 'fare' ? 'paper' : 'petals')
       this.toast(this.counter.reply(this.state.era === 2126), 2.45)
       this.nextUse.set(key, this.time + 0.5)
