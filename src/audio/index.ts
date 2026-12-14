@@ -23,6 +23,7 @@ export type Cue =
   | 'wool'
   | 'windup'
   | 'paper'
+  | 'petals'
   | 'spool'
   | 'greet'
   | 'chimes'
@@ -59,6 +60,7 @@ const spacing: Record<Cue, number> = {
   wool: 0.24,
   windup: 0.51,
   paper: 0.73,
+  petals: 0.45,
   spool: 0.09,
   greet: 1.8,
   chimes: 0.62,
@@ -220,6 +222,11 @@ export class Soundscape {
           mix.play(530 + i * 17, 'effects', t + start, 0.042, 0.047, { slide: 310 + i * 16 })
         }
         mix.play(future ? 1319 : 1175, 'effects', t + 0.573, 0.064, 0.317, { slide: 988 })
+        break
+      case 'petals':
+        rub(2510, 0.087, 0.145, 0.18)
+        rub(3330, 0.059, 0.235, 0.24, 0.042)
+        rub(4430, 0.037, 0.27, 0.37, 0.094)
         break
       case 'paper':
         rub(2070, 0.133, 0.164, 0.16, 0.014)

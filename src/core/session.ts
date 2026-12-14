@@ -1,5 +1,6 @@
 import { Motion, type Stick } from './motion'
 import { radius, Roller, Yarn } from './yarn'
+import { offer, handover, type Offering } from './counter'
 import { ClockMouse } from './clockwork'
 import { flightTime } from '../world/letters'
 import { shelf, Spool } from './spools'
@@ -34,6 +35,7 @@ export class Session {
   readonly motion: Motion
   private readonly mice = { 1926: new ClockMouse(), 2126: new ClockMouse() }
   private framed?: { site: Interaction; until: number; from: Position }
+  counter?: Offering
   flight?: { id: string; age: number }
   private readonly toys
   private readonly spindles
@@ -120,6 +122,13 @@ export class Session {
     const p = this.motion.p
     const site = nearby(this.items, p)
     if (site && site.id === this.flight?.id) return
+    const gift = this.counter
+    if (gift && (!site || site.id === gift.stall)) {
+      if (gift.selectable(p)) return gift.prompt
+      // Only offer E when it can have an effect. Neighbouring
+      // story prompts keep priority while the gift is in flight.
+      if (gift.age < handover || (gift.swat ?? Infinity) < 1.15) return
+    }
     if (!site && p.z > 10 && this.mouse.target(p)) return this.mouse
     if (site || p.z < 0 || p.y > 0.12) return site
     let best: Roller | undefined = this.yarn.target(p) ? this.yarn : undefined
@@ -164,6 +173,7 @@ export class Session {
     this.nextUse.clear()
     this.calledAt = undefined
     this.framed = this.flight = undefined
+    this.counter = undefined
     this.answer = 0
   }
   recover() {
@@ -252,6 +262,19 @@ export class Session {
     }
     const key = site.id === 'ribbon' ? 'chimes' : site.id
     if ((this.nextUse.get(key) ?? 0) > this.time) return
+    if (this.counter && site === this.counter.prompt) {
+      this.counter.swat = 0
+      this.rest = -1
+      this.still = this.sniff = 0
+      this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z) - 0.21
+      this.animate('nudge', 0.54, 0.065)
+      this.sound(site.id === 'fare' ? 'paper' : 'petals')
+      this.toast(this.counter.reply(this.state.era === 2126), 2.45)
+      this.nextUse.set(key, this.time + 0.5)
+      this.framed = { site, until: this.time + 1.28, from: { ...this.motion.p } }
+      this.fire({ kind: 'gesture', id: key })
+      return
+    }
     if (site instanceof Roller || site instanceof ClockMouse) {
       if (site instanceof ClockMouse) {
         site.wind(this.motion.p)
@@ -283,6 +306,10 @@ export class Session {
       this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z)
     }
     const changed = JSON.stringify(this.state) !== before
+    if (site.id === 'tickets' || site.id === 'flowers') {
+      this.counter = offer(this.plan, site, this.motion.p)
+      this.framed = { site, until: this.time + handover, from: { ...this.motion.p } }
+    }
     if (site.id.startsWith('letter-')) this.flight = { id: site.id, age: 0 }
     if ((changed && (site.id === 'seed' || site.id === 'water')) || o.sound === 'paper')
       this.framed = {
@@ -350,6 +377,7 @@ export class Session {
       m.tick(tick, { ...input, jump: this.queued }, steering, this.plan, assist)
       if (this.framed && (this.time > this.framed.until || dist(m.p, this.framed.from) > 0.21 || !m.ground))
         this.framed = undefined
+      if (this.counter && !this.counter.advance(tick, m.p)) this.counter = undefined
       if (this.flight && (this.flight.age += tick) >= flightTime) this.flight = undefined
       if (this.mouse.running) {
         const reaction = this.mouse.tick(tick, m.p)

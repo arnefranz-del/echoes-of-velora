@@ -44,6 +44,20 @@ export class Follow {
     this.settle = 1.86
   }
 
+  /** Let the player see the hand-off after calling from the side. The
+   * slightest movement or a look cancels it, just as at the rain barrel. */
+  counter(s: Session, opts: Preferences) {
+    const offer = s.counter
+    if (!offer || !opts.follow || opts.reduced || this.manual || this.grace) return
+    const p = s.motion.p
+    const ticket = offer.stall === 'tickets'
+    const desk = ticket ? -Math.PI / 2 : 0
+    const clerk = ticket ? Math.atan2(p.x - 20.327, p.z + 30.738) : Math.atan2(p.x + 2.283, p.z + 13.632)
+    this.finish = desk + clamp(deltaAngle(desk, clerk), -0.75, 0.75)
+    this.elapsed = 0
+    this.settle = 1.94
+  }
+
   /** Manual orbit has already been applied to the camera. Return the separate
    * movement heading for the simulation. Never change the cat's position. */
   steer(s: Session, input: Frame, dt: number, opts: Preferences, drag: boolean) {

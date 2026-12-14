@@ -98,8 +98,9 @@ test('Talking with the neighbours uses the same meow as the dedicated key, with 
   assert.match(game.message![0], /Feli/)
   assert.deepEqual(game.state.flags, [])
   for (let i = 0; i < 241; i++) game.advance(tick, still(), true)
+  assert.equal(game.selected?.id, 'blossom')
   game.do('interact')
-  assert.equal(game.pose.action, 'meow')
+  assert.equal(game.pose.action, 'nudge')
   assert.deepEqual(game.state.found, [])
 })
 test('Double-tap reaches a distant roof. A held key does not repeat at the simulation rate.', () => {

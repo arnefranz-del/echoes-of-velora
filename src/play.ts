@@ -256,6 +256,7 @@ async function begin(saveData: Save, replace: boolean, intro: boolean) {
         case 'gesture':
           view?.actions.start(e.id)
           if (e.id === 'water') follow.gutter(game, opts)
+          if (e.id === 'flowers' || e.id === 'tickets') follow.counter(game, opts)
           break
         case 'paw':
           view?.paw(game.state.era, game.motion.p, game.motion.angle)
@@ -379,6 +380,7 @@ function draw(s: Session, v: View, dt: number) {
     spools: s.spools,
     mouse: s.mouse,
     flight: s.flight,
+    counter: s.counter,
     answer: s.answer,
     crossing: s.shift / 0.91,
     finale: s.finale,
@@ -544,6 +546,12 @@ Object.defineProperty(window, 'veloraStatus', {
       yarn: s && { x: s.yarn.x, z: s.yarn.z },
       mouse: s && { x: s.mouse.x, z: s.mouse.z, running: s.mouse.running },
       flight: s?.flight?.id,
+      counter: s?.counter && {
+        stall: s.counter.stall,
+        age: s.counter.age,
+        landing: s.counter.landing,
+        swat: s.counter.swat,
+      },
       spools: s?.spools.map(({ x, y, z, shelved }) => ({ x, y, z, shelved })),
       goal: s?.guide[0],
       shift: s?.shift,

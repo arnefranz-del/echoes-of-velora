@@ -53,7 +53,24 @@ export class ChaseCamera {
     ) {
       const bearing = deltaAngle(f.yaw, Math.atan2(p.x - interest.x, p.z - interest.z))
       const side = Math.abs(this.sidestep) > 0.06 ? Math.sign(this.sidestep) : bearing > 0.04 ? -1 : 1
-      offset = side * (0.597 + clamp(f.zoom - 2.82, 0, 0.8) * 0.21) * clamp((1.03 - Math.abs(bearing)) / 0.64, 0, 1)
+      // After a hand-off, keep the same shoulder until the paw has hit
+      // the object. A fresh approach can use either side of the counter.
+      offset =
+        side * (0.597 + clamp(f.zoom - 2.82, 0, 0.8) * 0.21) * clamp((1.03 - Math.abs(bearing)) / 0.64, 0, 1)
+    }
+    if (
+      automaticView &&
+      f.counter &&
+      f.pose.grounded &&
+      f.pose.speed < 0.24 &&
+      (f.counter.age < 1.98 || (f.counter.swat ?? 9) < 1.12)
+    ) {
+      const desk = f.counter.stall === 'tickets' ? -Math.PI / 2 : 0
+      const angle = deltaAngle(f.yaw, desk)
+      if (Math.abs(angle) < 1.15) {
+        const side = Math.abs(this.sidestep) > 0.08 ? Math.sign(this.sidestep) : angle > 0.05 ? -1 : 1
+        offset = side * 0.72 * clamp((1.15 - Math.abs(angle)) / 0.62, 0, 1)
+      }
     }
     const speed = offset ? 4.1 : f.pose.speed > 0.24 ? 9 : 5
     this.sidestep = f.photo || !f.motion || cut ? 0 : mix(this.sidestep, offset, 1 - Math.exp(-dt * speed))
