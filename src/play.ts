@@ -1,6 +1,6 @@
 import { version, commit } from './build'
 import { Soundscape } from './audio'
-import { Session } from './core/session'
+import { Session, chaseDistance } from './core/session'
 import { JournalStore, readOptions, writeOptions, slot, type Problem, type Options } from './core/storage'
 import { fresh, clamp, t, inside, dist, type Save, type Text } from './core/types'
 import { closestStation } from './world/plan'
@@ -331,7 +331,7 @@ function handle(command: Command) {
         follow.reset()
         game.yaw = 0
         game.pitch = 0.302
-        game.zoom = 2.82
+        game.zoom = chaseDistance
         view.snap()
         canvas.focus()
         break

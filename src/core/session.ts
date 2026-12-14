@@ -22,6 +22,7 @@ import { interactions, interact, nearby, ok, target, type Outcome, type Interact
 import { makePlan, safe, stations, closestStation } from '../world/plan'
 import type { Cue } from '../audio'
 export const tick = 1 / 120
+export const chaseDistance = 3.34
 type SessionEvent =
   | { kind: 'gesture'; id: string }
   | { kind: 'sound'; cue: Cue; note?: number }
@@ -41,7 +42,7 @@ export class Session {
   time = 0
   yaw = 0
   pitch = 0.302
-  zoom = 2.82
+  zoom = chaseDistance
   action: Pose = 'idle'
   actionTime = 0
   sniff = 0
@@ -178,7 +179,7 @@ export class Session {
     this.motion.warp({ x: place.x, y: place.y, z: place.z })
     this.motion.angle = this.yaw = 0
     this.pitch = 0.31
-    this.zoom = 2.82
+    this.zoom = chaseDistance
     this.fire({ kind: 'snap' })
     this.sound('reset')
     this.persist()
@@ -421,7 +422,7 @@ export class Session {
     this.motion.warp({ x: 7, y: 9.96, z: -131.77 })
     this.motion.angle = this.yaw = 0
     this.pitch = 0.32
-    this.zoom = 2.7
+    this.zoom = chaseDistance
     this.fire({ kind: 'snap' })
     this.persist()
   }

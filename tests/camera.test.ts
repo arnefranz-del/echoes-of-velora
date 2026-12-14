@@ -6,7 +6,7 @@ import { makePlan, on, floor, stations } from '../src/world/plan'
 import { ChaseCamera } from '../src/render/camera'
 import { still } from '../src/core/motion'
 import { Follow } from '../src/ui/follow'
-import { Session } from '../src/core/session'
+import { Session, chaseDistance } from '../src/core/session'
 
 const s = fresh()
 s.flags = [...flags]
@@ -21,7 +21,7 @@ const draw = (rig: ChaseCamera, p: Position, yaw = 0, pitch = 0.302, speed = 0) 
       yaw,
       pitch,
       dt: 1 / 60,
-      zoom: 2.82,
+      zoom: chaseDistance,
       motion: true,
       pose: {
         speed,
@@ -157,7 +157,7 @@ test('The held view steps aside to reveal the dial, then releases for movement o
     yaw: Math.PI / 2,
     pitch: 0.302,
     dt: 1 / 60,
-    zoom: 2.82,
+    zoom: chaseDistance,
     motion: true,
     frameAction: true,
     interest: { ...at(-3.36, p.y, 5.28), kind: 'play' },
@@ -285,4 +285,16 @@ test('The gutter leads the eye to the new leaves when Feli reaches it from the s
     }
     assert.ok(game.state.flags.includes('water'))
   }
+})
+
+test('The standard walking view leaves more roof ahead and survives a manual return to safety', () => {
+  const game = new Session(fresh(), () => {})
+  const rig = chase()
+  assert.ok(game.zoom > 3.2 && game.zoom < 3.6)
+  assert.ok(draw(rig, game.motion.p) >= 3.2)
+  game.zoom = 1.65
+  game.recover()
+  assert.equal(game.zoom, chaseDistance)
+  game.endScene()
+  assert.equal(game.zoom, chaseDistance)
 })

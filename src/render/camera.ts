@@ -7,6 +7,7 @@ import type { Frame } from './view'
  * second cat into view on the last few steps towards a basin. The controller
  * continues to use the player's yaw, including while avoiding a wall. */
 export class ChaseCamera {
+  private azimuth = 0
   private shoulder = 0
   private sidestep = 0
   private vista = 0
@@ -52,7 +53,7 @@ export class ChaseCamera {
     ) {
       const bearing = deltaAngle(f.yaw, Math.atan2(p.x - interest.x, p.z - interest.z))
       const side = Math.abs(this.sidestep) > 0.06 ? Math.sign(this.sidestep) : bearing > 0.04 ? -1 : 1
-      offset = side * 0.597 * clamp((1.03 - Math.abs(bearing)) / 0.64, 0, 1)
+      offset = side * (0.597 + clamp(f.zoom - 2.82, 0, 0.8) * 0.21) * clamp((1.03 - Math.abs(bearing)) / 0.64, 0, 1)
     }
     const speed = offset ? 4.1 : f.pose.speed > 0.24 ? 9 : 5
     this.sidestep = f.photo || !f.motion || cut ? 0 : mix(this.sidestep, offset, 1 - Math.exp(-dt * speed))
@@ -108,11 +109,17 @@ export class ChaseCamera {
       : 0
     this.aim.set(p.x, this.y + 0.41 + 0.055 * through - 0.168 * tunnel - lower - (f.guest ? 0.084 : 0), p.z)
 
-    const path = (elevation: number) => {
+    // A turn moves the lens along a curve even when the paws stand still.
+    // Probe the next few degrees before a jamb or roof lantern crosses that arc.
+    const spin = cut || f.photo || dt <= 0 ? 0 : clamp(deltaAngle(this.azimuth, yaw) / dt, -3, 3)
+    this.azimuth = yaw
+    const path = (elevation: number, turn = 0) => {
+      const along = turn ? Math.cos(yaw + turn) : side
+      const across = turn ? -Math.sin(yaw + turn) : front
       const radius = zoom * Math.cos(elevation)
       const shift = shoulder * 1.32 * clamp((1.443 - elevation) / 0.73, 0, 1)
       this.eye
-        .set(-front * radius + side * shift, Math.sin(elevation) * zoom, side * radius + front * shift)
+        .set(-across * radius + along * shift, Math.sin(elevation) * zoom, along * radius + across * shift)
         .add(this.anchor)
       const under = floor(plan, this.eye.x, this.eye.z, p.y + 0.15)
       if (under.deck) this.eye.y = Math.max(this.eye.y, under.y + 0.18)
@@ -179,6 +186,13 @@ export class ChaseCamera {
         if (future > 0.15) approachLimit = Math.min(approachLimit, future + 0.043 * t)
       }
       this.anchor.copy(this.aim)
+      path(pitch + this.lift)
+    }
+    if (automatic && Math.abs(spin) > 0.06) {
+      for (const t of [0.055, 0.135, 0.213]) {
+        const future = path(pitch + this.lift, spin * t)
+        if (future > 0.19) approachLimit = Math.min(approachLimit, future + 0.12 * t)
+      }
       path(pitch + this.lift)
     }
     const expected = Math.min(amount, approachLimit)
