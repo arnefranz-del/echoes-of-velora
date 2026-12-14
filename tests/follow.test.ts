@@ -130,3 +130,24 @@ test('A turn off the bench settles enough to aim through the casement without to
     assert.equal(game.selected?.id, 'well')
   }
 })
+
+test('Crossing mid-turn preserves the heading at the instant of the paw tap', () => {
+  for (const fps of [15, 30, 60, 120]) {
+    const { game, walk, frame } = journey(fps)
+    game.motion.warp({ x: 1.6, y: 0.36, z: -7.2 })
+    walk(-1, 0, 0.76)
+    frame(0, 0)
+    assert.equal(game.selected?.id, 'well')
+    const yaw = game.yaw
+    // This is a real turn, close enough that it would normally keep easing.
+    assert.ok(yaw > Math.PI / 2 - 0.47 && yaw < Math.PI / 2 - 0.001)
+    game.do('interact')
+    assert.ok(game.shift > 0)
+    for (let i = 0; i < fps * 1.5; i++) {
+      frame(0, 0)
+      assert.equal(game.yaw, yaw)
+    }
+    assert.equal(game.shift, 0)
+    assert.equal(game.state.era, 2126)
+  }
+})

@@ -145,6 +145,11 @@ const z = (value, opts) => axis('z', value, opts)
 const x = (value, opts) => axis('x', value, opts)
 async function act(id, flag) {
   await idle()
+  if (flag === 'swap') {
+    // The paws may stop while the last part of a turn is still easing out.
+    // Wait in game time before comparing the exact heading across a crossing.
+    await wait((start) => window.veloraStatus().time >= start + 0.45, (await read()).time)
+  }
   const before = await read()
   assert.equal(before.selected, id)
   await press('e')
