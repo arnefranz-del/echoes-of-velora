@@ -168,7 +168,9 @@ export function setupGallery(t: (de: string, en: string) => string) {
       video.poster = photos[0].src
       title.textContent = filmTitle
       fallback.href = film.href
-    } else browse(0)
+    } else {
+      display(portrait < 0 ? photos[frame] : faces[portrait])
+    }
     viewer.showModal()
     if (clip) void loadClip(true)
   }

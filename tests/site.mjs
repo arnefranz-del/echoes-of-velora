@@ -47,6 +47,8 @@ try {
       await document.fonts.ready
       const root = document.documentElement
       const failures = root.scrollWidth > root.clientWidth ? ['document'] : []
+      const start = document.querySelector('#start').getBoundingClientRect()
+      if (start.top < 0 || start.bottom > innerHeight + 1) failures.push('play button below fold')
       for (const selector of [
         '.word',
         '#start',
@@ -55,8 +57,10 @@ try {
         '#sow',
         '.plates',
         '#community h2',
+        '#community .text-link',
         '#community li:first-child a',
         '#community li:last-child a',
+        '.postcard',
         '#build-status',
         'footer .primary',
       ]) {
@@ -77,8 +81,14 @@ try {
     assert.equal(await attr('.locale [aria-current]', 'lang'), lang)
     const join = el('nav a[href="#community"]')
     assert.equal(await join.innerText(), en ? 'Get involved' : 'Mitmachen')
+    assert.deepEqual(await el('nav a').evaluateAll((links) => links.map((a) => a.hash)), [
+      '#cats',
+      '#city',
+      '#community',
+    ])
     const repo = 'https://github.com/arnefranz-del/echoes-of-velora'
     assert.deepEqual(await el('#community a').evaluateAll((links) => links.map((a) => a.href)), [
+      repo + '/issues/1',
       repo + '/issues/new/choose',
       repo + '/blob/main/docs/Community.md',
       repo + '/fork',
@@ -88,7 +98,7 @@ try {
     await join.click()
     assert.equal(new URL(page.url()).hash, '#community')
     assert.equal(await attr('.menu', 'aria-expanded'), 'false')
-    assert.match(await text('#community-title'), en ? /build in Velora/ : /Veloras Dächern/)
+    assert.match(await text('#community-title'), en ? /shortcut/ : /abkürzen/)
     assert.equal(
       await page.evaluate(() =>
         performance.getEntriesByType('resource').some((r) => new URL(r.name).hostname === 'github.com'),
@@ -116,6 +126,12 @@ try {
       play,
     ])
     assert.match(await (await get(play)).text(), /<canvas[^>]*id="city"/)
+    await el('#controls summary').click()
+    assert.match(await el('#controls').innerText(), en ? /camera follows/ : /Kamera folgt/)
+    await el('#controls summary').click()
+    await el('#story summary').click()
+    assert.equal(await attr('#story a', 'href'), repo)
+    await el('#story summary').click()
     await el('#build summary').click()
     const label =
       site.origin === siteURL ? (en ? 'Public version' : 'Öffentliche Version') : en ? 'Preview' : 'Vorschau'
@@ -133,12 +149,15 @@ try {
     )
     for (const [w, h] of [
       [320, 568],
+      [568, 320],
       [844, 390],
       [768, 1024],
       [1440, 900],
       [390, 844],
-    ])
+    ]) {
+      await page.evaluate(() => window.scrollTo(0, 0))
       await checkLayout(w, h)
+    }
 
     await checkYear('1926')
     await el('[data-era="2126"]').click()
@@ -149,6 +168,7 @@ try {
     assert.equal(await el('#constellation use').count(), 15)
     assert.equal(await el('#constellation .twinkle').count(), 0)
     assert.match(await text('#local'), en ? /Each memory/ : /Jede Erinnerung/)
+    assert.equal(await el('#pulse-play').isVisible(), false)
     const step = async (expected) => {
       await el('#sow').click()
       assert.match(await text('#sketch-status'), expected)
@@ -158,11 +178,15 @@ try {
     assert.match(await text('#sketch-status'), en ? /dried out/ : /ausgetrocknet/)
     await step(en ? /soil is dry/ : /Erde ist trocken/)
     await step(en ? /Rain falls/ : /Regen fällt/)
+    assert.equal(await el('#pulse-play').isVisible(), false)
     await step(en ? /branch joins/ : /Ast verbindet/)
     await checkYear('2126')
     assert.equal(await el('#tree').evaluate((tree) => getComputedStyle(tree).opacity), '1')
     assert.equal(await text('#sow span'), en ? 'Play again' : 'Noch einmal')
+    assert.ok(await el('#pulse-play').isVisible())
+    assert.equal(await attr('#pulse-play', 'href'), play)
     await step(en ? /alley is too wide/ : /Gasse ist zu breit/)
+    assert.equal(await el('#pulse-play').isVisible(), false)
     await checkYear('1926')
     assert.equal(await page.evaluate(() => localStorage.getItem('velora.save.v1')), null)
 
@@ -180,6 +204,9 @@ try {
     await el('.portrait:focus').waitFor()
     await el('.plates').click()
     await el('#viewer[open] img').waitFor()
+    assert.match(await text('#viewer-title'), en ? /Copper Market/ : /Kupfermarkt/)
+    assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/workshop.webp')
+    await el('#viewer img').evaluate((image) => image.decode())
     await page.keyboard.press('ArrowRight')
     assert.match(await text('#viewer-title'), en ? /Glass Gardens/ : /Glasgärten/)
     assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/glass.webp')
@@ -187,6 +214,14 @@ try {
     await page.keyboard.press('Escape')
     await el('#viewer').waitFor({ state: 'hidden' })
     await el('.plates:focus').waitFor()
+    await el('.districts button').last().click()
+    await el('.plates').click()
+    await el('#viewer[open] img').waitFor()
+    assert.match(await text('#viewer-title'), en ? /Star Heights/ : /Sternenhöhe/)
+    assert.equal(await attr('#viewer img', 'src'), site.origin + '/media/stars.webp')
+    await el('#viewer img').evaluate((image) => image.decode())
+    await page.keyboard.press('Escape')
+    await el('#viewer').waitFor({ state: 'hidden' })
     const photos = await el('main img').evaluateAll(async (images) =>
       Promise.all(
         images.map(async (img) => {
@@ -195,12 +230,12 @@ try {
         }),
       ),
     )
-    assert.deepEqual(
-      photos,
-      ['past', 'future', 'tabby', 'blue', 'workshop', 'glass', 'stars'].map(
+    assert.deepEqual(photos, [
+      ...['past', 'future', 'tabby', 'blue', 'workshop', 'glass', 'stars'].map(
         (name) => '/media/' + name + '.webp',
       ),
-    )
+      '/media/share.jpg',
+    ])
     const portraits = await el('.portrait img').evaluateAll((images) =>
       images.map((image) => [
         image.naturalWidth,

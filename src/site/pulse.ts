@@ -43,6 +43,7 @@ export function setupPulse(t: (de: string, en: string) => string) {
   const years = [...document.querySelectorAll<HTMLButtonElement>('[data-era]')]
   const drawing = document.getElementById('drawing')!
   const action = document.querySelector<HTMLButtonElement>('#sow')!
+  const play = document.getElementById('pulse-play')!
   const status = document.getElementById('sketch-status')!
   const local = document.getElementById('local')!
   const year = document.getElementById('sketch-year')!
@@ -89,6 +90,7 @@ export function setupPulse(t: (de: string, en: string) => string) {
     const scene = caption()
     status.textContent = scene[0]
     action.querySelector('span')!.textContent = scene[1]
+    play.hidden = !next || phase !== 'watered'
     const current = next ? future : past
     const failed = current.classList.contains('unavailable')
     viewStatus.classList.toggle('sr', !failed && current.complete)

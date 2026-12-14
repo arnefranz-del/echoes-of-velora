@@ -117,11 +117,9 @@
         ><svg aria-hidden="true"><use href="#seal" /></svg
       ></a>
       <nav id="nav" aria-label="Hauptmenü" data-en-label="Main menu">
-        <a href="#pulse" data-en="World pulse">Weltpuls</a>
         <a href="#cats" data-en="The cats">Die Katzen</a>
-        <a href="#city" data-en="The city">Die Stadt</a>
+        <a href="#city" data-en="Screenshots">Spielbilder</a>
         <a href="#community" data-en="Get involved">Mitmachen</a>
-        <a href="#project" data-en="Project">Projekt</a>
       </nav>
       <div class="mast-tools">
         <div class="locale" role="group" aria-label="Sprache" data-en-label="Language">
@@ -129,9 +127,6 @@
           <span aria-hidden="true"></span>
           <a href="/?lang=en" lang="en" aria-label="English">EN</a>
         </div>
-        <a class="repository" href="https://github.com/arnefranz-del/echoes-of-velora"
-          >GitHub <svg aria-hidden="true"><use href="#away" /></svg
-        ></a>
         <button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menü" data-en-label="Menu">
           <span></span><span></span>
         </button>
@@ -146,6 +141,8 @@
             alt="1926 · Die Getigerte sitzt im Abendlicht am Kupfermarkt. Hinter ihr stehen zwei Schornsteine und die Marktuhr."
             data-en-alt="1926 · The tabby sits in the evening light at Copper Market. Behind her stand twin chimneys and the market clock."
             fetchpriority="high"
+            width="1672"
+            height="941"
           />
           <img
             id="future"
@@ -154,6 +151,8 @@
             data-en-alt="2126 · The blue-grey tom sits under a tree. Ivy winds around the chimney by the market clock."
             fetchpriority="low"
             aria-hidden="true"
+            width="1672"
+            height="941"
           />
         </div>
         <div class="titles">
@@ -172,32 +171,19 @@
               <span data-en="Play in browser">Im Browser spielen</span>
             </a>
             <a class="film" href="/media/velora.mp4">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 28 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <rect x="1.5" y="3" width="25" height="18" rx="2" />
-                <path d="M7 3v18M21 3v18M2 9h5m-5 6h5m14-6h5m-5 6h5" />
-              </svg>
               <span data-en="Watch film">Film ansehen</span>
+              <span class="duration" aria-hidden="true">0:41</span>
             </a>
           </div>
         </div>
         <div class="hero-base">
-          <a class="down" href="#pulse">
-            <svg aria-hidden="true"><use href="#right" /></svg>
-            <span data-en="Try the puzzle">Zum Rätsel</span>
-          </a>
           <div
             class="clock"
             role="group"
             aria-label="Dachansicht vergleichen"
             data-en-label="Compare the rooftop views"
           >
-            <span class="small" data-en="Switch eras">Epoche wechseln</span>
+            <span class="small" data-en="Switch years">Zeit wechseln</span>
             <div class="years">
               <button type="button" aria-pressed="true" data-era="1926">
                 <svg aria-hidden="true"><use href="#sun" /></svg>1926
@@ -213,47 +199,11 @@
           </div>
         </div>
       </section>
-      <section class="pulse chapter" id="pulse" aria-labelledby="pulse-title">
-        <div class="pulse-copy">
-          <div class="kicker" data-en="World pulse">Weltpuls</div>
-          <h2 id="pulse-title" data-en="A roof too far">Ein Dach zu weit</h2>
-          <p
-            class="lead"
-            data-en="The tabby can’t reach the next roof. A seed lies by her paw. Could it help the other cat get across?"
-          >
-            Für die Getigerte ist der Sprung zu weit. Vor ihrer Pfote liegt ein Samenkorn. Kann sie dem Kater
-            damit über die Gasse helfen?
-          </p>
-          <p
-            class="caption"
-            data-en="This simulation runs in your browser and leaves your saved game untouched."
-          >
-            Diese Simulation läuft in deinem Browser. Dein Spielstand bleibt unverändert.
-          </p>
-        </div>
-        <div class="sketch">
-          <div id="drawing" aria-hidden="true"></div>
-          <div class="sketch-key">
-            <span id="sketch-year">1926</span>
-            <p id="sketch-status" role="status"></p>
-          </div>
-          <button id="sow" class="line-action">
-            <span data-en="Nudge the seed">Samenkorn anstupsen</span>
-            <svg aria-hidden="true"><use href="#right" /></svg>
-          </button>
-          <p id="local" class="caption"></p>
-        </div>
-      </section>
       <section class="portraits chapter" id="cats" aria-labelledby="cats-title">
         <div class="center">
-          <div class="kicker" data-en="The cats">Die Katzen</div>
-          <h2 id="cats-title" data-en="Who’s looking back?">Wer blickt da zurück?</h2>
-          <p
-            class="lead"
-            data-en="In 1926, a cat meows. Another answers from 2126. At the moon basin, you can switch between the two cats and their eras."
-          >
-            1926 miaut eine Katze. Die Antwort kommt aus dem Jahr 2126. An der Mondschale wechselst du
-            zwischen den beiden Katzen und ihren Zeiten.
+          <h2 id="cats-title" data-en="She calls. He answers.">Sie miaut. Er antwortet.</h2>
+          <p class="lead" data-en="Play as both cats. At each moon basin, switch between their two worlds.">
+            Du spielst beide Katzen. An jeder Mondschale kannst du zwischen ihren Zeiten wechseln.
           </p>
         </div>
         <div class="diptych">
@@ -288,11 +238,8 @@
                 <svg aria-hidden="true"><use href="#sun" /></svg>1926
               </p>
               <h3 data-en="The tabby">Die Getigerte</h3>
-              <p
-                data-en="She stretches on the clockmaker’s red rug. Through the open window she can see a light on the dome of the observatory."
-              >
-                Sie streckt sich auf dem roten Teppich der Uhrmacherwerkstatt. Durchs offene Fenster sieht sie
-                ein Licht auf der Kuppel der Sternwarte.
+              <p data-en="From the clockmaker’s window she spots a light on the observatory dome.">
+                Vom Fenster der Uhrmacherwerkstatt aus sieht sie ein Licht auf der Kuppel der Sternwarte.
               </p>
             </div>
           </article>
@@ -300,15 +247,15 @@
             <a
               class="portrait"
               href="/media/blue.webp"
-              aria-label="Porträt vergrößern · 2126 · Der Blaugraue"
+              aria-label="Porträt vergrößern · 2126 · Der graue Kater"
               data-en-label="Enlarge portrait · 2126 · The blue-grey tom"
             >
               <img
                 loading="lazy"
                 src="/media/blue.webp"
-                data-title="2126 · Der Blaugraue"
+                data-title="2126 · Der graue Kater"
                 data-en-title="2126 · The blue-grey tom"
-                alt="Der Blaugraue blickt über die Dächer. Das Licht fällt auf sein dichtes Fell und seine bernsteinfarbenen Augen."
+                alt="Der graue Kater blickt über die Dächer. Das Licht fällt auf sein dichtes Fell und seine bernsteinfarbenen Augen."
                 data-en-alt="The blue-grey tom gazes across the rooftops. Light catches his plush coat and amber eyes."
                 width="1672"
                 height="941"
@@ -326,26 +273,56 @@
               <p class="date">
                 <svg aria-hidden="true"><use href="#moon" /></svg>2126
               </p>
-              <h3 data-en="The blue-grey tom">Der Blaugraue</h3>
-              <p data-en="He knows every tile on this roof. But whose pawprints are those beside his?">
-                Er kennt jeden Ziegel auf diesem Dach. Aber wessen Pfotenabdrücke sind das neben seinen?
+              <h3 data-en="The blue-grey tom">Der graue Kater</h3>
+              <p data-en="He knows every tile on this roof. Whose pawprints are those beside his?">
+                Er kennt hier jeden Ziegel. Wem gehören die Pfotenabdrücke neben seinen?
               </p>
             </div>
           </article>
+        </div>
+      </section>
+      <section class="pulse chapter" id="pulse" aria-labelledby="pulse-title">
+        <div class="pulse-copy">
+          <div class="kicker" data-en="Try a puzzle">Zum Ausprobieren</div>
+          <h2 id="pulse-title" data-en="A roof too far">Ein Dach zu weit</h2>
+          <p
+            class="lead"
+            data-en="The tom can’t jump across the alley. Two hundred years earlier, the tabby finds a seed. Can she help him?"
+          >
+            Der Kater schafft den Sprung über die Gasse nicht. Zweihundert Jahre früher findet die Getigerte
+            ein Samenkorn. Kann sie ihm helfen?
+          </p>
+          <p
+            class="caption"
+            data-en="This preview runs in your browser. Your saved game stays as you left it."
+          >
+            Die Vorschau läuft hier im Browser. Dein Spielstand bleibt, wie er ist.
+          </p>
+        </div>
+        <div class="sketch">
+          <div id="drawing" aria-hidden="true"></div>
+          <div class="sketch-key">
+            <span id="sketch-year">1926</span>
+            <p id="sketch-status" role="status"></p>
+          </div>
+          <div class="sketch-actions">
+            <button id="sow" class="line-action">
+              <span data-en="Nudge the seed">Samenkorn anstupsen</span>
+              <svg aria-hidden="true"><use href="#right" /></svg>
+            </button>
+            <a id="pulse-play" href="/play/?lang=de" hidden>
+              <svg aria-hidden="true"><use href="#play" /></svg>
+              <span data-en="Play Velora">Velora spielen</span>
+            </a>
+          </div>
+          <p id="local" class="caption"></p>
         </div>
       </section>
       <section class="gallery chapter" id="city" aria-labelledby="city-title">
         <div class="gallery-text">
           <div>
             <div class="kicker" data-en="Scenes from the game">Szenen aus dem Spiel</div>
-            <h2 id="city-title" data-en="Over the rooftops">Über den Dächern</h2>
-            <p
-              class="lead"
-              data-en="Out through the window, across the lily pads and up to the observatory. There’s always time for a nap."
-            >
-              Durchs offene Fenster, über die Seerosen, hinauf zur Sternwarte. Für ein Nickerchen ist immer
-              Zeit.
-            </p>
+            <h2 id="city-title" data-en="From windowsill to observatory">Vom Fensterbrett zur Sternwarte</h2>
           </div>
           <ol class="districts" aria-label="Viertel auswählen" data-en-label="Choose a district">
             <li>
@@ -419,42 +396,35 @@
       <section id="community" class="community project chapter" aria-labelledby="community-title">
         <div>
           <div class="kicker" data-en="Open source">Open Source</div>
-          <h2 id="community-title" data-en="What would you build in Velora?">
-            Was fehlt noch auf Veloras Dächern?
-          </h2>
+          <h2 id="community-title" data-en="Where would you take a shortcut?">Wo würdest du abkürzen?</h2>
           <p
-            data-en="Imagine a bell tower that fell silent years ago. What could the tabby set in motion in 1926 to open a path for the tom in 2126?"
+            data-en="Pick two rooftops and sketch a path between them. Our first GitHub issue has a drawing tool you can use."
           >
-            Stell dir einen Glockenturm vor, der seit Jahren schweigt. Was könnte die Getigerte 1926 dort
-            anstoßen, damit sich für den Kater 2126 ein Weg öffnet?
+            Such dir zwei Dächer aus und zeichne einen Weg dazwischen. Die Vorlage findest du bei unserer
+            ersten Aufgabe auf GitHub.
           </p>
-          <p
-            data-en="Velora is open source. Build on the first release or take the cats somewhere entirely your own. We’d love to play your version."
-          >
-            Velora ist Open Source. Entwickle die erste Version mit uns weiter oder bau deine eigene Stadt für
-            die beiden. Wir würden sie gern spielen.
-          </p>
+          <a class="text-link" href="https://github.com/arnefranz-del/echoes-of-velora/issues/1">
+            <span data-en="A shortcut home · #1">Ein kurzer Heimweg · #1</span>
+            <svg aria-hidden="true"><use href="#away" /></svg>
+          </a>
         </div>
         <ol class="invitations" aria-label="So kannst du mitmachen" data-en-label="Ways to get involved">
           <li>
             <a href="https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose">
-              <span data-en="Pitch an idea">Eine Idee vorschlagen</span>
+              <span data-en="Share an idea">Eine Idee teilen</span>
               <svg aria-hidden="true"><use href="#away" /></svg>
             </a>
-            <p data-en="Tell us what changes between the two years. A sentence or a sketch is enough.">
-              Erzähl uns, was sich in den zweihundert Jahren verändert. Ein Satz oder eine Skizze reicht.
+            <p data-en="What could change between 1926 and 2126?">
+              Was könnte sich zwischen 1926 und 2126 verändern?
             </p>
           </li>
           <li>
             <a href="https://github.com/arnefranz-del/echoes-of-velora/blob/main/docs/Community.md">
-              <span data-en="Contribute code">Am Spiel mitprogrammieren</span>
+              <span data-en="Contribute code">Mitprogrammieren</span>
               <svg aria-hidden="true"><use href="#away" /></svg>
             </a>
-            <p
-              data-en="Try adding a grid to photo mode or a shortcut across the rooftops. Open a pull request to propose your change for the official game."
-            >
-              Baue ein Raster für den Fotomodus oder eine Abkürzung über die Dächer. Mit einem Pull Request
-              schlägst du deine Änderung für die offizielle Version vor.
+            <p data-en="Start with a shortcut, a photo grid or a silent bell tower.">
+              Bau eine Abkürzung, ein Raster für den Fotomodus oder einen stummen Glockenturm.
             </p>
           </li>
           <li>
@@ -462,44 +432,33 @@
               <span data-en="Make your own version">Eine eigene Version bauen</span>
               <svg aria-hidden="true"><use href="#away" /></svg>
             </a>
-            <p data-en="Fork the game on GitHub. Share your build in an issue so others can try it.">
-              Erstelle auf GitHub eine Kopie des Projekts. Zeig uns in einem Issue, wo wir deine Version
-              ausprobieren können.
+            <p data-en="Fork Velora on GitHub. Show us where we can play your version.">
+              Kopiere Velora auf GitHub. Zeig uns, wo wir deine Version spielen können.
             </p>
           </li>
         </ol>
       </section>
       <section id="project" class="project chapter" aria-labelledby="project-title">
-        <div>
-          <div class="kicker" data-en="The project">Das Projekt</div>
-          <h2 id="project-title" data-en="How Velora began">Wie Velora entstand</h2>
-          <p
-            class="lead"
-            data-en="How do you guide a cat who won’t be here for another two hundred years? We started with one roof, a gap and a seed."
-          >
-            Wie zeigst du einem Kater den Weg, wenn er erst in zweihundert Jahren hier vorbeikommt? Am Anfang
-            standen ein Dach, eine Lücke und ein Samenkorn.
-          </p>
-          <p
-            data-en="Both eras share a single map. When you switch cats, you keep looking at the same spot as the city changes around you."
-          >
-            Beide Epochen teilen sich einen Stadtplan. Beim Wechsel schaust du weiter auf dasselbe Dach,
-            während sich um dich herum die Stadt verändert.
-          </p>
-          <p
-            data-en="We built Velora with TypeScript, Three.js and help from Codex. The game runs without an AI service and saves your progress in this browser."
-          >
-            Wir haben Velora mit TypeScript, Three.js und Codex entwickelt. Das Spiel läuft ohne KI-Dienst und
-            speichert deinen Fortschritt in diesem Browser.
-          </p>
-          <a class="text-link" href="https://github.com/arnefranz-del/echoes-of-velora"
-            ><span data-en="Source on GitHub">Quellcode auf GitHub</span>
-            <svg aria-hidden="true"><use href="#away" /></svg
-          ></a>
-        </div>
+        <img
+          class="postcard"
+          loading="lazy"
+          fetchpriority="low"
+          src="/media/share.jpg"
+          width="1672"
+          height="941"
+          alt="Das Titelbild zeigt beide Katzen Seite an Seite über dem Kupfermarkt."
+          data-en-alt="The cover shows both cats sitting side by side above Copper Market."
+        />
         <div class="notes">
+          <h2 class="sr" id="project-title" data-en="About the game">Über das Spiel</h2>
           <details id="controls">
             <summary data-en="How to play">So spielst du</summary>
+            <p
+              data-en="The camera follows the cat. Jump onto the table in the workshop or head straight for the open window."
+            >
+              Die Kamera folgt der Katze. Spring in der Werkstatt auf den Tisch oder lauf gleich zum offenen
+              Fenster.
+            </p>
             <p
               data-en="You’ll need a browser with WebGL 2. On a phone, turn the screen sideways. Drag on the left to move and on the right to look around. Tap the paw to interact."
             >
@@ -508,11 +467,11 @@
             </p>
             <dl class="controls">
               <div>
-                <dt>W A S D</dt>
+                <dt data-en="W A S D or arrows">W A S D oder Pfeiltasten</dt>
                 <dd data-en="Move">Bewegen</dd>
               </div>
               <div>
-                <dt data-en="Drag / scroll">Maus ziehen / Mausrad</dt>
+                <dt data-en="Drag / scroll">Ziehen / Mausrad</dt>
                 <dd data-en="Look / zoom">Umsehen / Zoom</dd>
               </div>
               <div>
@@ -525,7 +484,7 @@
               </div>
               <div>
                 <dt>E</dt>
-                <dd data-en="Interact / switch cats">Interagieren / Katze wechseln</dd>
+                <dd data-en="Interact / switch cats">Aktion / Katze wechseln</dd>
               </div>
               <div>
                 <dt>F / M</dt>
@@ -544,6 +503,32 @@
                 <dd data-en="Pause / settings">Pause / Einstellungen</dd>
               </div>
             </dl>
+          </details>
+          <details id="story">
+            <summary data-en="How Velora began">Wie Velora entstand</summary>
+            <p
+              data-en="We started with a gap between two rooftops and a seed. Could a cat plant a tree for another cat who would arrive two hundred years later?"
+            >
+              Am Anfang standen zwei Dächer und ein Samenkorn. Kann eine Katze einen Baum für einen Kater
+              pflanzen, der erst in zweihundert Jahren hier vorbeikommt?
+            </p>
+            <p
+              data-en="We built both eras on one map. Switch cats and the city changes around you while you stay on the same roof."
+            >
+              Für beide Zeiten haben wir denselben Stadtplan benutzt. Wechselst du die Katze, verändert sich
+              die Stadt um dich herum. Du bleibst auf demselben Dach.
+            </p>
+            <p
+              data-en="We used TypeScript, Three.js and Codex to build Velora. The game runs without an AI service and saves your progress in this browser."
+            >
+              Wir haben Velora mit TypeScript, Three.js und Codex entwickelt. Das Spiel läuft ohne KI-Dienst
+              und speichert deinen Fortschritt in diesem Browser.
+            </p>
+            <div class="links">
+              <a href="https://github.com/arnefranz-del/echoes-of-velora" data-en="Source on GitHub"
+                >Quellcode auf GitHub</a
+              >
+            </div>
           </details>
           <details id="credits">
             <summary data-en="Credits &amp; licences">Mitwirkende &amp; Lizenzen</summary>
@@ -579,9 +564,9 @@
       </section>
     </main>
     <footer>
-      <div class="footer-title">
-        <svg aria-hidden="true"><use href="#seal" /></svg>Echoes of Velora
-      </div>
+      <a class="repository" href="https://github.com/arnefranz-del/echoes-of-velora"
+        >GitHub <svg aria-hidden="true"><use href="#away" /></svg
+      ></a>
       <a class="primary" href="/play/?lang=de"
         ><svg aria-hidden="true"><use href="#play" /></svg
         ><span data-en="Play in browser">Im Browser spielen</span></a
