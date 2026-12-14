@@ -11,6 +11,7 @@ Edit [index.html](../index.html) for both languages. Put `data-en` on plain text
 ## What changes on the page
 
 - **Navigation.** The top links lead to the cats, the first puzzle and the district gallery. The opening call to action launches the game. More about play, graphics, the source code and credits is available at the foot of the page.
+- **On the roof.** Try stroking Feli’s forehead, then move the pointer down towards her paws. On a touch screen, tap a cat. With a keyboard, tab to either cat and press Enter. At the game title, Tayo watches the birds until something closer catches his eye.
 - **Time dial.** Move the star, use the arrow keys or select the year. A drag reveals the opposite painting. Release it to settle in one era. The dial and the puzzle share their year.
 - **Voices.** The [two portrait buttons](../src/site/voices.ts) use the game’s synthesized meows on request. The other cat answers. A text equivalent identifies both calls, even if audio is unavailable.
 - **Credits.** [The reader](../src/site/credits.ts) displays the actual same-origin text files. Original links, keyboard controls and a separate file link are available. The project’s MIT notice, CC BY terms, CC0 dedication, two font licences and dependencies stay separate.

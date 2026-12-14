@@ -18,6 +18,8 @@ Play as both cats and find a way to the light on the observatory dome. Take a de
 
 ## Your first crossing
 
+Leave the pointer on Tayo’s fur for a moment and see if he catches it. On a touch screen, tap him instead.
+
 Choose **New journey**. The camera follows the cat as you walk. From the rug, try **A + Space** to jump onto the workbench. Press **E** by the alarm clock. Does it still ring two hundred years later?
 
 On the rug, bat the yarn across the floor or try knocking a spool off the bottom shelf. The cat flap opens onto the back veranda. The window leads to the market. Call out with **M** at the moon basin and listen for an answer. Press **E** to change cats. You can also plant the seed before the first crossing.

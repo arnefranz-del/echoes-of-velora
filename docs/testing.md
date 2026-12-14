@@ -26,8 +26,12 @@ CHROME=1 RECORD=.local/touch node tests/touch.mjs
 RECORD=.local/touch node tests/transfer.mjs
 node tests/resilience.mjs
 CHROME=1 node tests/site.mjs
+node tests/greeting.mjs
+CHROME=1 node tests/greeting.mjs
 W=1920 H=1080 RECORD=.local/samples node tests/soak.mjs
 ```
+
+The greeting check opens both titles, visits both years and tries each cat with the mouse, keyboard and simulated touch. It advances the browser clock to inspect the poses, samples the moving birds, and observes audio buffer starts. It also checks reduced motion, mute, a hidden cover and denied canvas reads. Use an ordinary clock to measure performance separately.
 
 The touch test creates a save by playing the first puzzle, then exports it and writes its own report in `RECORD`. The transfer test reads those two files, opens a fresh German Firefox profile and imports the save through the settings menu. Use the same source revision on both sides. The second test only accepts a loopback `SITE` and refuses other HTTP origins in the page. It can also check an extracted Web release served locally at `SITE=http://127.0.0.1:4186`.
 

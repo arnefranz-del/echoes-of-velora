@@ -14,6 +14,8 @@ Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich 
 
 ## Der erste Wechsel
 
+Lass den Mauszeiger im Startmenü kurz über Tayos Fell stehen. Mal sehen, ob er ihn erwischt. Auf dem Handy kannst du ihn antippen.
+
 Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus springst du mit **A + Leertaste** auf die Werkbank. Mit **E** stupst du den Wecker an. Ob er in zweihundert Jahren noch klingelt?
 
 Rechts am Regal kannst du mit **E** eine Garnspule herunterschubsen. Schau ihr nach, dann kannst du sie gleich noch mal anstupsen. Hinter der Katzenklappe wartet eine Aufziehmaus.

@@ -6,6 +6,8 @@ A rooftop has one set of coordinates. In 1926 the cat can roll a seed towards a 
 
 Vite builds German and English project pages, the game and a separate missing-page document. The site uses DOM controls, a small interactive SVG drawing and [illustrations and game stills](site.md). It never needs a Three.js context. The game entry at [play/index.html](../play/index.html) loads [play.ts](../src/play.ts), which owns the menu, pause, playing, photo, loading and ending states. Starting or continuing imports the renderer, starts the Web Audio graph from the input gesture and presents a loading indicator. The release manifest and all pages get their revision from the same build.
 
+[Greeting](../src/ui/greeting.ts) maps the pointer into the current illustration, accounting for its crop. The [cover rig](../src/render/portraits/) projects small parts of each cat onto local 2D canvases. It sleeps between gestures, blinks and flights. Hiding the illustration, starting the game or opening a dialog releases the canvases and closes the greeting voice. The greeting cannot write a save, move the player or turn on the game mixer.
+
 The browser is the distribution target because a new player can open the same link as a developer and play without an installation. Three.js provides WebGL 2, skinning, instancing, shaders and glTF on that path. TypeScript also runs the pure state machine in Node tests. There is no game server, runtime model request or account.
 
 ## One frame
