@@ -11,10 +11,16 @@ The browser is the distribution target because a new player can open the same li
 ## One frame
 
 1. [Controls](../src/ui/input.ts) interpret keyboard, pointers and standard gamepads as commands and a movement sample. A pointer belongs to one control until it ends or is cancelled. Menu transitions and loss of focus clear pending input.
-2. [Session](../src/core/session.ts) accumulates up to 200 ms at a time and advances movement in 1/120 s steps. Jump is queued once, even if a display frame spans several steps. A time crossing holds motion. Taking a photo freezes the simulation while the camera remains interactive.
+2. [Session](../src/core/session.ts) advances movement in 1/120 s steps. The browser caps one frame at 100 ms so a stall cannot become a long stride. The simulation also limits any single call to 200 ms. Jump is queued once, even if a display frame spans several steps. A time crossing holds motion. Taking a photo freezes the simulation while the camera remains interactive.
 3. [Motion](../src/core/motion.ts) resolves contact, balance, jumps, low passages and recovery against the current [plan](../src/world/plan.ts). Horizontal axes are X and Z. Y is height and the observatory is towards negative Z. The camera has a separate collision test so it can fold in over a sill without moving the player.
 4. [Story](../src/core/story.ts) builds the list of available actions, finds nearby candidates and applies a checked interaction. The session emits events for visuals, footsteps, cues, hints, saving and the ending. It rebuilds the plan and list when facts change. The DOM HUD, journal, [audio](audio.md) and [renderer](../src/render/view.ts) consume this state.
 5. The frame loop stops on a hidden document. Returning to a paused game requires an explicit resume. Context loss enters a recovery screen. Isolated asset failures instead name the missing art in diagnostics and allow fallback materials or omitted details. The transfer timeout is 18 seconds per glTF model and 22 seconds per texture or sky.
+
+### Following the cat
+
+[Follow](../src/ui/follow.ts) separates the camera yaw from the heading used for movement. A held key or stick keeps its starting frame of reference. A deliberate direction change starts from the new view. Small adjustments and blocked motion leave the orbit alone. The view can complete an assisted leap after release. Manual look takes priority and Photo mode bypasses follow. [ChaseCamera](../src/render/camera.ts) handles wall clearance and gives an idle paw room beside the clock or yarn.
+
+For a short jump onto a prop, Motion checks the approach, the lip, clearance along the arc and an inset for the paws. A nearby landing can delay forward travel until the cat has enough height. Free movement and unaided jumps are still available. A perch cannot replace the last safe checkpoint. [Yarn](../src/core/yarn.ts) uses the same fixed steps, with separate positions per era, friction on the rug and a small bounce against furniture. The clock and yarn change no story flags. Neither is serialized.
 
 ## The routes
 
@@ -46,9 +52,15 @@ The renderer builds recurring structures from a [kit](../src/render/kit.ts), bat
 
 | Setting | Maximum pixel budget | Local sun shadow | Cat detail |
 | --- | ---: | --- | --- |
+| Automatic (desktop) | 1,440,000 during play | 1024², variable refresh | Full |
+| Automatic (coarse pointer) | 750,000 during play | Contact shading only | Reduced |
 | Low | 750,000 | Contact shading only | Reduced |
 | Medium | 1,728,000 | 1024² | Full |
 | High | 3,840,000 | 2048² | Full |
+
+[FrameBudget](../src/render/budget.ts) lowers the resolution and distant detail after two slow 1.38-second windows and restores a step after five fast windows. It uses only local frame timing. The desktop pixel ceilings are 1,440,000, 1,036,800 and 714,000. With a coarse pointer they are 750,000, 560,000 and 420,000. Photo mode restores the selected preset’s full budget until the player returns to the game. HTML controls always render independently.
+
+[Static prop batching](../src/render/batch.ts) merges compatible opaque parts sharing a material before placing the model. The workshop walls also gate visibility through the window. Projecting each street’s bounds through a padded opening removes hidden color draws and preserves the layers used by shadows and reflections.
 
 The renderer also caps device pixel ratio at 1.35 or 2 on High. Changing quality updates buffers and detail. Repeated crossings reuse the renderer. Its disposal path releases geometry, materials, textures and render targets. The [browser checks](testing.md) sample resource counters after warm-up.
 

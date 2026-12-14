@@ -15,6 +15,7 @@ npm run preview -- --port 4173 --strictPort
 Run each check separately from the project directory in a second terminal. The browser scripts start disposable profiles. `SITE` sets a different origin, including a public one. The default is `http://127.0.0.1:4173`. For the Chromium checks, `CHROME=1` selects an installed Google Chrome, useful for codec support. Keep the environment variable scoped to that command.
 
 ```sh
+RECORD=.local/workshop node tests/roam.mjs
 RECORD=.local/route EXTRAS=1 node tests/journey.mjs
 CHROME=1 node tests/controls.mjs
 CHROME=1 node tests/visibility.mjs
@@ -34,6 +35,7 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 
 | Check | Input and observation |
 | --- | --- |
+| [Workshop](../tests/roam.mjs) | Uses only movement and action keys for the route. Checks the visible controls, a short jump, the clock in both eras, walking down, batting yarn, returning through the window and turning follow off. There is no manual camera movement or centring on this route. |
 | [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. Checks the postcard download. `EXTRAS=1` includes the side paths, fifteen discoveries, every basin and the postcard in the journal after reloading. `EN=1` starts in English. |
 | [Controls](../tests/controls.mjs) | Real key and pointer events, audio activation, resting, photo controls and download, menus, focus, history, landscape touch emulation with three fingers and interrupted gestures. |
 | [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
@@ -43,7 +45,7 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | [Film](../tests/film.mjs) | Simulates both a partial response with a broken native stream and a complete response. Checks recovery, seeking while paused, release of local media, cancellation, a missing letter and an unavailable clip. |
 | [Soak](../tests/soak.mjs) | Counts frames over elapsed browser time after warm-up, records frame interval percentiles and resolution, tests a fall, then confirms recovery. For each era, the last four samples in a twelve-switch series must stay within two units per counter for geometries, textures and programs. |
 
-The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots and [film](showcase/README.md) serve a different purpose.
+The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. It runs with the default follow camera. Each leg starts relative to the current view. At a partial turn the longer route can use Home to align the next precise move. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots and [film](showcase/README.md) serve a different purpose.
 
 When `RECORD` is set, the journey writes `route.json` and milestone images. For a release, set `REVISION` to the expected full commit to make a mismatch fail. The soak test writes `measurements.json` and selected views. These files stay in the requested directory. Never point it at a folder holding personal saves.
 

@@ -16,11 +16,13 @@ Velora ist Open Source. Wir würden gern spielen, was du aus den beiden Jahren m
 
 [Zeig uns deine Version](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) oder schlage eine Änderung per Pull Request für das offizielle Spiel vor. Schreib gern auf Deutsch oder Englisch.
 
-![Titelbild der zweiten Epoche. Der Blaugraue sitzt 2126 am Kupfermarkt.](../public/media/future.webp)
+![Titelbild der zweiten Epoche. Der graue Kater sitzt 2126 am Kupfermarkt.](../public/media/future.webp)
 
 ## Der erste Wechsel
 
-Wähle **Neue Reise** und lauf durchs offene Fenster. Drück an der Mondschale **M**, um zu miauen. Warte auf die Antwort. Mit **E** wechselst du zum Kater ins Jahr 2126.
+Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus springst du mit **A + Leertaste** auf die Werkbank. Mit **E** stupst du den Wecker an. Ob er in zweihundert Jahren noch klingelt?
+
+Unten auf dem Teppich liegt ein Wollknäuel. Gib ihm mit **E** einen Schubs oder lauf gleich durchs offene Fenster. Drück an der Mondschale **M**, um zu miauen. Warte auf die Antwort. Mit **E** wechselst du zum Kater ins Jahr 2126.
 
 Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Sternenhöhe. In den drei Vierteln liegen vier Haupträtsel, zwei optionale Rätsel, zehn Mondschalen und 15 Erinnerungen. Du kannst dir Zeit lassen und nach dem Ende weiter über die Dächer streifen. Alle Rätsel lassen sich auch ohne Ton lösen.
 
@@ -34,6 +36,7 @@ Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Stern
 | Gegenstände untersuchen oder bewegen, an der Mondschale die Katze wechseln | **E** |
 | Schnuppern, miauen, Ruhepose wechseln | **F**, **M**, **R** |
 | Karte und Journal öffnen, pausieren, zurück in Sicherheit | **J**, **Esc**, **Rücktaste** |
+| Steuerung ein- oder ausblenden | **H** |
 
 Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
 
@@ -49,7 +52,9 @@ Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen
 
 ## Bild, Ton und Bedienung
 
-Unter **Einstellungen** wählst du zwischen **Sparsam**, **Ausgewogen** und **Hoch**. Dort kannst du auch die Bewegung reduzieren, die **Sprung- und Balancehilfe** und die **Zielhinweise** umschalten, die Kamera anpassen und die Touch-Tasten einblenden. Neben der Gesamtlautstärke regelst du Musik, Umgebung und Geräusche einzeln. Deutsch ist voreingestellt. Du kannst jederzeit auf Englisch wechseln.
+Unter **Einstellungen → Grafik** passt **Automatisch** die Auflösung während des Spielens an. Wenn das Spiel weiter ruckelt, wähle **Sparsam**. **Ausgewogen** und **Hoch** bieten mehr Details. Eine früher gewählte Stufe bleibt gespeichert.
+
+Unter **Bedienung** kannst du **Kamera folgt der Katze** und die **Sprung- und Balancehilfe** ausschalten. Du kannst auch die Touch-Tasten einblenden, Bewegungen reduzieren oder Zielhinweise ausblenden. Neben der Gesamtlautstärke regelst du Musik, Umgebung und Geräusche einzeln. Deutsch ist voreingestellt. Du kannst jederzeit auf Englisch wechseln.
 
 ## Dein Spielstand
 

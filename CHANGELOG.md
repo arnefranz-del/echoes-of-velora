@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 · Five more minutes
+
+- Walk with the keyboard, a stick or a thumb. The camera follows the cat. Drag to look around or turn **Follow the cat** off in Settings.
+- Jump onto the workbench, suitcases, rooftop crates and skylight. Tap the alarm clock in both years. Give the yarn a push and see how far it rolls.
+- The controls stay visible as you play. **H** hides or restores them. Touch buttons have short labels.
+- Automatic graphics adjust to sustained slow frames. The workshop draws fewer hidden streets and batches static props. Photo mode restores the full pixel budget of the underlying preset.
+- The website offers one direct way to start, a short puzzle and a link to the community’s [first shortcut](https://github.com/arnefranz-del/echoes-of-velora/issues/1). Existing saves and fixed graphics choices still work.
+
 ## 1.0.2 · In the same light
 
 - The tabby looks towards the lens. The tom turns an ear towards her. Both have new eye shapes, softer resting muzzles and fur that follows the jaw and ears.

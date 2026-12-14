@@ -1,6 +1,8 @@
 # Moving through Velora
 
-Open **Controls** to see a guide for keyboard and mouse, touch or gamepad. Selecting a guide leaves your input settings unchanged. The cat moves relative to the camera. Drag the scene to look around a corner before jumping. A tap of Jump is enough, even if the key stays down for several frames.
+Open **Controls** to see a guide for keyboard and mouse, touch or gamepad. Selecting a guide leaves your input settings unchanged. The camera follows the cat. Hold a direction and the cat keeps that course as the view turns. Release, then press again to move relative to the new view. Small steps and brief reversals leave the camera steady. Drag to look around or turn **Follow the cat** off in Settings. Photo mode always gives you the camera.
+
+Press **H** to hide or restore the on-screen controls. On touchscreens the action buttons have labels. With hints on, the jump control lights up when the cat faces a reachable workbench, suitcase, crate or skylight. Tap Jump once. Walk off to come back down. On the bench, try the alarm in both years. On the rug, walk into the yarn or bat it with **Interact**. Neither toy is required to finish the game.
 
 | Action | Keyboard and mouse | Touch | Standard gamepad |
 | --- | --- | --- | --- |

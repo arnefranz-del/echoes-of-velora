@@ -22,17 +22,20 @@ Velora is open source. We want to play your versions, from a single new shortcut
 
 ## Your first crossing
 
-Choose **New journey** and walk through the open window. At the moon basin, press **M** to call out. Listen for a reply, then press **E** to switch cats. If you lose your bearings, press **F** to sniff or **J** for the map. All puzzles can be solved with the sound off.
+Choose **New journey**. The camera follows the cat as you walk. From the rug, try **A + Space** to jump onto the workbench. Press **E** by the alarm clock. Does it still ring two hundred years later?
+
+Step back down or bat the ball of yarn across the floor. When you’re ready, head through the open window. Press **M** at the moon basin to call out, then **E** to switch cats. Press **F** for scent trails or **J** for the map. You can solve every puzzle with the sound off.
 
 | Action | Keyboard and mouse |
 | --- | --- |
 | Move | W A S D or the arrow keys. Hold X to sneak or Shift to run. |
-| Look around | Drag or turn with Q and C. Scroll to zoom. Home resets the view. |
+| Look around | Drag or turn with Q and C. Scroll to zoom. Home resets the view. You can turn off **Follow the cat** in Settings. |
 | Jump | Space |
 | Interact or switch cats at a moon basin | E |
 | Sniff, meow, change resting pose | F, M, R |
 | Map and journal, pause, return to safety | J, Esc, Backspace |
-| Take a picture | P opens photo mode. H hides the controls. Enter saves a PNG. |
+| Show or hide controls | H |
+| Take a picture | P opens photo mode. Enter saves a PNG. |
 
 On touchscreens, turn the device sideways. Drag on the left to move, drag on the right to look around and pinch to zoom. Tap the paw to interact. Standard gamepads also work during play. See [all controls and photo mode](docs/input.md).
 
@@ -40,7 +43,7 @@ Across **three districts**, you’ll find **four main puzzles**, **two optional 
 
 [See both cats in the game](docs/showcase/at-the-market.webp) · [Open the illustrated postcard](public/media/share.jpg)
 
-Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
+**Automatic** adjusts graphics while you play. If the game still stutters, choose **Low** in Settings. Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
 
 ![The tom stands on a giant lily pad across from a glasshouse](public/media/glass.webp)
 

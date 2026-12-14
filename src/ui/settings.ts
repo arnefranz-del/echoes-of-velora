@@ -175,11 +175,11 @@ const headings: Record<Guide, Text> = {
 }
 const intros: Record<Guide, Text> = {
   keyboard: [
-    'Die Kamera folgt dir beim Laufen. Zum Umsehen kannst du die Maus ziehen. Mit dem Mausrad zoomst du.',
+    'Die Kamera folgt der Katze. Zum Umsehen ziehst du mit gedrückter Maustaste. Mit dem Mausrad zoomst du.',
     'The camera follows as you move. Drag to look around or scroll to zoom.',
   ],
   touch: [
-    'Zieh links zum Laufen, bis zum Rand zum Rennen. Die Kamera folgt dir. Rechts kannst du dich umsehen und mit zwei Fingern zoomen.',
+    'Zieh links zum Laufen und bis zum Rand zum Rennen. Die Kamera folgt der Katze. Zieh rechts zum Umsehen. Mit zwei Fingern zoomst du.',
     'Drag on the left to walk, all the way to the edge to run. The camera follows you. Drag on the right to look around or pinch to zoom.',
   ],
   gamepad: [

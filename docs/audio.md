@@ -26,4 +26,6 @@ The development check used Playwright in desktop Headless Chrome 158 on macOS. A
 
 In a separate 48 kHz stereo `OfflineAudioContext` check, 32 scenarios covered the five surfaces, individual cues, alternate voices, four locations, mixed playback, deliberately overlapping events and each muted bus. The highest absolute sample in that run was 0.88823 on a scale where 1 is full scale. Each isolated muted bus returned zero. Event timings and variations change between sessions. These checks cover synthesized signals. Loudspeaker response, real mobile devices and interruption by an incoming call remain unverified.
 
+At the workbench, a swat trips a pair of bells after 0.21 seconds. The alarm makes seven quick strikes in 1926 and only two, slightly lower, in 2126. These strikes use the existing synthesized bronze sound. Two short brushes of filtered noise accompany a tap on the yarn. Neither sound is needed to follow the story.
+
 To repeat a listening check in the game, start a fresh session with audio enabled, listen to the workshop pendulum, walk outside and change era. Compare both meows and the sound of feet on different materials. Adjust one bus at a time, mute, pause, switch tabs and return. Confirm that sound resumes once, with the chosen levels.

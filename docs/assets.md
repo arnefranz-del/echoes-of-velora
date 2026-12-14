@@ -73,6 +73,12 @@ The six still illustrations below were created for Echoes of Velora with OpenAI 
 
 The GitHub repository preview pairs `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
 
+## The workbench and the rug
+
+The felt surface, inlaid ruler, tool rail, small trays, brass linkage and red handle are original procedural geometry in [workshop.ts](../src/render/workshop.ts). The alarm, bookcase, crates and suitcases use the assets credited above. We group compatible rigid parts in memory, stack the suitcase sections and place the clock beside the free landing area. The source models stay unchanged.
+
+The [ball of yarn](../src/render/yarn.ts) is original geometry. Six bands of nine strands cross a core with a single contrasting thread. They share one mesh and roll with the distance travelled. The [sound notes](audio.md) describe the two responses. These changes use no new external assets.
+
 ## Screenshots and film
 
 The three district views under `public/media` are `workshop.webp`, `glass.webp` and `stars.webp`. They were taken with the game's photo controls at High quality, staged with local saves and exported as PNG. Sharp encoded the delivery copies. `velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. FFmpeg assembled and encoded the recording. See the [capture notes](showcase/README.md) for details.
