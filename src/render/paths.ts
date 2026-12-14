@@ -1,4 +1,5 @@
 import type { Deck } from '../world/plan'
+import { stairCount, treadTop } from '../world/treads'
 import { Kit, pi, turn, type Vec } from './kit'
 import { iron, brass, ink, trim } from './architecture'
 import { flower, grass, ivy } from './garden'
@@ -132,7 +133,7 @@ export function link(k: Kit, d: Deck, future: boolean) {
   const step = d.kind === 'steps'
   const rail = id === 'viaduct'
   const patina = d.surface === 'metal'
-  const count = Math.ceil(L / (step ? 0.383 : magic ? 0.81 : 0.29))
+  const count = step ? stairCount(d) : Math.ceil(L / (magic ? 0.81 : 0.29))
   if (!magic) {
     deck(
       step ? 'wall' : patina ? 'metal' : 'plank',
@@ -149,9 +150,19 @@ export function link(k: Kit, d: Deck, future: boolean) {
     const f = (i + 0.5) / count
     const c = step ? 0xf9e4c1 : patina ? (future ? 0xc0e1ce : 0xaf8766) : 0xd9b490
     const thickness = magic ? 0.128 : step ? 0.22 : 0.104
-    const off = step ? 0.016 - thickness * 0.5 : ((-thickness * L) / run) * 0.5
+    const off = ((-thickness * L) / run) * 0.5
     const seam = magic ? 0.05 : step ? 0.005 : 0.012
-    if (step) k.box('stone', 0xf3dcb3, ...ridge(f, 0, off), width, thickness, run / count - seam)
+    if (step)
+      k.box(
+        'stone',
+        0xf3dcb3,
+        x,
+        treadTop(d, i, count) - thickness * 0.5,
+        z + run * (f - 0.5),
+        width,
+        thickness,
+        run / count - seam,
+      )
     else
       deck(
         magic ? 'frost' : patina ? 'verdigris' : 'plank',
