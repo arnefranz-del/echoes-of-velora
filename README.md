@@ -12,7 +12,7 @@ Play as both cats in a quiet, single-player 3D adventure. The light on the obser
 
 ## What would you build in Velora?
 
-Velora is open source. We want to play your versions, from a single new shortcut to a whole district. [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en), pick [a first project](docs/Community.md) or [tell us your idea](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose). German and English are both welcome.
+Velora is open source. We want to play your versions, from a single new shortcut to a whole district. [Pick two roofs for a shortcut](https://github.com/arnefranz-del/echoes-of-velora/issues/1), explore [other ideas](docs/Community.md) or [tell us your own](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose). German and English are both welcome.
 
 [Fork the game](https://github.com/arnefranz-del/echoes-of-velora/fork) to make an independent edition. Share it as a **Community build** in [Issues](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) or open a [pull request](CONTRIBUTING.md) to propose a change for the official game.
 
