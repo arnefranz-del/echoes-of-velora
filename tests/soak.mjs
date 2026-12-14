@@ -196,9 +196,14 @@ try {
     await sample('turn', true)
     await cross()
   }
-  // The unplanted gap is deliberately too wide. Chase a bad jump with an
-  // ordinary switch and confirm the resting place still works afterwards.
-  await walk('w', () => window.veloraStatus().position.z < -11.4)
+  // Step over the roof onto the new awning first. Only the gap beyond
+  // the cloth calls for a rescue. Check local recovery and a basin reset.
+  await walk('w', () => window.veloraStatus().position.z < -13.69)
+  const awning = await read()
+  assert.equal(awning.position.y, -0.42)
+  assert.equal(awning.fall, 0)
+  assert.equal(awning.onGround, true)
+  await shot('awning')
   await page.keyboard.down('w')
   await press('Space')
   try {
@@ -208,7 +213,8 @@ try {
   }
   await idle()
   const recovered = await read()
-  assert.ok(recovered.position.z > -13 && recovered.position.z < -11)
+  assert.ok(recovered.position.z > -14.8 && recovered.position.z < -13)
+  assert.equal(recovered.position.y, -0.42)
   assert.equal(recovered.onGround, true)
   assert.equal(recovered.issue, undefined)
   await press('Backspace')
