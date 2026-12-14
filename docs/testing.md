@@ -17,6 +17,9 @@ Run each check separately from the project directory in a second terminal. The b
 ```sh
 RECORD=.local/workshop node tests/roam.mjs
 RECORD=.local/route EXTRAS=1 node tests/journey.mjs
+RECORD=.local/early EN=1 SEED_FIRST=1 node tests/journey.mjs
+node tests/display.mjs
+CHROME=1 node tests/display.mjs
 CHROME=1 node tests/controls.mjs
 CHROME=1 node tests/visibility.mjs
 CHROME=1 RECORD=.local/touch node tests/touch.mjs
@@ -36,12 +39,13 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | Check | Input and observation |
 | --- | --- |
 | [Workshop](../tests/roam.mjs) | Uses only movement and action keys for the route. Checks the visible controls, a short jump, the clock in both eras, walking down, batting yarn, returning through the window and turning follow off. There is no manual camera movement or centring on this route. |
-| [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. Checks the postcard download. `EXTRAS=1` includes the side paths, fifteen discoveries, every basin and the postcard in the journal after reloading. `EN=1` starts in English. |
+| [Journey](../tests/journey.mjs) | Starts with no saved game. Clicks New journey and uses keyboard actions. Follows the main route through all three districts, uses a real reload with the prism, watches the ending, takes a two-cat portrait, restores the original camera and walks again. Checks the postcard download. `EXTRAS=1` includes the side paths, fifteen discoveries, every basin and the postcard in the journal after reloading. The longer trip also knocks down a spool, winds the mouse, takes a long jump and launches a paper plane. `EN=1` starts in English. Use `SEED_FIRST=1` in a separate run to plant the seed, reload, then water it before the first crossing. |
+| [Display](../tests/display.mjs) | Switch from Automatic to High at 1920 × 1080, resize the window, enter and leave full screen where available and check the size label. |
 | [Controls](../tests/controls.mjs) | Real key and pointer events, audio activation, resting, photo controls and download, menus, focus, history, landscape touch emulation with three fingers and interrupted gestures. |
 | [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
 | [Recovery](resilience.md) | Intentionally delayed, missing and timed-out local responses, damaged data, import, blocked storage, a full store, competing tabs, graphics changes and context loss. Faults are injected only into the test browser. |
-| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, portrait and district viewers, metadata, film decoding, silent opening of shared links, track switching, build time and commit. |
+| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, the keyboard and pointer controls for comparing years, portrait and district viewers, metadata, film decoding, silent opening of shared links, track switching, build time and commit. |
 | [Film](../tests/film.mjs) | Simulates both a partial response with a broken native stream and a complete response. Checks recovery, seeking while paused, release of local media, cancellation, a missing letter and an unavailable clip. |
 | [Soak](../tests/soak.mjs) | Counts frames over elapsed browser time after warm-up, records frame interval percentiles and resolution, tests a fall, then confirms recovery. For each era, the last four samples in a twelve-switch series must stay within two units per counter for geometries, textures and programs. |
 
@@ -51,7 +55,7 @@ When `RECORD` is set, the journey writes `route.json` and milestone images. For 
 
 ## Reading the results
 
-Use the verification report attached to the [release](https://github.com/arnefranz-del/echoes-of-velora/releases) for build-specific measurements. The counts from the WebGL renderer describe allocated resources. They are useful for spotting growth but cannot prove a particular VRAM footprint. A browser may mask the graphics adapter. A headless browser using software rendering can test interactions without representing normal graphics performance. Route duration includes scripted waits and captures. It does not estimate human play time.
+For a tagged version, use the verification report for that [release](https://github.com/arnefranz-del/echoes-of-velora/releases). The website can run a newer preview. Read its revision from the build panel or `/version.json` before comparing measurements. The counts from the WebGL renderer describe allocated resources. They are useful for spotting growth but cannot prove a particular VRAM footprint. A browser may mask the graphics adapter. A headless browser using software rendering can test interactions without representing normal graphics performance. Route duration includes scripted waits and captures. It does not estimate human play time.
 
 Mobile emulation covers layout and input handling. Check a physical device separately for heat, system gestures, safe areas, orientation changes, audio interruption and memory pressure. See [known limitations](limitations.md).
 

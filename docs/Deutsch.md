@@ -4,25 +4,19 @@
 
 [Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Film ansehen](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
-1926 wacht eine getigerte Katze in einer Uhrmacherwerkstatt auf. Sie schlüpft durchs offene Fenster, schaut in eine Schale mit Wasser und miaut. Aus dem Jahr 2126 antwortet ein blaugrauer Kater.
+Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Motte macht sich lieber durch das offene Fenster davon. Draußen auf dem Dach schaut sie in eine Schale mit Wasser und miaut. Ein grauer Kater antwortet ihr. Er heißt Juri und sitzt auf demselben Dach. Nur ist es bei ihm schon 2126.
 
-Du steuerst beide Katzen. Was die Getigerte heute anstößt, kann dem Kater zweihundert Jahre später einen Weg öffnen. Dein Ziel ist das Licht auf der Kuppel der Sternwarte.
+Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Juri gelegentlich Hilfe aus dem Jahr 1926. Für den ersten Weg über die Gasse genügt ein Samenkorn. Wenn es jemand gießt.
 
-## Bau an Velora mit
-
-Velora ist Open Source. Wir würden gern spielen, was du aus den beiden Jahren machst. Denk dir ein Rätsel aus, baue eine Abkürzung oder entwickle in einem [Fork](https://github.com/arnefranz-del/echoes-of-velora/fork) deine eigene Version. Unter [Mitmachen](Community.md#bau-an-velora-mit) findest du drei Ideen, die passenden Stellen im Code und den Weg zum ersten eigenen Build.
-
-[Ein kurzer Heimweg](https://github.com/arnefranz-del/echoes-of-velora/issues/1) ist unser erster Vorschlag. Welche zwei Dächer würdest du verbinden? Für den Anfang reichen zwei Punkte auf einem Bild aus dem Spiel.
-
-[Zeig uns deine Version](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) oder schlage eine Änderung per Pull Request für das offizielle Spiel vor. Schreib gern auf Deutsch oder Englisch.
-
-![Titelbild der zweiten Epoche. Der graue Kater sitzt 2126 am Kupfermarkt.](../public/media/future.webp)
+![Juri auf dem Dach am Kupfermarkt. Hinter ihm fährt die Hochbahn.](../public/media/future.webp)
 
 ## Der erste Wechsel
 
 Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus springst du mit **A + Leertaste** auf die Werkbank. Mit **E** stupst du den Wecker an. Ob er in zweihundert Jahren noch klingelt?
 
-Unten auf dem Teppich liegt ein Wollknäuel. Gib ihm mit **E** einen Schubs oder lauf gleich durchs offene Fenster. Drück an der Mondschale **M**, um zu miauen. Warte auf die Antwort. Mit **E** wechselst du zum Kater ins Jahr 2126.
+Rechts am Regal kannst du mit **E** eine Garnspule herunterschubsen. Schau ihr nach, dann kannst du sie gleich noch mal anstupsen. Hinter der Katzenklappe wartet eine Aufziehmaus.
+
+Durchs Fenster kommst du zur Mondschale. Drück dort **M** und warte auf die Antwort. Mit **E** wechselst du zu Juri. Du kannst auch erst mit Motte das Samenkorn anstupsen und die Regenrinne kippen. Schau dir danach mit Juri an, was aus dem kleinen Pflänzchen geworden ist.
 
 Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Sternenhöhe. In den drei Vierteln liegen vier Haupträtsel, zwei optionale Rätsel, zehn Mondschalen und 15 Erinnerungen. Du kannst dir Zeit lassen und nach dem Ende weiter über die Dächer streifen. Alle Rätsel lassen sich auch ohne Ton lösen.
 
@@ -32,13 +26,13 @@ Der Weg führt über den Kupfermarkt, durch die Glasgärten und hinauf zur Stern
 | --- | --- |
 | Bewegen | **W A S D** oder Pfeiltasten. Halte **X** zum Schleichen oder **Umschalt** zum Rennen. |
 | Umsehen | Zieh mit gedrückter Maustaste oder dreh die Kamera mit **Q** und **C**. Mit dem Mausrad zoomst du. **Pos1** richtet den Blick neu aus. |
-| Springen | **Leertaste** |
+| Springen | **Leertaste**. Drück im Sprung noch einmal, um weiter zu springen. |
 | Gegenstände untersuchen oder bewegen, an der Mondschale die Katze wechseln | **E** |
 | Schnuppern, miauen, Ruhepose wechseln | **F**, **M**, **R** |
 | Karte und Journal öffnen, pausieren, zurück in Sicherheit | **J**, **Esc**, **Rücktaste** |
 | Steuerung ein- oder ausblenden | **H** |
 
-Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
+Halte dein Handy quer. Zieh links zum Laufen und rechts zum Umsehen. Mit zwei Fingern zoomst du. Mit dem Pfeil springst du. Tippe im Sprung noch mal darauf, um weiter zu springen. Tippe auf die Pfote, um einen Gegenstand zu untersuchen oder an einer Mondschale zu wechseln. Die [vollständige Übersicht auf Englisch](input.md) zeigt auch die Gamepad-Belegung.
 
 ## Ein Foto von beiden
 
@@ -52,7 +46,7 @@ Nach dem Ende kannst du die beiden zusammen fotografieren. Bleib vor dem Öffnen
 
 ## Bild, Ton und Bedienung
 
-Unter **Einstellungen → Grafik** passt **Automatisch** die Auflösung während des Spielens an. Wenn das Spiel weiter ruckelt, wähle **Sparsam**. **Ausgewogen** und **Hoch** bieten mehr Details. Eine früher gewählte Stufe bleibt gespeichert.
+Unter **Einstellungen → Grafik** siehst du die Auflösung, mit der Velora die Stadt zeichnet. **Automatisch** passt sie beim Spielen an. Wenn es ruckelt, probier **Sparsam**. Auf **Hoch** spiegeln sich die Dächer in den Pfützen. Bei 1920 × 1080 Pixeln spielst du in Full HD. Die Grafikstufe bleibt gespeichert. Den Vollbildmodus kannst du in unterstützten Browsern bei jedem Start neu einschalten.
 
 Unter **Bedienung** kannst du **Kamera folgt der Katze** und die **Sprung- und Balancehilfe** ausschalten. Du kannst auch die Touch-Tasten einblenden, Bewegungen reduzieren oder Zielhinweise ausblenden. Neben der Gesamtlautstärke regelst du Musik, Umgebung und Geräusche einzeln. Deutsch ist voreingestellt. Du kannst jederzeit auf Englisch wechseln.
 
@@ -66,6 +60,6 @@ Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das klei
 
 Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Die Titelbilder, die Katzenporträts und die Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Die Aufnahmen der Stadtviertel und der Film stammen aus dem Spiel. Spiel und Website laufen ohne KI-Dienst.
 
-Zum Spielen genügt ein Browser mit WebGL 2 und Grafikbeschleunigung. Die [Anleitung im Repository](../README.md#run-locally) erklärt, wie du das Projekt mit Git, Node.js und npm selbst startest. Für den eigenen Quellcode und die Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriften und Bibliotheken getrennt auf.
+Velora ist Open Source. Zum Spielen genügt ein Browser mit WebGL 2 und Grafikbeschleunigung. Die [Anleitung im Repository](../README.md#run-locally) erklärt, wie du das Projekt mit Git, Node.js und npm selbst startest. Für den eigenen Quellcode und die Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriften und Bibliotheken getrennt auf.
 
 [Film zum Nachlesen](film.md) · [Aufbau](architecture.md) · [Prüfungen](testing.md) · [Grenzen](limitations.md) · [Veröffentlichung](deployment.md) · [Showcase-Paket](showcase/README.md) · [Quellen und Rechte](assets.md)

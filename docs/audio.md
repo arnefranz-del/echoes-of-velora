@@ -14,6 +14,8 @@ The score, sound design and synthesizers were written for Echoes of Velora with 
 | [Soundscape](../src/audio/index.ts) | A toe brushing the floor precedes the weight of the pad. Speed and the current surface determine the impact. Wood, stone, metal, glass and leaves have separate profiles. |
 | [Mixer](../src/audio/mixer.ts) | Effects, music and ambience have independent gain controls. Two short wall reflections, a compressor, master gain and mute complete the mix. |
 
+The wind chimes have five resonators. The order of the notes changes with the era. A spool taps the floor when it leaves the shelf, paper flutters on launch, the mouse key clicks as it turns and a neighbour answers a meow with taps on the counter. These cues use the game's own synthesizers. All text replies appear on screen.
+
 ## Integration
 
 - Construct one `Soundscape` per session. Set the four levels in the range 0–1 and the `muted` flag. Call `void sound.unlock()` from the actual [user gesture](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). Gameplay can continue if a browser refuses audio.

@@ -18,9 +18,11 @@ The browser is the distribution target because a new player can open the same li
 
 ### Following the cat
 
-[Follow](../src/ui/follow.ts) separates the camera yaw from the heading used for movement. A held key or stick keeps its starting frame of reference. A deliberate direction change starts from the new view. Small adjustments and blocked motion leave the orbit alone. The view can complete an assisted leap after release. Manual look takes priority and Photo mode bypasses follow. [ChaseCamera](../src/render/camera.ts) handles wall clearance and gives an idle paw room beside the clock or yarn.
+[Follow](../src/ui/follow.ts) separates the camera yaw from the heading used for movement. A held key or stick keeps its starting frame of reference. A deliberate direction change starts from the new view. Small adjustments and blocked motion leave the orbit alone. The view can complete an assisted leap after release. Manual look takes priority and Photo mode bypasses follow. [ChaseCamera](../src/render/camera.ts) handles wall clearance and gives an idle paw room beside the clock or yarn. When backing through the cat flap, the view stays on one side of the door until the cat clears both steps. A separate pitch adjustment keeps the workshop floor out of the picture as the cat descends.
 
-For a short jump onto a prop, Motion checks the approach, the lip, clearance along the arc and an inset for the paws. A nearby landing can delay forward travel until the cat has enough height. Free movement and unaided jumps are still available. A perch cannot replace the last safe checkpoint. [Yarn](../src/core/yarn.ts) uses the same fixed steps, with separate positions per era, friction on the rug and a small bounce against furniture. The clock and yarn change no story flags. Neither is serialized.
+For a short jump onto a prop, Motion checks the approach, the lip, clearance along the arc and an inset for the paws. A nearby landing can delay forward travel until the cat has enough height. Free movement and unaided jumps are still available. A perch cannot replace the last safe checkpoint. A second press within 460 ms of takeoff extends the arc only if it clears the intervening surfaces and reaches a safe landing in the original direction. Lower awnings give the cat somewhere to drop. After a miss, the cat returns to the nearby ledge where the jump began.
+
+The [rear veranda and side roofs](../src/world/detours.ts) share a plan with the main path. The pot rims and blocking volumes use the same [planter locations](../src/world/planters.ts). [Yarn](../src/core/yarn.ts) and [spools](../src/core/spools.ts) run on fixed steps, with separate positions per era, friction on the rug and a small bounce against furniture. A [clockwork mouse](../src/core/clockwork.ts) runs a circuit behind the workshop. The toys, the [paper planes](../src/world/letters.ts) and the neighbours’ replies never gate the story. These events stay out of the save.
 
 ## The routes
 
@@ -29,12 +31,14 @@ For a short jump onto a prop, Motion checks the approach, the lip, clearance alo
 
 | Where | Earlier action | Later effect |
 | --- | --- | --- |
-| Copper Market | Nudge seeds and tip the roof gutter | A tree bridges the roof gap |
+| Copper Market | Nudge the seed and tip the roof gutter | A tree bridges the roof gap |
 | Glass Gardens | Align two water spouts | The channel supports giant leaves for the crossing |
 | Dovecote | Carry a prism and leave it in shelter | Recover it and direct light to the rising path |
 | Star Heights | Reveal a pattern on the star chart | Ring the three bells to open the observatory approach |
 | Western balcony, optional | Read the wind and free the vane | Call the swallows back and find a feather |
 | Tram stop, optional | Secure the last tram | Ring its bell to reach the hanging garden |
+
+Motte can plant the seed on her very first visit to the roof. If she waters it before Juri has seen the gap, the first sight of the branch also satisfies the gap discovery. A player who first visits 2126 gets the original empty-pot clue. Both orders converge on the same saved state.
 
 The prism belongs to one era at a time. Possession is derived from pickup, deposit, retrieval and installation flags. Crossing early cannot duplicate it. A wrong bell restarts the phrase or keeps a matching prefix. Backtracking after the last scene leaves all solved paths available.
 
@@ -42,13 +46,15 @@ The prism belongs to one era at a time. Possession is derived from pickup, depos
 
 ## A durable checkpoint
 
-[Version 1](../src/core/types.ts) stores era, stable story flags, discovery and station IDs, west and east spout angles, bell progress, vane state, safe position and camera heading. It omits animations, transient camera motion, particles and geometry. Imports and stored JSON pass the same [reader](../src/core/storage.ts). It checks types and bounds, flag dependencies, era and accessible ground. A valid-looking coordinate behind a locked route is insufficient.
+[Version 1](../src/core/types.ts) stores era, stable story flags, discovery and station IDs, west and east spout angles, bell progress, vane state, safe position and camera heading. It omits animations, transient camera motion, particles and geometry. Imports and stored JSON pass the same [reader](../src/core/storage.ts). It checks types and bounds, flag dependencies, era and accessible ground. A valid-looking coordinate behind a locked route is insufficient. A checkpoint that used to be valid inside a newly solid planter is moved to clear ground on the same roof. Other inaccessible or inconsistent positions still fail validation.
 
 The active slot is `velora.save.v1` in local storage. Ordinary writes commit the current save first and try to keep the previous valid value as a fallback. Before writing, the store compares the values last observed with the current slots. This detects many conflicts between tabs but cannot make multiple browser writes atomic. A blocked or full store leaves a session in memory. Players can export a JSON file and confirm replacement on import. Graphics, controls, language and sound settings are separate. See [recovery tests](resilience.md).
 
 ## Light, distance and animation
 
 The renderer builds recurring structures from a [kit](../src/render/kit.ts), batches them in [city.ts](../src/render/city.ts) and culls groups and props around the camera. It combines local material maps, environment lighting, directional light, contact shading and atmosphere. Near shadows follow the player. A cached longer-range depth map on High gives the distant roofs relief. Rain on stone, pool reflections, light shafts and the lens have their own budgets. Medium and High prepare the opposite era behind the loading screen to limit shader work at the first pool. The cats share one animation vocabulary with separately proportioned rigs and coats. See [Sculpting the cats](cats.md).
+
+In 2126 the [terraced towers](../src/render/futureGardens.ts) surround the familiar landmarks. The [elevated line](../src/render/futureTransit.ts) curves around Copper Market. The train and [pedestrians](../src/render/neighbours.ts) stay outside the jump network. Neighbours turn to face a nearby cat and respond to a greeting.
 
 | Setting | Maximum pixel budget | Local sun shadow | Cat detail |
 | --- | ---: | --- | --- |
@@ -58,11 +64,11 @@ The renderer builds recurring structures from a [kit](../src/render/kit.ts), bat
 | Medium | 1,728,000 | 1024² | Full |
 | High | 3,840,000 | 2048² | Full |
 
-[FrameBudget](../src/render/budget.ts) lowers the resolution and distant detail after two slow 1.38-second windows and restores a step after five fast windows. It uses only local frame timing. The desktop pixel ceilings are 1,440,000, 1,036,800 and 714,000. With a coarse pointer they are 750,000, 560,000 and 420,000. Photo mode restores the selected preset’s full budget until the player returns to the game. HTML controls always render independently.
+[FrameBudget](../src/render/budget.ts) lowers the resolution and distant detail after two slow 1.38-second windows and restores a step after five fast windows. A window counts as slow below 28 fps, or below 42 fps when at least 14% of frames take 45 ms or more. A fast window needs over 48 fps with fewer of these long frames. All timing stays local. The desktop pixel ceilings are 1,440,000, 1,036,800 and 714,000. With a coarse pointer they are 750,000, 560,000 and 420,000. Photo mode restores the selected preset’s full budget until the player returns to the game. HTML controls always render independently.
 
-[Static prop batching](../src/render/batch.ts) merges compatible opaque parts sharing a material before placing the model. The workshop walls also gate visibility through the window. Projecting each street’s bounds through a padded opening removes hidden color draws and preserves the layers used by shadows and reflections.
+[Static prop batching](../src/render/batch.ts) merges compatible opaque parts sharing a material before placing the model. The workshop walls also gate visibility through the window. Projecting each street’s bounds through a padded opening removes hidden color draws and preserves the layers used by shadows and reflections. A second test rejects offscreen material batches against the view frustum. Use `City.mount` for any local geometry that rotates or moves. Its parent sphere is measured in world space, and each transformed mesh uses Three’s regular visibility test.
 
-The renderer also caps device pixel ratio at 1.35 or 2 on High. Changing quality updates buffers and detail. Repeated crossings reuse the renderer. Its disposal path releases geometry, materials, textures and render targets. The [browser checks](testing.md) sample resource counters after warm-up.
+The renderer also caps device pixel ratio at 1.35 or 2 on High. The settings screen shows the drawing buffer size or its initial estimate before starting a game. Full screen is available when supported by the browser. Changing quality updates buffers and detail. Repeated crossings reuse the renderer. Its disposal path releases geometry, materials, textures and render targets. The [browser checks](testing.md) sample resource counters after warm-up.
 
 ## Adding a district
 

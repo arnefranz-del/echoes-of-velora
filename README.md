@@ -2,35 +2,31 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Build with us](docs/Community.md) · [Deutsche Übersicht](docs/Deutsch.md)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Source and licences](#people-and-rights) · [Deutsche Übersicht](docs/Deutsch.md)
 
 [![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
-A tabby wakes in a clockmaker’s workshop in 1926. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers from 2126.
+Motte wakes up in a clockmaker’s workshop in 1926. There’s a spool missing from the shelf again. She slips out through an open window, peers into a basin on the roof and meows. A blue-grey tom answers. His name is Juri. He’s on the same roof, two hundred years later.
 
-Play as both cats in a quiet, single-player 3D adventure. The light on the observatory dome is your destination. To get there, you’ll have to find out what one paw can change in two hundred years.
+Play as both cats and find a way to the light on the observatory dome. Take a detour if you like. A flower seller knows Motte by name, and someone’s been folding old letters into paper planes.
 
-## What would you build in Velora?
-
-Velora is open source. We want to play your versions, from a single new shortcut to a whole district. [Pick two roofs for a shortcut](https://github.com/arnefranz-del/echoes-of-velora/issues/1), explore [other ideas](docs/Community.md) or [tell us your own](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose). German and English are both welcome.
-
-[Fork the game](https://github.com/arnefranz-del/echoes-of-velora/fork) to make an independent edition. Share it as a **Community build** in [Issues](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) or open a [pull request](CONTRIBUTING.md) to propose a change for the official game.
-
-| 1926 · The tabby | 2126 · The blue-grey tom |
+| 1926 · Motte | 2126 · Juri |
 | --- | --- |
-| ![The tabby’s green eyes and pale chin at the workshop window](public/media/tabby.webp) | ![The tom’s round cheeks and amber eyes against the rooftops](public/media/blue.webp) |
+| ![Motte at the workshop window](public/media/tabby.webp) | ![Juri above Copper Market](public/media/blue.webp) |
 
 ## Your first crossing
 
 Choose **New journey**. The camera follows the cat as you walk. From the rug, try **A + Space** to jump onto the workbench. Press **E** by the alarm clock. Does it still ring two hundred years later?
 
-Step back down or bat the ball of yarn across the floor. When you’re ready, head through the open window. Press **M** at the moon basin to call out, then **E** to switch cats. Press **F** for scent trails or **J** for the map. You can solve every puzzle with the sound off.
+On the rug, bat the yarn across the floor or try knocking a spool off the bottom shelf. The cat flap opens onto the back veranda. The window leads to the market. Call out with **M** at the moon basin and listen for an answer. Press **E** to change cats. You can also plant the seed before the first crossing.
+
+Press **F** to pick up a scent or **J** for the map. All puzzles can be solved with the sound off.
 
 | Action | Keyboard and mouse |
 | --- | --- |
 | Move | W A S D or the arrow keys. Hold X to sneak or Shift to run. |
 | Look around | Drag or turn with Q and C. Scroll to zoom. Home resets the view. You can turn off **Follow the cat** in Settings. |
-| Jump | Space |
+| Jump | Space. Press again in midair to reach a more distant landing. |
 | Interact or switch cats at a moon basin | E |
 | Sniff, meow, change resting pose | F, M, R |
 | Map and journal, pause, return to safety | J, Esc, Backspace |
@@ -43,9 +39,13 @@ Across **three districts**, you’ll find **four main puzzles**, **two optional 
 
 [See both cats in the game](docs/showcase/at-the-market.webp) · [Open the illustrated postcard](public/media/share.jpg)
 
-**Automatic** adjusts graphics while you play. If the game still stutters, choose **Low** in Settings. Velora saves your progress in this browser. Export a copy from the pause menu before clearing site data or moving to a different device.
+**Automatic** adjusts the 3D resolution as you play. Choose **Low** if movement still feels uneven. **High** adds detailed shadows and reflections. Settings shows the render size, including Full HD at 1920 × 1080, and a full-screen option on supported browsers. Save data stays in this browser. You can export a copy from the pause menu.
 
-![The tom stands on a giant lily pad across from a glasshouse](public/media/glass.webp)
+| Across the canal in 1926 | The same view in 2126 |
+| --- | --- |
+| ![Motte looks across the dry canal](public/media/glass-1926.webp) | ![Juri stands by giant lily pads across from the glasshouse](public/media/glass.webp) |
+
+[Compare all three districts](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#city)
 
 ## Run locally
 

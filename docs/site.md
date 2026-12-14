@@ -5,7 +5,7 @@ The opening illustrations show Copper Market from the same rooftop in 1926 and 2
 ## What changes on the page
 
 - **Navigation.** The top links lead to the cats, the first puzzle and the district gallery. The opening call to action launches the game. More about play, graphics, the source code and credits is available at the foot of the page.
-- **World pulse.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. When the branch appears you can play the game or reset the drawing. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
+- **First puzzle.** [The drawing](../src/site/sketch.svg) illustrates the first puzzle. Nudge the seed, tip the gutter and visit 2126. When the branch appears you can play the game or reset the drawing. This is a local simulation. Its state lives only on the page. Resetting it has no effect on a saved game.
 - **Two centuries.** Six full-resolution in-game pictures share three fixed viewpoints. Drag the divider or use the arrow keys to vary the split. Choose a year for the whole picture and choose it again to return to both years. The viewer can switch years or move to the next district.
 - **Constellation.** [The pulse controller](../src/site/pulse.ts) reads the year and memory count from `velora.save.v1` on this origin. A star lights up for each memory. A storage event in another tab or a return from browser history refreshes the view. Unsupported or unreadable data shows a message and stays intact. The website never writes this key or sends it anywhere.
 - **Build.** [The page controller](../src/site/site.ts) reads the version, UTC build time, canonical origin and revision from the Vite build. A full revision links to the corresponding GitHub commit. A matching origin and a clean source revision identify a public build. Other hosts display a preview, and a missing revision is labelled as development. The manifest is emitted during a production build.
@@ -32,7 +32,7 @@ Both typefaces are self-hosted. On 13 December 2026 we took the upright Latin va
 
 1. Open a clean browser context at the deployed root. Inspect the title, share image URL, language links, main and footer play links and the build panel. Compare its revision and time with `/version.json`.
 2. Toggle years and try the drawing with both pointer and keyboard. Change the year partway through and return. The seed should still be there. A play link should appear beside **Play again** only after you grow the tree and visit 2126.
-3. Switch districts, open a screenshot, navigate the viewer and dismiss it. Confirm the film plays on demand and stops on close. Check both tracks, switch them off and seek to the ending. Check both portrait and landscape layouts.
+3. Drag the divider in all three districts and move it with the keyboard. Check both years edge to edge. Open the viewer, switch years, change districts and dismiss it. Confirm the film plays on demand and stops on close. Check both tracks, switch them off and seek to the ending. Check both portrait and landscape layouts.
 4. Find a memory in the game and return. Check the lit star and local year. Try storage denial separately. The drawing should work in both cases.
 5. Check browser requests before starting the game. The landing page needs the two fonts and site media, and should load neither the game bundle nor its 3D assets until play.
 
