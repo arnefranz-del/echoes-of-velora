@@ -56,6 +56,11 @@ export class Session {
   message?: Text
   messageTime = 0
   areaTime = 0
+  private rimAt = -10
+  private rimReady = false
+  get edgeCue() {
+    return this.motion.ground && this.time - this.rimAt < 2.3 ? (this.rimReady ? 'reach' : 'look') : undefined
+  }
   finale?: number
   private rest = -1
   private still = 0
@@ -171,6 +176,7 @@ export class Session {
   }
   private hush() {
     this.nextUse.clear()
+    this.rimAt = -10
     this.calledAt = undefined
     this.framed = this.flight = undefined
     this.counter = undefined
@@ -179,7 +185,7 @@ export class Session {
   recover() {
     this.hush()
     // An explicit rescue must also work on side rooftops reached before
-    // the first basin. Missed jumps still use the local landing in Motion.
+    // the first basin. A refused jump must never call this method.
     const place = this.lastStation && safe(this.plan, this.lastStation) ? this.lastStation : start
     this.rest = -1
     this.still = 0
@@ -298,6 +304,7 @@ export class Session {
     this.rest = -1
     this.still = 0
     this.sniff = 0
+    this.rimAt = -10
     if (o.sound === 'shift') {
       const next = makePlan(this.state)
       this.motion.warp(safe(next, this.motion.p) ? this.motion.p : { x: site.x, y: site.y, z: site.z })
@@ -398,7 +405,12 @@ export class Session {
         this.sound('land')
         this.fire({ kind: 'snap' })
         this.toast(['Gerade noch die Kante erwischt.', 'Caught the edge just in time.'], 1.9)
+      } else if (m.edge) {
+        this.rimAt = this.time
+        this.rimReady = m.canExtend
+        if (!this.rimReady && !this.forced) this.animate('sniff', 0.63)
       } else if (m.jumped) {
+        this.rimAt = -10
         this.impact = 0
         this.sound(m.extended ? 'reach' : 'jump')
       } else if (m.landed) {
@@ -411,6 +423,7 @@ export class Session {
         this.still = 0
         this.rest = -1
         this.waking = 0
+        if (this.time - this.rimAt > 0.22) this.rimAt = -10
         if (this.forced !== 'meow') this.forced = undefined
       } else this.still += tick
       if (this.waking && this.time >= this.waking) {

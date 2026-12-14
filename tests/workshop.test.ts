@@ -170,3 +170,21 @@ test('Sniffing finds a single nearby reel, then the wandering mouse once it stop
   game.motion.warp(at(0, 0.36, -7.2))
   assert.equal(game.scents, game.items)
 })
+
+test('The rim prompts a look instead of a fall, rescue, or jump sound', () => {
+  const heard: string[] = []
+  const game = new Session({ ...fresh(), place: at(0, -0.42, -14.5) }, (e) =>
+    heard.push(e.kind === 'sound' ? e.cue : e.kind),
+  )
+  for (let i = 0; i < 96; i++) {
+    game.advance(tick, { ...still(), run: true, forward: 1, jump: i === 0 || i === 23 }, true)
+    assert.equal(game.fall, 0)
+    assert.equal(game.motion.ground, true)
+    assert.ok(game.motion.p.z <= -14.4)
+    if (i === 2) assert.equal(game.pose.action, 'sniff')
+  }
+  assert.equal(game.edgeCue, 'look')
+  assert.ok(!heard.some((e) => ['jump', 'reach', 'land', 'snap', 'reset'].includes(e)))
+  game.advance(0.05, { ...still(), forward: -1 }, true)
+  assert.equal(game.edgeCue, undefined)
+})

@@ -210,6 +210,7 @@
   line-height: 1;
   pointer-events: none;
 }
+.v-touch[data-cue='sniff'] [data-control='sniff'],
 .v-touch[data-cue='jump'] [data-control='jump'],
 .v-touch[data-cue='meow'] [data-control='meow'] {
   color: var(--v-ink);

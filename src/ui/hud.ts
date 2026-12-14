@@ -202,21 +202,33 @@ export class HUD {
       if (item?.id === 'well' && era === 1926 && !has(s.state, 'gap') && !s.answer) cue = 'meow'
       if (!item && !s.sniff) {
         const perch = opts.assist && this.jumpTarget(s)
-        if (perch) {
+        if (s.edgeCue === 'look') {
+          intro = str([
+            'Hier ist es zu weit. Schnuppere nach einem Weg.',
+            'Too far to jump. Sniff for a way round.',
+          ])
+          cue = 'sniff'
+        } else if (perch) {
           intro = str(jumps[perch])
           cue = 'jump'
         } else if (
-          s.state !== this.longJump &&
-          Math.abs(p.x) > 5.52 &&
-          Math.abs(p.x) < 9.41 &&
-          ((p.x > 0 && p.z < -1.44 && p.z > -7.25) || (p.x < 0 && p.z < -8.51 && p.z > -12.47))
+          s.edgeCue === 'reach' ||
+          (s.state !== this.longJump &&
+            Math.abs(p.x) > 5.52 &&
+            Math.abs(p.x) < 9.41 &&
+            ((p.x > 0 && p.z < -1.44 && p.z > -7.25) || (p.x < 0 && p.z < -8.51 && p.z > -12.47)))
         ) {
           const key = touch ? str(['Sprung', 'Jump']) : controller ? 'A' : str(['Leertaste', 'Space'])
           intro = touch
-            ? str(['Tipp im Sprung noch mal auf den Pfeil.', 'Tap the arrow again in midair.'])
+            ? str([
+                'Für einen weiten Sprung tipp zweimal auf den Pfeil.',
+                'Tap the arrow twice for a longer jump.',
+              ])
             : str([
-                controller ? 'Drück im Sprung noch mal A.' : 'Drück im Sprung noch mal die Leertaste.',
-                `Press ${key} again in midair to go farther.`,
+                controller
+                  ? 'Drück zweimal A für einen weiten Sprung.'
+                  : 'Drück zweimal die Leertaste für einen weiten Sprung.',
+                `Press ${key} twice for a longer jump.`,
               ])
           cue = 'jump'
         } else if (

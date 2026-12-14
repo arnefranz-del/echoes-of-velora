@@ -498,6 +498,7 @@ progress::-moz-progress-bar {
   box-shadow: inset 0 -2px #fff3da1a;
   text-shadow: none;
 }
+#keys[data-cue='sniff'] [data-key='sniff'] kbd,
 #keys[data-cue='jump'] [data-key='jump'] kbd,
 #keys[data-cue='meow'] [data-key='meow'] kbd {
   color: var(--ink);

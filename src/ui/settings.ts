@@ -182,8 +182,8 @@ type Binding = [string | Text, Text]
 const move: Text = ['Bewegen', 'Move']
 const { interact, rest, meow } = controlLabels
 const jump: Text = [
-  'Springen · In der Luft noch einmal drücken für mehr Weite',
-  'Jump · Press again in midair to go farther',
+  'Springen · Zweimal drücken für einen weiten Sprung',
+  'Jump · Press twice to leap farther',
 ]
 const sniff: Text = ['Schnuppern und Spuren sehen', 'Sniff to see trails']
 const speed: Text = ['Schleichen · Rennen', 'Sneak · Run']
@@ -227,7 +227,7 @@ const fingers: [Parameters<typeof touchIcon>[0], Text, Text][] = [
   [
     'jump',
     ['Pfeil', 'Arrow'],
-    ['Springen · In der Luft erneut tippen für mehr Weite', 'Jump · Tap again in midair to go farther'],
+    ['Springen · Zweimal tippen für einen weiten Sprung', 'Jump · Tap twice to leap farther'],
   ],
   ['sniff', ['Nase', 'Nose'], sniff],
   ['meow', ['Katze', 'Cat'], meow],
