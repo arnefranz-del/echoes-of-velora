@@ -253,7 +253,7 @@ export function drawAtlas(host: HTMLElement, s: Save, p: Position, lang: Languag
         <p class="va-local">${local.filter((item) => s.found.includes(item.id)).length} ${l('von', 'of')} ${local.length} ${l('Erinnerungen im Viertel', 'memories in this district')}</p>
         ${
           has(s, 'together')
-            ? `<p class="va-epilogue">${l('Die Stadt bleibt dir offen.', 'The city is yours to explore.')}</p>`
+            ? `<p class="va-epilogue">${l('Du kannst weiter über die Dächer streifen.', 'You can keep exploring the rooftops.')}</p>`
             : `<button type="button" class="va-hint" aria-expanded="false" aria-controls="${serial}-hint">${icon('clue')}<span>${l('Hinweis zeigen', 'Show hint')}</span>${icon('arrow')}</button>
             <p class="va-answer" id="${serial}-hint" aria-live="polite" hidden></p>`
         }

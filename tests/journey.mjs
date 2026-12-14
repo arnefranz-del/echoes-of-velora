@@ -598,6 +598,10 @@ async function stars() {
   await snap('24-meeting')
   await wait(() => window.veloraStatus().finale >= 6.8)
   await snap('25-asleep')
+  assert.match(
+    await page.locator('#endword').innerText(),
+    cfg.EN ? /Juri saved her a spot/ : /Juri hat ihr einen Platz freigehalten/,
+  )
   await wait(() => window.veloraStatus().finale >= 11)
   await snap('26-light')
   await mode('pause')

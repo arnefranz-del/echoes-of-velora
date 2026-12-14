@@ -165,7 +165,7 @@ export class HUD {
     if (s.finale !== undefined) {
       const c = by('endword')
       c.style.opacity = String(clamp(Math.min(s.finale - 6.1, 13.12 - s.finale), 0, 1))
-      line(c, str(['Zwei Katzen. Ein Augenblick.', 'Two cats. One moment.']))
+      line(c, str(['Juri hat ihr einen Platz freigehalten.', 'Juri saved her a spot.']))
       return
     }
     const accent = era === 1926 ? '#ffd18d' : '#9af2dd'

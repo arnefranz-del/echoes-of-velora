@@ -131,7 +131,10 @@ export const relics: Relic[] = [
     ...at(-18.38, 3.28, -78.82),
     require: (s) => has(s, 'sluice'),
     title: ['Ohne Anschrift', 'No address'],
-    detail: ['„Gestern hat die Mondschale zurückgemiaut.“', '“Last night the moon basin meowed back.”'],
+    detail: [
+      '„Wenn du vor mir oben bist, halt mir einen Platz neben dir frei.“',
+      '“If you reach the top first, save me a spot beside you.”',
+    ],
   },
   {
     id: 'moth',
@@ -620,11 +623,11 @@ export function target(s: Save, p: Position): [string, Text] {
     return [
       '',
       s.found.length === relics.length
-        ? [
-            'Alle Erinnerungen gefunden. Die Dächer gehören dir.',
-            'All memories found. The rooftops are yours.',
-          ]
-        : ['In Velora warten noch Erinnerungen auf dich.', 'There are still memories to find in Velora.'],
+        ? ['Du hast alle Erinnerungen gefunden. Wohin jetzt?', 'You’ve found every memory. Where to next?']
+        : [
+            'Im Stadtjournal siehst du, was dir noch fehlt.',
+            'Check your journal for any memories you missed.',
+          ],
     ]
   }
 
