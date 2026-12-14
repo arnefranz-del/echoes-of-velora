@@ -10,6 +10,7 @@ import {
   other,
   rng,
   type Era,
+  type Graphics,
   type Position,
   type Quality,
   type Save,
@@ -17,6 +18,7 @@ import {
 import { RooftopRain } from './rain'
 import { detailLayer, depthLayer, rainLayer } from './depth'
 import { ChaseCamera } from './camera'
+import { FrameBudget, preset } from './budget'
 import { floor, stations, makePlan, closestStation, type Plan } from '../world/plan'
 import type { Guest } from '../world/portrait'
 import { Lens, panorama } from './lens'
@@ -174,6 +176,7 @@ export class View {
   private readonly shimmer: T.Points<T.BufferGeometry, T.PointsMaterial>
   private readonly lightPos = new T.Vector3()
   private readonly chase = new ChaseCamera(this.camera)
+  private readonly budget = new FrameBudget()
   private readonly coord = new T.Vector3()
   private plan!: Plan
   private state!: Save
@@ -321,7 +324,8 @@ export class View {
     )
     this.world.add(this.shimmer)
   }
-  async load(q: Quality, report: (progress: number) => void) {
+  async load(selection: Graphics, report: (progress: number) => void) {
+    const q = preset(selection, matchMedia('(pointer: coarse)').matches)
     let tile = 0,
       model = 0
     const update = () => report(0.55 * tile + 0.45 * model)
@@ -342,10 +346,15 @@ export class View {
       coats,
     ])
     for (const key of this.props.warnings) this.palettes.warnings.add(key)
-    this.qualityLevel(q)
+    this.qualityLevel(selection)
   }
-  qualityLevel(q: Quality) {
-    if (this.lastQuality === q) return
+  qualityLevel(selection: Graphics) {
+    const q = preset(selection, matchMedia('(pointer: coarse)').matches)
+    const changed = this.budget.configure(q, selection === 'auto')
+    if (this.lastQuality === q) {
+      if (changed) this.resize(this.w, this.h)
+      return
+    }
     this.quality = q
     const atmosphere = this.dome.material.uniforms
     atmosphere.overcast.value = q !== 'low' && atmosphere.weather.value ? 0.47 : 0
@@ -369,10 +378,9 @@ export class View {
   resize(w = innerWidth, h = innerHeight) {
     this.w = w
     this.h = h
-    const px = this.quality === 'low' ? 750000 : this.quality === 'medium' ? 1728000 : 3840000
+    const px = this.budget.pixels
     const ratio = Math.min(devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.35, Math.sqrt(px / (w * h)))
-    this.gl.setPixelRatio(ratio)
-    this.gl.setSize(w, h, false)
+    this.gl.setDrawingBufferSize(w, h, ratio)
     this.lens.resize(this.quality)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
@@ -594,6 +602,9 @@ export class View {
   }
   draw(f: Frame) {
     const { dt, p, pose: body } = f
+    if (!f.photo && !f.crossing && f.finale === undefined && this.budget.observe(dt)) {
+      this.resize(this.w, this.h)
+    }
     const s = this.state,
       cat = this.cat[s.era],
       partner = this.cat[other(s.era)]
@@ -613,15 +624,10 @@ export class View {
       this.lastLook = undefined
       this.shadowTime = -1
     }
-    // Refresh moving shadows every frame. A stationary pose still changes
-    // (breathing, ears and tail) but can share a map for two 60 Hz frames.
-    if (
-      this.quality !== 'low' &&
-      (body.speed > 0.012 ||
-        !body.grounded ||
-        f.finale !== undefined ||
-        this.elapsed - this.shadowTime >= 0.03)
-    ) {
+    // Keep motion and breathing continuous even when shadow maps are reused.
+    const moving = body.speed > 0.012 || !body.grounded || f.finale !== undefined
+    const period = Math.max(this.budget.shadowInterval, moving ? 0 : 0.03)
+    if (this.quality !== 'low' && (this.shadowTime < 0 || this.elapsed - this.shadowTime >= period - 0.001)) {
       this.shadows(p)
       this.key.shadow.needsUpdate = true
       this.shadowTime = this.elapsed
@@ -754,13 +760,14 @@ export class View {
       this.glow.material.opacity =
         response > 0 ? 0.893 * (f.motion ? Math.sin(pi * phase) : 1) : 0.356 * Math.sin(pi * phase) ** 2
     }
-    this.props.cull(this.camera.position, this.quality)
+    const detail = this.budget.level > 0 ? 'low' : this.quality
+    this.props.cull(this.camera.position, detail)
     this.city.sunlight(this.gl, this.quality)
-    this.city.cull(this.camera.position, this.quality)
+    this.city.cull(this.camera.position, detail)
     this.scent.draw(s.era, p, this.plan, f.finale === undefined ? f.sniff || 0 : 0, f.motion)
-    this.breeze.draw(s, this.camera.position, t, this.quality, f.motion)
-    this.birds.update(t, f.motion, s, this.camera.position, this.quality)
-    this.pool.update(s, this.camera.position, this.quality, t, p, body.grounded, f.motion)
+    this.breeze.draw(s, this.camera.position, t, detail, f.motion)
+    this.birds.update(t, f.motion, s, this.camera.position, detail)
+    this.pool.update(s, this.camera.position, detail, t, p, body.grounded, f.motion)
     this.dome.position.copy(this.camera.position)
     this.rain.render(
       this.gl,
@@ -768,7 +775,7 @@ export class View {
       this.camera,
       p,
       s.era,
-      this.lens.active ? this.quality : 'low',
+      this.lens.active ? detail : 'low',
       this.elapsed,
       f.motion,
     )
@@ -813,6 +820,8 @@ export class View {
       textures: memory.textures,
       geometries: memory.geometries,
       programs: this.gl.info.programs?.length,
+      preset: this.quality,
+      reduction: this.budget.level,
       resolution: [this.gl.domElement.width, this.gl.domElement.height],
     }
   }

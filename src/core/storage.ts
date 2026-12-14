@@ -1,10 +1,10 @@
-import { flags, has, at, clamp, type Save, type Flag, type Quality, type Language } from './types'
+import { flags, has, at, clamp, type Save, type Flag, type Graphics, type Language } from './types'
 import { makePlan, safe, stations } from '../world/plan'
 import { relics } from './story'
 
 export type Options = {
   lang: Language
-  quality: Quality
+  quality: Graphics
   touch: 'auto' | 'on' | 'off'
   sensitivity: number
   invertY: boolean
@@ -199,7 +199,6 @@ export class JournalStore {
   }
 }
 export function readOptions(): Options {
-  const touch = matchMedia('(pointer:coarse)').matches
   let stored: Partial<Options> = {}
   try {
     const parsed = JSON.parse(window.localStorage.getItem(config) || '{}')
@@ -219,11 +218,7 @@ export function readOptions(): Options {
     quality:
       stored.quality === 'low' || stored.quality === 'high' || stored.quality === 'medium'
         ? stored.quality
-        : touch
-          ? 'low'
-          : navigator.hardwareConcurrency >= 6
-            ? 'high'
-            : 'medium',
+        : 'auto',
     touch: stored.touch === 'on' || stored.touch === 'off' ? stored.touch : 'auto',
     sensitivity: level('sensitivity', 1, 0.3, 2),
     invertY: bit('invertY', false),

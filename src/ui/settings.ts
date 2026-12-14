@@ -72,6 +72,7 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
     ['en', ['English', 'English']],
   ])
   choice(graphics, ['Grafik', 'Graphics'], 'quality', [
+    ['auto', ['Automatisch', 'Automatic']],
     ['low', ['Sparsam', 'Low']],
     ['medium', ['Ausgewogen', 'Medium']],
     ['high', ['Hoch', 'High']],
@@ -79,17 +80,22 @@ export function preferences(host: HTMLElement, s: Options, change: (key: keyof O
   const note = el('p', undefined, 'fine')
   const info = () => {
     note.textContent = str(
-      s.quality === 'high'
+      s.quality === 'auto'
         ? [
-            'Feine Schatten, Umgebungsverdeckung, Lichtschein und höhere Auflösung.',
-            'Fine shadows, ambient occlusion, bloom and higher resolution.',
+            'Wenn das Spiel ruckelt, passt sich die Auflösung an. Die Schrift bleibt scharf.',
+            'If the game slows down, the resolution adjusts. Text stays sharp.',
           ]
-        : s.quality === 'medium'
-          ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
-          : [
-              'Niedrigere Auflösung und einfache Kontaktschatten für schwächere Geräte.',
-              'Lower resolution and simple contact shadows for slower devices.',
-            ],
+        : s.quality === 'high'
+          ? [
+              'Feine Schatten, Umgebungsverdeckung, Lichtschein und höhere Auflösung.',
+              'Fine shadows, ambient occlusion, bloom and higher resolution.',
+            ]
+          : s.quality === 'medium'
+            ? ['Dynamische Schatten und Lichtschein.', 'Dynamic shadows and bloom.']
+            : [
+                'Niedrigere Auflösung und einfache Kontaktschatten für schwächere Geräte.',
+                'Lower resolution and simple contact shadows for slower devices.',
+              ],
     )
   }
   graphics.querySelector('#pref-quality')?.addEventListener('change', info)

@@ -5,6 +5,7 @@ export type Position = Point & { y: number }
 export type Text = readonly [string, string]
 export type Surface = 'stone' | 'wood' | 'metal' | 'glass' | 'leaf'
 export type Quality = 'low' | 'medium' | 'high'
+export type Graphics = Quality | 'auto'
 export type Language = 'de' | 'en'
 export type Pose =
   'idle' | 'sit' | 'curl' | 'stretch' | 'groom' | 'sniff' | 'meow' | 'nudge' | 'carry' | 'slip'

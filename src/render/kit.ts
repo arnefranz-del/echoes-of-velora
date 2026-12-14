@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { RainPatch } from './rain'
-import { combineDepth, detailLayer, rainLayer } from './depth'
+import { combineDepth, depthLayer, detailLayer, rainLayer } from './depth'
 import { isSign } from './inscriptions'
 import { rng, type Quality } from '../core/types'
 import { Palette, scaleOf, type Paint } from './palette'
@@ -68,7 +68,16 @@ class Batch {
     return mesh
   }
 }
-export type Chunk = { root: T.Group; distance: number; level: number; bounds: T.Sphere; rain?: RainPatch[] }
+export type Chunk = {
+  root: T.Group
+  distance: number
+  level: number
+  bounds: T.Sphere
+  box: T.Box3
+  layers?: number[]
+  clipped?: boolean
+  rain?: RainPatch[]
+}
 export class Kit {
   readonly rain: RainPatch[] = []
   readonly random: () => number
@@ -325,11 +334,13 @@ export class Kit {
             mesh.layers.enable(rainLayer)
       }
       if (level < 2) combineDepth(root, palette.get('plain'))
-      const bounds = new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere())
+      const box = new T.Box3().setFromObject(root)
+      const bounds = box.getBoundingSphere(new T.Sphere())
       parent.add(root)
       store.push({
         root,
         bounds,
+        box,
         level,
         distance: Infinity,
         rain: level === 2 && this.rain.length ? this.rain : undefined,
@@ -348,9 +359,38 @@ export function disposeChunks(chunks: Chunk[]) {
 }
 export function cull(chunks: Chunk[], p: T.Vector3, q: Quality) {
   const range = q === 'high' ? [115, 48, 25, 240] : q === 'medium' ? [87, 35, 18, 190] : [58, 22, 10, 140]
+  // From inside the workshop, every visible part of the street must project
+  // through the open casement at z=0. Pad the opening and the bounds so the
+  // trim, moving leaves and oblique views at the sill never disappear.
+  const inside = p.z > 0.55 && p.z < 9.75 && Math.abs(p.x) < 3.75 && p.y > 0.04 && p.y < 4.6
+  const left = -1.14 - p.x,
+    right = 1.14 - p.x,
+    bottom = -0.06 - p.y,
+    top = 2.59 - p.y
   for (const c of chunks) {
     c.distance = c.bounds.distanceToPoint(p)
     c.root.visible = c.distance < range[c.level] || c.root.name === 'star/0'
+    if (!c.root.visible) continue
+    const { min, max } = c.box
+    let clipped = false
+    if (inside && max.z < -0.45) {
+      const near = 1 - (max.z + 0.35) / p.z,
+        far = 1 - (min.z - 0.35) / p.z
+      clipped =
+        max.x + 0.35 < p.x + left * (left < 0 ? far : near) ||
+        min.x - 0.35 > p.x + right * (right > 0 ? far : near) ||
+        max.y + 0.35 < p.y + bottom * far ||
+        min.y - 0.35 > p.y + top * (top > 0 ? far : near)
+    }
+    if (clipped === !!c.clipped) continue
+    // Keep casting into the sun's depth pass, including from off screen.
+    const meshes = c.root.children
+    c.layers ??= meshes.map((m) => m.layers.mask)
+    for (let i = 0; i < meshes.length; i++) {
+      const mesh = meshes[i]
+      mesh.layers.mask = clipped ? (c.layers[i] & (1 << rainLayer)) | (1 << depthLayer) : c.layers[i]
+    }
+    c.clipped = clipped
   }
 }
 export const pi = Math.PI,
