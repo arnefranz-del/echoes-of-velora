@@ -198,7 +198,7 @@ test('Every detour supports save and reload within its own chapter only', () => 
   }
 })
 
-test('At an unsolved crossing a deliberate running double tap can never land across the gap', () => {
+test('A running double tap at a locked crossing halts at the rim without taking off or returning', () => {
   for (const era of years) {
     const plan = makePlan(journey(era))
     for (const initial of [
@@ -210,16 +210,19 @@ test('At an unsolved crossing a deliberate running double tap can never land acr
       for (const assist of [true, false]) {
         const m = new Motion(initial)
         m.vz = -4.65
-        let caught = false
+        let alerts = 0
         for (let i = 0; i < 169; i++) {
+          const before = m.p
           m.tick(dt, { ...still(), forward: 1, run: true, jump: i === 0 || i === 24 }, 0, plan, assist)
-          assert.ok(!m.extended && m.p.z > initial.z - 6)
-          if (m.fell) {
-            caught = true
-            break
-          }
+          if (m.edge) alerts++
+          assert.ok(!m.fell && !m.jumped && !m.canExtend && m.ground)
+          assert.ok(m.p.z <= before.z && dist(before, m.p) <= dt * 4.65 + 1e-8)
+          assert.equal(m.p.y, initial.y)
         }
-        assert.ok(caught && safe(plan, m.p))
+        assert.equal(alerts, 1)
+        assert.equal(m.speed, 0)
+        assert.ok(safe(plan, m.p))
+        assert.ok(initial.z - m.p.z < 0.13)
       }
     }
   }
@@ -247,20 +250,21 @@ for (const era of years) {
       assert.ok(!blocked(world, m.p))
     })
 }
-test('Stepping off and then deliberately jumping still releases the edge guard', () => {
+test('A late tap during a step down cannot turn the descent into a blind jump', () => {
   const plan = makePlan(journey(2126, true))
   // Isolate a gap with no assisting branch in range.
   plan.decks = plan.decks.filter((d) => d.id !== 'living-wood')
-  const m = new Motion(at(3.4, 0.36, -11.7))
-  const run = { ...still(), run: true, x: -1, forward: 1 }
-  for (let i = 0; i < 59; i++) m.tick(dt, run, 0, plan, true)
-  assert.ok(!m.ground)
-  m.tick(dt, { ...run, jump: true }, 0, plan, true)
-  assert.ok(m.jumped && m.vy > 0)
-  let beyond = false
-  for (let i = 0; i < 120; i++) {
-    m.tick(dt, run, 0, plan, true)
-    if (m.p.z < -14.9 && !m.ground) beyond = true
+  for (const assist of [true, false]) {
+    const m = new Motion(at(3.4, 0.36, -11.7))
+    const run = { ...still(), run: true, x: -1, forward: 1 }
+    for (let i = 0; i < 59; i++) m.tick(dt, run, 0, plan, assist)
+    assert.ok(!m.ground)
+    m.tick(dt, { ...run, jump: true }, 0, plan, assist)
+    assert.ok(!m.jumped && m.vy < 0)
+    for (let i = 0; i < 120; i++) {
+      m.tick(dt, run, 0, plan, assist)
+      assert.ok(!m.fell && m.p.z >= -14.5 && m.p.x >= 1.65)
+    }
+    assert.equal(safe(plan, m.p)?.id, 'detour-east-valance')
   }
-  assert.ok(beyond)
 })

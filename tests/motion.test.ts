@@ -22,7 +22,7 @@ test('Fixed steps preserve ground travel and jump buffering at changing frame ra
   for (const frames of [[1 / 24], [1 / 60], [1 / 144], [0.043, 0.07, 0.017, 0.008]])
     assert.ok(dist(reference, samples(frames)) < 0.021)
 })
-test('The step through the window, collisions and a missed jump return to solid ground', () => {
+test('Workshop collisions and an attempted running leap past the awning keep the paws on the roof', () => {
   const s = fresh(),
     g = new Session(s, () => {})
   const run = (n: number, v: Partial<Stick>) => {
@@ -32,20 +32,26 @@ test('The step through the window, collisions and a missed jump return to solid 
   assert.ok(g.motion.p.x < 2.54)
   run(125, { forward: 1 })
   assert.ok(g.motion.p.z > 0.25)
-  // Start close enough to jump past the new shop awning as well.
-  const m = new Motion(at(0, 0.36, -12.4)),
-    world = makePlan(s)
-  let fell = false
-  for (let i = 0; i < 190; ++i) {
-    m.tick(1 / 120, { ...still(), forward: 1, run: true, jump: i === 0 }, 0, world, true)
-    if (m.fell) {
-      fell = true
-      break
+  for (const assist of [true, false]) {
+    const m = new Motion(at(0, 0.36, -12.4)),
+      world = makePlan(s)
+    m.vz = -4.65
+    let warnings = 0
+    for (let i = 0; i < 190; ++i) {
+      const before = m.p
+      m.tick(1 / 120, { ...still(), forward: 1, run: true, jump: true }, 0, world, assist)
+      if (m.edge) warnings++
+      assert.ok(!m.fell && !m.jumped && !m.canExtend && m.ground)
+      assert.ok(m.p.z <= before.z && dist(before, m.p) <= 4.65 / 120 + 1e-8)
+      assert.equal(safe(world, m.p)?.id, 'atelier')
     }
+    assert.equal(warnings, 1)
+    assert.ok(m.p.z > -12.72 && m.p.z < -12.64 && m.speed === 0)
+    // Release the attempted leap. A deliberate step down remains possible.
+    m.tick(1 / 120, still(), 0, world, assist)
+    for (let i = 0; i < 90; ++i) m.tick(1 / 120, { ...still(), forward: 1 }, 0, world, assist)
+    assert.equal(safe(world, m.p)?.id, 'detour-valance')
   }
-  assert.ok(fell)
-  assert.ok(safe(world, m.p))
-  assert.ok(m.p.z > -13)
 })
 test('A complete fixed-step route reaches both banks, restores a carried item and explores after the reunion', () => {
   let steps = 0,

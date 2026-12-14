@@ -1,5 +1,6 @@
 import { at, clamp, deltaAngle, dist, mix, type Position, type Surface } from './types'
 import { blocked, floor, height, on, safe, type Deck, type Plan } from '../world/plan'
+import { approach, drop, pawRoom, supported } from './edges'
 
 export type Stick = { x: number; forward: number; run: boolean; sneak: boolean; jump: boolean }
 export const still = (): Stick => ({ x: 0, forward: 0, run: false, sneak: false, jump: false })
@@ -8,7 +9,8 @@ const gravity = 15.4,
   step = 0.245,
   settleTime = 0.24,
   longReach = 4.8,
-  secondTap = 0.46
+  secondTap = 0.46,
+  airResponse = 4.4
 type Perch = 'bench' | 'rugbox' | 'box' | 'skylight'
 type Leap = {
   to: Position
@@ -17,7 +19,7 @@ type Leap = {
   total: number
   target?: Perch
   lift?: number
-  long?: boolean
+  ballistic?: boolean
 }
 type Takeoff = { p: Position; dx: number; dz: number; time: number }
 function thin(d: Deck) {
@@ -29,7 +31,7 @@ function thin(d: Deck) {
 function arc(leap: Leap, t: number) {
   const { from: a, to: b, total, lift = 0 } = leap
   const u = Math.max(0, (t - lift) / (1 - lift))
-  const curve = leap.target || leap.long ? 0.5 * gravity * total * total : 3.6
+  const curve = leap.target || leap.ballistic ? 0.5 * gravity * total * total : 3.6
   return at(mix(a.x, b.x, u), mix(a.y, b.y, t) + curve * t * (1 - t), mix(a.z, b.z, u))
 }
 
@@ -116,6 +118,43 @@ function landing(map: Plan, p: Position, dx: number, dz: number, source?: Deck):
   }
 }
 
+function gapAlong(map: Plan, p: Position, dx: number, dz: number, range: number) {
+  for (let r = 0.06; r < range; r += 0.06)
+    if (!supported(map, p.x + dx * r, p.z + dz * r, p.y - drop)) return true
+  return false
+}
+
+/** Free jumps use the same launch, gravity and air control as the simulation.
+ * A run takes more stopping room, especially when landing on a lower awning.
+ * Over a real gap, commit only to a clear trajectory with room for all paws. */
+function preview(map: Plan, p: Position, dx: number, dz: number, speed: number, initial: number, up: number) {
+  const limit = p.y + (up * up) / (2 * gravity)
+  let total = (2 * up) / gravity
+  const range = () => speed * total + ((initial - speed) * (1 - Math.exp(-airResponse * total))) / airResponse
+  let r = range()
+  let end = floor(map, p.x + dx * r, p.z + dz * r, limit, 0)
+  if (!end.deck || end.y < p.y - drop) return false
+  if (end.y < p.y - step) {
+    total = (up + Math.sqrt(up * up + 2 * gravity * (p.y - end.y))) / gravity
+    r = range()
+    end = floor(map, p.x + dx * r, p.z + dz * r, limit, 0)
+  }
+  const { deck, y } = end
+  const x = p.x + dx * r,
+    z = p.z + dz * r
+  if (!deck || y < p.y - drop || !supported(map, x + dx * pawRoom, z + dz * pawRoom, p.y - drop)) return false
+  if (!gapAlong(map, p, dx, dz, r)) return true
+  if (deck.kind === 'perch' || !on(deck, x, z, -pawRoom)) return false
+  const square = up * up + 2 * gravity * (p.y - y)
+  // floor() has a millimetre of tolerance at the ceiling. At an apex we
+  // still need a genuine descending crossing with a finite travel time.
+  if (square < 1.6) return false
+  total = (up + Math.sqrt(square)) / gravity
+  if (r > longReach || r > total * 7.85) return false
+  const leap = { from: p, to: at(x, y, z), time: 0, total, ballistic: true }
+  return clear(map, leap) ? leap : false
+}
+
 /** A second push lengthens this jump. Solve the descending intersection
  * with the next roof from the *current* height and velocity. Distance is
  * measured from takeoff, so a late tap cannot skip a locked crossing. */
@@ -133,7 +172,7 @@ function stretch(map: Plan, takeoff: Takeoff, p: Position, vy: number, dx: numbe
     if (delta > 1.15 || delta < -2.35 || square < 1.6) continue
     const total = (up + Math.sqrt(square)) / gravity
     if (r > total * 7.85) continue
-    const jump = { from: p, to: at(x, y, z), time: 0, total, long: true }
+    const jump = { from: p, to: at(x, y, z), time: 0, total, ballistic: true }
     if (clear(map, jump)) return { jump, up, speed: r / total }
   }
 }
@@ -152,13 +191,17 @@ export class Motion {
   sneak = false
   surface: Surface = 'wood'
   fell = false
+  edge = false
   landed = false
   jumped = false
   extended = false
   paw = false
-  // A stride down to an awning takes several ticks. Continue protecting the
-  // exposed edge until the paws meet it or the player deliberately jumps.
-  private steppingFrom?: number
+  private departed?: number
+  private refused?: Takeoff & { extend: boolean; signal: boolean }
+  private edgePause = 0
+  get canExtend() {
+    return !!this.refused?.extend
+  }
   private hang = 0.105
   private buffered = 0
   private settle = 0
@@ -187,21 +230,25 @@ export class Motion {
     this.ground = true
     this.speed = this.vx = this.vy = this.vz = this.buffered = this.turn = this.settle = 0
     this.hang = 0.1
-    this.steppingFrom = undefined
+    this.departed = undefined
+    this.refused = undefined
+    this.edge = false
+    this.edgePause = 0
     this.air = undefined
     this.takeoff = undefined
     this.surge = 0
     this.extended = false
   }
   tick(dt: number, input: Stick, yaw: number, plan: Plan, assist = true) {
-    this.landed = this.fell = this.jumped = this.extended = this.paw = false
+    this.landed = this.fell = this.jumped = this.extended = this.paw = this.edge = false
+    this.edgePause = Math.max(0, this.edgePause - dt)
     const press = input.jump && !this.held
     this.held = input.jump
     const before = this.p
     const mag = Math.hypot(input.x, input.forward)
     const dx = (Math.cos(yaw) * input.x - Math.sin(yaw) * input.forward) / (mag || 1)
     const dz = (-Math.sin(yaw) * input.x - Math.cos(yaw) * input.forward) / (mag || 1)
-    const { deck: d } = floor(plan, before.x, before.z, before.y + step)
+    const { deck: d } = floor(plan, before.x, before.z, before.y + step, 0)
     this.balance = !!d && thin(d) && this.ground
     this.sneak = input.sneak
     const desired = (input.sneak ? 0.76 : input.run ? 4.65 : 2.15) * Math.min(1, mag)
@@ -215,7 +262,8 @@ export class Motion {
     // resulting travel, so pushing farther on a beam never slows the cat.
     const pace =
       this.surge || (this.balance ? Math.min(2, desired) : desired) * (1 - this.settle / settleTime) ** 2
-    const gain = 1 - Math.exp(-dt * (this.ground ? (mag ? 18 : 26) : this.surge ? (mag ? 2.8 : 0) : 4.4))
+    const gain =
+      1 - Math.exp(-dt * (this.ground ? (mag ? 18 : 26) : this.surge ? (mag ? 2.8 : 0) : airResponse))
     this.vx = mix(this.vx, pace * dx, gain)
     this.vz = mix(this.vz, pace * dz, gain)
     if (this.balance && d && assist && mag > 0) {
@@ -226,42 +274,73 @@ export class Motion {
     }
     this.hang = this.ground ? 0.105 : Math.max(0, this.hang - dt)
     this.buffered = press ? 0.14 : Math.max(0, this.buffered - dt)
-    if (this.takeoff) {
-      const start = this.takeoff
-      start.time += dt
-      if (start.time > secondTap) this.takeoff = undefined
-      else if (press) {
-        this.takeoff = undefined
-        this.buffered = 0
-        const x = mag > 0.1 ? dx : start.dx,
-          z = mag > 0.1 ? dz : start.dz
-        const push = stretch(plan, start, before, this.vy, x, z)
-        if (push) {
-          this.extended = this.jumped = true
-          this.surge = push.speed
-          // With free steering, impart the same impulse but let ordinary
-          // contacts, gravity and the player's next turn decide the landing.
-          this.air = assist ? push.jump : undefined
-          this.vx = x * push.speed
-          this.vz = z * push.speed
-          this.vy = push.up + gravity * dt * 0.5
-        }
+    if (this.refused) {
+      const ledge = this.refused
+      ledge.time += dt
+      if (ledge.time > secondTap) ledge.extend = false
+      if (
+        !this.ground ||
+        (mag > 0.1 ? ledge.dx * dx + ledge.dz * dz < 0.75 : !ledge.extend && !ledge.signal)
+      ) {
+        this.refused = undefined
+      }
+    }
+    if (this.takeoff && (this.takeoff.time += dt) > secondTap) this.takeoff = undefined
+    const pending = this.refused?.extend ? this.refused : undefined
+    const basis = pending ?? this.takeoff
+    if (press && basis) {
+      const start = pending ? { ...pending, p: before, time: 0 } : basis
+      const x = mag > 0.1 ? dx : start.dx,
+        z = mag > 0.1 ? dz : start.dz
+      const push = stretch(plan, start, before, pending ? launch : this.vy, x, z)
+      this.takeoff = undefined
+      if (pending) pending.extend = false
+      this.buffered = 0
+      const across = push && gapAlong(plan, before, x, z, dist(before, push.jump.to))
+      if (push && (!pending || across)) {
+        this.extended = this.jumped = true
+        this.departed = start.p.y
+        this.refused = undefined
+        this.hang = 0
+        this.ground = false
+        this.surge = push.speed
+        this.air = assist || across ? push.jump : undefined
+        this.vx = x * push.speed
+        this.vz = z * push.speed
+        this.vy = push.up + gravity * dt * 0.5
       }
     }
     if (this.buffered > 0 && this.hang > 0 && !this.air) {
-      this.jumped = true
-      this.steppingFrom = undefined
-      this.hang = 0
       this.buffered = 0
       const x = mag > 0.1 ? dx : -Math.sin(this.angle),
         z = mag > 0.1 ? dz : -Math.cos(this.angle)
-      this.takeoff = { p: before, dx: x, dz: z, time: 0 }
+      const start = { p: before, dx: x, dz: z, time: 0 }
       const climb = this.ground ? perch(plan, before, x, z) : undefined
-      if (assist) this.air = climb ?? (mag > 0.1 ? landing(plan, before, dx, dz, d) : undefined)
-      // The bench is just higher than an ordinary jump. With assistance
-      // disabled the cat still has the impulse, and the player steers it.
-      this.vy = climb?.target === 'bench' ? 6.45 : launch
-      this.ground = false
+      const guided = assist
+        ? (climb ?? (mag > 0.1 ? landing(plan, before, dx, dz, d) : undefined))
+        : undefined
+      const up = climb?.target === 'bench' ? 6.45 : launch
+      const initial = Math.max(0, this.vx * x + this.vz * z)
+      const flight = guided ?? preview(plan, before, x, z, pace, initial, up)
+      if (flight) {
+        this.air = flight === true ? undefined : flight
+        this.takeoff = start
+        this.departed = before.y
+        this.refused = undefined
+        this.jumped = true
+        this.hang = 0
+        this.vy = up
+        this.ground = false
+      } else {
+        // A wide gap may take two presses. Wait on the lip for the second
+        // one rather than gambling that the player will press again.
+        const far = this.ground && stretch(plan, start, before, launch, x, z)
+        this.refused = {
+          ...start,
+          extend: !!far && gapAlong(plan, before, x, z, dist(before, far.jump.to)),
+          signal: !this.edgePause,
+        }
+      }
     }
     if (this.air) {
       const a = this.air
@@ -274,7 +353,7 @@ export class Motion {
         this.air = undefined
         this.vy = 0
         this.surface = floor(plan, this.p.x, this.p.z, this.p.y + 0.02).deck?.surface ?? this.surface
-        if (a.target || a.long) {
+        if (a.target || a.ballistic) {
           this.settle = settleTime
           this.vx = this.vz = 0
         } else {
@@ -284,11 +363,27 @@ export class Motion {
       }
     } else {
       const p = { ...before }
+      const clearance = this.ground ? step : 0.025
+      // The same support rule holds while steering a jump, walking down
+      // onto an awning or playing without jump and balance assistance.
+      const low = (this.departed ?? p.y) - (this.refused && this.ground ? step : drop)
+      if (this.refused && this.ground && Math.min(Math.abs(this.vx), Math.abs(this.vz)) > 1e-8) {
+        // Brake along the approach heading. A failed diagonal jump should
+        // not send the cat sliding sideways along the full length of a roof.
+        const factor = Math.min(
+          approach(plan, p, d, 'x', this.vx, dt, low, true) / this.vx,
+          approach(plan, p, d, 'z', this.vz, dt, low, true) / this.vz,
+        )
+        this.vx *= factor
+        this.vz *= factor
+      }
       for (const axis of ['x', 'z'] as const) {
-        const n = axis === 'x' ? this.vx : this.vz
-        if (Math.abs(n) < 1e-8) continue
-        p[axis] += dt * n
-        const f = floor(plan, p.x, p.z, p.y + step)
+        const key = axis === 'x' ? 'vx' : 'vz'
+        if (Math.abs(this[key]) < 1e-8) continue
+        this[key] = approach(plan, p, d, axis, this[key], dt, low, this.ground)
+        if (!this[key]) continue
+        p[axis] += dt * this[key]
+        const f = floor(plan, p.x, p.z, p.y + clearance, 0)
         const target = this.ground ? Math.max(p.y, f.y) : p.y
         // Only stop entry into a wall. While close to its face the cat
         // must still be able to move along it or back away from it.
@@ -305,16 +400,12 @@ export class Motion {
             Math.abs(p[axis] - r[axis]) < Math.abs(before[axis] - r[axis]) &&
             height(r, p.x, p.z) > target + (this.ground ? step : 0.005),
         )
-        // An ordinary stride may leave an eave for a lower roof, but an
-        // open stretch of sky calls for a deliberate jump.
-        const edge =
-          assist &&
-          (this.ground || this.steppingFrom !== undefined) &&
-          (!f.deck || f.y < (this.steppingFrom ?? p.y) - 2.65)
-        if (edge || ledge || blocked(plan, { ...p, y: target })) {
+        // Check the whole column down to the next foothold. Steering
+        // above a tall solid must never leave the cat stranded inside it.
+        const y = Math.min(f.y, target)
+        if (!f.deck || f.y < low || ledge || blocked(plan, { ...p, y }, 0.2, 0.46 + target - y)) {
           p[axis] = before[axis]
-          if (axis === 'x') this.vx = 0
-          else this.vz = 0
+          this[key] = 0
         }
       }
       this.vy -= gravity * dt
@@ -323,7 +414,7 @@ export class Motion {
         this.vy = 0
         y = before.y
       }
-      const floorHere = floor(plan, p.x, p.z, before.y + (this.ground ? step : 0.025))
+      const floorHere = floor(plan, p.x, p.z, before.y + clearance, 0)
       if (this.vy <= 0 && floorHere.deck && (y <= floorHere.y || (this.ground && y - floorHere.y < step))) {
         this.landed = !this.ground && this.vy < -1.5
         y = floorHere.y
@@ -331,7 +422,7 @@ export class Motion {
         this.vy = 0
         this.surface = floorHere.deck.surface
       } else {
-        if (this.ground && assist) this.steppingFrom = before.y
+        if (this.ground) this.departed = before.y
         this.ground = false
       }
       p.y = y
@@ -352,8 +443,15 @@ export class Motion {
       this.angle += this.turn * dt
     }
     if (this.ground) {
-      this.steppingFrom = undefined
+      this.departed = undefined
       this.takeoff = undefined
+      // Allow the whole input window for a second push. At a dead end,
+      // wait until the run has stopped so that the sniff can play in full.
+      if (this.refused?.signal && (this.refused.extend || this.speed <= 0.07)) {
+        this.edge = true
+        this.refused.signal = false
+        this.edgePause = 0.75
+      }
       if (this.surge) {
         this.surge = 0
         this.vx = this.vz = 0
@@ -369,7 +467,7 @@ export class Motion {
         this.safeSpot = { ...this.p }
         if (!thin(here) && on(here, this.p.x, this.p.z, -0.49)) this.lastFirm = { ...this.p }
       }
-    } else if (this.p.y < this.safeSpot.y - 2.8 || this.p.y < -5) {
+    } else if (!this.air && this.p.y < (this.departed ?? this.safeSpot.y) - drop - 0.1) {
       this.warp(safe(plan, this.lastFirm) ? this.lastFirm : this.safeSpot)
       this.fell = true
     }
