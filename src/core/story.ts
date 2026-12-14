@@ -1,14 +1,14 @@
 import { add, at, dist, grown, has, living, other, type Position, type Save, type Text } from './types'
-import { closestStation, stations } from '../world/plan'
+import { alarm, closestStation, stations } from '../world/plan'
 export type Interaction = Position & {
   id: string
   action: Text
-  kind: 'shift' | 'relic' | 'puzzle'
+  kind: 'shift' | 'relic' | 'puzzle' | 'play'
   range: number
 }
 export type Outcome = {
   line: Text
-  sound: 'solve' | 'discovery' | 'nudge' | 'take' | 'shift' | 'water' | 'bell' | 'finale' | 'purr'
+  sound: 'solve' | 'discovery' | 'nudge' | 'take' | 'shift' | 'water' | 'bell' | 'alarm' | 'finale' | 'purr'
   note?: number
 }
 export type Relic = Position & {
@@ -169,6 +169,7 @@ export function interactions(s: Save): Interaction[] {
   function put(id: string, p: Position, action: Text, range = 1.42, kind: Interaction['kind'] = 'puzzle') {
     all.push({ ...p, id, kind, action, range })
   }
+  put('alarm', alarm, ['Wecker anstupsen', 'Tap the alarm clock'], 1.13, 'play')
   for (const a of stations)
     put(
       a.id,
@@ -299,6 +300,10 @@ export function interact(s: Save, id: string, p: Position): Outcome | undefined 
   if ((id === 'seed' || id === 'water') && !has(s, 'gap'))
     return ok('Was sieht der Kater im Jahr 2126 am Kübel?', 'What can the tom see by the planter in 2126?')
   switch (id) {
+    case 'alarm':
+      return living(s)
+        ? ok('Zweihundert Jahre zu spät.', 'Two hundred years late.', 'alarm')
+        : ok('Nur noch fünf Minuten.', 'Five more minutes.', 'alarm')
     case 'gap':
       add(s, 'gap')
       return ok(

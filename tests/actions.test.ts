@@ -4,6 +4,41 @@ import { Group } from 'three'
 import { Actions } from '../src/render/actions'
 import { fresh } from '../src/core/types'
 import { Session } from '../src/core/session'
+import { still } from '../src/core/motion'
+import { safe, worktop } from '../src/world/plan'
+
+test('A jump from the rug reaches the clock in either year, with no quest or checkpoint on the bench', () => {
+  for (const era of [1926, 2126] as const) {
+    const save = { ...fresh(), era }
+    const events: string[] = []
+    const play = new Session(save, (event) => {
+      if (event.kind === 'sound') events.push(event.cue)
+      if (event.kind === 'gesture') events.push(event.id + '-tap')
+    })
+    assert.notEqual(play.selected?.id, 'alarm')
+    for (let i = 0; i < 60; i++)
+      play.advance(1 / 60, { ...still(), x: i === 0 ? -1 : 0, jump: i === 0 }, true)
+    assert.equal(play.motion.ground, true)
+    assert.equal(play.motion.p.y, worktop)
+    assert.equal(play.selected?.id, 'alarm')
+    const progress = structuredClone(save)
+    play.do('interact')
+    play.do('interact')
+    assert.deepEqual(
+      events.filter((e) => e.startsWith('alarm')),
+      ['alarm', 'alarm-tap'],
+    )
+    assert.equal(play.action, 'nudge')
+    assert.deepEqual(save, progress)
+    play.persist()
+    assert.ok(safe(play.plan, save.place))
+    for (let i = 0; i < 70; i++) play.advance(1 / 60, still(), true)
+    play.do('interact')
+    assert.equal(events.filter((e) => e === 'alarm').length, 2)
+    assert.deepEqual(save.flags, [])
+    assert.deepEqual(save.found, [])
+  }
+})
 
 const near = (x: number, y: number) => assert.ok(Math.abs(x - y) < 0.00001, `${x} differs from ${y}`)
 const makeRig = () => ({

@@ -143,7 +143,11 @@ test('All active objects have an approachable spot in their interaction range', 
           const angle = (i * Math.PI) / 12,
             r = i < 24 ? a.range * 0.83 : a.range * 0.64
           const p = at(a.x + r * Math.sin(angle), a.y, a.z + r * Math.cos(angle))
-          if (safe(plan, p) && !blocked(plan, p) && nearby(items, p)?.id === a.id) reachable = true
+          // A worktop supports the cat but is deliberately not a checkpoint.
+          const support = floor(plan, p.x, p.z, p.y + 0.04, -0.16)
+          const perch =
+            a.kind === 'play' && support.deck?.kind === 'perch' && Math.abs(support.y - p.y) < 0.01
+          if ((safe(plan, p) || perch) && !blocked(plan, p) && nearby(items, p)?.id === a.id) reachable = true
         }
         assert.ok(reachable, 'no approach to ' + a.id + ' in ' + era)
       }

@@ -184,7 +184,7 @@ export class Session {
     const before = JSON.stringify(this.state)
     const o = interact(this.state, site.id, this.motion.p)
     if (!o) return
-    this.delay = 0.33
+    this.delay = o.sound === 'alarm' ? 1.05 : 0.33
     this.rest = -1
     this.still = 0
     this.sniff = 0
@@ -197,7 +197,7 @@ export class Session {
     }
     this.respond(o)
     const changed = JSON.stringify(this.state) !== before
-    if (changed || o.sound === 'bell') this.fire({ kind: 'gesture', id: site.id })
+    if (changed || o.sound === 'bell' || site.kind === 'play') this.fire({ kind: 'gesture', id: site.id })
     if (changed) {
       this.rebuild()
       this.persist()

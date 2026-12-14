@@ -628,6 +628,7 @@ export class View {
     }
     this.actions.advance(dt, f.motion)
     this.actions.pose(this.mechanics, s)
+    this.props.ringAlarm(this.actions.age('alarm') - 0.2)
     this.shimmer.position.set(
       Math.floor(p.x / 8) * 8 + Math.sin(t * 0.3),
       p.y + Math.cos(t * 0.26) * 0.51,
@@ -682,8 +683,11 @@ export class View {
       }
       const item = f.interest
       body.indoors = inside(p)
-      body.swat = this.actions.age('seed') < 0.58 || this.actions.age('water') < 0.58
-      if (item && (item.kind === 'relic' || item.kind === 'shift')) {
+      body.swat =
+        this.actions.age('seed') < 0.58 ||
+        this.actions.age('water') < 0.58 ||
+        this.actions.age('alarm') < 0.58
+      if (item && (item.kind === 'relic' || item.kind === 'shift' || item.kind === 'play')) {
         const distance = dist(p, item)
         const direction = deltaAngle(f.angle, Math.atan2(p.x - item.x, p.z - item.z))
         const strength =

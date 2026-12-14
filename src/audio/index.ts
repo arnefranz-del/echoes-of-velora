@@ -18,6 +18,7 @@ export type Cue =
   | 'solve'
   | 'water'
   | 'bell'
+  | 'alarm'
   | 'wake'
   | 'finale'
   | 'reset'
@@ -46,6 +47,7 @@ const spacing: Record<Cue, number> = {
   solve: 0.6,
   water: 0.47,
   bell: 0.065,
+  alarm: 1.03,
   wake: 3,
   finale: 21,
   reset: 0.47,
@@ -220,6 +222,21 @@ export class Soundscape {
         this.city?.drops(t + 0.05, 0.114, 'effects')
         this.city?.drops(t + 0.42, 0.075, 'effects')
         break
+      case 'alarm': {
+        // The paw reaches the case after 0.2 s. A tired spring only manages
+        // two strokes in 2126. These are smaller bells than the chimes outside.
+        rub(1640, 0.08, 0.08, 0.196, 0.003)
+        const strikes = future ? [0, 0.166] : [0, 0.071, 0.14, 0.21, 0.358, 0.431, 0.504]
+        strikes.forEach((delay, i) => {
+          const gain = (1 - delay * 0.68) * (future ? 0.092 : 0.077)
+          mix.play('bronze', 'effects', t + 0.209 + delay, gain, 0.36, {
+            rate: (i % 2 ? 3.65 : 3.23) * (future ? 0.87 : 1),
+            pan: i % 2 ? 0.06 : -0.06,
+            attack: 0.0018,
+          })
+        })
+        break
+      }
       case 'bell': {
         const rate = [1.12246, 1.49831, 1.68179][note] ?? 1.12246
         mix.play('bronze', 'effects', t, 0.275, 3.8, { rate })
