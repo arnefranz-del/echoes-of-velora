@@ -504,6 +504,14 @@ progress::-moz-progress-bar {
   border-color: var(--accent);
   background: var(--accent);
 }
+#keys kbd.held,
+#keys kbd span.held {
+  color: var(--ink);
+  background: #fff9ee;
+  border-color: #fff9ee;
+  box-shadow: 0 0 0 1px #fff9ee;
+  border-radius: 2px;
+}
 @media (max-width: 949px) {
   #keys [data-key='run'] {
     display: none;

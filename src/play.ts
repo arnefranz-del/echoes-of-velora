@@ -325,6 +325,7 @@ function handle(command: Command) {
         break
       default:
         if (mode === 'play') {
+          hud.pressed(command, game.time)
           game.do(command)
           if (game.finale !== undefined) changeMode('end')
           canvas.focus({ preventScroll: true })
@@ -390,6 +391,7 @@ function loop(now: number) {
     if (mode !== 'photo') {
       const steering = follow.steer(s, input, dt, opts, controls.looking)
       s.advance(dt, input, opts.assist, steering)
+      if (mode === 'play' && !cleanView && !controls.touched) hud.movement(input, s.time)
     }
     if (phase !== mode) return
     const p = s.motion.p

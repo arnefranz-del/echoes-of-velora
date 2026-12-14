@@ -3,7 +3,7 @@ import type { Options } from '../core/storage'
 import type { View } from '../render/view'
 import type { Session } from '../core/session'
 import { t, labels, dist, has, clamp, at, type Language, type Text } from '../core/types'
-import { perchAhead } from '../core/motion'
+import { perchAhead, type Stick } from '../core/motion'
 import { stations } from '../world/plan'
 import { bearing } from './bearing'
 import { controlLabels } from './input'
@@ -36,6 +36,9 @@ export class HUD {
   private toast = by('toast')
   private intro = by('intro')
   private keys = by('keys')
+  private caps = new Map<string, HTMLElement>()
+  private presses = new Map<string, number>()
+  private direction = ''
   private touch = by('touch')
   private layout = ''
   private clockSeen?: Session['state']
@@ -78,10 +81,16 @@ export class HUD {
     line(pause, pad ? 'Menu' : 'Esc')
     this.keys.setAttribute('aria-label', t(lang, ['Steuerung', 'Controls']))
     this.keys.replaceChildren()
+    this.caps.clear()
     const add = (name: string, key: string, label: Text) => {
       const row = el('li')
       row.dataset.key = name
-      row.append(el('kbd', key), t(lang, label))
+      const cap = el('kbd', key)
+      if (name === 'move' && !pad) {
+        cap.replaceChildren(...[...key].map((c) => el('span', c)))
+      }
+      this.caps.set(name, cap)
+      row.append(cap, t(lang, label))
       this.keys.append(row)
     }
     add('move', pad ? t(lang, ['Linker Stick', 'Left stick']) : 'WASD', ['Laufen', 'Move'])
@@ -91,6 +100,29 @@ export class HUD {
     add('sniff', pad ? 'Y' : 'F', controlLabels.sniff)
     add('meow', pad ? 'B' : 'M', controlLabels.meow)
     add('rest', pad ? 'LB' : 'R', ['Ruhen', 'Rest'])
+  }
+  // Give taps a few frames of feedback even if both edges came between
+  // frames. Only change classes when a key actually changes state.
+  pressed(command: string, time: number) {
+    this.presses.set(command, time + 0.27)
+  }
+  movement(input: Stick, time: number) {
+    const along = input.forward > 0.09 ? 'W' : input.forward < -0.09 ? 'S' : ''
+    const across = input.x > 0.09 ? 'D' : input.x < -0.09 ? 'A' : ''
+    this.direction = along + across
+    if (input.jump) this.pressed('jump', time)
+    if (input.run && this.direction) this.presses.set('run', time + 0.08)
+  }
+  private feedback(time: number, pad: boolean) {
+    for (const [command, cap] of this.caps) {
+      if (command === 'move' && !pad) {
+        for (const letter of cap.children)
+          letter.classList.toggle('held', this.direction.includes(letter.textContent!))
+      } else {
+        const held = command === 'move' ? !!this.direction : (this.presses.get(command) ?? -1) > time
+        cap.classList.toggle('held', held)
+      }
+    }
   }
   private jumpTarget(s: Session) {
     const { p, angle } = s.motion
@@ -111,6 +143,8 @@ export class HUD {
     tell(by('system'), msg)
   }
   clear() {
+    this.direction = ''
+    this.presses.clear()
     this.hud.hidden = this.date.hidden = this.wash.hidden = by('ending').hidden = true
   }
   render(s: Session, view: View, opts: Options, touch: boolean, controller: boolean) {
@@ -141,6 +175,7 @@ export class HUD {
       line(this.date, String(era))
     }
     this.bindings(opts.lang, touch, controller)
+    if (!touch) this.feedback(s.time, controller)
     line(this.location, str(labels[s.district]))
     const item = s.shift > 0 ? undefined : s.selected
     const message = s.messageTime > 0 && s.message
