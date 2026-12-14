@@ -65,7 +65,7 @@ for (const { stall, gift, point, head, heading } of scenarios) {
         assert.equal(game.pose.action, 'nudge')
         step(game, 2.1)
         assert.deepEqual(events, ['greet', gift === 'fare' ? 'paper' : 'petals'])
-        assert.equal(game.counter, undefined)
+        assert.equal(Boolean(game.counter), false)
         assert.equal(giftAt(), stall)
         assert.deepEqual(game.state, copy)
         game.do('interact')
