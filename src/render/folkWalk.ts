@@ -275,7 +275,7 @@ function crowd(
   }
 }
 
-function softSpot() {
+export function softSpot() {
   const g = new T.CircleGeometry(0.539, 9).rotateX(-pi / 2)
   const color = new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)
   for (let i = 0; i < color.count; i++) color.setXYZW(i, 0.038, 0.017, 0.024, i ? 0 : 0.71)
