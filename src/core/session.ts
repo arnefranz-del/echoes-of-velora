@@ -58,7 +58,9 @@ export class Session {
   private still = 0
   private forced?: Pose
   private until = 0
-  private delay = 0
+  // Debounce the object that answered. A different prompt must work on its
+  // first press, even when the previous greeting or animation is still playing.
+  private nextUse = new Map<string, number>()
   private lastSave = 0
   private queued = false
   private heldJump = false
@@ -142,6 +144,7 @@ export class Session {
     this.fire({ kind: 'refresh' })
   }
   private hush() {
+    this.nextUse.clear()
     this.calledAt = undefined
     this.framed = this.flight = undefined
     this.answer = 0
@@ -173,13 +176,11 @@ export class Session {
       this.hush()
       this.shift = 0.91
       this.messageTime = 0
-      this.delay = 0.91
       this.animate('sit', 0.65)
     } else if (o.sound === 'finale') {
       this.hush()
       this.finale = 0
       this.messageTime = 0
-      this.delay = 1
     } else if (o.sound === 'discovery') this.animate('sniff', 0.93)
     else this.animate(o.sound === 'purr' ? 'sniff' : 'nudge', 0.54)
   }
@@ -218,13 +219,14 @@ export class Session {
       if (this.rest === 0) this.sound('purr')
       return
     }
-    if (this.delay > 0) return
     const site = this.selected
     if (!site) {
       this.sniff = 3.6
       this.sound('sniff')
       return
     }
+    const key = site.id === 'ribbon' ? 'chimes' : site.id
+    if ((this.nextUse.get(key) ?? 0) > this.time) return
     if (site instanceof Roller || site instanceof ClockMouse) {
       if (site instanceof ClockMouse) {
         site.wind(this.motion.p)
@@ -232,7 +234,7 @@ export class Session {
       } else site.swat()
       this.rest = -1
       this.still = this.sniff = 0
-      this.delay = 0.45
+      this.nextUse.set(key, this.time + 0.45)
       this.motion.angle = Math.atan2(this.motion.p.x - site.x, this.motion.p.z - site.z)
       this.animate('nudge', 0.54)
       this.fire({ kind: 'gesture', id: site.id })
@@ -241,7 +243,9 @@ export class Session {
     const before = JSON.stringify(this.state)
     const o = interact(this.state, site.id, this.motion.p)
     if (!o) return
-    this.delay = o.sound === 'greet' ? 1.95 : o.sound === 'alarm' ? 1.05 : o.sound === 'chimes' ? 0.69 : 0.33
+    const cooldown =
+      o.sound === 'greet' ? 1.95 : o.sound === 'alarm' ? 1.05 : o.sound === 'chimes' ? 0.69 : 0.33
+    this.nextUse.set(key, this.time + cooldown)
     this.rest = -1
     this.still = 0
     this.sniff = 0
@@ -299,7 +303,6 @@ export class Session {
       this.sniff = Math.max(0, this.sniff - tick)
       this.areaTime = Math.max(0, this.areaTime - tick)
       this.messageTime = Math.max(0, this.messageTime - tick)
-      this.delay = Math.max(0, this.delay - tick)
       this.fall = Math.max(0, this.fall - tick)
       if (this.shift > 0) {
         this.shift = Math.max(0, this.shift - tick)
@@ -328,7 +331,7 @@ export class Session {
             this.toast(['Erwischt!', 'Got it!'], 1.32)
             this.sound('purr')
             this.animate('nudge', 0.46)
-            this.delay = 0.36
+            this.nextUse.set(this.mouse.id, this.time + 0.36)
           } else this.sound('spool', reaction === 'turn' ? 2 : 0)
         }
       }

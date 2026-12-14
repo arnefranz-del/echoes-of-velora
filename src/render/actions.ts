@@ -61,7 +61,9 @@ export class Actions {
       rig.drip.rotation.y = 0.23 * Math.sin(this.phase * 9)
     }
     if (rig.bud) {
-      const f = Math.max(0.001, curve((t - 0.764) / 0.911))
+      // A quick second press can tip the gutter before the seed lands.
+      const growth = Math.min(t - 0.764, this.age('seed') - 0.947)
+      const f = Math.max(0.001, curve(growth / 0.911))
       rig.bud.scale.set(f, f * (1 + 0.072 * Math.sin(t * 7.6) * (1 - f)), f)
       rig.bud.rotation.z = 0.139 * Math.sin(t * 10.4) * (1 - f)
     }

@@ -119,3 +119,19 @@ test('Quarter turns wrap and each bell rings independently, including a wrong no
   actions.reset()
   near(actions.turn('east', 1), -Math.PI / 2)
 })
+
+test('The shoot waits for the seed when the gutter is tipped immediately', () => {
+  const s = fresh(),
+    actions = new Actions(),
+    rig = makeRig()
+  s.flags = ['seed', 'water']
+  actions.start('seed')
+  actions.start('water')
+  actions.advance(0.88, true)
+  actions.pose(rig, s)
+  assert.ok(rig.seed.position.y > 1.083)
+  assert.ok(rig.bud.scale.y < 0.01)
+  actions.advance(1, true)
+  actions.pose(rig, s)
+  near(rig.bud.scale.y, 1)
+})

@@ -116,3 +116,34 @@ test('Double-tap reaches a distant roof. A held key does not repeat at the simul
     else assert.ok(game.motion.p.x < 9.5)
   }
 })
+
+for (const hello of ['meow', 'interact'] as const) {
+  test('The first seed press works while the florist is still answering ' + hello, () => {
+    let calls = 0
+    const game = new Session({ ...fresh(), place: at(-2.28, 0.36, -11.45) }, (e) => {
+      if (e.kind === 'sound' && e.cue === 'greet') calls++
+    })
+    assert.equal(game.selected?.id, 'flowers')
+    game.do(hello)
+    game.do(hello)
+    assert.equal(calls, 1)
+    for (let i = 0; i < 60; i++) game.advance(1 / 60, { ...still(), x: 1 }, true, 0)
+    for (let i = 0; i < 10; i++) game.advance(1 / 60, still(), true)
+    assert.equal(game.selected?.id, 'seed')
+    game.do('interact')
+    assert.deepEqual(game.state.flags, ['seed'])
+    assert.equal(game.interest?.id, 'seed')
+    assert.equal(game.pose.action, 'nudge')
+  })
+}
+
+test('The gutter works as soon as its prompt replaces the seed prompt', () => {
+  const game = new Session({ ...fresh(), place: at(3, 0.36, -11.19) }, () => {})
+  assert.equal(game.selected?.id, 'seed')
+  game.do('interact')
+  for (let i = 0; i < 12; i++) game.advance(1 / 60, still(), true)
+  assert.equal(game.selected?.id, 'water')
+  game.do('interact')
+  assert.deepEqual(game.state.flags, ['seed', 'water'])
+  assert.equal(game.interest?.id, 'water')
+})
