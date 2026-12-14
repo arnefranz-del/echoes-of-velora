@@ -221,8 +221,8 @@ export class Menu {
         el(
           'p',
           str([
-            'Die Stadt bleibt dir offen. Such dir ein ebenes Dach mit Platz für beide und wähle im Fotomodus „Zu zweit“.',
-            'The city is yours to explore. Find a flat roof with room for two and choose “Both cats” in Photo mode.',
+            'Bleib auf einem ebenen Dach mit Platz für beide stehen. Wähle im Fotomodus „Zu zweit“.',
+            'Stop on a flat roof with room for two. In Photo mode, choose “Both cats”.',
           ]),
         ),
       )

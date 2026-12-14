@@ -541,7 +541,7 @@ export function target(s: Save, p: Position): [string, Text] {
   if (!has(s, 'gap')) {
     if (living(s))
       return ['gap', ['Untersuche den Kübel an der Dachkante.', 'Inspect the planter at the roof edge.']]
-    if (p.z > 0) return ['well', ['Durchs offene Fenster.', 'Slip through the open window.']]
+    if (p.z > 0) return ['well', ['Schlüpf durchs offene Fenster.', 'Slip through the open window.']]
     return ['well', ['Sieh in die Mondschale.', 'Look into the moon basin.']]
   }
   if (!grown(s)) {
@@ -558,7 +558,7 @@ export function target(s: Save, p: Position): [string, Text] {
   if (p.x < -11 && p.z > -63) {
     if (p.z < -35)
       return ['depot', ['Über den Steg zurück zur Haltestelle.', 'Cross the walkway back to the tram stop.']]
-    return ['market', ['Zur Zisterne über die Marktuhr.', 'Reach the cistern via the market clock.']]
+    return ['market', ['Über die Marktuhr zur Zisterne.', 'Cross the market clock to reach the cistern.']]
   }
   if (p.z > -36)
     return ['cistern', ['Über den Oststeg in die Glasgärten.', 'Take the east walkway to the Glass Gardens.']]
