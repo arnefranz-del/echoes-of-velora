@@ -94,6 +94,20 @@ export class Session {
   get mouse() {
     return this.mice[this.state.era]
   }
+  get scents(): Interaction[] {
+    const p = this.motion.p
+    if (p.z < 0 || p.z > 15.3 || Math.abs(p.x) > 5) return this.items
+    const nearby = [...this.items]
+    // Give loose toys a scent in their current position. One reel is enough
+    // to point out the shelf, and the running mouse is its own clue.
+    if (p.z < 10) {
+      if (this.yarn.ready) nearby.push(this.yarn)
+      const spool = this.spools.filter((o) => o.ready).sort((a, b) => dist(p, a) - dist(p, b))[0]
+      if (spool) nearby.push(spool)
+    }
+    if (p.z >= 7 && !this.mouse.running) nearby.push(this.mouse)
+    return nearby
+  }
   get interest() {
     // When the prompt disappears, keep the arc of the seed and the first leaves
     // in the shot. A step away always hands the view back to the player.

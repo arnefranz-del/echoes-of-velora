@@ -32,14 +32,11 @@ export class Roller implements Interaction {
       { x: 0, z: 9.91, w: 1.86, d: 0.3 },
     ]
   }
+  get ready() {
+    return !this.windup && this.vx ** 2 + this.vz ** 2 < 0.24
+  }
   target(p: Position) {
-    return (
-      p.y < 0.09 &&
-      p.z > 0 &&
-      !this.windup &&
-      this.vx ** 2 + this.vz ** 2 < 0.24 &&
-      dist(this, p) <= this.range
-    )
+    return p.y < 0.09 && p.z > 0 && this.ready && dist(this, p) <= this.range
   }
   swat() {
     this.windup = 0.2

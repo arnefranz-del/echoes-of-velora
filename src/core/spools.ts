@@ -1,5 +1,4 @@
 import { clamp, deltaAngle, dist } from './types'
-import type { Position } from './types'
 import type { Plan } from '../world/plan'
 import type { Motion } from './motion'
 import { Roller, radius } from './yarn'
@@ -25,8 +24,8 @@ export class Spool extends Roller {
     ])
     this.y = lip
   }
-  target(p: Position) {
-    return this.age < 0 && super.target(p)
+  get ready() {
+    return this.age < 0 && super.ready
   }
   swat() {
     if (!this.shelved) return super.swat()

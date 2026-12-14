@@ -256,7 +256,7 @@ export class HUD {
     const scents = !!s.sniff && s.shift === 0
     const compact = height < 475 || width < 545
     let labelsLeft = compact ? 2 : 4
-    const sorted = s.items
+    const sorted = (scents ? s.scents : s.items)
       .filter(
         (i) =>
           i.id !== item?.id &&
@@ -298,7 +298,13 @@ export class HUD {
       pin.style.left = `${clamp(x, title ? 76 : 19, width - (title ? 76 : 19))}px`
       pin.style.top = `${clamp(y, compact ? 82 : 104, height - (compact ? 68 : 104))}px`
       if (title) {
-        const name = stations.find((st) => st.id === a.id)?.title || a.action
+        const name = a.id.startsWith('spool-')
+          ? (['Garnspule', 'Thread spool'] as const)
+          : a.id === 'clockwork'
+            ? (['Aufziehmaus', 'Clockwork mouse'] as const)
+            : a.id === 'yarn'
+              ? (['Wollknäuel', 'Yarn'] as const)
+              : stations.find((st) => st.id === a.id)?.title || a.action
         line(label, str(name) + ' · ' + Math.round(r) + ' m')
         --labelsLeft
       }

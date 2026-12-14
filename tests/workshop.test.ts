@@ -147,3 +147,22 @@ test('The gutter works as soon as its prompt replaces the seed prompt', () => {
   assert.deepEqual(game.state.flags, ['seed', 'water'])
   assert.equal(game.interest?.id, 'water')
 })
+
+test('Sniffing finds a single nearby reel, then the wandering mouse once it stops', () => {
+  const game = new Session(fresh(), () => {})
+  const scents = () => game.scents.map((o) => o.id)
+  assert.ok(scents().includes('yarn'))
+  assert.deepEqual(
+    scents().filter((id) => id.startsWith('spool-')),
+    ['spool-1'],
+  )
+  game.spools[1].swat()
+  assert.ok(!scents().includes('spool-1'))
+  game.motion.warp(at(0, -0.42, 11.71))
+  assert.ok(scents().includes('clockwork'))
+  assert.ok(!scents().includes('yarn'))
+  game.do('interact')
+  assert.ok(!scents().includes('clockwork'))
+  game.motion.warp(at(0, 0.36, -7.2))
+  assert.equal(game.scents, game.items)
+})
