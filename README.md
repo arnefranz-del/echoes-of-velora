@@ -2,7 +2,7 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Source and licences](#people-and-rights) · [Deutsche Übersicht](docs/Deutsch.md)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Source and licences](#people-and-rights) · [Deutsche Übersicht](docs/Deutsch.md)
 
 [![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
@@ -84,4 +84,4 @@ Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different
 
 Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. We wrote the game in TypeScript with Three.js and Web Audio. We used OpenAI image generation for the cover, cat portraits, menu art and texture maps on the cats, façades and plants. The game and website make no AI requests.
 
-The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, film, [timed text](docs/film.md), CC0 models and materials, fonts and software separately. The district views and film were captured in the game. The cover and individual portraits are illustrations.
+The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, CC0 models and materials, fonts and software separately. The district views were captured in the game. The cover and individual portraits are illustrations.

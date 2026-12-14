@@ -1,10 +1,10 @@
 # Verifying the game and site
 
-From a clean checkout, follow the [README](../README.md#run-locally) to install dependencies. `npm test` runs Node's test runner through tsx. The checks cover physics, camera clearance, both rigs, causal prerequisites, navigation, malformed saves, import races, gesture handling, ground and water effects, lighting, scent traces and both languages of the timed film text. `npm run build` runs the type checker, builds all three HTML entries and audits the output. The [CI workflow](../.github/workflows/check.yml) also matches the build revision to the checkout.
+From a clean checkout, follow the [README](../README.md#run-locally) to install dependencies. `npm test` runs Node's test runner through tsx. The checks cover physics, camera clearance, both rigs, causal prerequisites, navigation, malformed saves, import races, gesture handling, ground and water effects, lighting, scent trails, planted paws and safe stopping at roof edges. `npm run build` runs the type checker, builds the HTML entries and audits the output. The [CI workflow](../.github/workflows/check.yml) also matches the build revision to the checkout.
 
 ## Test a built copy
 
-Browser checks are separate because they need working WebGL 2 drivers and, for the film, H.264 playback. Use a clean Git revision for the site check. An uncommitted workspace intentionally has no release revision.
+Browser checks are separate because they need working WebGL 2 drivers. Use a clean Git revision for the site check. An uncommitted workspace intentionally has no release revision.
 
 ```sh
 npx playwright install firefox chromium
@@ -26,7 +26,6 @@ CHROME=1 RECORD=.local/touch node tests/touch.mjs
 RECORD=.local/touch node tests/transfer.mjs
 node tests/resilience.mjs
 CHROME=1 node tests/site.mjs
-CHROME=1 node tests/film.mjs
 W=1920 H=1080 RECORD=.local/samples node tests/soak.mjs
 ```
 
@@ -45,11 +44,10 @@ The journey and soak scripts support `W` and `H` as CSS viewport dimensions. The
 | [Touch](../tests/touch.mjs) and [transfer](../tests/transfer.mjs) | Start from the English project page in a 736 × 360 touch emulator. Cross to the market, reload, open the journal, export and import in another browser. |
 | [Visibility](../tests/visibility.mjs) | A new Chromium process, isolated profile and two real tabs. Checks visibility state, paused simulation, released input and audio on return. |
 | [Recovery](resilience.md) | Intentionally delayed, missing and timed-out local responses, damaged data, import, blocked storage, a full store, competing tabs, graphics changes and context loss. Faults are injected only into the test browser. |
-| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, the keyboard and pointer controls for comparing years, portrait and district viewers, metadata, film decoding, silent opening of shared links, track switching, build time and commit. |
-| [Film](../tests/film.mjs) | Simulates both a partial response with a broken native stream and a complete response. Checks recovery, seeking while paused, release of local media, cancellation, a missing letter and an unavailable clip. |
+| [Site](../tests/site.mjs) | Both languages, responsive layout, links, opening switch, miniature puzzle, the keyboard and pointer controls for comparing years, portrait and district viewers, metadata, the absence of video downloads, build time and commit. |
 | [Soak](../tests/soak.mjs) | Counts frames over elapsed browser time during a walk and at rest. Records frame interval percentiles and resolution. A quality change draws one still behind the pause menu without advancing the clock or changing the save. The route steps down onto an awning, tests a missed jump and confirms recovery. For each era, the last four samples in a twelve-switch series must stay within two units per counter for geometries, textures and programs. |
 
-The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. It runs with the default follow camera. Each leg starts relative to the current view. At a partial turn the longer route can use Home to align the next precise move. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots and [film](showcase/README.md) serve a different purpose.
+The browser exposes `window.veloraStatus()`, a read-only snapshot of current input targets, world state, camera, audio status, diagnostics and resource counters. The journey reads it to decide when to release keys or take the next action. It runs with the default follow camera. Each leg starts relative to the current view. At a partial turn the longer route can use Home to align the next precise move. No test-only teleport, save import, clock override or flag assignment is used to prove the journey. For visual reviews, separate sessions may import a checkpoint. Those screenshots serve a different purpose.
 
 When `RECORD` is set, the journey writes `route.json` and milestone images. For a release, set `REVISION` to the expected full commit to make a mismatch fail. The soak test writes `measurements.json` and selected views. These files stay in the requested directory. Never point it at a folder holding personal saves.
 

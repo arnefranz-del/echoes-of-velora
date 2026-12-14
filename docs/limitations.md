@@ -14,5 +14,5 @@
 
 Desktop browser automation and touch emulation cannot establish performance or usability on a physical phone or tablet. Physical mobile hardware and gamepads have no acceptance measurement here. An isolated headless WebKit probe lost even an empty WebGL context on the test host. It confirmed the error path. Safari gameplay on actual hardware remains unverified.
 
-The game has an ending and a return to exploration. There is no human play-time study. Neither the duration of a scripted walkthrough nor the film's presentation frame rate is a play-time or performance benchmark. See [verification](testing.md) and the [release reports](https://github.com/arnefranz-del/echoes-of-velora/releases).
+The game has an ending and a return to exploration. There is no human play-time study. Scripted walks and individual frame captures cannot measure how long someone will play or how fast their device will render. See [verification](testing.md) and the [release reports](https://github.com/arnefranz-del/echoes-of-velora/releases).
 

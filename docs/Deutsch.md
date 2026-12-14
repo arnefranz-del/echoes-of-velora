@@ -2,7 +2,7 @@
 
 **Zwei Katzen. Eine Stadt. Zweihundert Jahre.**
 
-[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Film ansehen](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
+[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
 Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Feli macht sich lieber durch das offene Fenster davon. Draußen auf dem Dach schaut sie in eine Schale mit Wasser und miaut. Ein grauer Kater antwortet ihr. Er heißt Tayo und sitzt auf demselben Dach. Nur ist es bei ihm schon 2126.
 
@@ -60,8 +60,8 @@ Auf der Projektseite leuchtet für jede gefundene Erinnerung ein Stern. Das klei
 
 ## Hinter den Kulissen
 
-Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Die Titelbilder, die Katzenporträts und die Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Die Aufnahmen der Stadtviertel und der Film stammen aus dem Spiel. Spiel und Website laufen ohne KI-Dienst.
+Arne Franz entwickelte das Konzept und leitete das Projekt. OpenAI Codex unterstützte die Entwicklung und die Tests. Die Titelbilder, die Katzenporträts und die Texturen für Katzenfell, Fassaden und Pflanzen entstanden mit der Bildgenerierung von OpenAI. Die Aufnahmen der Stadtviertel stammen aus dem Spiel. Spiel und Website laufen ohne KI-Dienst.
 
 Velora ist Open Source. Zum Spielen genügt ein Browser mit WebGL 2 und Grafikbeschleunigung. Die [Anleitung im Repository](../README.md#run-locally) erklärt, wie du das Projekt mit Git, Node.js und npm selbst startest. Für den eigenen Quellcode und die Dokumentation gilt die [MIT-Lizenz](../LICENSE). Die [Nachweise](../THIRD_PARTY_NOTICES.md) führen die Rechte an Grafiken, Aufnahmen, Schriften und Bibliotheken getrennt auf.
 
-[Film zum Nachlesen](film.md) · [Aufbau](architecture.md) · [Prüfungen](testing.md) · [Grenzen](limitations.md) · [Veröffentlichung](deployment.md) · [Showcase-Paket](showcase/README.md) · [Quellen und Rechte](assets.md)
+[Aufbau](architecture.md) · [Prüfungen](testing.md) · [Grenzen](limitations.md) · [Veröffentlichung](deployment.md) · [Showcase-Paket](showcase/README.md) · [Quellen und Rechte](assets.md)

@@ -42,8 +42,7 @@ const media = [
   'stars-1926',
   'stars',
 ].map((n) => 'media/' + n + '.webp')
-media.push('media/share.jpg', 'media/velora.mp4')
-for (const lang of ['de', 'en']) media.push(`media/letter-${lang}.vtt`, `media/sound-${lang}.vtt`)
+media.push('media/share.jpg')
 const licenses = ['CC-BY-4.0', 'CC0-1.0', 'three-MIT', 'velora-MIT', 'vite-MIT', 'rolldown-MIT'].map(
   (n) => 'licenses/' + n + '.txt',
 )

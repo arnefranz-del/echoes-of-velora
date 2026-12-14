@@ -52,7 +52,6 @@ try {
       for (const selector of [
         '.word',
         '#start',
-        '.film',
         '.years',
         '#sow',
         '.plates',
@@ -277,8 +276,7 @@ try {
       [...coverSize, ...coverSize],
       [...coverSize, ...coverSize],
     ])
-    assert.equal(await attr('.film', 'href'), '/media/velora.mp4')
-    assert.equal(await attr('video', 'src'), null)
+    assert.equal(await el('video, track, a[href$=".mp4"], .film').count(), 0)
     assert.equal(
       await page.evaluate(() =>
         performance.getEntriesByType('resource').some((r) => r.name.endsWith('.mp4')),
@@ -289,72 +287,14 @@ try {
   }
 
   assert.match((await get('/media/share.jpg')).headers()['content-type'], /^image\/jpeg/)
-  await page.setViewportSize({ width: 1366, height: 768 })
-  await el('.film').click()
-  const video = el('#viewer video')
-  await video.waitFor()
-  await page.waitForFunction(() => {
-    const clip = document.querySelector('video')
-    const quality = clip.getVideoPlaybackQuality()
-    return clip.error || (clip.currentTime > 0.25 && quality.totalVideoFrames > quality.droppedVideoFrames)
-  })
-  const clip = await video.evaluate((v) => ({
-    url: v.currentSrc,
-    width: v.videoWidth,
-    height: v.videoHeight,
-    duration: v.duration,
-    frames: v.getVideoPlaybackQuality().totalVideoFrames,
-    paused: v.paused,
-    error: v.error?.message,
-  }))
-  assert.ok(!clip.error && !clip.paused && clip.frames > 0, JSON.stringify(clip))
-  assert.ok(
-    clip.url === site.origin + '/media/velora.mp4' || clip.url.startsWith('blob:' + site.origin + '/'),
-  )
-  if (clip.url.startsWith('blob:')) clip.url = 'local copy of /media/velora.mp4'
-  assert.ok(clip.width && clip.height && Number.isFinite(clip.duration) && clip.duration > 0)
-  await el('.viewer-header button').click()
-  await page.waitForFunction(() => {
-    const clip = document.querySelector('video')
-    return clip.paused && !clip.hasAttribute('src') && !document.querySelector('#viewer').open
-  })
   for (const lang of ['de', 'en']) {
     await page.goto('/?lang=' + lang + '#film')
-    await video.waitFor()
-    await page.waitForFunction(() => document.querySelector('video').readyState >= 1)
-    assert.equal(await video.evaluate((v) => v.paused), true, 'Shared links must open silently')
-    assert.equal(await text('#viewer-title'), lang === 'de' ? 'Der längste Sprung' : 'The Longest Leap')
-    const cues = async (choice, time, words) => {
-      await el('#film-text').selectOption(choice)
-      await video.evaluate((v, time) => {
-        v.currentTime = time
-      }, time)
-      await page.waitForFunction(() => {
-        const video = document.querySelector('video')
-        const tracks = [...video.textTracks].filter((track) => track.mode === 'showing')
-        return !video.seeking && tracks.length === 1 && tracks[0].activeCues?.length
-      })
-      const cue = await video.evaluate((v) => {
-        const track = [...v.textTracks].find((t) => t.mode === 'showing')
-        return [track.language, track.kind, track.activeCues[0].text]
-      })
-      assert.deepEqual(cue.slice(0, 2), [lang, choice === 'letter' ? 'subtitles' : 'captions'])
-      assert.match(cue[2], words)
-    }
-    await cues('letter', 10.1, lang === 'de' ? /zurückgemiaut/ : /meowed back/)
-    await cues('sound', 10.1, lang === 'de' ? /tieferer Ruf/ : /lower meow/)
-    await cues('letter', 39.5, lang === 'de' ? /neben dir frei/ : /beside you/)
-    await el('#film-text').selectOption('off')
-    assert.equal(await video.evaluate((v) => [...v.textTracks].every((t) => t.mode === 'disabled')), true)
-    await page.keyboard.press('Escape')
-    await page.waitForFunction(
-      () => !document.querySelector('video').hasAttribute('src') && location.hash === '',
-    )
-    assert.equal(await el('track').count(), 0)
-    console.log(lang, 'shared film, letter, sound captions, seeking and silent opening passed')
+    assert.equal(await el('#viewer').isVisible(), false)
+    assert.equal(await el('video, track, a[href$=".mp4"]').count(), 0)
+    assert.equal(await el('#start').isVisible(), true)
   }
   assert.deepEqual(errors, [])
-  console.log('Release site passed', { version, commit, builtAt, clip })
+  console.log('Release site passed', { version, commit, builtAt })
 } finally {
   await browser.close()
 }

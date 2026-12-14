@@ -62,7 +62,6 @@ async function verify(path) {
     retries++
     await sleep(waitSteps[attempt])
   }
-  if (path.endsWith('.vtt')) assert.match(result.headers.get('content-type') || '', /^text\/vtt/, url)
   if (path.endsWith('.webmanifest'))
     assert.match(result.headers.get('content-type') || '', /^application\/manifest\+json/, url)
   if (path.endsWith('.html')) {
@@ -88,19 +87,14 @@ for (const url of ['/play', '/play?lang=en', '/play/index.html', '/index.html'])
   )
   await r.body?.cancel()
 }
-const clip = await request('/media/velora.mp4', { Range: 'bytes=0-127' })
-// Cloudflare Workers Static Assets returns a full HTTP 200 here. A host that
-// adds byte-range handling must also return the correct length and bytes.
-const localClip = await readFile('dist/media/velora.mp4')
-const response = Buffer.from(await clip.arrayBuffer())
-assert.match(clip.headers.get('content-type') || '', /^video\/mp4/)
-if (clip.status === 206) {
-  assert.equal(clip.headers.get('content-range'), 'bytes 0-127/' + localClip.length)
-  assert(response.equals(localClip.subarray(0, 128)))
-} else {
-  assert.equal(clip.status, 200)
-  assert.equal(clip.headers.get('content-range'), null)
-  assert(response.equals(localClip), 'Incorrect complete video')
+const retired = [
+  '/media/velora.mp4',
+  ...['de', 'en'].flatMap((lang) => ['/media/letter-' + lang + '.vtt', '/media/sound-' + lang + '.vtt']),
+]
+for (const path of retired) {
+  const r = await request(path)
+  await r.body?.cancel()
+  assert.equal(r.status, 404, 'Retired path ' + path)
 }
 console.log(
   JSON.stringify(
@@ -110,8 +104,7 @@ console.log(
       anonymousPaths: results.length,
       matchedBytes: results.reduce((n, r) => n + r.bytes, 0),
       redirects: 4,
-      rangeRequestStatus: clip.status,
-      videoResponseBytes: response.length,
+      retired: retired.length,
       retries,
     },
     null,

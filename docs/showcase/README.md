@@ -2,7 +2,7 @@
 
 **Two cats. One city. Two hundred years.**
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Play in German](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Source](https://github.com/arnefranz-del/echoes-of-velora) · [Watch the film](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Play in German](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Compare the two eras](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en) · [Source](https://github.com/arnefranz-del/echoes-of-velora)
 
 [![Cover illustration of two cats together on a roof at sunset](../../public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/media/share.jpg)
 
@@ -39,7 +39,7 @@ Du steuerst beide Katzen. Eine Spur, die der Kater findet, kann dich zurück ins
 
 - [Cover, JPEG](https://echoes-of-velora.kitchen-build.workers.dev/media/share.jpg) and [opening image](https://echoes-of-velora.kitchen-build.workers.dev/media/menu.webp)
 - [The workshop](https://echoes-of-velora.kitchen-build.workers.dev/media/workshop.webp), [the glasshouses](https://echoes-of-velora.kitchen-build.workers.dev/media/glass.webp) and [the observatory](https://echoes-of-velora.kitchen-build.workers.dev/media/stars.webp)
-- [Film without text, MP4 with sound](https://echoes-of-velora.kitchen-build.workers.dev/media/velora.mp4) · [Bundled media](../../public/media)
+- [Bundled media](../../public/media)
 
 The cover, game title background, market scenes and individual portraits are 1672 × 941 illustrations. We made them with OpenAI image generation using cat studies, private photo references and views of the game. The cover also appears as a keepsake at the end of the journey.
 
@@ -50,18 +50,6 @@ The six [district views](https://echoes-of-velora.kitchen-build.workers.dev/?lan
 This frame shows the two 3D models in Photo mode after the story ends. Try **Both cats** on a flat roof and move the camera around them.
 
 [![The tom tilts his head towards the tabby on the roof at Copper Market](at-the-market.webp)](at-the-market.webp)
-
-### The Longest Leap
-
-[Watch the film and read the letter](https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film) · [Film mit deutschem Brief](https://echoes-of-velora.kitchen-build.workers.dev/#film) · [Text and scene descriptions](../film.md)
-
-This 41-second film follows Feli through the workshop window and Tayo up to the observatory. You can read her letter as you watch, choose sound captions or turn off the text. There is no spoken dialogue.
-
-We recorded 16 shots of the running game with the interface hidden. We used the normal controls, starting with a new journey or a staged save. A local recording tool advanced the browser clock at 30 frames per second of game time and captured each WebGL frame. The game’s own Web Audio mixer rendered the same timeline in stereo. The edit layers phrases from the score over footsteps, calls and ambient sound. We recorded all 16 shots again for the revised city, retaining the original mix and timings.
-
-FFmpeg assembled 1,236 frames into 41.2 seconds at 1920 × 1080, balanced the sound, added opening and closing fades and encoded H.264 video with AAC audio. The film uses no generated video, interpolation or external music. To measure game performance, use the [real-time tests](../testing.md) and [release reports](https://github.com/arnefranz-del/echoes-of-velora/releases). The full journey test starts without staged saves.
-
-Credit **Echoes of Velora · Arne Franz** and link the [source](https://github.com/arnefranz-del/echoes-of-velora) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Indicate changes. See [asset rights](../assets.md) for the scope of the licence and the independent licences on source material.
 
 ## Creation and tools
 

@@ -170,10 +170,6 @@
               <svg aria-hidden="true"><use href="#play" /></svg>
               <span data-en="Play in browser">Im Browser spielen</span>
             </a>
-            <a class="film" href="/media/velora.mp4">
-              <span data-en="Watch film">Film ansehen</span>
-              <span class="duration" aria-hidden="true">0:41</span>
-            </a>
           </div>
         </div>
         <div class="hero-base">
@@ -559,9 +555,8 @@
             <p
               data-en="Feli and Tayo are based on two real cats. We wondered whether one cat could grow a tree for another who won’t be born for two hundred years."
             >
-              Für Feli und Tayo haben zwei echte Katzen Modell gestanden. Wir haben uns gefragt, ob eine
-              Katze einen Baum für einen Kater pflanzen könnte, der erst in zweihundert Jahren auf die Welt
-              kommt.
+              Für Feli und Tayo haben zwei echte Katzen Modell gestanden. Wir haben uns gefragt, ob eine Katze
+              einen Baum für einen Kater pflanzen könnte, der erst in zweihundert Jahren auf die Welt kommt.
             </p>
             <p
               data-en="We gave both cats the same rooftops. Switch at a moon basin and you’ll still be standing in the same spot. Look up to see what’s changed."
@@ -580,9 +575,10 @@
             <p
               data-en="Velora needs WebGL 2. Start on Automatic. Try Low for smoother movement, or High for finer shadows and reflections. Pause and open Settings to see the resolution and recent frame rate. Full screen is available in supported browsers."
             >
-              Dein Browser braucht WebGL 2. Starte mit „Automatisch“. Wenn es ruckelt, probier „Sparsam“.
-              Auf „Hoch“ siehst du feinere Schatten und Spiegelungen. In der Pause findest du unter
-              „Einstellungen“ die Auflösung, die zuletzt gemessene Bildrate und je nach Browser den Vollbildmodus.
+              Dein Browser braucht WebGL 2. Starte mit „Automatisch“. Wenn es ruckelt, probier „Sparsam“. Auf
+              „Hoch“ siehst du feinere Schatten und Spiegelungen. In der Pause findest du unter
+              „Einstellungen“ die Auflösung, die zuletzt gemessene Bildrate und je nach Browser den
+              Vollbildmodus.
             </p>
             <p
               data-en="Velora saves in this browser. To play on another device, pause and choose Export under Saved game. On the other device, open Settings on the title screen and choose Import."
@@ -595,12 +591,12 @@
           <details id="credits">
             <summary data-en="Credits &amp; licences">Mitwirkende &amp; Lizenzen</summary>
             <p
-              data-en="Arne Franz conceived and directed the project. We used Codex for development and OpenAI image generation for the title art, cat portraits and selected textures. The district views and the film come from the game. Our code is available under the MIT licence. See the credits for the separate terms covering artwork, fonts and other assets."
+              data-en="Arne Franz conceived and directed the project. We used Codex for development and OpenAI image generation for the title art, cat portraits and selected textures. The district views come from the game. Our code is available under the MIT licence. See the credits for the separate terms covering artwork, fonts and other assets."
             >
               Konzept und Projektleitung von Arne Franz. Codex half bei der Entwicklung. Die Titelbilder, die
               Katzenporträts und einzelne Texturen entstanden mit der Bildgenerierung von OpenAI. Die
-              Ansichten der Stadtviertel und der Film stammen aus dem Spiel. Unser Quellcode steht unter der
-              MIT-Lizenz. Die Nachweise nennen die Lizenzen für Grafik, Schriften und weitere Inhalte.
+              Ansichten der Stadtviertel stammen aus dem Spiel. Unser Quellcode steht unter der MIT-Lizenz.
+              Die Nachweise nennen die Lizenzen für Grafik, Schriften und weitere Inhalte.
             </p>
             <p
               data-en="Cormorant Garamond by the Cormorant Project Authors and Manrope by the Manrope Project Authors, both under SIL OFL 1.1."
@@ -640,21 +636,11 @@
     <dialog id="viewer" aria-labelledby="viewer-title">
       <div class="viewer-header">
         <p id="viewer-title" aria-live="polite"></p>
-        <label id="film-options" hidden>
-          <span class="sr" data-en="Film text">Filmtext</span>
-          <select id="film-text">
-            <option value="letter" data-en="Feli’s letter">Felis Brief</option>
-            <option value="sound" data-en="Sound captions">Geräusche und Musik</option>
-            <option value="off" data-en="No text">Ohne Text</option>
-          </select>
-        </label>
         <button aria-label="Schließen" data-en-label="Close" autofocus>
           <svg aria-hidden="true"><use href="#close" /></svg>
         </button>
       </div>
-      <video controls playsinline preload="none" aria-labelledby="viewer-title" hidden></video>
-      <p class="film-status" role="status" hidden></p>
-      <img alt="" hidden />
+      <img alt="" />
       <div class="viewer-nav">
         <button aria-label="Vorheriges Bild" data-en-label="Previous image">
           <svg aria-hidden="true"><use href="#right" /></svg>
@@ -664,7 +650,6 @@
           <svg aria-hidden="true"><use href="#right" /></svg>
         </button>
       </div>
-      <a id="media-fallback" class="text-link" hidden data-en="Open film directly">Film direkt öffnen</a>
     </dialog>
   </body>
 </html>

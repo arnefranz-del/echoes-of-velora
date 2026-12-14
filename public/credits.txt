@@ -20,15 +20,6 @@ title art, cat portraits and textures on the cats, façades and
 plants. The district views come from the game. The game and
 website make no AI requests.
 
-Der längste Sprung / The Longest Leap
-Bilder, Musik und Geräusche stammen aus dem Spiel. Im Filmmenü
-hast du die Wahl zwischen „Brief der Getigerten“, „Geräusche
-und Musik“ und „Ohne Text“.
-The film uses footage, music and sound from the game. Choose the
-tabby’s letter, sound captions or no text in the film menu.
-https://echoes-of-velora.kitchen-build.workers.dev/#film
-https://echoes-of-velora.kitchen-build.workers.dev/?lang=en#film
-
 Spiel und Quellcode / Play and source
 https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de
 https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en
@@ -66,7 +57,7 @@ https://polyhaven.com/license
 /licenses/CC0-1.0.txt
 See the asset register above for all artists and changes.
 
-Original art, SVG drawings, captures, film, timed text and soundtrack
+Original art, SVG drawings, captures and soundtrack
 CC BY 4.0 to the extent rights are held. Credit Echoes of Velora · Arne Franz,
 link the source and license, and indicate any changes. Third-party materials
 retain their original licenses.

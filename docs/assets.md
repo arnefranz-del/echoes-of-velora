@@ -85,18 +85,16 @@ The [ball of yarn](../src/render/yarn.ts) is original geometry. Six bands of nin
 
 Original procedural models for this revision include the canopy decks, lower roofs, street stalls, service stairs, pots, cat flap, [neighbours](../src/render/neighbours.ts), [garden towers](../src/render/futureGardens.ts), planted galleries, solar lights and [elevated train](../src/render/futureTransit.ts). The curtain-wall atlas is generated in memory. The spools, clockwork mice, wind chimes, paper planes and the [seedling that bends away from the gutter](../src/render/garden.ts) are also original meshes with game-driven movement. They use the existing material library, the game's own lettering and synthesized sounds. No photographs of people or third-party models were added.
 
-## Screenshots and film
+The [market stalls](../src/render/folkGifts.ts) use original geometry and vertex colours for the paw-stamped ticket, rose and petals. The [guiding lights](../src/render/guidelights.ts) use a small procedural texture. These effects have no downloaded images or sounds.
+
+## Screenshots
 
 The current district gallery uses three pairs of original in-game captures, each framed from a shared camera position and direction. In `public/media`, `copper-1926.webp` and `copper.webp` show the market, `glass-1926.webp` and `glass.webp` the canal, and `stars-1926.webp` and `stars.webp` the observatory. A local recording harness placed the cats on walkable roofs and used the game's High renderer and photo controls. We captured 1920 × 1080 frames in Firefox, then encoded WebP with Sharp at quality 92. The cats stand or sit on opposite sides of each pair. The site draws the divider. `workshop.webp` is the earlier workshop still from 1.1.0.
 
-`velora.mp4` is edited gameplay recorded frame by frame in a browser with sound from the game's Web Audio mixer. We recaptured all sixteen shots after revising the two cats and the city. FFmpeg assembled the new frames and encoded the recording with the original stereo master and fades. See the [capture notes](showcase/README.md) for details.
-
 The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
-
-The tabby’s letter (`letter-de.vtt` and `letter-en.vtt`) is an original piece of writing timed to the film. The separate sound captions (`sound-de.vtt` and `sound-en.vtt`) describe the music and cues audible in each scene. The cats do not speak.
 
 ## Reuse
 
-The original art listed above, SVG drawings, game captures, film, timed text and rendered soundtrack are offered under [CC BY 4.0](../public/licenses/CC-BY-4.0.txt) to the extent rights are held. Credit **Echoes of Velora · Arne Franz**, link the [source project](https://github.com/arnefranz-del/echoes-of-velora) and license and indicate any changes. This grant does not change the license of the third-party inputs. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
+The original art listed above, SVG drawings, game captures and rendered soundtrack are offered under [CC BY 4.0](../public/licenses/CC-BY-4.0.txt) to the extent rights are held. Credit **Echoes of Velora · Arne Franz**, link the [source project](https://github.com/arnefranz-del/echoes-of-velora) and license and indicate any changes. This grant does not change the license of the third-party inputs. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
 
 See [the website asset notes](site.md) for the self-hosted **Cormorant Garamond** and **Manrope** font credits, exact originals and separate OFL licenses. [Audio notes](audio.md) cover the synthesized score and effects.
