@@ -1,3 +1,5 @@
+import type { Matte } from './matte'
+
 // Camera coordinates in the three 1672 by 941 cover illustrations.
 // Project only the moving parts into small, short-lived canvases. No second
 // WebGL context, scene download, video decoder or frame-by-frame DOM changes.
@@ -36,7 +38,7 @@ export function mix(a: number, b: number, q: number) {
   )
 }
 
-// Separate the opaque inner loop from the feathered edges of the paw.
+// Sample the surface in short spans using 16-bit fractional coordinates.
 function opaque(
   out: Int32Array,
   tex: Int32Array,
@@ -52,12 +54,14 @@ function opaque(
     const j = (v >> 16) * w + (u >> 16),
       fx = (u >> 8) & 255,
       fy = (v >> 8) & 255
-    // Interpolate both rows, then between rows. Keep this inner loop
-    // branch-free and in signed 32-bit lanes even on the first frame.
+    // Interpolate both rows in signed 32-bit lanes.
     const a = tex[j],
       b = tex[j + 1],
       c = tex[j + w],
       d = tex[j + w + 1]
+    // Do not sample across the cutout. The unmoved colour already in
+    // the output is authoritative where the footprint crosses the rim.
+    if (!(a && b && c && d)) continue
     const l = a & rb,
       m = c & rb,
       p = a & g,
@@ -73,12 +77,10 @@ function opaque(
   }
 }
 
-export type Vertex = { x: number; y: number; u: number; v: number; a: number }
-export const vertex = (u: number, v: number): Vertex => ({ x: u, y: v, u, v, a: 1 })
+export type Vertex = { x: number; y: number; u: number; v: number }
+export const vertex = (u: number, v: number): Vertex => ({ x: u, y: v, u, v })
 
-/** A small triangle rasterizer for camera-projected, photographically textured
- * surfaces. Whole pixels are texel centres. Shared edges belong to exactly one
- * triangle. Layer order is anatomical (upper arm, forearm, then toes). */
+/** Only the local texture for a single articulated part is needed. */
 export class Surface {
   readonly ctx: CanvasRenderingContext2D
   readonly original: Int32Array
@@ -112,79 +114,10 @@ export class Surface {
     if (this.ctx.canvas.hidden) this.ctx.canvas.hidden = false
   }
 }
-export class Overlap extends Surface {
-  strip(upper: Vertex[], lower: Vertex[]) {
-    for (let i = 1; i < upper.length; i++) {
-      this.triangle(upper[i - 1], upper[i], lower[i - 1])
-      this.triangle(lower[i - 1], upper[i], lower[i])
-    }
-  }
-
-  private triangle(a: Vertex, b: Vertex, c: Vertex) {
-    let t
-    if (a.y > b.y) {
-      t = a
-      a = b
-      b = t
-    }
-    if (a.y > c.y) {
-      t = a
-      a = c
-      c = t
-    }
-    if (b.y > c.y) {
-      t = b
-      b = c
-      c = t
-    }
-    const y0 = Math.max(this.y, Math.ceil(a.y)),
-      y1 = Math.min(this.y + this.h, Math.ceil(c.y))
-    if (y0 >= y1) return
-    const dx = b.x - a.x,
-      dy = b.y - a.y,
-      ex = c.x - a.x,
-      ey = c.y - a.y,
-      det = dx * ey - ex * dy
-    if (Math.abs(det) < 1e-5) return
-    const du = ((b.u - a.u) * ey - (c.u - a.u) * dy) / det
-    const dv = ((b.v - a.v) * ey - (c.v - a.v) * dy) / det
-    const da = ((b.a - a.a) * ey - (c.a - a.a) * dy) / det
-    const sx = ex / ey,
-      su = (c.u - a.u) / ey,
-      sv = (c.v - a.v) / ey,
-      sa = (c.a - a.a) / ey
-    const first = dy ? dx / dy : 0,
-      last = c.y !== b.y ? (c.x - b.x) / (c.y - b.y) : 0
-    const { w, x: x0, y: top, texture: tex, pixels: out, original } = this
-    const x1 = x0 + w
-    // 16-bit fractional texel positions. Advance one short span at a time
-    // and use its high eight fractional bits as the interpolation weight.
-    const ds = Math.round(du * 65536) | 0,
-      dt = Math.round(dv * 65536) | 0
-    for (let y = y0; y < y1; y++) {
-      const left = a.x + (y - a.y) * sx,
-        right = y < b.y ? a.x + (y - a.y) * first : b.x + (y - b.y) * last
-      const start = Math.max(x0, Math.ceil(Math.min(left, right))),
-        stop = Math.min(x1, Math.ceil(Math.max(left, right)))
-      let u = ((a.u - x0 + (y - a.y) * su + (start - left) * du) * 65536) | 0
-      let v = ((a.v - top + (y - a.y) * sv + (start - left) * dv) * 65536) | 0
-      let alpha = a.a + (y - a.y) * sa + (start - left) * da
-      let i = (y - top) * w + start - x0
-      for (let x = start; x < stop; x++, i++, u += ds, v += dt, alpha += da) {
-        const j = (v >> 16) * w + (u >> 16)
-        const fx = (u >> 8) & 255,
-          fy = (v >> 8) & 255
-        const col = mix(mix(tex[j], tex[j + 1], fx), mix(tex[j + w], tex[j + w + 1], fx), fy)
-        out[i] = alpha > 0.999 ? col : mix(out[i] || original[i], col, (alpha * 256) | 0)
-      }
-    }
-  }
-}
-
 // On the skull and tail the view has only one visible surface per ray.
 // Invert the projected patch at grid intersections, then fill short spans.
-// The paw can cross itself, so it needs the ordered triangles above.
 export class Skin extends Surface {
+  protected matte?: Matte
   private delta?: Float32Array
   private coords?: Float32Array
 
@@ -211,7 +144,9 @@ export class Skin extends Surface {
           b[k] = b[k + 1] = 0
           continue
         }
-        for (let j = 0; j < 3; j++) {
+        // Under a steep three-quarter turn the outer cheek can stretch
+        // over several texels. Relax the inverse solve at these slopes.
+        for (let j = 0; j < 9; j++) {
           const s = clamp(x - dx, 0, m - 1.0001),
             t = clamp(y - dy, 0, n - 1.0001)
           const u = s | 0,
@@ -224,8 +159,11 @@ export class Skin extends Surface {
             ab = fu * (1 - fv),
             ba = (1 - fu) * fv,
             bb = fu * fv
-          dx = a[l] * aa + a[l + 2] * ab + a[r] * ba + a[r + 2] * bb
-          dy = a[l + 1] * aa + a[l + 3] * ab + a[r + 1] * ba + a[r + 3] * bb
+          const ux = a[l] * aa + a[l + 2] * ab + a[r] * ba + a[r + 2] * bb - dx
+          const uy = a[l + 1] * aa + a[l + 3] * ab + a[r + 1] * ba + a[r + 3] * bb - dy
+          if (ux * ux + uy * uy < 0.000002) break
+          dx += ux * 0.51
+          dy += uy * 0.51
         }
         b[k] = -dx * step
         b[k + 1] = -dy * step
@@ -263,6 +201,7 @@ export class Skin extends Surface {
         }
       }
     }
+    this.matte?.clip(out)
     this.show()
   }
 }

@@ -1,5 +1,7 @@
-import type { Cat, Eye } from './poses'
-import { clamp, ease, mix, Skin, vertex, type Vertex } from './surface'
+import { inset, Matte } from './matte'
+import { Iris } from './iris'
+import type { Cat } from './poses'
+import { clamp, ease, Skin, vertex, type Vertex } from './surface'
 
 export type Expression = {
   x: number
@@ -7,7 +9,6 @@ export type Expression = {
   focus: number
   eyesX: number
   eyesY: number
-  lean: number
   wink: number
   listen: number
   calling: number
@@ -62,9 +63,22 @@ function anatomy(cat: Cat, u: number, v: number): Node {
     z -= w * 0.046
     neck = Math.max(neck, w)
   }
-  const edge = ease(1.45, 1.14, Math.abs(x)) * ease(-1.69, -1.4, y)
-  const shared = r < 100 ? ease(0.5, 32, Math.abs(u - 1160)) : 1
-  const support = shared * edge
+  // Feather the motion *inside* the fur. Pin the outer guard band so even
+  // a grazing ray cannot sample the sky, the other cat or a market light.
+  const clearance = inset(cat.face, u, v)
+  let support = ease(3.5, 0.3 * r, clearance)
+  // Keep the eye socket on a single plane as the head turns. The far
+  // eye in Tayo's three-quarter view sits close to his silhouette.
+  for (const eye of [cat.left, cat.right]) {
+    const [ex, ey, rx, ry] = eye.lid
+    const d = ((u - ex) / rx) ** 2 + ((v - ey) / ry) ** 2
+    const lock = ease(7.5, 2.45, d)
+    if (!lock) continue
+    const fixed = 0.82 * Math.sqrt(1 - 0.75 * (((ex - cx) / r) ** 2 + 1.12 * ((ey - cy) / r) ** 2))
+    z += (fixed - z) * lock
+    neck += (1 - neck) * lock
+    support = Math.max(support, lock * ease(0.15, 0.031 * r, clearance))
+  }
   z *= support
   neck *= support
   earX *= support
@@ -73,8 +87,9 @@ function anatomy(cat: Cat, u: number, v: number): Node {
   return { ...vertex(u, v), dx, dy, z: z * r, neck, earX, earY, jaw }
 }
 
-const step = 9
+const step = 4
 export class Head extends Skin {
+  private eyes: [Iris, Iris]
   private nodes: Node[][] = []
   constructor(
     parent: HTMLElement,
@@ -90,7 +105,10 @@ export class Head extends Skin {
     const left = cat.name === 'Feli' && r < 100 ? 1160 : x - side / 2
     const right = cat.name === 'Tayo' && r < 100 ? 1160 : x + side / 2
     super(parent, photo, 'head', left, y - top, right - left, top + Math.ceil(1.38 * r))
+    this.matte = new Matte(cat.face, this.x, this.y, this.w, this.h)
+    this.matte.clip(this.original)
     this.texture = this.original.slice()
+    this.eyes = [new Iris(cat.left, this), new Iris(cat.right, this)]
     for (let i = 0; i <= Math.ceil(this.h / step); i++) {
       const row = []
       for (let j = 0; j <= Math.ceil(this.w / step); j++)
@@ -99,65 +117,19 @@ export class Head extends Skin {
     }
   }
 
-  // The iris turns under the lids. Keep the rim and the corneal glint fixed.
-  // A blink brings both furry lids to the same curved seam from opposite sides.
-  private eye([cx, cy, rx, ry, slant]: Eye, dx: number, dy: number, blink: number) {
-    const { w, x, y, texture: tex, original: o } = this
-    for (let i = Math.floor(cx - rx * 1.5); i < cx + rx * 1.5; i++) {
-      const s = (i - cx) / rx
-      const mid = cy + (i - cx) * slant
-      const arc = Math.sqrt(Math.max(0, 1.07 - 0.69 * s * s))
-      const half = ry * arc
-      const close = mid + ry * (0.23 - 0.23 * s * s)
-      const above = mid - half - 1.6,
-        below = mid + half + 1.6
-      const upper = above + (close - above) * blink,
-        lower = below + (close - below) * blink
-      for (let j = Math.floor(mid - ry * 2.35); j <= mid + ry * 2.35; j++) {
-        const k = (j - y) * w + i - x
-        const base = o[k]
-        const d = s * s + ((j - mid) / ry) ** 2
-        const q = ease(1.02, 0.27, d)
-        let col = base
-        if (q) {
-          const u = i - x - q * dx * rx * 0.255,
-            v = j - y - q * dy * ry * 0.25
-          const t = (v | 0) * w + (u | 0),
-            fx = ((u % 1) * 256) | 0,
-            fy = ((v % 1) * 256) | 0
-          const iris = mix(mix(o[t], o[t + 1], fx), mix(o[t + w], o[t + w + 1], fx), fy)
-          const light = Math.min(base & 255, (base >> 8) & 255, (base >> 16) & 255)
-          col = mix(iris, base, (ease(128, 223, light) * 256) | 0)
-        }
-        if (blink > 0 && half > 0) {
-          const top = j < close
-          const edge = top ? upper - j : j - lower
-          const reach = ease(2.22, 1.19, Math.abs(j - mid) / ry) * ease(1.25, 1.0, Math.abs(s))
-          const cover = clamp(edge + 0.81) * ease(0.004, 0.125, blink) * reach
-          if (cover > 0) {
-            const row = top ? above - 4 - edge * 0.64 : below + 4 + edge * 0.72
-            const hair = o[(Math.round(row) - y) * w + i - x]
-            const seam = Math.min(Math.abs(upper - j), Math.abs(lower - j))
-            const lid = mix(hair, 0x0a0a11, Math.round(16 * ease(ry, 1, seam) + 224 * ease(2.36, 0.1, seam)))
-            col = mix(col, lid, (cover * 256) | 0)
-          }
-        }
-        tex[k] = col
-      }
-    }
-  }
   draw(p: Expression) {
     const { cat, nodes } = this
     const {
       skull: [cx, cy],
       radius: r,
       looking: [lx, ly],
+      turn,
     } = cat
-    const tx = p.x - lx * p.focus,
-      ty = p.y - ly * p.focus
+    const tx = turn * (p.x - lx * p.focus),
+      ty = turn * (p.y - ly * p.focus)
     const yaw = tx * 0.088,
-      pitch = ty * 0.079 + 0.034 * p.lean - 0.035 * p.calling
-    const roll = tx * 0.041 + p.cock * 0.055 + cat.side * p.lean * 0.022
+      pitch = ty * 0.079 - 0.035 * p.calling * turn
+    const roll = tx * 0.041 + p.cock * 0.055 * turn
     const ca = Math.cos(yaw),
       sa = Math.sin(yaw),
       cb = Math.cos(pitch),
@@ -166,8 +138,7 @@ export class Head extends Skin {
       sc = Math.sin(roll)
     const gx = clamp(p.eyesX - p.x * 0.32 - lx * p.focus, -1.05, 1.05)
     const gy = clamp(p.eyesY - p.y * 0.22 - ly * p.focus, -1, 1)
-    this.eye(cat.left, gx, gy, p.wink)
-    this.eye(cat.right, gx, gy, p.wink)
+    for (const eye of this.eyes) eye.look(gx * turn, gy * turn, p.wink)
     for (let i = 0; i < nodes.length; i++) {
       const row = nodes[i]
       for (let j = 0; j < row.length; j++) {
@@ -180,14 +151,13 @@ export class Head extends Skin {
         const sx = perspective * (x * cc - y * sc),
           sy = perspective * (y * cc + x * sc)
         const t = v.neck
-        v.x =
-          cx + v.dx + (sx - v.dx) * t + v.earX * p.listen + t * r * (tx * 0.035 + cat.side * 0.026 * p.lean)
+        v.x = cx + v.dx + (sx - v.dx) * t + v.earX * p.listen * turn + t * r * tx * 0.035
         v.y =
           cy +
           v.dy +
           (sy - v.dy) * t +
-          v.earY * p.listen +
-          t * r * (0.032 * ty + 0.039 * p.lean - 0.02 * p.calling) +
+          v.earY * p.listen * turn +
+          t * r * (0.032 * ty - 0.02 * p.calling * turn) +
           v.jaw * r * 0.029 * p.calling
       }
     }

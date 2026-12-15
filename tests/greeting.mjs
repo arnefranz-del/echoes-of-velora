@@ -79,6 +79,28 @@ const screen = async (mobile = false, blocked = false) => {
         return hash
       }),
     )
+  // These points are on the skyline, the awnings and the gap between
+  // both cats. Their image coordinates fall *inside* the canvas bounds.
+  const background = async (points) => {
+    const info = await el('.greeting canvas[data-part=head]:not([hidden])').evaluateAll((nodes, samples) => {
+      const covered = [],
+        outside = []
+      for (const [x, y] of samples) {
+        let checked = false
+        for (const c of nodes) {
+          const u = x - c.offsetLeft,
+            v = y - c.offsetTop
+          if (u < 0 || v < 0 || u >= c.width || v >= c.height) continue
+          checked = true
+          if (c.getContext('2d').getImageData(u, v, 1, 1).data[3]) covered.push([x, y])
+        }
+        if (!checked) outside.push([x, y])
+      }
+      return { covered, outside }
+    }, points)
+    assert.deepEqual(info, { covered: [], outside: [] })
+    assert.equal(await el('.greeting canvas[data-part=paw]').count(), 0)
+  }
   const notes = () => p.evaluate(() => window.notes)
   const label = () =>
     el('.greeting-action').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')))
@@ -88,23 +110,36 @@ const screen = async (mobile = false, blocked = false) => {
     assert.equal(await p.evaluate(() => localStorage.getItem('velora.save.v1')), null)
     assert.equal(await p.evaluate(() => window.veloraStatus?.().frames ?? 0), 0)
   }
-  return { p, el, step, go, move, tap, point, sum, shown, notes, label, status, ready }
+  return { p, el, step, go, move, tap, point, sum, shown, background, notes, label, status, ready }
 }
 
 try {
   console.log(browser.browserType().name(), browser.version(), site)
   {
-    const { p, el, step, move, go, tap, shown, notes, label, status, ready, sum } = await screen()
+    const { p, el, step, move, go, tap, shown, notes, label, status, ready, sum, background } = await screen()
     await go('/')
     assert.deepEqual(await label(), ['Feli streicheln'])
+    await step(620)
+    const flock = await sum('flight')
+    assert.equal(flock.length, 1)
     await move(1084, 363)
     await step(148)
     const head = await sum('head')
     assert.equal(head.length, 1)
+    const past = [
+      [1005, 244],
+      [1098, 265],
+      [1180, 237],
+      [1241, 305],
+      [1021, 387],
+    ]
+    await background(past)
+    assert.notDeepEqual(await sum('flight'), flock)
     await move(1063, 569)
     await step(440)
     assert.notDeepEqual(await sum('head'), head)
-    assert.equal(await shown('paw'), 1)
+    await background(past)
+    assert.equal(await shown('paw'), 0)
     await step(520)
     assert.equal(await shown('paw'), 0)
     assert.deepEqual(await notes(), [])
@@ -125,18 +160,27 @@ try {
     await el('.greeting').waitFor({ state: 'attached' })
     assert.deepEqual(await label(), ['Tayo streicheln'])
     await move(1277, 622)
-    await step(470)
-    assert.equal(await shown('paw'), 1)
+    await step(640)
+    await background([
+      [989, 266],
+      [1071, 281],
+      [1152, 227],
+      [1196, 273],
+      [1239, 349],
+      [996, 414],
+    ])
+    assert.equal(await shown('flight'), 1)
+    assert.equal(await shown('paw'), 0)
     await ready()
     await p.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' }))
     await el('.greeting').waitFor({ state: 'detached' })
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await el('.greeting').waitFor({ state: 'attached' })
-    console.log('Both eras, one silent reach, tail, voice and offscreen pause')
+    console.log('Both eras, isolated heads, quiet paws, swallows, tail, voice and offscreen pause')
     await Promise.all([p.waitForURL('**/play/?lang=de'), el('#start').click()])
     await go()
     // IntersectionObserver can attach the artwork after the first clock
-    // step. Give the swifts their takeoff time from that point.
+    // step. Give the swallows their takeoff time from that point.
     await step(640)
     assert.deepEqual(await label(), ['Tayo streicheln', 'Feli streicheln'])
     assert.equal(await shown('flight'), 1)
@@ -145,17 +189,37 @@ try {
     assert.notDeepEqual(await sum('flight'), sky)
     await move(977, 551)
     await step(442)
+    const shared = [
+      [962, 311],
+      [1016, 311],
+      [1058, 280],
+      [1115, 299],
+      [1157, 407],
+      [1162, 395],
+      [1179, 305],
+      [1234, 318],
+      [1275, 296],
+      [1332, 336],
+      [1351, 386],
+    ]
+    await background(shared)
     const faces = await sum('head')
     assert.equal(faces.length, 2)
-    assert.equal(await shown('paw'), 1)
+    assert.equal(await shown('paw'), 0)
     assert.deepEqual(await notes(), [])
     await step(710)
     await move(1373, 592)
     await step(450)
-    assert.equal(await shown('paw'), 1)
+    assert.equal(await shown('paw'), 0)
+    await background(shared)
     const next = await sum('head')
     assert.equal(next.length, 2)
     for (const i of [0, 1]) assert.notEqual(faces[i], next[i])
+    for (const x of [837, 1500]) {
+      await move(x, 370)
+      await step(400)
+      await background(shared)
+    }
     await tap(877, 738)
     await step(320)
     assert.equal(await shown('tail'), 1)
@@ -191,7 +255,7 @@ try {
     assert.equal(await shown('paw'), 0)
     assert.equal((await notes()).length, 3)
     await ready()
-    console.log('Start link, swifts, two tracking heads, both paws, both tails and English keyboard')
+    console.log('Start link, swallows, two masked heads, stationary paws, both tails and English keyboard')
     await el('[data-open=settings]').click()
     await el('.greeting').waitFor({ state: 'detached' })
     await el('#pref-muted').check()
@@ -229,7 +293,8 @@ try {
       await tap(x, y)
       await step(380)
       await status(name + ' miaut.')
-      assert.equal(await shown('paw'), 1)
+      assert.equal(await shown('tail'), 1)
+      assert.equal(await shown('paw'), 0)
       await step(850)
     }
     await ready()

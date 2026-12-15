@@ -1,7 +1,6 @@
 import { GreetingVoice } from '../audio/greeting'
 import { bird, Flight, flightLength } from '../render/portraits/flight'
 import { Head } from '../render/portraits/head'
-import { Foreleg } from '../render/portraits/paw'
 import { portraits, type Picture, type Cat } from '../render/portraits/poses'
 import { Response, spot, type Spot } from '../render/portraits/response'
 import { Tail } from '../render/portraits/tail'
@@ -11,9 +10,7 @@ import './greeting.css'
 
 class Visitor {
   head?: Head
-  paw?: Foreleg
   tail?: Tail
-  warming = false
   button = document.createElement('button')
   response: Response
   constructor(
@@ -39,33 +36,17 @@ class Visitor {
   face() {
     return (this.head ??= new Head(this.layer, this.photo, this.cat))
   }
-  leg() {
-    return (this.paw ??= new Foreleg(this.layer, this.photo, this.cat))
-  }
   render(now: number) {
     const r = this.response
     const { changed, wake } = r.step(now)
     const p = r.pose
     if (changed) {
-      if (
-        !p.focus &&
-        !p.lean &&
-        !p.listen &&
-        !p.cock &&
-        !p.calling &&
-        !p.wink &&
-        !p.eyesX &&
-        !p.eyesY &&
-        !p.x &&
-        !p.y
-      )
+      if (!p.focus && !p.listen && !p.cock && !p.calling && !p.wink && !p.eyesX && !p.eyesY && !p.x && !p.y)
         this.head?.hide()
       else this.face().draw(p)
     }
-    if (r.lift > 0.005) this.leg().draw(r.lift, r.bat, ...r.aim)
-    else this.paw?.hide()
     if (r.tail > 0 && r.tail < 1)
-      (this.tail ??= new Tail(this.layer, this.photo, this.cat)).draw(r.tail, this.cat.side)
+      (this.tail ??= new Tail(this.layer, this.photo, this.cat)).draw(r.tail, this.cat.side, r.flickSize)
     else this.tail?.hide()
     return wake
   }
@@ -159,24 +140,22 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
     try {
       let next = Infinity
       const elapsed = t - flightAt
-      // Tayo is already watching the second swift in the illustration.
+      // Tayo is already watching the second swallow in the illustration.
       // Let him track it for a moment. Real input always takes precedence.
       if (title && !trip && elapsed >= 0.11 && elapsed <= 2.28 && lastGesture < flightAt - 2) {
         const { x, y } = bird(elapsed / flightLength, 0, 1)
         visitors[0].response.glance(x, y, t)
       }
       for (const actor of visitors) next = Math.min(next, actor.render(t))
-      if (title) {
-        if (t >= flightAt) {
-          const progress = Math.min(1, (t - flightAt) / flightLength)
-          ;(flight ??= new Flight(layer, photo)).draw(progress, trip)
-          if (progress === 1) {
-            flightAt = t + 10 + Math.random() * 7
-            trip++
-          }
+      if (t >= flightAt) {
+        const progress = Math.min(1, (t - flightAt) / flightLength)
+        ;(flight ??= new Flight(layer, photo, photo.id as Picture)).draw(progress, trip)
+        if (progress === 1) {
+          flightAt = t + 10 + Math.random() * 7
+          trip++
         }
-        next = Math.min(next, flightAt)
       }
+      next = Math.min(next, flightAt)
       // Idle time is timer-only. Slow machines also get a lower active rate.
       const cost = performance.now() - begin
       interval = cost > 13 ? 1000 / 18 : cost < 8 ? 1000 / 30 : interval
@@ -312,11 +291,6 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
       if (root.dataset.pet !== owner.cat.name) root.dataset.pet = owner.cat.name
     } else if (root.dataset.pet) delete root.dataset.pet
     if (click && (!owner || !part)) return
-    if (part === 'fur' && owner && !owner.paw && !owner.warming) {
-      const actor = owner
-      actor.warming = true
-      prepare(() => actor.leg())
-    }
     if (!click && still()) return
     for (const v of visitors) {
       const { cat, response } = v
@@ -335,7 +309,6 @@ export function setupGreeting(root: HTMLElement, frame: HTMLElement, opts?: Opti
         key ? owner!.cat.skull[0] : x,
         key ? owner!.cat.skull[1] : y,
         t,
-        v === owner && part === 'fur',
         click && owner === v ? part : undefined,
       )
       if (v === owner && part === 'head' && !click) response.pet(t, x, y)

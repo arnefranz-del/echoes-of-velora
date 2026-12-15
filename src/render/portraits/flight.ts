@@ -1,10 +1,21 @@
+import type { Picture } from './poses'
 import { clamp, ease, sheet } from './surface'
 
-// Two swifts leave the positions on the cover, bank over the market and
-// disappear into the distance. Subsequent flights enter high from the right.
+// The first pair leaves its exact positions in the artwork. In 2126 the
+// narrow patch of sky is farther away, beyond the elevated railway.
 export const flightLength = 4.7
-export function bird(t: number, flight: number, i: number) {
+export function bird(t: number, flight: number, i: number, picture: Picture = 'rooftop') {
   const u = clamp((t - 0.047 * i) / (1 - 0.047 * i))
+  if (picture === 'future') {
+    const x = 1028 - 315 * u - 53 * i + 21 * Math.sin(u * 3.8 + flight)
+    const y = 132 - i * 18 - 151 * u - 31 * Math.sin(u * Math.PI)
+    return { x, y, u }
+  }
+  if (!flight && picture === 'past') {
+    const x = 1104 + 377 * i - (515 + 473 * i) * u
+    const y = 140 + 35 * i - 206 * u - 43 * Math.sin(u * Math.PI)
+    return { x, y, u }
+  }
   const x = !flight ? 1044 + i * 164 - (375 + i * 102) * u : 1740 + i * 108 - 1040 * u
   const y = !flight
     ? 201 - i * 11 - 191 * u - 28 * u ** 2 + 11 * Math.sin(u * 7 + i) * u
@@ -14,17 +25,20 @@ export function bird(t: number, flight: number, i: number) {
 export class Flight {
   private ctx: CanvasRenderingContext2D
   private sky: HTMLCanvasElement
-  constructor(parent: HTMLElement, photo: HTMLImageElement) {
+  constructor(
+    parent: HTMLElement,
+    photo: HTMLImageElement,
+    private picture: Picture,
+  ) {
     this.ctx = sheet(parent, 'flight', 464, 0, 1208, 225)
     const clean = (this.sky = document.createElement('canvas'))
+    if (picture === 'future') return
     clean.width = 1208
     clean.height = 225
     const c = clean.getContext('2d')!
     // Only the two small spots behind the original silhouettes need sky.
-    for (const [x, y] of [
-      [1044, 201],
-      [1208, 190],
-    ]) {
+    for (let i = 0; i < 2; i++) {
+      const { x, y } = bird(0, 0, i, picture)
       const u = x - 464
       const fade = c.createRadialGradient(u, y, 13, u, y, 19)
       fade.addColorStop(0, 'black')
@@ -41,21 +55,23 @@ export class Flight {
   }
   draw(t: number, flight: number) {
     const c = this.ctx
-    c.clearRect(0, 0, this.sky.width, this.sky.height)
-    c.drawImage(this.sky, 0, 0)
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height)
+    const distant = this.picture === 'future'
+    if (!distant) c.drawImage(this.sky, 0, 0)
     if (t >= 1) return
     for (let i = 0; i < 2; i++) {
-      const { x, y, u } = bird(t, flight, i),
+      const { x, y, u } = bird(t, flight, i, this.picture),
         first = !flight
       const roll = Math.sin(5.1 * u - i * 0.62 + flight) * 0.77
-      const size = (first ? 1.1 - 0.61 * u : 0.75 + 0.35 * Math.sin(u * Math.PI)) * (i ? 0.92 : 1)
+      const size =
+        (distant ? 0.64 : 1) * (first ? 1.1 - 0.61 * u : 0.75 + 0.35 * Math.sin(u * Math.PI)) * (i ? 0.92 : 1)
       const beat = 2 * Math.PI * (u * 20.8 + i * 0.31 + 0.09 * Math.sin(u * 11))
       const glide = ease(0.17, 0.57, Math.sin(11 * u + 1.6 * i + flight))
       c.save()
       c.translate(x - 464, y)
       c.scale(size, size)
       c.rotate(0.26 + 0.18 * Math.cos(5.1 * u + i))
-      c.globalAlpha = (0.87 - 0.2 * u) * ease(1, 0.83, u)
+      c.globalAlpha = (distant ? 0.73 * ease(0, 0.12, u) : 0.87 - 0.2 * u) * ease(1, 0.83, u)
       c.fillStyle = '#433936'
       for (const wing of [-1, 1]) {
         // Humerus leads the wrist. The primaries trail slightly on the upstroke.
@@ -73,9 +89,9 @@ export class Flight {
       c.beginPath()
       c.moveTo(-5.3, 0)
       c.quadraticCurveTo(-1, -2.8, 4, -0.54)
-      c.lineTo(9, -2.2)
-      c.lineTo(6, 0)
-      c.lineTo(8.7, 2.1)
+      c.lineTo(10, -2.8)
+      c.lineTo(5.2, 0)
+      c.lineTo(9.7, 2.7)
       c.lineTo(4, 0.59)
       c.quadraticCurveTo(-1.6, 2.6, -5.3, 0)
       c.fill()
