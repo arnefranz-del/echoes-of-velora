@@ -8,7 +8,7 @@
 - Choose either order for the first puzzle. Listen for an answer from the basin or investigate the seed before the first crossing. Both paths lead to the same tree.
 - Watch the elevated train pass Copper Market. Explore the rooftop gardens, roll a spool off the shelf, wind up the mouse or launch a paper plane. Existing saves keep their original IDs.
 - The German and English project pages now have their own addresses. Scrub between eras, listen to the cats, try the first puzzle and open the ticket to play. The district gallery uses in-game stills and leaves the ending for players to discover.
-- Feli and Tayo watch the pointer on the website and at the game title. Stroke a forehead or tap a tail. In the background, two swifts take off over the market.
+- Feli and Tayo follow the pointer with their eyes on the website and at the game title. Stroke a forehead or tap a tail. Two swallows fly over the market.
 
 ## 1.1.0 · Five more minutes
 

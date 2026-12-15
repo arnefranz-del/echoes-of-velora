@@ -14,7 +14,7 @@ Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich 
 
 ## Der erste Wechsel
 
-Lass den Mauszeiger im Startmenü kurz über Tayos Fell stehen. Mal sehen, ob er ihn erwischt. Auf dem Handy kannst du ihn antippen.
+Im Startmenü schaut Tayo zwei Schwalben nach. Beweg die Maus zu ihm, dann schaut er zu dir. Tipp auf seine Schwanzspitze, wenn du ihn miauen hören möchtest.
 
 Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus springst du mit **A + Leertaste** auf die Werkbank. Mit **E** stupst du den Wecker an. Ob er in zweihundert Jahren noch klingelt?
 

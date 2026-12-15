@@ -18,7 +18,7 @@ Play as both cats and find a way to the light on the observatory dome. Take a de
 
 ## Your first crossing
 
-Leave the pointer on Tayo’s fur for a moment and see if he catches it. On a touch screen, tap him instead.
+Watch Tayo follow the swallows on the title screen. Move the pointer closer and he’ll look your way. Tap the tip of his tail to hear him meow.
 
 Choose **New journey**. The camera follows the cat as you walk. From the rug, try **A + Space** to jump onto the workbench. Press **E** by the alarm clock. Does it still ring two hundred years later?
 
