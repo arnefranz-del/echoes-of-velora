@@ -21,6 +21,8 @@ const routes = [
   ...Object.keys(icons),
   'index.html',
   'en/index.html',
+  'spur/index.html',
+  'en/trail/index.html',
   'robots.txt',
   'sitemap.xml',
   'play/index.html',
@@ -45,7 +47,7 @@ const media = [
   'stars-1926',
   'stars',
 ].map((n) => 'media/' + n + '.webp')
-media.push('media/share.jpg')
+media.push('media/share.jpg', 'media/trail.jpg')
 const licenses = ['CC-BY-4.0', 'CC0-1.0', 'three-MIT', 'velora-MIT', 'vite-MIT', 'rolldown-MIT'].map(
   (n) => 'licenses/' + n + '.txt',
 )

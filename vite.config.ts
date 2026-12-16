@@ -27,6 +27,8 @@ export default defineConfig({
       input: {
         home: resolve('index.html'),
         english: resolve('en/index.html'),
+        trail: resolve('spur/index.html'),
+        englishTrail: resolve('en/trail/index.html'),
         play: resolve('play/index.html'),
         missing: resolve('404.html'),
       },
@@ -38,6 +40,9 @@ export default defineConfig({
       transformIndexHtml: {
         order: 'pre',
         handler(html, ctx) {
+          if (ctx.filename === resolve('en/trail/index.html'))
+            return edition(readFileSync('spur/index.html', 'utf8'), true, siteURL, true)
+          if (ctx.filename === resolve('spur/index.html')) return edition(html, false, siteURL, true)
           if (ctx.filename === resolve('en/index.html'))
             return edition(readFileSync('index.html', 'utf8'), true, siteURL)
           if (ctx.filename === resolve('index.html')) return edition(html, false, siteURL)

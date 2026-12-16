@@ -95,6 +95,8 @@ The day ticket on the [project page](../index.html) is an original SVG paw stamp
 
 The current district gallery uses three pairs of original in-game captures, each framed from a shared camera position and direction. In `public/media`, `copper-1926.webp` and `copper.webp` show the market, `glass-1926.webp` and `glass.webp` the canal, and `stars-1926.webp` and `stars.webp` the observatory. A local recording harness placed the cats on walkable roofs and used the game's High renderer and photo controls. We captured 1920 × 1080 frames in Firefox, then encoded WebP with Sharp at quality 92. The cats stand or sit on opposite sides of each pair. The site draws the divider. `workshop.webp` is the earlier workshop still from 1.1.0.
 
+[Feli’s Trail](../spur/index.html) reuses the same six uncropped shots and adds an original SVG paw marker. The [postcard renderer](../src/site/trail/postcard.ts) joins the left half of the 1926 market to the right half of the 2126 market. It crops the top and bottom, adds a divider, an emblem, gradients and type in Cormorant Garamond and Manrope. Its 1200 × 630 JPEG output at quality 94 is the link preview at `public/media/trail.jpg`. The in-browser score card uses the same layout with a date and score. Both use the same terms as the game captures.
+
 The [paired portrait](showcase/at-the-market.webp) is a 1920 × 1440 frame from a separate orbit of both 3D cats in Photo mode, recorded in Firefox at High quality. Sharp restored the vertical orientation of the WebGL readback and encoded WebP at quality 93. The scene uses the game’s camera and lighting.
 
 ## Reuse

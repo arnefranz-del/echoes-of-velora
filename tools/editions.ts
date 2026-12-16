@@ -19,19 +19,38 @@ const copy = {
   },
 }
 
-function metadata(en: boolean, base: string) {
-  const page = en ? copy.en : copy.de
-  const url = base + (en ? '/en/' : '/')
-  const cover = base + '/media/share.jpg'
+const trailCopy = {
+  de: {
+    title: 'Echoes of Velora – Felis Spur, das tägliche Bilderrätsel',
+    intro:
+      'Wo war Felis Pfote? Merk dir die Stelle im Jahr 1926 und finde sie 2126 wieder. Drei Dächer, 300 mögliche Punkte und jeden Tag eine neue Runde.',
+    image:
+      'Dasselbe Dach in Velora im Jahr 1926 und 2126. Zwischen den Katzen ist ein goldener Pfotenabdruck.',
+    locale: 'de_DE',
+  },
+  en: {
+    title: 'Echoes of Velora – Feli’s Trail, a daily picture puzzle',
+    intro:
+      'Where was Feli’s paw print? Remember the spot in 1926 and find it again in 2126. Three rooftops, 300 possible points and a new round every day.',
+    image: 'The same rooftop in Velora in 1926 and 2126. A gold paw print sits between the cats.',
+    locale: 'en_GB',
+  },
+}
+function metadata(en: boolean, base: string, trail: boolean) {
+  const page = (trail ? trailCopy : copy)[en ? 'en' : 'de']
+  const germanURL = base + (trail ? '/spur/' : '/')
+  const englishURL = base + (trail ? '/en/trail/' : '/en/')
+  const url = en ? englishURL : germanURL
+  const cover = base + (trail ? '/media/trail.jpg' : '/media/share.jpg')
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'VideoGame',
-    name: 'Echoes of Velora',
+    name: trail ? (en ? 'Feli’s Trail' : 'Felis Spur') : 'Echoes of Velora',
     description: page.intro,
     url,
     image: cover,
     inLanguage: ['de', 'en'],
-    genre: ['Adventure', 'Puzzle'],
+    genre: trail ? ['Puzzle'] : ['Adventure', 'Puzzle'],
     playMode: 'https://schema.org/SinglePlayer',
     gamePlatform: 'Web browser',
     isAccessibleForFree: true,
@@ -40,9 +59,9 @@ function metadata(en: boolean, base: string) {
   return `    <title>${page.title}</title>
     <meta name="description" content="${page.intro}" />
     <link rel="canonical" href="${url}" />
-    <link rel="alternate" hreflang="de" href="${base}/" />
-    <link rel="alternate" hreflang="en" href="${base}/en/" />
-    <link rel="alternate" hreflang="x-default" href="${base}/" />
+    <link rel="alternate" hreflang="de" href="${germanURL}" />
+    <link rel="alternate" hreflang="en" href="${englishURL}" />
+    <link rel="alternate" hreflang="x-default" href="${germanURL}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Echoes of Velora" />
     <meta property="og:locale" content="${page.locale}" />
@@ -51,8 +70,8 @@ function metadata(en: boolean, base: string) {
     <meta property="og:description" content="${page.intro}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${cover}" />
-    <meta property="og:image:width" content="1672" />
-    <meta property="og:image:height" content="941" />
+    <meta property="og:image:width" content="${trail ? 1200 : 1672}" />
+    <meta property="og:image:height" content="${trail ? 630 : 941}" />
     <meta property="og:image:alt" content="${page.image}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${page.title}" />
@@ -62,15 +81,20 @@ function metadata(en: boolean, base: string) {
     <script type="application/ld+json">${JSON.stringify(schema)}</script>`
 }
 
-export function edition(source: string, en: boolean, base: string) {
-  let page = source.replace('    <!-- velora-metadata -->', metadata(en, base))
+export function edition(source: string, en: boolean, base: string, trail = false) {
+  let page = source.replace('    <!-- velora-metadata -->', metadata(en, base, trail))
   page = page.replace(
     /<([a-z][\w-]*)([^<>]*?)\sdata-en="([^"<>]*)"([^<>]*)>([^<>]*)<\/\1\s*>/gi,
     (_m, tag, before, translated, after, german) =>
       `<${tag}${before}${after}>${en ? translated : german.trim()}</${tag}>`,
   )
-  const attributes = { 'en-label': 'aria-label', 'en-title': 'data-title', 'en-alt': 'alt' }
-  page = page.replace(/<[^<>]+data-en-(?:label|title|alt)="[^<>]+>/g, (tag) => {
+  const attributes = {
+    'en-label': 'aria-label',
+    'en-title': 'data-title',
+    'en-alt': 'alt',
+    'en-href': 'href',
+  }
+  page = page.replace(/<[^<>]+data-en-(?:label|title|alt|href)="[^<>]+>/g, (tag) => {
     for (const [key, name] of Object.entries(attributes)) {
       const match = new RegExp(`\\s+data-${key}="([^"]*)"`).exec(tag)
       if (!match) continue
@@ -93,7 +117,9 @@ export function edition(source: string, en: boolean, base: string) {
 }
 
 export function discovery(base: string) {
-  const entries = ['/', '/en/', '/play/'].map((path) => `  <url><loc>${base}${path}</loc></url>`)
+  const entries = ['/', '/en/', '/play/', '/spur/', '/en/trail/'].map(
+    (path) => `  <url><loc>${base}${path}</loc></url>`,
+  )
   return {
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

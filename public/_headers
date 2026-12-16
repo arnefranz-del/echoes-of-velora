@@ -17,3 +17,7 @@
   Cache-Control: no-cache
 /en/
   Cache-Control: no-cache
+/spur/
+  Cache-Control: no-cache
+/en/trail/
+  Cache-Control: no-cache

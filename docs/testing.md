@@ -28,10 +28,14 @@ node tests/resilience.mjs
 CHROME=1 node tests/site.mjs
 node tests/greeting.mjs
 CHROME=1 node tests/greeting.mjs
+node tests/trail.mjs
+CHROME=1 node tests/trail.mjs
 W=1920 H=1080 RECORD=.local/samples node tests/soak.mjs
 ```
 
 The greeting check compares the actual face, body and tail pixels across mouse and touch input. It checks the height of the sky strip, motion during a flight, rest between flights, the absence of sound on the artwork, menus, both eras and reduced motion. The separate site test plays the two voice buttons and verifies their captions. Simulated clock steps isolate frames and do not measure performance.
+
+The trail test plays the daily puzzle in both languages with keyboard, mouse and emulated touch. It verifies frame positions, score, replay, image failure and recovery, a JPEG download and clean dated links. Native share and clipboard calls use test doubles, so the test cannot send anything to a person or write to the system clipboard. No game saves or WebGL are needed.
 
 The touch test creates a save by playing the first puzzle, then exports it and writes its own report in `RECORD`. The transfer test reads those two files, opens a fresh German Firefox profile and imports the save through the settings menu. Use the same source revision on both sides. The second test only accepts a loopback `SITE` and refuses other HTTP origins in the page. It can also check an extracted Web release served locally at `SITE=http://127.0.0.1:4186`.
 

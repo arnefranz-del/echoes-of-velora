@@ -14,16 +14,11 @@ const paths = (await readdir('dist', { recursive: true, withFileTypes: true }))
   .filter((item) => item.isFile())
   .map((item) => relative('dist', join(item.parentPath, item.name)).split(sep).join('/'))
   .sort()
-const route = (path) =>
-  path === 'index.html'
-    ? '/'
-    : path === 'en/index.html'
-      ? '/en/'
-      : path === 'play/index.html'
-        ? '/play/'
-        : path === '404.html'
-          ? '/lost-in-velora/missing-page'
-          : '/' + path
+const route = (path) => {
+  if (path === '404.html') return '/lost-in-velora/missing-page'
+  if (path === 'index.html' || path.endsWith('/index.html')) return '/' + path.slice(0, -'index.html'.length)
+  return '/' + path
+}
 const request = (url, headers = {}) =>
   fetch(origin + url, {
     headers: { 'accept-encoding': 'identity', ...headers },
@@ -72,23 +67,35 @@ async function verify(path) {
   }
   const policy = result.headers.get('cache-control') || ''
   if (path.startsWith('assets/')) assert.match(policy, /immutable/, url)
-  if (['/', '/play/', '/version.json', '/velora.webmanifest'].includes(url))
+  if (['/', '/en/', '/play/', '/spur/', '/en/trail/', '/version.json', '/velora.webmanifest'].includes(url))
     assert.match(policy, /no-cache/, url)
   results.push({ path, bytes: live.length })
 }
 const deliver = paths.filter((path) => path !== '_headers')
 for (let index = 0; index < deliver.length; index += 4)
   await Promise.all(deliver.slice(index, index + 4).map(verify))
-for (const url of ['/play', '/play?lang=en', '/play/index.html', '/index.html', '/en', '/en/index.html']) {
+const redirects = [
+  '/play',
+  '/play?lang=en',
+  '/play/index.html',
+  '/index.html',
+  '/en',
+  '/en/index.html',
+  '/spur',
+  '/spur/index.html',
+  '/en/trail',
+  '/en/trail/index.html',
+  '/en/trail?d=2026-12-16',
+]
+for (const url of redirects) {
   const r = await request(url)
   assert([301, 302, 307, 308].includes(r.status), 'No canonical redirect for ' + url)
   const target = new URL(r.headers.get('location'), origin + url)
-  assert.equal(
-    target.href,
-    origin +
-      (url.includes('play') ? '/play/' : url.startsWith('/en') ? '/en/' : '/') +
-      (url.includes('?') ? '?lang=en' : ''),
-  )
+  const canonical = new URL(url, origin)
+  canonical.pathname = canonical.pathname.endsWith('/index.html')
+    ? canonical.pathname.slice(0, -'index.html'.length)
+    : canonical.pathname + '/'
+  assert.equal(target.href, canonical.href)
   await r.body?.cancel()
 }
 const retired = [
@@ -107,7 +114,7 @@ console.log(
       checkedAt: new Date().toISOString(),
       anonymousPaths: results.length,
       matchedBytes: results.reduce((n, r) => n + r.bytes, 0),
-      redirects: 6,
+      redirects: redirects.length,
       retired: retired.length,
       retries,
     },

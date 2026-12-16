@@ -111,7 +111,12 @@ try {
     ])
     const repo = 'https://github.com/arnefranz-del/echoes-of-velora'
     assert.equal(await attr('footer .repository', 'href'), repo)
-    assert.equal(await el('a[href*="/fork"],a[href*="/issues"],#community').count(), 0)
+    assert.equal(await attr('.daily-link', 'href'), en ? '/en/trail/' : '/spur/')
+    assert.equal(await text('.daily-link span'), en ? 'Daily puzzle' : 'Tagesrätsel')
+    assert.deepEqual(await el('.build-together a').evaluateAll((links) => links.map((a) => a.href)), [
+      repo + '/issues/1',
+      repo + '/issues/new?template=02-build.md',
+    ])
     assert.deepEqual(await el('.cat-copy h3').allTextContents(), ['Feli', 'Tayo'])
     await page.setViewportSize({ width: 390, height: 844 })
     await el('.menu').click()

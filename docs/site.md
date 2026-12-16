@@ -2,11 +2,19 @@
 
 The opening illustrations show Copper Market from the same rooftop in 1926 and 2126. The portraits and the closing postcard draw on the cat studies. The district gallery shows the actual game. Players can start from the title, the completed puzzle or the ticket under the postcard. Each link passes the selected language to the same game.
 
-## Two addresses, one template
+## Two languages, one source per page
 
 The German page lives at [the root](https://echoes-of-velora.kitchen-build.workers.dev/) and the English page at [/en/](https://echoes-of-velora.kitchen-build.workers.dev/en/). Old links with `?lang=en` still work and keep their section. The language switch links to real HTML files. English titles, copy, controls and play links are present in the initial response.
 
-Edit [index.html](../index.html) for both languages. Put `data-en` on plain text elements. Keep links, icons and other child elements outside translated spans. Use `data-en-alt`, `data-en-label` and `data-en-title` for translated attributes. [The build step](../tools/editions.ts) generates both pages, page titles, share cards, matching canonical and language links, VideoGame data, a sitemap and crawler instructions. Check the origin in [vite.config.ts](../vite.config.ts) and update the repository links before hosting a fork. The site makes no runtime requests to GitHub or search engines.
+Edit [index.html](../index.html) for both languages. Put `data-en` on plain text elements. Keep links, icons and other child elements outside translated spans. Use `data-en-alt`, `data-en-label`, `data-en-href` and `data-en-title` for translated attributes. [The build step](../tools/editions.ts) generates both language editions, page titles, share cards, matching canonical and language links, VideoGame data, a sitemap and crawler instructions. Check the origin in [vite.config.ts](../vite.config.ts) and update the repository links before hosting a fork. The site makes no runtime requests to GitHub or search engines.
+
+## Feli’s Trail
+
+The [daily picture puzzle](https://echoes-of-velora.kitchen-build.workers.dev/en/trail/) and [Felis Spur](https://echoes-of-velora.kitchen-build.workers.dev/spur/) share [one template](../spur/index.html). The same three pairs of district frames work with a mouse, touch or the arrow keys and Enter. Remember a paw print in 1926. Mark the same point in 2126. A full score is 300.
+
+[The round](../src/site/trail/round.ts) changes at midnight UTC. The three sets hold 13, 14 and 15 fixed locations. Their independent steps produce 2,730 combinations before the sequence repeats. Share links carry just the date, for example `?d=2026-12-16`. They preserve the same challenge across languages. Unknown and future dates fall back to today. Keep the order and coordinates stable when adding new challenges.
+
+The puzzle stores no scores. A player can share the result, copy the link, or download a [score card](../src/site/trail/postcard.ts). Everything is generated locally. If a browser cannot share or copy, a text box allows manual copying. Opening a link never sends a message.
 
 ## What changes on the page
 

@@ -23,7 +23,7 @@ The [workflow](../.github/workflows/check.yml) runs the first three commands on 
 
 - `/`, `/en/` and `/play/` are independent documents. [HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) canonicalizes direct requests. Unknown paths show `404.html` with HTTP 404. There is no single-page fallback to the game.
 - [Headers](../public/_headers) restrict resources to the local origin and the small set of data and blob URLs needed for media and texture decoding. They disable embedding and unnecessary permissions. See [Cloudflare's header rules](https://developers.cloudflare.com/workers/static-assets/headers/).
-- Hashed JavaScript and CSS can be cached for a year. Home, game and manifest require revalidation. Avoid immutable caching for named artwork that can change between builds.
+- Hashed JavaScript and CSS can be cached for a year. Project pages, daily puzzle, game and manifest require revalidation. Avoid immutable caching for named artwork that can change between builds.
 
 ## Maintainer release
 
