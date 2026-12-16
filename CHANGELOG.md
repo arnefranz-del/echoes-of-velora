@@ -1,7 +1,8 @@
 # Changelog
 
-## In development
+## 1.2.0 · Feli’s Trail
 
+- [Feli’s Trail](https://echoes-of-velora.kitchen-build.workers.dev/en/trail/) is a daily picture puzzle. Find the same three spots two hundred years later, share a dated challenge link or save your score as a postcard. The [German edition](https://echoes-of-velora.kitchen-build.workers.dev/spur/) uses the same locations.
 - Feli and Tayo plant their paws through turns, slow before changing direction and step on individual stair treads. The follow camera leaves more of the roof in view.
 - A cat brakes at an open edge, even when running or jumping with assistance off. Press Jump twice to reach a distant roof. Lower awnings are still safe to explore.
 - Sniff to follow a trail of lights through the city. The paw prints belong to the other cat. At the ticket window or the flower stall, call out and see what lands at your paws.
