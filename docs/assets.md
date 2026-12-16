@@ -73,7 +73,7 @@ The six still illustrations below were created for Echoes of Velora with OpenAI 
 | `menu.webp` | Feli and Tayo at sunset. Adjusted the seated tom’s outline and coat to match the reference photographs |
 | `share.jpg` | Cover and end postcard. Regenerated the centred portrait with the revised tom and original tabby in the same evening light |
 
-The [cover animation](../src/render/portraits/) samples the original `past.webp`, `future.webp` and `menu.webp` at runtime. The files are unchanged. The [outlines](../src/render/portraits/poses.ts) for the four faces, eight eyes and four tails were traced by hand on these pictures. The paws stay in the original illustration. [Flight](../src/render/portraits/flight.ts) draws two swallows and their wingbeats in code. In the views with birds in the original, small samples of nearby sky cover their starting positions. The optional [meows](../src/audio/greeting.ts) use the game’s original synthesized voices. The new code and procedural shapes are part of the MIT-licensed source. The artwork keeps the terms above.
+[Two swallows](../src/render/coverFlight.ts) move on a transparent strip above the roof. The code samples two small areas of sky to cover the birds’ original positions in the sunset illustrations. The original image files and all four portraits stay as drawn. This procedural animation is part of the MIT-licensed source. The artwork keeps its original terms.
 
 The existing GitHub repository preview pairs the previous edition of `menu.webp` with the game’s crescent mark, title and English tagline. We hid the controls and rendered the title screen at 1280 × 640 in Chrome, then saved the result as a JPEG at quality 96. The German preview uses the same layout.
 

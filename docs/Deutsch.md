@@ -14,7 +14,7 @@ Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich 
 
 ## Der erste Wechsel
 
-Im Startmenü schaut Tayo zwei Schwalben nach. Beweg die Maus zu ihm, dann schaut er zu dir. Tipp auf seine Schwanzspitze, wenn du ihn miauen hören möchtest.
+Über den Dächern ziehen zwei Schwalben vorbei. Auf der [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/#cats) kannst du Feli miauen lassen. Hör mal, wer ihr antwortet.
 
 Wähle **Neue Reise**. Die Kamera folgt der Katze beim Laufen. Vom Teppich aus springst du mit **A + Leertaste** auf die Werkbank. Mit **E** stupst du den Wecker an. Ob er in zweihundert Jahren noch klingelt?
 

@@ -1,5 +1,14 @@
-import type { Picture } from './poses'
-import { clamp, ease, sheet } from './surface'
+// All coordinates are in the original 1672 by 941 artwork. The lowest pixel
+// of this transparent strip sits above the highest ear in all three pictures.
+export type Picture = 'past' | 'future' | 'rooftop'
+export const skyLeft = 464,
+  skyWidth = 1208,
+  skyHeight = 220
+const clamp = (n: number) => Math.min(1, Math.max(0, n))
+function ease(a: number, b: number, n: number) {
+  const x = clamp((n - a) / (b - a))
+  return x * x * (3 - 2 * x)
+}
 
 // The first pair leaves its exact positions in the artwork. In 2126 the
 // narrow patch of sky is farther away, beyond the elevated railway.
@@ -30,16 +39,22 @@ export class Flight {
     photo: HTMLImageElement,
     private picture: Picture,
   ) {
-    this.ctx = sheet(parent, 'flight', 464, 0, 1208, 225)
+    const canvas = document.createElement('canvas')
+    canvas.width = skyWidth
+    canvas.height = skyHeight
+    const context = canvas.getContext('2d')
+    if (!context) throw Error('Canvas 2D')
+    this.ctx = context
+    parent.append(canvas)
     const clean = (this.sky = document.createElement('canvas'))
     if (picture === 'future') return
-    clean.width = 1208
-    clean.height = 225
+    clean.width = skyWidth
+    clean.height = skyHeight
     const c = clean.getContext('2d')!
     // Only the two small spots behind the original silhouettes need sky.
     for (let i = 0; i < 2; i++) {
       const { x, y } = bird(0, 0, i, picture)
-      const u = x - 464
+      const u = x - skyLeft
       const fade = c.createRadialGradient(u, y, 13, u, y, 19)
       fade.addColorStop(0, 'black')
       fade.addColorStop(1, 'transparent')
@@ -48,10 +63,10 @@ export class Flight {
     }
     c.globalCompositeOperation = 'source-in'
     // Sample clear sky to either side, outside the span of both wings.
-    c.drawImage(photo, -464 - 36, 0)
+    c.drawImage(photo, -skyLeft - 36, 0)
     c.globalCompositeOperation = 'source-atop'
     c.globalAlpha = 0.5
-    c.drawImage(photo, -464 + 36, 0)
+    c.drawImage(photo, -skyLeft + 36, 0)
   }
   draw(t: number, flight: number) {
     const c = this.ctx
@@ -68,7 +83,7 @@ export class Flight {
       const beat = 2 * Math.PI * (u * 20.8 + i * 0.31 + 0.09 * Math.sin(u * 11))
       const glide = ease(0.17, 0.57, Math.sin(11 * u + 1.6 * i + flight))
       c.save()
-      c.translate(x - 464, y)
+      c.translate(x - skyLeft, y)
       c.scale(size, size)
       c.rotate(0.26 + 0.18 * Math.cos(5.1 * u + i))
       c.globalAlpha = (distant ? 0.73 * ease(0, 0.12, u) : 0.87 - 0.2 * u) * ease(1, 0.83, u)

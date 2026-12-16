@@ -1,0 +1,15 @@
+.cover-sky {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+.cover-sky,
+.cover-sky canvas,
+.vista img,
+.title-scene img {
+  pointer-events: none;
+  user-select: none;
+}
+.cover-sky canvas {
+  display: block;
+}

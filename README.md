@@ -18,7 +18,7 @@ Play as both cats and find a way to the light on the observatory dome. Take a de
 
 ## Your first crossing
 
-Watch Tayo follow the swallows on the title screen. Move the pointer closer and he’ll look your way. Tap the tip of his tail to hear him meow.
+Two swallows cross the sky above the market. To hear the cats call to each other, visit [Meet the cats](https://echoes-of-velora.kitchen-build.workers.dev/en/#cats).
 
 Choose **New journey**. The camera follows the cat as you walk. From the rug, try **A + Space** to jump onto the workbench. Press **E** by the alarm clock. Does it still ring two hundred years later?
 

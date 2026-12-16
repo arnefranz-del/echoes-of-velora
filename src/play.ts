@@ -11,7 +11,7 @@ import { Menu } from './ui/menu'
 import { HUD } from './ui/hud'
 import { PhotoTools } from './ui/photo'
 import type { View } from './render/view'
-import { setupGreeting } from './ui/greeting'
+import { setupSky } from './ui/sky'
 import { PlayRate } from './render/budget'
 
 type Mode = 'home' | 'loading' | 'play' | 'photo' | 'pause' | 'end' | 'failed'
@@ -517,7 +517,7 @@ function start() {
   window.addEventListener('pointerdown', unlock)
   window.addEventListener('keydown', unlock)
   home()
-  setupGreeting(by('titles'), by('cover-scene'), opts)
+  setupSky(by('titles'), by('cover-scene'), opts)
 }
 // The browser walkthrough reads snapshots, never live references or setters.
 Object.defineProperty(window, 'veloraStatus', {
