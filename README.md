@@ -4,7 +4,7 @@
 
 Echoes of Velora is a free, open-source 3D puzzle adventure for the browser. It runs on TypeScript, Three.js and WebGL 2. Play with a keyboard, a controller or a touchscreen.
 
-[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Build your own version](#run-locally) · [First contribution](#make-a-playable-fork) · [Deutsche Übersicht](docs/Deutsch.md)
+[Play in English](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) · [Auf Deutsch spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Daily puzzle](https://echoes-of-velora.kitchen-build.workers.dev/en/trail/) · [Build your own version](#run-locally) · [Contribute](#make-a-playable-fork) · [Deutsche Übersicht](docs/Deutsch.md)
 
 [![Cover art of the blue-grey tom and the tabby sitting together above Copper Market](public/media/share.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en)
 
@@ -15,6 +15,10 @@ Play as both cats and find a way to the light on the observatory dome. Take a de
 | 1926 · Feli | 2126 · Tayo |
 | --- | --- |
 | ![Feli at the workshop window](public/media/tabby.webp) | ![Tayo above Copper Market](public/media/blue.webp) |
+
+## First time here?
+
+Try [the opening roof](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=en) before reading the controls below. Where did you go first? If something stopped you, [tell us what you thought would happen](https://github.com/arnefranz-del/echoes-of-velora/issues/2). A single sentence helps. Please leave private information out of screenshots.
 
 ## Your first crossing
 
@@ -55,6 +59,16 @@ Want a shortcut? Open the game and use your browser’s **Add to Dock** or **Ins
 
 [Compare all three districts](https://echoes-of-velora.kitchen-build.workers.dev/en/#city)
 
+## Feli’s Trail
+
+Can you find the same spot after two hundred years? Remember Feli’s paw print on each roof in 1926. Show Tayo where it was in 2126. A perfect round earns 300 points.
+
+[![Copper Market split between the two years, with Feli on the left and Tayo on the right](public/media/trail.jpg)](https://echoes-of-velora.kitchen-build.workers.dev/en/trail/)
+
+[Play today’s three rooftops](https://echoes-of-velora.kitchen-build.workers.dev/en/trail/) · [Felis Spur auf Deutsch](https://echoes-of-velora.kitchen-build.workers.dev/spur/)
+
+The picture puzzle runs without WebGL. Each friend who opens your challenge link gets the same three spots, even on a different day. You can save the result as an image. Scores stay on your device.
+
 ## Run locally
 
 You’ll need Git and npm. Use Node.js 24 or later, or Node.js 22 from 22.13.0 onwards. Play requires JavaScript, WebGL 2 and a browser with graphics acceleration. No account, external art download, API key or AI service is needed to play or build from source.
@@ -82,7 +96,11 @@ Open [the built game](http://127.0.0.1:4173/play/?lang=en). Origins on different
 
 **[A shortcut home](https://github.com/arnefranz-del/echoes-of-velora/issues/1)** is a first project for someone who likes level design. Pick two rooftops you’d like to connect. Sketch a way across and try it with Feli and Tayo. You can share a playable fork or propose your path for the main game.
 
-Prefer a smaller change? The [ticket and flower](src/core/counter.ts) are examples of optional interactions that need no new save fields. Their [3D counterparts](src/render/folkGifts.ts) use geometry and colour alone. Change the timing or make a new prop, then try it in both years.
+Prefer a smaller change? [Add a rule-of-thirds overlay to Photo mode](https://github.com/arnefranz-del/echoes-of-velora/issues/3) with TypeScript and CSS.
+
+For a playful interaction, the [ticket and flower](src/core/counter.ts) are examples of optional interactions that need no new save fields. Their [3D counterparts](src/render/folkGifts.ts) use geometry and colour alone. Change the timing or make a new prop, then try it in both years.
+
+**[Show your own build](https://github.com/arnefranz-del/echoes-of-velora/issues/new?template=02-build.md).** Share a link to the source, tell us how to play and point out one thing we should try. A hosted demo is optional. Pull requests are welcome too.
 
 The [contributing guide](CONTRIBUTING.md) covers independent builds and pull requests. [More starting points](docs/Community.md) include short routes, puzzle ideas and ways to help with controls and accessibility. Please keep a way back from every new roof.
 
@@ -96,6 +114,6 @@ The [contributing guide](CONTRIBUTING.md) covers independent builds and pull req
 
 ## People and rights
 
-Concept and project direction by **Arne Franz**. Development, testing and media preparation with OpenAI Codex. We wrote the game in TypeScript with Three.js and Web Audio. We used OpenAI image generation for the cover, cat portraits, menu art and texture maps on the cats, façades and plants. The game and website make no AI requests.
+Concept and project direction by **Arne Franz**. OpenAI Codex wrote most of the code in TypeScript, using Three.js and Web Audio. [How we built and tested the game](docs/showcase/README.md#creation-and-tools). We used OpenAI image generation for the cover, cat portraits, menu art and texture maps on the cats, façades and plants. The game and website make no AI requests.
 
 The original source and documentation are under [MIT](LICENSE). The [asset register](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md) cover the artwork, CC0 models and materials, fonts and software separately. The district views were captured in the game. The cover and individual portraits are illustrations.

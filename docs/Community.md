@@ -10,7 +10,7 @@ These are invitations. None of these features has shipped or been promised for t
 
 | Idea | First playable change | Where to start | How to check it |
 | --- | --- | --- | --- |
-| A steadier shot | Add an optional rule-of-thirds grid to photo mode. | [Photo tools](../src/ui/photo.ts) and [controls](../play/index.html) | Hide the controls. The grid disappears. Save a picture. The PNG is clean. Check narrow screens too. |
+| [A steadier shot](https://github.com/arnefranz-del/echoes-of-velora/issues/3) | Add an optional rule-of-thirds grid to photo mode. | [Photo tools](../src/ui/photo.ts) and [controls](../play/index.html) | Hide the controls. The grid disappears. Save a picture. The PNG is clean. Check narrow screens too. |
 | [A shortcut home](https://github.com/arnefranz-del/echoes-of-velora/issues/1) | Connect two familiar roofs with a short, optional path. | [City plan](../src/world/plan.ts) and [walkways](../src/render/paths.ts) | Walk there and back in both years. Turn the camera on the narrowest part. Keep the main puzzles intact. |
 | The silent bell tower | Build a side puzzle with one small action in 1926 and a surprising way through in 2126. Start with a sketch of both years. | [Story](../src/core/story.ts), [district guide](architecture.md#adding-a-district) and [saves](../src/core/storage.ts) | Visit 2126 first. Find a way back. Solve the puzzle, reload and return. Make the clue work with sound off. |
 
@@ -35,6 +35,8 @@ npm run preview -- --port 4173 --strictPort
 
 4. Open [the preview](http://127.0.0.1:4173/play/?lang=en). Saves are local to each origin. Export one before changing browsers or ports if you need it. Commit the source files you changed, leave `dist` out and push your branch to your fork.
 
+Which step slowed you down? [Tell us about your first build](https://github.com/arnefranz-del/echoes-of-velora/issues/2).
+
 ## Two ways to share
 
 - **Your own edition.** Keep it in your fork. [Choose Community build](https://github.com/arnefranz-del/echoes-of-velora/issues/new/choose) and link your source, revision and steps to play. A browser demo on your own host is welcome. Identify it as an independent version. Check [licences and credits](../THIRD_PARTY_NOTICES.md) and [hosting settings](deployment.md) first. Use your own name and links. The included deploy command targets the official site.
@@ -56,7 +58,7 @@ Das sind Vorschläge. Sie sind noch nicht im Spiel und für keine Veröffentlich
 
 | Idee | Erster spielbarer Schritt | Einstieg in den Code | So prüfst du deine Änderung |
 | --- | --- | --- | --- |
-| Den richtigen Ausschnitt finden | Ergänze den Fotomodus um ein zuschaltbares Drittelraster. | [Fotomodus](../src/ui/photo.ts) und [Bedienung](../play/index.html) | Das Raster verschwindet mit den Bedienelementen und bleibt auf gespeicherten Fotos unsichtbar. Prüfe auch schmale Bildschirme. |
+| [Den richtigen Ausschnitt finden](https://github.com/arnefranz-del/echoes-of-velora/issues/3) | Ergänze den Fotomodus um ein zuschaltbares Drittelraster. | [Fotomodus](../src/ui/photo.ts) und [Bedienung](../play/index.html) | Das Raster verschwindet mit den Bedienelementen und bleibt auf gespeicherten Fotos unsichtbar. Prüfe auch schmale Bildschirme. |
 | [Ein kurzer Heimweg](https://github.com/arnefranz-del/echoes-of-velora/issues/1) | Verbinde zwei bekannte Dächer durch eine Abkürzung. | [Stadtplan](../src/world/plan.ts) und [Wege](../src/render/paths.ts) | Lauf in beiden Jahren hin und zurück. Dreh die Kamera an der engsten Stelle. Die Haupträtsel sollen erhalten bleiben. |
 | Der stumme Glockenturm | Entwirf ein freiwilliges Rätsel. Eine kleine Bewegung im Jahr 1926 öffnet 2126 einen unerwarteten Weg. Skizziere zuerst beide Jahre. | [Rätsel](../src/core/story.ts), [neue Viertel](architecture.md#adding-a-district) und [Spielstände](../src/core/storage.ts) | Komm zuerst 2126 an. Finde den Rückweg. Löse das Rätsel, lade neu und komm zurück. Der Hinweis muss auch ohne Ton verständlich sein. |
 
@@ -66,6 +68,8 @@ Das sind Vorschläge. Sie sind noch nicht im Spiel und für keine Veröffentlich
 2. Führe die ersten drei Befehle [weiter oben](#from-a-fork-to-a-playable-build) aus. Öffne die von Vite angezeigte Adresse und wähle **Im Browser spielen**. Ändere eine Kleinigkeit und probiere sie direkt aus.
 3. Beende den Entwicklungsserver. Mit der zweiten Befehlsfolge prüfst du deine Version und startest die [lokale Vorschau](http://127.0.0.1:4173/play/?lang=de). Für jeden Port gibt es eigene Spielstände. Bei Bedarf kannst du deinen Stand exportieren und in der Vorschau wieder importieren.
 4. Übernimm die geänderten Quelldateien in einen Commit und lade deinen Branch in deinen Fork hoch. Lass den Ausgabeordner `dist` weg.
+
+An welcher Stelle kamst du beim ersten Mal ins Grübeln? [Erzähl uns von deinem ersten Build](https://github.com/arnefranz-del/echoes-of-velora/issues/2).
 
 ## Was wird aus deinem Beitrag?
 

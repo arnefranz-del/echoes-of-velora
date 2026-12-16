@@ -2,7 +2,7 @@
 
 **Zwei Katzen. Eine Stadt. Zweihundert Jahre.**
 
-[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
+[Spielen](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) · [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/) · [Tagesrätsel](https://echoes-of-velora.kitchen-build.workers.dev/spur/) · [Quellcode](https://github.com/arnefranz-del/echoes-of-velora)
 
 Echoes of Velora ist ein kostenloses 3D-Rätselspiel für den Browser. Du brauchst weder ein Konto noch eine Installation.
 
@@ -11,6 +11,10 @@ Morgens zählt der Uhrmacher die Garnspulen im Regal. Eine fehlt. Feli macht sic
 Du spielst beide Katzen. Um zur Sternwarte zu kommen, braucht Tayo gelegentlich Hilfe aus dem Jahr 1926. Für den ersten Weg über die Gasse genügt ein Samenkorn. Wenn es jemand gießt.
 
 ![Tayo auf dem Dach am Kupfermarkt. Hinter ihm fährt die Hochbahn.](../public/media/future.webp)
+
+## Zum ersten Mal hier?
+
+Probier die [erste Szene](https://echoes-of-velora.kitchen-build.workers.dev/play/?lang=de) aus, bevor du weiterliest. An welcher Stelle warst du unsicher, was du tun kannst? [Ein Satz auf GitHub genügt](https://github.com/arnefranz-del/echoes-of-velora/issues/2). Bitte lass private Daten aus Bildern heraus.
 
 ## Der erste Wechsel
 
@@ -68,9 +72,17 @@ Ab macOS Sonoma kannst du [das Spiel](https://echoes-of-velora.kitchen-build.wor
 
 Auf der [Projektseite](https://echoes-of-velora.kitchen-build.workers.dev/#cats) kannst du beide Katzen miauen lassen. Dort leuchtet für jede gefundene Erinnerung ein Stern. Das kleine Rätsel auf der Seite verändert deinen Spielstand nicht.
 
+## Felis Spur
+
+Wo war der Pfotenabdruck? Merk dir die Stelle im Jahr 1926 und zeig sie Tayo im Jahr 2126. Auf jedem der drei Dächer kannst du bis zu 100 Punkte holen. [Hier geht’s zur heutigen Runde](https://echoes-of-velora.kitchen-build.workers.dev/spur/).
+
+Schick den Link nach dem Spiel an jemanden, der ein gutes Gedächtnis hat. Ihr bekommt dieselben drei Bilder mit den gleichen Verstecken, auch wenn ihr an verschiedenen Tagen spielt. Du kannst dein Ergebnis als Bild speichern. Das Rätsel läuft auch ohne 3D-Grafik.
+
 ## An Velora mitbauen
 
 Bei [Ein kurzer Heimweg](https://github.com/arnefranz-del/echoes-of-velora/issues/1) geht es um eine Abkürzung über die Dächer. Such dir zwei aus, die du selbst gern verbinden würdest. Teste deinen Weg mit Feli und Tayo. Du kannst [deine eigene Version teilen](Community.md#bau-an-velora-mit) oder die Änderung fürs gemeinsame Spiel vorschlagen.
+
+Du kennst dich mit CSS aus? Im [Fotomodus fehlt ein zuschaltbares Raster](https://github.com/arnefranz-del/echoes-of-velora/issues/3). Damit kannst du anfangen, ohne dich gleich in die 3D-Grafik einzuarbeiten.
 
 ## Hinter den Kulissen
 
