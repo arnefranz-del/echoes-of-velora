@@ -719,6 +719,15 @@ kbd {
 #camera-tools {
   z-index: 6;
 }
+#camera-tools:has(#grid[aria-pressed='true']) {
+  --guide: linear-gradient(#fff3daba 0 0);
+  background:
+    var(--guide) calc(100% / 3) 0 / 1px 100%,
+    var(--guide) calc(200% / 3) 0 / 1px 100%,
+    var(--guide) 0 calc(100% / 3) / 100% 1px,
+    var(--guide) 0 calc(200% / 3) / 100% 1px;
+  background-repeat: no-repeat;
+}
 .camera-row {
   position: absolute;
   left: 50%;
@@ -761,9 +770,10 @@ kbd {
 #photo-title {
   margin-top: 12px;
 }
-#portrait {
+#grid {
   margin-left: auto;
 }
+#grid,
 #portrait,
 #duet {
   display: inline-flex;
@@ -777,6 +787,7 @@ kbd {
   font-size: 13px;
   font-weight: 600;
 }
+#grid[aria-pressed='true'],
 #portrait[aria-pressed='true'],
 #duet[aria-pressed='true'] {
   color: #102327;
@@ -799,6 +810,7 @@ kbd {
   #camera-tools .hudline {
     gap: 6px;
   }
+  #grid,
   #portrait,
   #duet {
     padding-inline: 10px;

@@ -19,12 +19,16 @@ type Shot = {
 export class PhotoTools {
   private lens = by<HTMLInputElement>('focus')
   private pan = by<HTMLInputElement>('pan')
+  private grid = by<HTMLButtonElement>('grid')
   private portrait = by<HTMLButtonElement>('portrait')
   private duet = by<HTMLButtonElement>('duet')
   private active?: { game: Session; view: View; before: ReturnType<typeof camera>; guest?: Guest }
   private solo?: Shot
 
   constructor(canvas: HTMLCanvasElement) {
+    this.grid.onclick = () => {
+      this.grid.setAttribute('aria-pressed', String(this.grid.getAttribute('aria-pressed') !== 'true'))
+    }
     this.portrait.onclick = () => {
       this.look = !this.look
       canvas.focus({ preventScroll: true })
@@ -87,6 +91,7 @@ export class PhotoTools {
   }
   leave() {
     if (!this.active) return
+    this.grid.setAttribute('aria-pressed', 'false')
     if (this.solo) this.toggleDuet()
     Object.assign(this.active.game, this.active.before)
     this.active.view.snap()
